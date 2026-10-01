@@ -118,6 +118,11 @@
 - 2026-10-01 - M5: education is its own tile after the role timeline - Aarush's call. A surface
   card like a project card, but no hover (it isn't a link). With no roles there's no empty timeline;
   the tile follows the heading.
+- 2026-10-01 - M5: the education tile has a thin 1 px border, half blue (left) and half orange
+  (right) - Aarush's call. Orange is UVA's Rotunda Orange #e57200 (new token `uva-orange`). Blue
+  is the site blue #18a0fb (`uva-blue`): UVA's Jefferson Blue #232d4b measures 1.41:1 on our
+  background and would vanish. The school name is bold, and coursework drops from `body` 16/24 to
+  `small` 14/20 at weight 400 so the degree stands out - the next step down in the type scale.
 - 2026-10-01 - M5: section order is Header, Hero, Experience & Education, Projects, Tech stack,
   GitHub activity, Contact, Footer - Aarush's call; it's also site 1's own order (Career before
   Projects). The header nav and the menu follow the page order. DESIGN.md 4.3 is now Experience and
