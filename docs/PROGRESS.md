@@ -176,8 +176,14 @@
 - 2026-10-01 - M5a: when any role has a logo, the timeline axis moves to the circle's center and the
   text indent becomes logo size + 12 px (Aarush's call), so circles never hang outside the column;
   dots on logo-less roles center on the same axis. With no logos, nothing moves.
-- 2026-10-01 - M5a: --logo-size is 28 px <768, 32 px from 768 (where the h3 grows to 20 px; its
-  line height is 28 at both). Images are made for 32 px; 28 px circles reuse them.
+- 2026-10-01 - M5a: --logo-size is 32 px <768, 36 px from 768 (where the h3 grows to 20 px), and
+  the circle's top lines up with the top of the title's capitals instead of centering on the line -
+  Aarush's call after the first preview (28/32 centered read too small). New --type-h3-cap-top:
+  Manrope's cap height 0.72em with ascent 1.066 / descent 0.3 puts the caps 0.337em above the line's
+  middle (7.3 px at 20 px, 7.9 px at 18 px; Chrome draws them at 7 and 8, same pixel row at 1x).
+  From 768 the circle runs from the title's cap top to the org line's baseline. Dots stay centered on
+  their title line; the rule runs from each marker's own center to the next one's. Images are made
+  for 36 px; 32 px circles reuse them.
 - 2026-10-01 - M5a: plates are tokens: white = new --color-logo-light (#ffffff), dark =
   --color-surface. "none" shows --logo-backdrop, which the timeline sets to --color-bg so the rule's
   end stays hidden under the circle. A 1 px --color-border ring sits over the image, so white logos
