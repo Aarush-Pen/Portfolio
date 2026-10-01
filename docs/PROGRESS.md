@@ -7,7 +7,7 @@
 - [x] 4 Projects (feat/projects)
 - [x] 5 Experience and education (feat/experience)
 - [x] 5a Experience logos (feat/experience-logos)
-- [ ] 6 Tech stack grid (feat/tech-stack)
+- [x] 6 Tech stack grid (feat/tech-stack)
 - [ ] 7 GitHub activity (feat/github)
 - [ ] 8 Contact, footer, SEO (feat/contact-seo)
 - [ ] 9 Interactions and motion (feat/interactions)
@@ -193,6 +193,32 @@
 - 2026-10-01 - M5a: /preview/logos is injected by an inline integration in astro.config.mjs unless
   VERCEL_ENV is "production": it exists in dev, local builds and Vercel previews, never in
   production (checked with `VERCEL_ENV=production npm run build`: 2 pages, no dist/preview). noindex.
+- 2026-10-01 - M6: simple-icons is a dependency (^16.33.0, CC0) - Aarush's OK. It's only read at
+  build time (src/lib/tech.ts inlines each path), so nothing ships to the browser; adding a tech is
+  one line with a slug. Java isn't in Simple Icons (removed at Oracle's request), so its Devicon
+  2.17.0 path (MIT) is vendored in src/lib/tech.ts as "devicon:java". No Devicon package.
+- 2026-10-01 - M6: the tech list is a placeholder set (Aarush's pick): the placeholder project and
+  role tags, plus Astro and Tailwind CSS (this site's source) and Git (the GitHub section), 3 per
+  group so each group fills one row at 1440.
+- 2026-10-01 - M6: logo colors are data, not tokens: the brand hex from the icon set, passed as an
+  inline `--logo` variable; the tile is `--logo` at 20%. The build holds each logo to 3:1 on its tile
+  (decorative, so WCAG doesn't require it, but it should read), mixing a short brand color toward
+  `--color-text`. Python and PostgreSQL move 5% lighter; numbers in DESIGN.md 2.2.
+- 2026-10-01 - M6: new `type-tech` text style (Manrope 600, 14/20 below 640, 18/28 from 640) - site
+  2's card name had no token and the compact card switches at 640. /styleguide lists it, and its
+  size line now shows switches at 640.
+- 2026-10-01 - M6: columns follow DESIGN.md 4.5 (3 from 1024, 2 at 640-1023, 2 compact below 640),
+  not site 2's raw 4/2/1 - DESIGN.md had already adapted those for our 720 px column and halved the
+  phone scroll. Grid gap 16 px at every width (site 2 measured).
+- 2026-10-01 - M6: one column below 360 px (the header's cutoff) - at 320 a compact card leaves 66 px
+  for text and "PostgreSQL" overflowed. At 360-383 some descriptors wrap to two lines (cards 70 px,
+  90 px at exactly 360 when "Tailwind CSS" wraps); nothing overflows.
+- 2026-10-01 - M6: no hover or focus state on tech cards, despite the milestone's "base hover and
+  focus states" rule - DESIGN.md 4.5 and the M1 decision: they aren't links, and nothing in the
+  section is focusable. Nothing animates, so reduced motion has nothing to stop.
+- 2026-10-01 - M6: group headings are `h3` (`small`, muted) and label their lists; card names and
+  descriptors are plain text, not headings. The build fails on an unknown icon slug or a descriptor
+  outside 2-4 words.
 - 2026-10-01 - Deferred to M9: project card lift (`translateY(-2px)`) and link arrow nudge (4 px).
 - 2026-10-01 - Deferred to M9: active-section nav highlight, header shadow after scroll, menu
   open/close animation, primary-button sweep and :active scale, status/avatar fade-in, copy
@@ -206,7 +232,10 @@
   DESIGN.md 3.3/4.2/4.7 still describe mailto. Rework both in M8 with Contact?
 - Status line: confirm the final wording (placeholder "Open to Summer 2027 internships").
 - Experience entries, or keep 2 placeholders?
-- Tech stack list per group (Languages / Frontend / Backend / Tools), or a placeholder set?
+- Tech stack: your real list per group (a placeholder set is in src/data/tech.ts). Keep descriptors
+  around 15 characters so phone cards stay on one line.
+- Tech stack at exactly 360 px (common on Android): 2 columns with some two-line cards, or 1 column
+  (twice the scroll)? It's 2 columns now.
 - Hero avatar: send a photo (the placeholder SVG shows for now).
 - Keep the decorative "Aarush" footer wordmark, or drop it?
 - Dark only for v1, or do you want a light theme later?
@@ -226,6 +255,7 @@
 - `site` URL in astro.config.mjs (example.com)
 - Favicon (Astro's default until M8)
 - Experience logos: src/assets/logos/placeholder-square.png and placeholder-wide.png
+- Tech stack set (src/data/tech.ts)
 
 ## Remove or exclude before launch
 - /styleguide (src/pages/styleguide.astro, noindex): keep it out of the sitemap in M8, delete in M11.
