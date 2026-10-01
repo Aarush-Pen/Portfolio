@@ -102,8 +102,8 @@ a light theme is an open question in PROGRESS.md.
 | `--color-highlight-yellow` | `#ffd074` | site 3 `--accenty` | Impact numbers on project cards |
 | `--color-highlight-pink` | `#ee46d3` | site 3 `--accentp` | Reserved |
 | `--color-status` | `#0ae448` | site 3 `--bgreen` | "Open to internships" dot |
-| `--color-uva-blue` | `#18a0fb` | site blue (= `--color-cta`), standing in for UVA Jefferson Blue `#232d4b` (1.41:1 on bg, disappears) | Education tile border, left half |
-| `--color-uva-orange` | `#e57200` | UVA Rotunda Orange | Education tile border, right half |
+| `--color-uva-blue` | `#40b5ff` | derived: stands in for UVA Jefferson Blue `#232d4b` (1.41:1 on bg, disappears); one step lighter than the site blue `#18a0fb`, which read thinner than the orange at 1 px | Education tile border, blue part |
+| `--color-uva-orange` | `#e57200` | UVA Rotunda Orange | Education tile border, orange part |
 
 Also measured on site 3 and not used: `--bblue #00bad5`, `--bviolet #9d95ff`, `--bpink #fec5fb`,
 `--borange #ff8709`, `--green #37c713`, `--accentl #ffffe3` (same as text).
@@ -120,7 +120,7 @@ boundaries and focus indicators need 3:1.
 | accent `#a374ff` on bg / surface / surface-hover | 5.91 / 5.45 / 4.94 | PASS |
 | link-hover `#18a0fb` on bg / surface | 6.78 / 6.25 | PASS |
 | cyan / yellow / pink / green on bg | 13.22 / 13.21 / 5.87 / 11.10 | PASS |
-| uva-blue / uva-orange vs bg (decorative border) | 6.78 / 6.13 | PASS (3:1 not required) |
+| uva-blue / uva-orange vs bg (decorative border) | 8.43 / 6.13 | PASS (3:1 not required) |
 | on-cta `#0e100f` on cta `#18a0fb` | 6.78 | PASS |
 | on-cta `#0e100f` on accent `#a374ff` | 5.91 | PASS |
 | bg `#0e100f` on text-colored fill `#ffffe3` (primary button) | 18.79 | PASS |
@@ -334,8 +334,10 @@ page order.)
 - Education tile (Aarush, M5): `--color-surface`, `radius-md`, card padding (16 → 20), full column
   width, 24 px below the last role (32 at ≥768); same inner layout as a role. With no roles it
   follows the heading at 16 px.
-  - Border: 1 px, left half `--color-uva-blue`, right half `--color-uva-orange`, hard split at the
-    middle (a gradient border-box under a surface padding-box).
+  - Border: 1 px, `--color-uva-blue` on the left, `--color-uva-orange` on the right. The split is
+    offset by 12 px: blue runs 12 px past the middle along the top, orange 12 px past it along the
+    bottom. Built as two copies of one real 1 px border (pseudo-elements over the tile's transparent
+    border), each clipped to its side, so both colors are always the same thickness.
   - The school name is bold (`small`, 700, muted). Coursework is `small` 14/20 at 400 instead of
     `body`, so the degree reads first.
 - Interactions: none (entries and the tile aren't links; the section has no controls). The reveal

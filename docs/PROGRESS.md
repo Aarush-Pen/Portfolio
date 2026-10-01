@@ -118,10 +118,18 @@
 - 2026-10-01 - M5: education is its own tile after the role timeline - Aarush's call. A surface
   card like a project card, but no hover (it isn't a link). With no roles there's no empty timeline;
   the tile follows the heading.
-- 2026-10-01 - M5: the education tile has a thin 1 px border, half blue (left) and half orange
-  (right) - Aarush's call. Orange is UVA's Rotunda Orange #e57200 (new token `uva-orange`). Blue
-  is the site blue #18a0fb (`uva-blue`): UVA's Jefferson Blue #232d4b measures 1.41:1 on our
-  background and would vanish. The school name is bold, and coursework drops from `body` 16/24 to
+- 2026-10-01 - M5: the education tile has a thin 1 px border, blue on the left and orange on the
+  right - Aarush's call. Orange is UVA's Rotunda Orange #e57200 (new token `uva-orange`). UVA's
+  Jefferson Blue #232d4b measures 1.41:1 on our background and would vanish, so `uva-blue` is a
+  light azure.
+- 2026-10-01 - M5: `uva-blue` is #40b5ff, not the site blue #18a0fb - Aarush saw the blue line as
+  thinner. Pixels were identical (measured at 1x/1.25x/1.8x/2x/2.2x/3x); it's perceptual (warm lines
+  look heavier on dark, though both are OKLCH L ~.68, C .17). One step lighter (L .75, 8.43:1 on bg)
+  matched the orange's weight in a side-by-side.
+- 2026-10-01 - M5: the border is two copies of one real 1 px border (pseudo-elements), each clipped
+  to its side with clip-path, instead of a gradient border-box - same geometry for both colors in
+  every engine, and the split can be offset per edge. Blue runs 12 px past the middle along the top,
+  orange 12 px past it along the bottom (Aarush's call). The school name is bold, and coursework drops from `body` 16/24 to
   `small` 14/20 at weight 400 so the degree stands out - the next step down in the type scale.
 - 2026-10-01 - M5: section order is Header, Hero, Experience & Education, Projects, Tech stack,
   GitHub activity, Contact, Footer - Aarush's call; it's also site 1's own order (Career before
