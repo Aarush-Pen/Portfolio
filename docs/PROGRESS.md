@@ -5,7 +5,7 @@
 - [x] 2 Scaffold, tokens, first deploy (feat/scaffold)
 - [x] 3 Nav and hero (feat/hero)
 - [x] 4 Projects (feat/projects)
-- [ ] 5 Experience and education (feat/experience)
+- [x] 5 Experience and education (feat/experience)
 - [ ] 6 Tech stack grid (feat/tech-stack)
 - [ ] 7 GitHub activity (feat/github)
 - [ ] 8 Contact, footer, SEO (feat/contact-seo)
@@ -17,9 +17,9 @@
 (date - decision - why)
 - 2026-10-01 - Reference captures use Chromium (Playwright MCP + Chrome), not WebKit - the MCP
   defaults to Chrome and the cached WebKit build didn't match; Safari is re-checked in M11.
-- 2026-10-01 - Section order: Header, Hero, Projects, Experience & Education, Tech stack, GitHub
-  activity, Contact, Footer - site 1 puts Projects ~1.6 screens down; the checklist needs them
-  one scroll away.
+- 2026-10-01 - (Superseded in M5, see below.) Section order: Header, Hero, Projects, Experience &
+  Education, Tech stack, GitHub activity, Contact, Footer - site 1 puts Projects ~1.6 screens
+  down; the checklist needs them one scroll away.
 - 2026-10-01 - Dark only, site 3 palette - site 3 has no light theme; color follows site 3.
 - 2026-10-01 - Two site 3 colors adjusted for AA: CTA text is #0e100f (not #ffffe3) on #18a0fb;
   meta text is #9a9a8b (not #454533) - the originals measure 2.77:1 and 1.96:1.
@@ -86,12 +86,13 @@
 - 2026-10-01 - M4: project images live in src/assets/projects/ and the schema uses image() -
   Astro checks the path, knows the size, and turns screenshots into webp at 360/720/1080 w with
   `sizes` matching the grid. SVG placeholders skip the srcset (they scale on their own).
-- 2026-10-01 - M4: no featured or larger first project card - DESIGN.md 4.3 specifies four equal
+- 2026-10-01 - M4: no featured or larger first project card - DESIGN.md 4.4 specifies four equal
   cards.
-- 2026-10-01 - M4: the first two project images load eagerly, the rest lazily - cards 1-2 are
-  above the fold at 768 and 1440, and measured LCP is card 1's image at 390 and 1440.
+- 2026-10-01 - (Superseded in M5, see below.) M4: the first two project images load eagerly, the
+  rest lazily - cards 1-2 are above the fold at 768 and 1440, and measured LCP is card 1's image
+  at 390 and 1440.
 - 2026-10-01 - M4: the card shows `role` as a small subtle line under the title - hireability
-  item 4 asks for "my role"; DESIGN.md 4.3 updated.
+  item 4 asks for "my role"; DESIGN.md 4.4 updated.
 - 2026-10-01 - M4: card links are ghost buttons with icons (GitHub mark, globe for the demo).
   Their accessible names start with the visible label: "GitHub repo for <title>", "Live demo of
   <title>" (WCAG 2.5.3). Button gained an `ariaLabel` prop for this.
@@ -102,13 +103,62 @@
   (radius-md minus the 1 px border) - at 390 the link focus ring sat exactly on the clip edge.
 - 2026-10-01 - M4: the section ends with a centered "All repos on GitHub" outline button (site 1
   centers its "show all" button); URL in site.ts (`github.repos`).
+- 2026-10-01 - M5: the experience eyebrow is "Background" - DESIGN.md's "So far" is site 1's exact
+  wording, and we never copy reference text.
+- 2026-10-01 - M5: no resume link in the experience header - Aarush's call: it's redundant with the
+  sticky header and the hero. BRIEF and DESIGN.md hireability item 3 now list those two.
+- 2026-10-01 - M5: `end` is required: "YYYY-MM" or "present" (any case), instead of omitting it
+  for an ongoing role - explicit in the file. The schema also rejects an end before the start,
+  `expected` with "present", and coursework on a role.
+- 2026-10-01 - M5: dates are formatted at build time in src/lib/dates.ts with a fixed month list,
+  not Intl - same output on any build machine. Same-year ranges shorten to "May - Aug 2026";
+  education shows "Expected May 2028". The dash is aria-hidden with a visually hidden "to" (screen
+  readers skip a bare en dash).
+- 2026-10-01 - M5: roles are newest first (ongoing first, then latest end, then latest start).
+- 2026-10-01 - M5: education is its own tile after the role timeline - Aarush's call. A surface
+  card like a project card, but no hover (it isn't a link). With no roles there's no empty timeline;
+  the tile follows the heading.
+- 2026-10-01 - M5: the education tile has a thin 1 px border, blue on the left and orange on the
+  right - Aarush's call. Orange is UVA's Rotunda Orange #e57200 (new token `uva-orange`). UVA's
+  Jefferson Blue #232d4b measures 1.41:1 on our background and would vanish, so `uva-blue` is a
+  light azure.
+- 2026-10-01 - M5: `uva-blue` is #40b5ff, not the site blue #18a0fb - Aarush saw the blue line as
+  thinner. Pixels were identical (measured at 1x/1.25x/1.8x/2x/2.2x/3x); it's perceptual (warm lines
+  look heavier on dark, though both are OKLCH L ~.68, C .17). One step lighter (L .75, 8.43:1 on bg)
+  matched the orange's weight in a side-by-side.
+- 2026-10-01 - M5: the border is two copies of one real 1 px border (pseudo-elements), each clipped
+  to its side with clip-path, instead of a gradient border-box - same geometry for both colors in
+  every engine, and the split can be offset per edge. Blue runs 12 px past the middle along the top,
+  orange 12 px past it along the bottom (Aarush's call). The school name is bold, and coursework drops from `body` 16/24 to
+  `small` 14/20 at weight 400 so the degree stands out - the next step down in the type scale.
+- 2026-10-01 - M5: section order is Header, Hero, Experience & Education, Projects, Tech stack,
+  GitHub activity, Contact, Footer - Aarush's call; it's also site 1's own order (Career before
+  Projects). The header nav and the menu follow the page order. DESIGN.md 4.3 is now Experience and
+  4.4 Projects; code comments and older decisions point at the new numbers.
+- 2026-10-01 - M5: all project images load lazily - the section now starts below the first screen
+  (top at 1174 px at 390x844, 1046 px at 768x1024 and 1440x900). LCP is the hero one-liner. CLS is 0
+  at 768/1440 and 0.00006 at 390: Inter swapping in moves "City, ST" sideways now that the experience
+  text is on the first screen. Too small to act on; Inter stays un-preloaded.
+- 2026-10-01 - M5: entries carry tech tags (M5 brief; hireability item 6). The chips moved to
+  ui/TagList, shared with project cards (same markup).
+- 2026-10-01 - M5: below 640 the dates sit under the org line, not straight under the title - one
+  source order (title, org, dates) for eyes and screen readers; a CSS grid moves the dates onto the
+  title row from 640.
+- 2026-10-01 - M5: the dashed rule is drawn per gap, node center to node center, ending under the
+  nodes - no dash seams between entries and no rule past the first or last node.
+- 2026-10-01 - M5: no hover on experience entries - they aren't links (same reason as the tech
+  cards). The location never breaks inside itself ("Charlottesville, VA" wrapped at 320).
 - 2026-10-01 - Deferred to M9: project card lift (`translateY(-2px)`) and link arrow nudge (4 px).
 - 2026-10-01 - Deferred to M9: active-section nav highlight, header shadow after scroll, menu
   open/close animation, primary-button sweep and :active scale, status/avatar fade-in, copy
   icon crossfade.
 
 ## Open questions for Aarush
-- Degree and major for the Education entry (BRIEF says FILL IN).
+- Degree and major for the Education entry (BRIEF says FILL IN; it shows "Degree and major (TODO)").
+- Relevant coursework: 3-5 real courses, or drop the line (placeholder "Course One, Two, Three").
+- Email in the hero: BRIEF (#5) now asks for one expanding copy-email button with no mailto, in the
+  hero and in Contact. The hero still has M3's Email mailto button + icon-only copy button, and
+  DESIGN.md 3.3/4.2/4.7 still describe mailto. Rework both in M8 with Contact?
 - Status line: confirm the final wording (placeholder "Open to Summer 2027 internships").
 - Experience entries, or keep 2 placeholders?
 - Tech stack list per group (Languages / Frontend / Backend / Tools), or a placeholder set?
@@ -120,7 +170,7 @@
 ## Still placeholder
 - Bio
 - Projects (4)
-- Experience
+- Experience: 2 placeholder roles (one is ongoing, so "Present" shows), the degree and coursework
 - public/resume.pdf
 - Photos and project images (hero avatar is public/placeholders/avatar.svg; project images are
   src/assets/projects/project-1..4.svg)

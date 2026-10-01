@@ -1,19 +1,18 @@
 ---
 /**
- * One project (DESIGN.md 4.3): image, title, role, what and why, impact, tech tags, and GitHub /
+ * One project (DESIGN.md 4.4): image, title, role, what and why, impact, tech tags, and GitHub /
  * live demo links, or a one-line reason when one is missing (hireability items 4-5).
  */
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import Button from '../ui/Button.astro';
+import TagList from '../ui/TagList.astro';
 
 interface Props {
   project: CollectionEntry<'projects'>;
-  /** Above the fold on first load: skip lazy loading so the image doesn't hold back LCP. */
-  eager?: boolean;
 }
 
-const { project, eager = false } = Astro.props;
+const { project } = Astro.props;
 const { title, role, summary, impact, tags, github, demo, linkNote, image } = project.data;
 const titleId = `project-${project.id}`;
 
@@ -43,7 +42,7 @@ const responsive =
     width={720}
     height={450}
     {...responsive}
-    loading={eager ? 'eager' : 'lazy'}
+    loading="lazy"
     class="aspect-16/10 w-full rounded-t-[calc(var(--radius-md)-1px)] border-b border-border object-cover"
   />
 
@@ -65,9 +64,7 @@ const responsive =
       )
     }
 
-    <ul role="list" aria-label="Built with" class="mt-4 flex flex-wrap gap-2">
-      {tags.map((tag) => <li class="rounded-sm border border-border px-2 py-0.5 type-caption text-text-subtle">{tag}</li>)}
-    </ul>
+    <TagList tags={tags} class="mt-4" />
 
     <!-- Pinned to the bottom so links line up across a row. -->
     <div class="mt-auto pt-4">

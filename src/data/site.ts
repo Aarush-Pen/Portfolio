@@ -14,7 +14,7 @@ export const site = {
   /** 72 px in the hero. alt is empty because the name sits right next to it. TODO: real photo. */
   avatar: { src: '/placeholders/avatar.svg', alt: '' },
   email: 'penmetsa.aarush@gmail.com',
-  /** Opens in a new tab from the header, hero and experience header. TODO: add public/resume.pdf. */
+  /** Opens in a new tab from the header and the hero. TODO: add public/resume.pdf. */
   resume: '/resume.pdf',
   github: {
     username: 'Aarush-Pen',
@@ -27,8 +27,8 @@ export const site = {
   },
   /** Header and menu links, in page order. Each id is a section id in src/pages/index.astro. */
   nav: [
-    { id: 'projects', label: 'Projects' },
     { id: 'experience', label: 'Experience' },
+    { id: 'projects', label: 'Projects' },
     { id: 'stack', label: 'Stack' },
     { id: 'activity', label: 'Activity' },
     { id: 'contact', label: 'Contact' },

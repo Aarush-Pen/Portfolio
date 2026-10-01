@@ -1,0 +1,123 @@
+---
+/**
+ * Experience & Education (DESIGN.md 4.3), from src/content/experience/: roles on a timeline, then
+ * each education entry in its own tile. No resume link here: the sticky header and the hero have one.
+ */
+import { getCollection, type CollectionEntry } from 'astro:content';
+import ExperienceEntry from './ExperienceEntry.astro';
+
+type Entry = CollectionEntry<'experience'>;
+
+// Ongoing first, then latest end, then latest start. "YYYY-MM" strings sort correctly as text.
+const endKey = (e: Entry) => (e.data.end === 'present' ? '9999-12' : e.data.end);
+const newestFirst = (a: Entry, b: Entry) =>
+  endKey(b).localeCompare(endKey(a)) || b.data.start.localeCompare(a.data.start);
+
+const entries = await getCollection('experience');
+const roles = entries.filter((e) => e.data.kind === 'work').sort(newestFirst);
+const education = entries.filter((e) => e.data.kind === 'education').sort(newestFirst);
+---
+
+<section id="experience" aria-labelledby="experience-title" class="pt-section">
+  <p class="type-eyebrow text-accent">Background</p>
+  <h2 id="experience-title" class="type-h2">Experience &amp; Education</h2>
+
+  <!-- Vertical timeline: a 9 px accent-ringed node on each title, joined by a dashed rule. -->
+  {
+    roles.length > 0 && (
+      <ol role="list" class="timeline mt-4">
+        {roles.map((entry) => (
+          <li class="relative pb-6 pl-6 last:pb-0 md:pb-8">
+            <ExperienceEntry entry={entry} />
+          </li>
+        ))}
+      </ol>
+    )
+  }
+
+  <!-- Education sits apart from the roles, in its own tile. Not a link, so no hover state. -->
+  {
+    education.length > 0 && (
+      <div class:list={['grid gap-4', roles.length > 0 ? 'mt-6 md:mt-8' : 'mt-4']}>
+        {education.map((entry) => (
+          <div class="edu-tile relative rounded-md border border-transparent bg-surface p-card">
+            <ExperienceEntry entry={entry} />
+          </div>
+        ))}
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .timeline {
+    --node-size: 9px;
+    /* Node centered on the first line of the h3. */
+    --node-top: calc((var(--type-h3-leading) - var(--node-size)) / 2);
+    --node-center: calc(var(--node-top) + var(--node-size) / 2);
+  }
+
+  /* The node. Its fill hides the rule ends underneath it. */
+  .timeline > li::after {
+    content: '';
+    position: absolute;
+    top: var(--node-top);
+    left: 0;
+    width: var(--node-size);
+    height: var(--node-size);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-full);
+    background-color: var(--color-bg);
+  }
+
+  /* The rule, one segment per gap: from this node's center to the next node's center. Each
+     segment starts and ends under a node, so the dash pattern never shows a seam. */
+  .timeline > li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: var(--node-center);
+    bottom: calc(var(--node-center) * -1);
+    left: calc(var(--node-size) / 2 - 0.5px);
+    border-left: 1px dashed var(--color-border-strong);
+  }
+
+  /* Education tile border: 1 px, blue on the left, orange on the right (UVA). Two copies of the same
+     real border over the tile's transparent one, each clipped to its side, so both colors are always
+     the same thickness. The split is offset: blue runs past the middle along the top, orange along
+     the bottom. */
+  .edu-tile {
+    --split-offset: calc(var(--spacing) * 3);
+    --split-top: calc(50% + var(--split-offset));
+    --split-bottom: calc(50% - var(--split-offset));
+  }
+
+  .edu-tile::before,
+  .edu-tile::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 1px solid var(--color-uva-blue);
+    border-radius: inherit;
+    pointer-events: none;
+    clip-path: polygon(
+      0 0,
+      var(--split-top) 0,
+      var(--split-top) 50%,
+      var(--split-bottom) 50%,
+      var(--split-bottom) 100%,
+      0 100%
+    );
+  }
+
+  .edu-tile::after {
+    border-color: var(--color-uva-orange);
+    clip-path: polygon(
+      var(--split-top) 0,
+      100% 0,
+      100% 100%,
+      var(--split-bottom) 100%,
+      var(--split-bottom) 50%,
+      var(--split-top) 50%
+    );
+  }
+</style>

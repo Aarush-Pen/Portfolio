@@ -2,8 +2,17 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-/** Year and month, e.g. "2026-05". Kept as a string so dates never shift with the time zone. */
+/**
+ * ISO 8601 year and month, e.g. "2026-05". Kept as a string so dates never shift with the time
+ * zone; src/lib/dates.ts formats them at build time.
+ */
 const yearMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use YYYY-MM');
+
+/** An end date: YYYY-MM, or "present" (any case) while the role is ongoing, shown as "Present". */
+const endDate = z
+  .string()
+  .regex(/^(\d{4}-(0[1-9]|1[0-2])|present)$/i, 'Use YYYY-MM or "present"')
+  .transform((value) => value.toLowerCase());
 
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
@@ -38,20 +47,37 @@ const projects = defineCollection({
 
 const experience = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/experience' }),
-  schema: z.object({
-    kind: z.enum(['work', 'education']),
-    /** Role, or degree for education. */
-    title: z.string(),
-    org: z.string(),
-    location: z.string().optional(),
-    start: yearMonth,
-    /** Omit while the role is ongoing. */
-    end: yearMonth.optional(),
-    /** The end date is a future, expected date (graduation). */
-    expected: z.boolean().default(false),
-    /** One or two impact bullets, with a number where possible. */
-    bullets: z.array(z.string()).max(2).default([]),
-  }),
+  schema: z
+    .object({
+      kind: z.enum(['work', 'education']),
+      /** Role, or degree for education. */
+      title: z.string(),
+      org: z.string(),
+      location: z.string().optional(),
+      start: yearMonth,
+      /** "present" while the role is ongoing. */
+      end: endDate,
+      /** The end date is a future, expected date (graduation): shown as "Expected May 2028". */
+      expected: z.boolean().default(false),
+      /** One or two impact bullets, with a number where possible. */
+      bullets: z.array(z.string()).max(2).default([]),
+      /** Tech used in the role, shown as chips (hireability item 6: skills backed by evidence). */
+      tags: z.array(z.string()).default([]),
+      /** Education only: course names for the optional "Relevant coursework" line. */
+      coursework: z.array(z.string()).default([]),
+    })
+    .refine((e) => e.end === 'present' || e.end >= e.start, {
+      message: 'end is before start',
+      path: ['end'],
+    })
+    .refine((e) => !(e.expected && e.end === 'present'), {
+      message: 'An expected end needs a date (YYYY-MM)',
+      path: ['expected'],
+    })
+    .refine((e) => e.kind === 'education' || e.coursework.length === 0, {
+      message: 'coursework is for education entries',
+      path: ['coursework'],
+    }),
 });
 
 export const collections = { projects, experience };

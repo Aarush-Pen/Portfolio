@@ -1,6 +1,6 @@
 ---
 /**
- * Projects (DESIGN.md 4.3): one card per entry in src/content/projects/, sorted by `order`, then a
+ * Projects (DESIGN.md 4.4): one card per entry in src/content/projects/, sorted by `order`, then a
  * link to every repo on GitHub.
  */
 import { getCollection } from 'astro:content';
@@ -11,8 +11,6 @@ import { site } from '../../data/site';
 const projects = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
 );
-// Cards 1-2 sit above the fold at 768 and 1440 (card 1 at 390); the rest load lazily.
-const EAGER_COUNT = 2;
 ---
 
 <section id="projects" aria-labelledby="projects-title" class="pt-section">
@@ -21,9 +19,9 @@ const EAGER_COUNT = 2;
 
   <ul role="list" class="mt-4 grid gap-4 sm:grid-cols-2">
     {
-      projects.map((project, i) => (
+      projects.map((project) => (
         <li>
-          <ProjectCard project={project} eager={i < EAGER_COUNT} />
+          <ProjectCard project={project} />
         </li>
       ))
     }
