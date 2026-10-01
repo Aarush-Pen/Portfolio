@@ -1,0 +1,193 @@
+---
+/**
+ * /preview/logos: checks every experience logo's crop (DESIGN.md 4.3) after editing its fields.
+ * Built for dev, local builds and Vercel previews only (astro.config.mjs), never for production.
+ * noindex, not linked from the site.
+ */
+import { getImage } from 'astro:assets';
+import OrgLogo from '../components/Experience/OrgLogo.astro';
+import { site } from '../data/site';
+import Base from '../layouts/Base.astro';
+import { getExperience } from '../lib/experience';
+import { AUTO_INSET, logoImageOptions, resolveLogo, type ResolvedLogo } from '../lib/logo';
+import { layoutSpacing, px } from '../lib/tokens';
+
+const { roles, education } = await getExperience();
+const items = await Promise.all(
+  [...roles, ...education].map(async (entry) => ({ entry, logo: await resolveLogo(entry.data) })),
+);
+
+// 4x the largest circle (the --logo-size token from 768).
+const token = layoutSpacing.find((s) => s.name === 'logo-size')!;
+const zoomSize = 4 * Number(px(token.md ?? token.base));
+const squares = new Map(
+  await Promise.all(
+    items
+      .filter((i): i is typeof i & { logo: ResolvedLogo } => Boolean(i.logo))
+      .map(async ({ entry, logo }) => [entry.id, await getImage(logoImageOptions(logo, zoomSize))] as const),
+  ),
+);
+
+const backdrops = [
+  { name: 'Dark (page)', class: 'bg-bg text-text border-border' },
+  { name: 'Light', class: 'bg-logo-light text-bg border-border' },
+];
+
+/** 212.1 -> "212.1", 22.78 -> "+22.8", -3 -> "−3.0" (true minus). */
+const fixed = (n: number) => n.toFixed(1);
+const signed = (n: number) => (n > 0 ? `+${fixed(n)}` : n < 0 ? `−${fixed(-n)}` : '0');
+
+const edgeNote = (logo: ResolvedLogo) =>
+  ({
+    transparent: 'transparent border trimmed',
+    solid: `solid #${logo.placement.fill} border trimmed and extended to fill the circle`,
+    busy: 'no single-color border, so it covers the circle',
+  })[logo.edge ?? 'busy'];
+
+const plateNote = (logo: ResolvedLogo) =>
+  logo.backgroundSetting === 'auto'
+    ? `auto → ${logo.background} (${logo.hasTransparency ? 'has' : 'no'} transparency)`
+    : logo.background;
+---
+
+<Base title={`Logo preview · ${site.name}`} description="Experience logo crops." noindex>
+  <div class="pt-section">
+    <p class="type-eyebrow text-accent">Preview builds only</p>
+    <h1 class="type-h1">Experience logos</h1>
+    <p class="mt-2 max-w-measure text-text-muted">
+      Each logo at actual size next to its title, then at 4× with the circle's outline over the
+      fitted square (dimmed where the circle cuts it), on a dark and a light background. Auto fit
+      keeps the logo {AUTO_INSET * 100}% of the circle's width inside its edge, and its result is
+      given in manual terms, so a manual crop can start from it.
+    </p>
+  </div>
+
+  <ol role="list" class="grid gap-section py-section">
+    {
+      items.map(({ entry, logo }) => {
+        const square = squares.get(entry.id);
+        const { placement } = logo ?? {};
+        return (
+          <li aria-labelledby={`logo-${entry.id}`}>
+            <h2 id={`logo-${entry.id}`} class="type-h2">
+              {entry.data.org}
+            </h2>
+            <p class="type-small text-text-subtle">
+              src/content/experience/{entry.id}.md · {entry.data.kind === 'work' ? 'role' : 'education'}
+            </p>
+
+            {logo && placement ? (
+              <dl class="mt-3 grid gap-x-4 gap-y-1 type-small sm:grid-cols-[auto_1fr]">
+                <dt class="text-text-subtle">File</dt>
+                <dd class="text-text-muted">
+                  {logo.name}, {logo.width} × {logo.height}
+                </dd>
+                <dt class="text-text-subtle">Fit</dt>
+                <dd class="text-text-muted">
+                  {logo.fit === 'auto' ? `auto (${edgeNote(logo)}) → ` : 'manual: '}
+                  zoom {fixed(placement.zoom)}%, offset x {signed(placement.offsetX)}%, y{' '}
+                  {signed(placement.offsetY)}%
+                </dd>
+                <dt class="text-text-subtle">Plate</dt>
+                <dd class="text-text-muted">{plateNote(logo)}</dd>
+              </dl>
+            ) : (
+              <p class="mt-3 type-small text-text-muted">
+                No logo:{' '}
+                {entry.data.kind === 'work' ? 'the timeline shows the dot.' : 'the tile has no circle.'}
+              </p>
+            )}
+
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+              {backdrops.map((backdrop) => (
+                <figure class:list={['rounded-md border p-card', backdrop.class]}>
+                  <figcaption class="type-caption opacity-70">{backdrop.name}</figcaption>
+
+                  <!-- Actual size, laid out as on the page: centered on the title's first line. -->
+                  <div class="sample mt-3">
+                    <span class="sample-marker">
+                      {logo ? (
+                        <OrgLogo logo={logo} />
+                      ) : (
+                        entry.data.kind === 'work' && <span class="sample-dot" />
+                      )}
+                    </span>
+                    <p class="type-h3">{entry.data.title}</p>
+                  </div>
+
+                  {logo && square && (
+                    <div class="zoom mt-4" style={`--zoom-size: ${zoomSize}px`}>
+                      <img
+                        class="zoom-square"
+                        src={square.src}
+                        srcset={square.srcSet.attribute}
+                        {...square.attributes}
+                        alt=""
+                      />
+                      <span class="zoom-circle">
+                        <OrgLogo logo={logo} size={zoomSize} />
+                      </span>
+                      <span class="zoom-outline" aria-hidden="true" />
+                    </div>
+                  )}
+                </figure>
+              ))}
+            </div>
+          </li>
+        );
+      })
+    }
+  </ol>
+</Base>
+
+<style>
+  .sample {
+    display: grid;
+    grid-template-columns: var(--logo-size) minmax(0, 1fr);
+    column-gap: calc(var(--spacing) * 3);
+    align-items: start;
+  }
+
+  /* One line tall, so the marker centers on the title's first line (a 32 px circle overflows the
+     28 px line evenly). */
+  .sample-marker {
+    display: flex;
+    height: var(--type-h3-leading);
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Same size, ring and color as the timeline node. */
+  .sample-dot {
+    width: 9px;
+    height: 9px;
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-full);
+  }
+
+  .zoom {
+    position: relative;
+    width: var(--zoom-size);
+    height: var(--zoom-size);
+  }
+
+  /* The whole fitted square, dimmed: what the circle cuts away. */
+  .zoom-square {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0.3;
+  }
+
+  .zoom-circle {
+    position: absolute;
+    inset: 0;
+  }
+
+  .zoom-outline {
+    position: absolute;
+    inset: 0;
+    border: 1px dashed var(--color-accent);
+    border-radius: var(--radius-full);
+  }
+</style>

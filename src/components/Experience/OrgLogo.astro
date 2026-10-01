@@ -6,7 +6,7 @@
  * the plate and the hairline ring.
  */
 import { getImage } from 'astro:assets';
-import { formatPlacement, type ResolvedLogo } from '../../lib/logo';
+import { logoImageOptions, type ResolvedLogo } from '../../lib/logo';
 import { layoutSpacing, px } from '../../lib/tokens';
 
 interface Props {
@@ -22,14 +22,7 @@ const { logo, size, class: className } = Astro.props;
 const token = layoutSpacing.find((s) => s.name === 'logo-size')!;
 const width = size ?? Number(px(token.md ?? token.base));
 
-const image = await getImage({
-  src: logo.src,
-  width,
-  height: width,
-  densities: [1, 2, 3],
-  format: 'webp',
-  logo: formatPlacement(logo.placement),
-});
+const image = await getImage(logoImageOptions(logo, width));
 ---
 
 <span

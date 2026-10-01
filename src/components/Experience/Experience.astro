@@ -3,25 +3,18 @@
  * Experience & Education (DESIGN.md 4.3), from src/content/experience/: roles on a timeline, then
  * each education entry in its own tile. No resume link here: the sticky header and the hero have one.
  */
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getExperience } from '../../lib/experience';
 import { resolveLogo } from '../../lib/logo';
 import ExperienceEntry from './ExperienceEntry.astro';
 import OrgLogo from './OrgLogo.astro';
 
-type Entry = CollectionEntry<'experience'>;
-
-// Ongoing first, then latest end, then latest start. "YYYY-MM" strings sort correctly as text.
-const endKey = (e: Entry) => (e.data.end === 'present' ? '9999-12' : e.data.end);
-const newestFirst = (a: Entry, b: Entry) =>
-  endKey(b).localeCompare(endKey(a)) || b.data.start.localeCompare(a.data.start);
-
-const entries = await getCollection('experience');
-const roles = entries.filter((e) => e.data.kind === 'work').sort(newestFirst);
-const education = entries.filter((e) => e.data.kind === 'education').sort(newestFirst);
+const { roles, education } = await getExperience();
 
 // Logos replace the timeline dot (roles) or sit left of the title (education tile).
 const logos = new Map(
-  await Promise.all(entries.map(async (e) => [e.id, await resolveLogo(e.data)] as const)),
+  await Promise.all(
+    [...roles, ...education].map(async (e) => [e.id, await resolveLogo(e.data)] as const),
+  ),
 );
 const rolesHaveLogos = roles.some((e) => logos.get(e.id));
 ---

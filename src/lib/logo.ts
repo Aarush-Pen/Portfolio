@@ -245,6 +245,21 @@ export async function resolveLogo(data: LogoFields): Promise<ResolvedLogo | unde
   };
 }
 
+/**
+ * getImage() options for a logo's square at `size` px, 1x/2x/3x. The same options give the same
+ * files, so /preview/logos shows exactly what the page ships.
+ */
+export function logoImageOptions(logo: ResolvedLogo, size: number) {
+  return {
+    src: logo.src,
+    width: size,
+    height: size,
+    densities: [1, 2, 3],
+    format: 'webp' as const,
+    logo: formatPlacement(logo.placement),
+  };
+}
+
 /** The image service's `logo` param: "zoom,offsetX,offsetY,fill". */
 export function formatPlacement({ zoom, offsetX, offsetY, fill }: LogoPlacement): string {
   return [zoom, offsetX, offsetY, fill ?? 'none'].join(',');
