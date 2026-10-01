@@ -4,7 +4,7 @@
 - [x] 0-1 Research and design spec (docs/design-spec)
 - [x] 2 Scaffold, tokens, first deploy (feat/scaffold)
 - [x] 3 Nav and hero (feat/hero)
-- [ ] 4 Projects (feat/projects)
+- [x] 4 Projects (feat/projects)
 - [ ] 5 Experience and education (feat/experience)
 - [ ] 6 Tech stack grid (feat/tech-stack)
 - [ ] 7 GitHub activity (feat/github)
@@ -54,9 +54,8 @@
   as unused CSS.
 - 2026-10-01 - /styleguide reads tokens.css at build time (src/lib/tokens.ts) and computes
   contrast - no hex duplicated outside tokens.css. Ratios match DESIGN.md 2.2 exactly.
-- 2026-10-01 - Project images are a string path into public/placeholders/ (as the brief asks), not
-  Astro's image() - when real screenshots arrive (M4), move them to src/assets and switch the
-  schema to image() so Astro optimizes them.
+- 2026-10-01 - (Superseded in M4, see below.) Project images were a string path into
+  public/placeholders/.
 - 2026-10-01 - Experience dates are "YYYY-MM" strings - a Date would shift a month in US time zones.
 - 2026-10-01 - Projects without a GitHub or demo link must have linkNote; the schema enforces it
   (hireability item 5).
@@ -84,6 +83,26 @@
   the Resume + Email pair (not the screen) - Aarush's request. One grid with the first button
   group as `display: contents`, so there's no duplicate markup and the tab order stays Resume,
   Email, Copy, GitHub, LinkedIn; 640 px and up are pixel-identical to before.
+- 2026-10-01 - M4: project images live in src/assets/projects/ and the schema uses image() -
+  Astro checks the path, knows the size, and turns screenshots into webp at 360/720/1080 w with
+  `sizes` matching the grid. SVG placeholders skip the srcset (they scale on their own).
+- 2026-10-01 - M4: no featured or larger first project card - DESIGN.md 4.3 specifies four equal
+  cards.
+- 2026-10-01 - M4: the first two project images load eagerly, the rest lazily - cards 1-2 are
+  above the fold at 768 and 1440, and measured LCP is card 1's image at 390 and 1440.
+- 2026-10-01 - M4: the card shows `role` as a small subtle line under the title - hireability
+  item 4 asks for "my role"; DESIGN.md 4.3 updated.
+- 2026-10-01 - M4: card links are ghost buttons with icons (GitHub mark, globe for the demo).
+  Their accessible names start with the visible label: "GitHub repo for <title>", "Live demo of
+  <title>" (WCAG 2.5.3). Button gained an `ariaLabel` prop for this.
+- 2026-10-01 - M4: the card highlights on hover or on *keyboard* focus inside it
+  (`:has(:focus-visible)`, not `:focus-within`) - a mouse click on a link would otherwise leave
+  the card lit after returning from the new tab.
+- 2026-10-01 - M4: the card doesn't clip its content; the image rounds its own top corners
+  (radius-md minus the 1 px border) - at 390 the link focus ring sat exactly on the clip edge.
+- 2026-10-01 - M4: the section ends with a centered "All repos on GitHub" outline button (site 1
+  centers its "show all" button); URL in site.ts (`github.repos`).
+- 2026-10-01 - Deferred to M9: project card lift (`translateY(-2px)`) and link arrow nudge (4 px).
 - 2026-10-01 - Deferred to M9: active-section nav highlight, header shadow after scroll, menu
   open/close animation, primary-button sweep and :active scale, status/avatar fade-in, copy
   icon crossfade.
@@ -103,7 +122,8 @@
 - Projects (4)
 - Experience
 - public/resume.pdf
-- Photos and project images (hero avatar is public/placeholders/avatar.svg)
+- Photos and project images (hero avatar is public/placeholders/avatar.svg; project images are
+  src/assets/projects/project-1..4.svg)
 - Hero status line wording
 - `site` URL in astro.config.mjs (example.com)
 - Favicon (Astro's default until M8)
