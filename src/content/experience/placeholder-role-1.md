@@ -4,6 +4,7 @@ kind: work
 title: Software Engineering Intern
 org: Company Name
 location: City, ST
+logo: ../../assets/logos/placeholder-wide.png
 start: '2026-05'
 end: '2026-08'
 bullets:

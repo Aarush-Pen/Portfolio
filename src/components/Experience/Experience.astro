@@ -3,34 +3,44 @@
  * Experience & Education (DESIGN.md 4.3), from src/content/experience/: roles on a timeline, then
  * each education entry in its own tile. No resume link here: the sticky header and the hero have one.
  */
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getExperience } from '../../lib/experience';
+import { resolveLogo } from '../../lib/logo';
 import ExperienceEntry from './ExperienceEntry.astro';
+import OrgLogo from './OrgLogo.astro';
 
-type Entry = CollectionEntry<'experience'>;
+const { roles, education } = await getExperience();
 
-// Ongoing first, then latest end, then latest start. "YYYY-MM" strings sort correctly as text.
-const endKey = (e: Entry) => (e.data.end === 'present' ? '9999-12' : e.data.end);
-const newestFirst = (a: Entry, b: Entry) =>
-  endKey(b).localeCompare(endKey(a)) || b.data.start.localeCompare(a.data.start);
-
-const entries = await getCollection('experience');
-const roles = entries.filter((e) => e.data.kind === 'work').sort(newestFirst);
-const education = entries.filter((e) => e.data.kind === 'education').sort(newestFirst);
+// Logos replace the timeline dot (roles) or sit left of the title (education tile).
+const logos = new Map(
+  await Promise.all(
+    [...roles, ...education].map(async (e) => [e.id, await resolveLogo(e.data)] as const),
+  ),
+);
+const rolesHaveLogos = roles.some((e) => logos.get(e.id));
 ---
 
 <section id="experience" aria-labelledby="experience-title" class="pt-section">
   <p class="type-eyebrow text-accent">Background</p>
   <h2 id="experience-title" class="type-h2">Experience &amp; Education</h2>
 
-  <!-- Vertical timeline: a 9 px accent-ringed node on each title, joined by a dashed rule. -->
+  <!-- Vertical timeline: a 9 px accent-ringed node, or the org's logo, on each title, joined by a
+       dashed rule. -->
   {
     roles.length > 0 && (
-      <ol role="list" class="timeline mt-4">
-        {roles.map((entry) => (
-          <li class="relative pb-6 pl-6 last:pb-0 md:pb-8">
-            <ExperienceEntry entry={entry} />
-          </li>
-        ))}
+      <ol role="list" class:list={['timeline mt-4', rolesHaveLogos && 'has-logos']}>
+        {roles.map((entry) => {
+          const logo = logos.get(entry.id);
+          return (
+            <li class:list={['relative pb-6 last:pb-0 md:pb-8', logo && 'has-logo']}>
+              {logo && (
+                <span class="timeline-logo">
+                  <OrgLogo logo={logo} />
+                </span>
+              )}
+              <ExperienceEntry entry={entry} />
+            </li>
+          );
+        })}
       </ol>
     )
   }
@@ -39,30 +49,70 @@ const education = entries.filter((e) => e.data.kind === 'education').sort(newest
   {
     education.length > 0 && (
       <div class:list={['grid gap-4', roles.length > 0 ? 'mt-6 md:mt-8' : 'mt-4']}>
-        {education.map((entry) => (
-          <div class="edu-tile relative rounded-md border border-transparent bg-surface p-card">
-            <ExperienceEntry entry={entry} />
-          </div>
-        ))}
+        {education.map((entry) => {
+          const logo = logos.get(entry.id);
+          return (
+            <div class="edu-tile relative rounded-md border border-transparent bg-surface p-card">
+              {logo ? (
+                <div class="tile-with-logo">
+                  <span class="tile-logo">
+                    <OrgLogo logo={logo} />
+                  </span>
+                  <div class="min-w-0">
+                    <ExperienceEntry entry={entry} />
+                  </div>
+                </div>
+              ) : (
+                <ExperienceEntry entry={entry} />
+              )}
+            </div>
+          );
+        })}
       </div>
     )
   }
 </section>
 
 <style>
+  /* All markers sit on one vertical axis. A node is centered on the first line of the h3; a logo's
+     top lines up with the top of the title's capitals. With a logo on any role the axis moves to the
+     circle's center, and the text indent grows to clear the circle. */
   .timeline {
     --node-size: 9px;
-    /* Node centered on the first line of the h3. */
-    --node-top: calc((var(--type-h3-leading) - var(--node-size)) / 2);
-    --node-center: calc(var(--node-top) + var(--node-size) / 2);
+    --node-center: calc(var(--type-h3-leading) / 2);
+    --logo-center: calc(var(--type-h3-cap-top) + var(--logo-size) / 2);
+    --axis: calc(var(--node-size) / 2);
+    --indent: calc(var(--spacing) * 6);
+    /* A logo with no plate still hides the rule's end, like the node's fill. */
+    --logo-backdrop: var(--color-bg);
+  }
+
+  .timeline.has-logos {
+    --axis: calc(var(--logo-size) / 2);
+    --indent: calc(var(--logo-size) + var(--spacing) * 3);
+  }
+
+  /* Each entry's marker center, and the next entry's, for the rule between them. */
+  .timeline > li {
+    --center: var(--node-center);
+    --next-center: var(--node-center);
+    padding-left: var(--indent);
+  }
+
+  .timeline > li.has-logo {
+    --center: var(--logo-center);
+  }
+
+  .timeline > li:has(+ li.has-logo) {
+    --next-center: var(--logo-center);
   }
 
   /* The node. Its fill hides the rule ends underneath it. */
-  .timeline > li::after {
+  .timeline > li:not(.has-logo)::after {
     content: '';
     position: absolute;
-    top: var(--node-top);
-    left: 0;
+    top: calc(var(--node-center) - var(--node-size) / 2);
+    left: calc(var(--axis) - var(--node-size) / 2);
     width: var(--node-size);
     height: var(--node-size);
     border: 2px solid var(--color-accent);
@@ -70,15 +120,33 @@ const education = entries.filter((e) => e.data.kind === 'education').sort(newest
     background-color: var(--color-bg);
   }
 
-  /* The rule, one segment per gap: from this node's center to the next node's center. Each
-     segment starts and ends under a node, so the dash pattern never shows a seam. */
+  /* The logo, in the node's place. */
+  .timeline-logo {
+    position: absolute;
+    top: var(--type-h3-cap-top);
+    left: calc(var(--axis) - var(--logo-size) / 2);
+  }
+
+  /* The rule, one segment per gap: from this marker's center to the next marker's center. Each
+     segment starts and ends under a marker, so the dash pattern never shows a seam. */
   .timeline > li:not(:last-child)::before {
     content: '';
     position: absolute;
-    top: var(--node-center);
-    bottom: calc(var(--node-center) * -1);
-    left: calc(var(--node-size) / 2 - 0.5px);
+    top: var(--center);
+    bottom: calc(var(--next-center) * -1);
+    left: calc(var(--axis) - 0.5px);
     border-left: 1px dashed var(--color-border-strong);
+  }
+
+  /* Education tile with a logo: the circle left of the title, its top at the title's cap top. */
+  .tile-with-logo {
+    display: grid;
+    grid-template-columns: var(--logo-size) minmax(0, 1fr);
+    column-gap: calc(var(--spacing) * 3);
+  }
+
+  .tile-logo {
+    margin-top: var(--type-h3-cap-top);
   }
 
   /* Education tile border: 1 px, blue on the left, orange on the right (UVA). Two copies of the same

@@ -1,0 +1,72 @@
+---
+/**
+ * An org's logo in a circle (DESIGN.md 4.3), next to an experience title in place of the timeline
+ * dot. Decorative: the org name beside it carries the text, so alt="".
+ * The image is fitted at build time (src/lib/logo.ts); this component cuts the circle and paints
+ * the plate and the hairline ring.
+ */
+import { getImage } from 'astro:assets';
+import { logoImageOptions, type ResolvedLogo } from '../../lib/logo';
+import { layoutSpacing, px } from '../../lib/tokens';
+
+interface Props {
+  logo: ResolvedLogo;
+  /** Size in px. Default: the --logo-size token (28 px, 32 px from 768). */
+  size?: number;
+  class?: string;
+}
+
+const { logo, size, class: className } = Astro.props;
+
+// Images are made for the largest token size; 28 px circles get the same files.
+const token = layoutSpacing.find((s) => s.name === 'logo-size')!;
+const width = size ?? Number(px(token.md ?? token.base));
+
+const image = await getImage(logoImageOptions(logo, width));
+---
+
+<span
+  class:list={['org-logo', className]}
+  data-plate={logo.background}
+  style={size ? `--org-logo-size: ${size}px` : undefined}
+>
+  <img src={image.src} srcset={image.srcSet.attribute} {...image.attributes} alt="" />
+</span>
+
+<style>
+  /* Plate: white or dark from the entry; "none" shows --logo-backdrop, which the timeline sets to
+     the page color so the rule's end stays hidden under the circle, as under the dot. */
+  .org-logo {
+    position: relative;
+    display: block;
+    width: var(--org-logo-size, var(--logo-size));
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
+    overflow: clip;
+    background-color: var(--logo-backdrop, transparent);
+  }
+
+  .org-logo[data-plate='white'] {
+    background-color: var(--color-logo-light);
+  }
+
+  .org-logo[data-plate='dark'] {
+    background-color: var(--color-surface);
+  }
+
+  .org-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Hairline ring on top of the image, so a white logo keeps its edge on a light background. */
+  .org-logo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--color-border);
+    pointer-events: none;
+  }
+</style>

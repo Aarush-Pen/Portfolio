@@ -4,6 +4,7 @@ kind: work
 title: Role Title
 org: Organization
 location: City, ST
+logo: ../../assets/logos/placeholder-square.png
 start: '2025-09'
 end: present
 bullets:

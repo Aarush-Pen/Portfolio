@@ -6,6 +6,7 @@
 - [x] 3 Nav and hero (feat/hero)
 - [x] 4 Projects (feat/projects)
 - [x] 5 Experience and education (feat/experience)
+- [x] 5a Experience logos (feat/experience-logos)
 - [ ] 6 Tech stack grid (feat/tech-stack)
 - [ ] 7 GitHub activity (feat/github)
 - [ ] 8 Contact, footer, SEO (feat/contact-seo)
@@ -148,6 +149,50 @@
   nodes - no dash seams between entries and no rule past the first or last node.
 - 2026-10-01 - M5: no hover on experience entries - they aren't links (same reason as the tech
   cards). The location never breaks inside itself ("Charlottesville, VA" wrapped at 320).
+- 2026-10-01 - M5a: sharp is a direct dependency (^0.35.5, the copy Astro already installed) -
+  Aarush's OK; it was only an optional dependency of Astro, and the logo code imports it.
+- 2026-10-01 - M5a: logo fields are flat (logo, logoFit, logoZoom, logoOffsetX/Y, logoBackground)
+  for the Pages CMS form, and an empty value ('' or null) means "not set", so a cleared form field
+  falls back to the default instead of failing the build.
+- 2026-10-01 - M5a: one model for both fit modes: zoom + offset applied to the image as uploaded
+  (zoom 100 = the longer side matches the circle's diameter; offsets are a percent of the
+  diameter). Auto computes those numbers, so /preview/logos shows auto's result in manual terms.
+- 2026-10-01 - M5a: auto fit reads the edge pixels: transparent -> trim; one solid color -> trim and
+  extend that color to fill the circle; busy (photo, gradient) -> cover. The content is centered on
+  its bounding box and its farthest pixel sits 10% of the diameter inside the circle, so round
+  marks fill it and square marks fit by their diagonal. 10% held up in QA on both placeholders.
+- 2026-10-01 - M5a: logos go through a custom image service (src/lib/logo-image-service.ts) that
+  wraps Astro's sharp service and only handles transforms carrying a `logo` param - so they stay in
+  astro:assets (hashing, caching, 1x/2x/3x srcset, the dev /_image endpoint) with no generated files
+  in the repo. Output is lossless webp: 32/64/96 px files are 0.4-3.2 KB.
+- 2026-10-01 - M5a: the analysis reads the source through ImageMetadata's hidden `fsPath`, the same
+  property Astro's own getImage() uses; src/lib/logo.ts throws a named build error if it disappears.
+  Builds analyze each file once; the dev server re-analyzes per render, so a replaced file shows up
+  without a restart.
+- 2026-10-01 - M5a: SVG logos are rejected by the schema ("export a PNG") - in Astro 7's build an
+  SVG import becomes a component with no file path, so there is nothing to read and fit.
+- 2026-10-01 - M5a: logos are allowed on education too (Aarush's call): left of the degree in the
+  tile, centered on its first line. Without a logo the tile is unchanged.
+- 2026-10-01 - M5a: when any role has a logo, the timeline axis moves to the circle's center and the
+  text indent becomes logo size + 12 px (Aarush's call), so circles never hang outside the column;
+  dots on logo-less roles center on the same axis. With no logos, nothing moves.
+- 2026-10-01 - M5a: --logo-size is 32 px <768, 36 px from 768 (where the h3 grows to 20 px), and
+  the circle's top lines up with the top of the title's capitals instead of centering on the line -
+  Aarush's call after the first preview (28/32 centered read too small). New --type-h3-cap-top:
+  Manrope's cap height 0.72em with ascent 1.066 / descent 0.3 puts the caps 0.337em above the line's
+  middle (7.3 px at 20 px, 7.9 px at 18 px; Chrome draws them at 7 and 8, same pixel row at 1x).
+  From 768 the circle runs from the title's cap top to the org line's baseline. Dots stay centered on
+  their title line; the rule runs from each marker's own center to the next one's. Images are made
+  for 36 px; 32 px circles reuse them.
+- 2026-10-01 - M5a: plates are tokens: white = new --color-logo-light (#ffffff), dark =
+  --color-surface. "none" shows --logo-backdrop, which the timeline sets to --color-bg so the rule's
+  end stays hidden under the circle. A 1 px --color-border ring sits over the image, so white logos
+  keep an edge on light backgrounds.
+- 2026-10-01 - M5a: no hover on logos - DESIGN.md gives the timeline nodes none (entries aren't
+  links), and a hover would signal a link. Nothing animates, so reduced motion has nothing to stop.
+- 2026-10-01 - M5a: /preview/logos is injected by an inline integration in astro.config.mjs unless
+  VERCEL_ENV is "production": it exists in dev, local builds and Vercel previews, never in
+  production (checked with `VERCEL_ENV=production npm run build`: 2 pages, no dist/preview). noindex.
 - 2026-10-01 - Deferred to M9: project card lift (`translateY(-2px)`) and link arrow nudge (4 px).
 - 2026-10-01 - Deferred to M9: active-section nav highlight, header shadow after scroll, menu
   open/close animation, primary-button sweep and :active scale, status/avatar fade-in, copy
@@ -166,6 +211,9 @@
 - Keep the decorative "Aarush" footer wordmark, or drop it?
 - Dark only for v1, or do you want a light theme later?
 - Production domain for `site` in astro.config.mjs (placeholder https://example.com).
+- Real org logos for the roles (and UVA, if you want one in the tile)?
+- Pages CMS (M10b): commit to a branch, not main, so each logo edit gets a Vercel preview build with
+  /preview/logos (production builds don't have it)?
 
 ## Still placeholder
 - Bio
@@ -177,6 +225,10 @@
 - Hero status line wording
 - `site` URL in astro.config.mjs (example.com)
 - Favicon (Astro's default until M8)
+- Experience logos: src/assets/logos/placeholder-square.png and placeholder-wide.png
 
 ## Remove or exclude before launch
 - /styleguide (src/pages/styleguide.astro, noindex): keep it out of the sitemap in M8, delete in M11.
+- /preview/logos (src/previews/logos.astro, noindex): never built in production, but filter
+  `/preview/` out of the M8 sitemap so preview builds don't list it either. Keep it after launch for
+  checking logo crops.
