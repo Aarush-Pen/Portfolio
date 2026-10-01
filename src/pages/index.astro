@@ -1,14 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
 ---
 
-<Base
-  title="Aarush Penmetsa · Software Engineer"
-  description="Aarush Penmetsa, Software Engineer and University of Virginia student (class of 2028). Projects, experience and contact."
->
+<Base title={`${site.name} · ${site.title}`} description={site.description}>
   <!-- Final section order (DESIGN.md section 4). Each section gets its content in its own milestone. -->
   <section id="hero" aria-labelledby="hero-title" class="pt-section">
-    <h1 id="hero-title" class="type-h1">Aarush Penmetsa</h1>
+    <h1 id="hero-title" class="type-h1">{site.name}</h1>
   </section>
 
   <section id="projects" aria-labelledby="projects-title" class="pt-section">
