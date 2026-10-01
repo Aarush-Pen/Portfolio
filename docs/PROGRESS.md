@@ -3,7 +3,7 @@
 ## Milestones
 - [x] 0-1 Research and design spec (docs/design-spec)
 - [x] 2 Scaffold, tokens, first deploy (feat/scaffold)
-- [ ] 3 Nav and hero (feat/hero)
+- [x] 3 Nav and hero (feat/hero)
 - [ ] 4 Projects (feat/projects)
 - [ ] 5 Experience and education (feat/experience)
 - [ ] 6 Tech stack grid (feat/tech-stack)
@@ -60,18 +60,38 @@
 - 2026-10-01 - Experience dates are "YYYY-MM" strings - a Date would shift a month in US time zones.
 - 2026-10-01 - Projects without a GitHub or demo link must have linkNote; the schema enforces it
   (hireability item 5).
+- 2026-10-01 - Hero one-liner is option 1; status line placeholder "Open to Summer 2027
+  internships"; 72 px placeholder avatar until a photo arrives - Aarush's picks for M3.
+- 2026-10-01 - Hero email is both an "Email" mailto button and an icon-only copy button
+  (ui/CopyButton, reused in M8 Contact) - Aarush's pick; copy helps visitors without a mail app.
+  If the Clipboard API fails it falls back to prompt() with the address.
+- 2026-10-01 - An inline head script adds `js` to <html>; the `js:` Tailwind variant renders the
+  Menu and Copy buttons only when JS runs - no dead controls without JS. M9 reveals can reuse it.
+- 2026-10-01 - Mobile menu is a modal <dialog> (focus trap, Esc, inert page for free) with a small
+  script for aria-expanded, focus return and closing at >=768; scroll lock is CSS
+  (`html:has(#site-menu[open])`).
+- 2026-10-01 - Below 360 px the header name shows as initials - name + Resume + Menu need 331 px
+  and overflowed at 320. The only layout rule outside 640/768/1024.
+- 2026-10-01 - Nav links are "/#id" and the name links to "/#top" - same-document on the home page,
+  and they still work from a future 404 page.
+- 2026-10-01 - Hero grid background is bounded by the 768 column with a radial mask - full-bleed
+  needs 100vw, which risks horizontal scroll.
+- 2026-10-01 - Focus ring color is set on links and buttons before focus - transition-colors also
+  transitions outline-color, so the ring faded in from grey.
+- 2026-10-01 - Social icons: GitHub from Simple Icons (CC0), LinkedIn from Devicon (MIT; Simple
+  Icons no longer ships it); UI glyphs are drawn in-house. Inline SVG in ui/Icon, no package.
+- 2026-10-01 - Deferred to M9: active-section nav highlight, header shadow after scroll, menu
+  open/close animation, primary-button sweep and :active scale, status/avatar fade-in, copy
+  icon crossfade.
 
 ## Open questions for Aarush
-- Hero one-liner: pick option 1 or 2 in DESIGN.md section 4 (or write your own).
 - Degree and major for the Education entry (BRIEF says FILL IN).
-- Status line wording: "Open to SWE internships" OK? Which term (Summer 2027)?
+- Status line: confirm the final wording (placeholder "Open to Summer 2027 internships").
 - Experience entries, or keep 2 placeholders?
 - Tech stack list per group (Languages / Frontend / Backend / Tools), or a placeholder set?
-- Hero avatar photo: yes (72 px) or no?
+- Hero avatar: send a photo (the placeholder SVG shows for now).
 - Keep the decorative "Aarush" footer wordmark, or drop it?
 - Dark only for v1, or do you want a light theme later?
-- Vercel: the repo isn't connected yet (no deployments, no bot on PRs). Import it once at
-  vercel.com/new (preset Astro, defaults) so PRs get preview links.
 - Production domain for `site` in astro.config.mjs (placeholder https://example.com).
 
 ## Still placeholder
@@ -79,7 +99,8 @@
 - Projects (4)
 - Experience
 - public/resume.pdf
-- Photos and project images
+- Photos and project images (hero avatar is public/placeholders/avatar.svg)
+- Hero status line wording
 - `site` URL in astro.config.mjs (example.com)
 - Favicon (Astro's default until M8)
 
