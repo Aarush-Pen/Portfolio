@@ -42,10 +42,9 @@
   --color-status: #0ae448;
 
   /* Education tile border, half blue, half orange (4.3). Orange is UVA's Rotunda Orange. UVA's
-     Jefferson Blue (#232d4b) measures 1.41:1 on bg and disappears, so the blue is a light azure: the
-     site blue #18a0fb read as a thinner line than the orange at 1 px (warm lines look heavier on
-     dark), and this one step lighter (OKLCH L .75) carries the same weight. */
-  --color-uva-blue: #40b5ff;
+     Jefferson Blue (#232d4b) measures 1.41:1 on bg and disappears, so the blue is UVA's secondary
+     Cyan (6.39:1 on bg, close to the orange's 6.13). */
+  --color-uva-blue: #009fdf;
   --color-uva-orange: #e57200;
 
   /* White plate behind experience logos with transparency (4.3); the light backdrop on

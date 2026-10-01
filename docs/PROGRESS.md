@@ -126,7 +126,10 @@
 - 2026-10-01 - M5: `uva-blue` is #40b5ff, not the site blue #18a0fb - Aarush saw the blue line as
   thinner. Pixels were identical (measured at 1x/1.25x/1.8x/2x/2.2x/3x); it's perceptual (warm lines
   look heavier on dark, though both are OKLCH L ~.68, C .17). One step lighter (L .75, 8.43:1 on bg)
-  matched the orange's weight in a side-by-side.
+  matched the orange's weight in a side-by-side. (Superseded by the next entry.)
+- 2026-10-01 - `uva-blue` is now UVA Cyan #009fdf (6.39:1 on bg), from UVA's secondary palette -
+  Aarush asked for UVA's blue, slightly darker. UVA Blue proper (#232d4b) is still too dark at
+  1.41:1; Cyan is UVA's own and its contrast sits next to the orange's 6.13.
 - 2026-10-01 - M5: the border is two copies of one real 1 px border (pseudo-elements), each clipped
   to its side with clip-path, instead of a gradient border-box - same geometry for both colors in
   every engine, and the split can be offset per edge. Blue runs past the middle along the top,
