@@ -178,8 +178,10 @@ Site 1 uses the Tailwind 4 px scale (measured frequency: 8 ×107, 4 ×78, 16 ×3
   because we drop the illustrations that separated site 1's sections).
 - Section title block → content: 16 px. Card internal padding: 16 px (<640), 20 px (≥768).
 - Header height: 64 px (site 1 measured).
-- Experience logo circle `--logo-size`: 28 px (<768), 32 px (≥768). 28 is the h3 line height; 32 is
-  a little more, from where the h3 grows to 20 px (M5a).
+- Experience logo circle `--logo-size`: 32 px (<768), 36 px (≥768), switching where the h3 grows to
+  20 px. Its top sits at `--type-h3-cap-top`, the top of the title's capitals: Manrope's caps start
+  0.337em above the middle of the line, so 7.9 px (<768) and 7.3 px (≥768) below the line's top.
+  From 768 the circle spans the title's cap top to the org line's baseline (M5a).
 - Gutters: 16 px (<640), 24 px (≥640). Site 1 uses 12 px; 16 px is the minimum comfortable
   touch gutter.
 
@@ -335,18 +337,19 @@ page order.)
   (2 px accent ring, bg fill) centered on the first title line; text indented 24 px; entries 24 px
   apart, 32 px at ≥768. ≥640: dates right-aligned on the title row. <640: dates under the org line
   (source order stays title → org → dates).
-- Logos (M5a): a role's logo replaces its node, a circle of `--logo-size` centered on the title's
-  first line (its top is (28 − size) / 2 px, so −2 px at 32). Every marker sits on one vertical axis
-  and the rule runs from marker center to marker center, hidden under each marker. When any role has
-  a logo the axis moves to the circle's center (16 px; 14 px <768) and the text indent becomes
-  logo size + 12 px (44 px; 40 px <768); dots on roles without a logo center on the same axis. With
+- Logos (M5a): a role's logo replaces its node, a circle of `--logo-size` whose top lines up with
+  the top of the title's capitals (`--type-h3-cap-top`), so it reads as a mark beside the title and
+  org lines. Nodes stay centered on the title's first line. Every marker sits on one vertical axis
+  and the rule runs from each marker's center to the next one's, hidden under both. When any role
+  has a logo the axis moves to the circle's center (18 px; 16 px <768) and the text indent becomes
+  logo size + 12 px (48 px; 44 px <768); dots on roles without a logo center on the same axis. With
   no logos the axis stays at 4.5 px and the indent at 24 px.
   - Circle: `radius-full`, clipped. Plate from `logoBackground`: white `--color-logo-light`, dark
     `--color-surface`, none = no plate (on the timeline it shows `--color-bg`, so the rule's end stays
     hidden like under a node's fill). A 1 px `--color-border` ring is drawn inside the edge, over the
     image, so a white plate keeps its edge on a light background.
-  - Image: `alt=""` (the org name next to it is the text), lazy, 32 × 32 with 1x/2x/3x files
-    (32/64/96 px) from astro:assets, lossless webp (flat colors and thin strokes blur under lossy).
+  - Image: `alt=""` (the org name next to it is the text), lazy, 36 × 36 with 1x/2x/3x files
+    (36/72/108 px) from astro:assets, lossless webp (flat colors and thin strokes blur under lossy).
     Sources are PNG, JPG or WebP; the schema rejects SVG (in Astro 7's build an SVG import becomes
     a component with no file to read and fit).
   - Auto fit (`logoFit: auto`, default), at build time in `src/lib/logo.ts`, by the image's edge
@@ -361,8 +364,8 @@ page order.)
     /preview/logos prints them as a starting point.
   - `logoBackground: auto` = white if the image has any transparency, none otherwise.
   - Education tile: a logo sits left of the degree in a two-column grid (`--logo-size`, 12 px gap),
-    centered on the title's first line. Without a logo the tile is unchanged.
-- /preview/logos (M5a): every entry's logo at actual size next to its title and at 4× (128 px) with
+    its top at the title's cap top. Without a logo the tile is unchanged.
+- /preview/logos (M5a): every entry's logo at actual size next to its title and at 4× (144 px) with
   the circle's outline over the fitted square (dimmed where the circle cuts it), on dark (`bg`) and
   light (`logo-light`) panels, plus the resolved fit and plate. Built for dev, local and Vercel preview
   builds only (an inline integration in astro.config.mjs skips it when `VERCEL_ENV=production`),
