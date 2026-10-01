@@ -1,0 +1,38 @@
+---
+/**
+ * Tech stack (DESIGN.md 4.5), from src/data/tech.ts: a small heading and a wrapping row of chips per
+ * group (Languages / Frameworks / Tools), spaced tightly so the groups read as one block. Static: no
+ * marquee, no hover, nothing to focus.
+ */
+import { getTechGroups } from '../../lib/tech';
+import TechChip from './TechChip.astro';
+
+const groups = await getTechGroups();
+---
+
+<section id="stack" aria-labelledby="stack-title" class="pt-section">
+  <p class="type-eyebrow text-accent">Tools I use</p>
+  <h2 id="stack-title" class="type-h2">Tech stack</h2>
+
+  <div class="mt-4 grid gap-4">
+    {
+      groups.map(({ category, items }) => {
+        const headingId = `stack-${category.toLowerCase()}`;
+        return (
+          <div>
+            <h3 id={headingId} class="type-small text-text-subtle">
+              {category}
+            </h3>
+            <ul role="list" aria-labelledby={headingId} class="mt-2 flex flex-wrap gap-2">
+              {items.map((tech) => (
+                <li>
+                  <TechChip tech={tech} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })
+    }
+  </div>
+</section>
