@@ -8,15 +8,23 @@ import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import MobileMenu from './MobileMenu.astro';
 import { site } from '../../data/site';
+
+const initials = site.name
+  .split(' ')
+  .map((part) => part[0])
+  .join('');
 ---
 
 <header class="sticky top-0 z-40 h-header border-b border-border bg-bg/80 backdrop-blur-md">
   <div class="page-column flex h-full items-center justify-between gap-4">
+    <!-- Below 360 px the full name doesn't fit next to Resume and Menu: show initials, keep the
+         name as the link's accessible text. -->
     <a
       href="/#top"
-      class="type-h3 whitespace-nowrap text-text transition-colors duration-fast ease-standard hover:text-link-hover"
+      class="inline-flex min-h-11 min-w-11 items-center type-h3 whitespace-nowrap text-text transition-colors duration-fast ease-standard hover:text-link-hover"
     >
-      {site.name}
+      <span class="max-[22.5rem]:sr-only">{site.name}</span>
+      <span class="hidden max-[22.5rem]:inline" aria-hidden="true">{initials}</span>
     </a>
 
     <div class="flex items-center gap-2 md:gap-3">
