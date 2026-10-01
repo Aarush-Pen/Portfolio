@@ -149,9 +149,12 @@ const unitPx = Number(px(spacingUnit));
                   {p.fg} on {p.bg}
                 </span>
                 <span class="block type-caption text-text-muted">
-                  {p.use} · {r.toFixed(2)} (needs {p.min}){' '}
-                  <span class={pass ? 'text-status' : 'text-highlight-pink'}>
-                    {pass ? 'pass' : 'fail'}
+                  {p.use} ·{' '}
+                  <span class="whitespace-nowrap">
+                    {r.toFixed(2)} (needs {p.min}){' '}
+                    <span class={pass ? 'text-status' : 'text-highlight-pink'}>
+                      {pass ? 'pass' : 'fail'}
+                    </span>
                   </span>
                 </span>
               </span>
