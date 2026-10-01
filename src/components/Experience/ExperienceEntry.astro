@@ -1,0 +1,30 @@
+---
+/**
+ * One role or degree (DESIGN.md 4.4), in F-pattern order (hireability item 7): bold title, org,
+ * dates, then one or two impact bullets and the tech used.
+ */
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'experience'>;
+}
+
+const { title, org, location, start, end, bullets } = Astro.props.entry.data;
+---
+
+<h3 class="type-h3">{title}</h3>
+<p class="type-small">
+  <span class="text-text-muted">{org}</span>
+  {location && <span class="text-text-subtle"> · {location}</span>}
+</p>
+<p class="type-small text-text-subtle">
+  <time datetime={start}>{start}</time> – {end ? <time datetime={end}>{end}</time> : 'Present'}
+</p>
+
+{
+  bullets.length > 0 && (
+    <ul class="mt-2 max-w-measure list-disc pl-5 text-text-muted marker:text-text-subtle">
+      {bullets.map((bullet) => <li>{bullet}</li>)}
+    </ul>
+  )
+}

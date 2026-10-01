@@ -1,0 +1,35 @@
+---
+/**
+ * Experience & Education (DESIGN.md 4.4): one timeline of the entries in src/content/experience/,
+ * with the resume one click away in the header row (hireability item 3).
+ */
+import { getCollection } from 'astro:content';
+import Button from '../ui/Button.astro';
+import ExperienceEntry from './ExperienceEntry.astro';
+import { site } from '../../data/site';
+
+const entries = await getCollection('experience');
+---
+
+<section id="experience" aria-labelledby="experience-title" class="pt-section">
+  <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+    <div>
+      <p class="type-eyebrow text-accent">Background</p>
+      <h2 id="experience-title" class="type-h2">Experience &amp; Education</h2>
+    </div>
+    <div class="flex items-center gap-3">
+      <p class="type-small text-text-subtle">Prefer a PDF?</p>
+      <Button href={site.resume} label="Resume" newTab />
+    </div>
+  </div>
+
+  <ol role="list" class="mt-4">
+    {
+      entries.map((entry) => (
+        <li>
+          <ExperienceEntry entry={entry} />
+        </li>
+      ))
+    }
+  </ol>
+</section>

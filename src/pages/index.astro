@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header/Header.astro';
 import Hero from '../components/Hero/Hero.astro';
 import Projects from '../components/Projects/Projects.astro';
+import Experience from '../components/Experience/Experience.astro';
 import { site } from '../data/site';
 ---
 
@@ -12,10 +13,7 @@ import { site } from '../data/site';
   <!-- Final section order (DESIGN.md section 4). Each section gets its content in its own milestone. -->
   <Hero />
   <Projects />
-
-  <section id="experience" aria-labelledby="experience-title" class="pt-section">
-    <h2 id="experience-title" class="type-h2">Experience &amp; Education</h2>
-  </section>
+  <Experience />
 
   <section id="stack" aria-labelledby="stack-title" class="pt-section">
     <h2 id="stack-title" class="type-h2">Tech stack</h2>
