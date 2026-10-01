@@ -1,10 +1,25 @@
 /**
- * Build-time formatting for experience dates. Dates are stored as ISO 8601 year-month strings
- * ("2026-05"), never Date objects, so they can't shift a month with the time zone. Month names
- * are a fixed list rather than Intl, so the output doesn't depend on the build machine's ICU data.
+ * Build-time date formatting for experience entries and the GitHub calendar. Dates are stored as
+ * ISO 8601 strings ("2026-05", "2026-03-04"), never Date objects, so they can't shift with the
+ * time zone. Month names are a fixed list rather than Intl, so the output doesn't depend on the
+ * build machine's ICU data.
  */
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
 
 /** One end of a range. `datetime` goes on a <time> element; "Present" has none. */
 export interface DateLabel {
@@ -42,4 +57,19 @@ export function formatDateRange(start: string, end: string, expected = false): D
   const s = parse(start);
   const sameYear = s.year === parse(end).year;
   return { from: sameYear ? { label: s.month, datetime: start } : full(start), to: full(end), expected: false };
+}
+
+/** "2026-03-04" or "2026-03" -> "Mar" */
+export function shortMonth(iso: string): string {
+  return MONTHS[Number(iso.slice(5, 7)) - 1];
+}
+
+/** "2026-03" -> "March 2026" */
+export function formatMonth(iso: string): string {
+  return `${MONTH_NAMES[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+}
+
+/** "2026-03-04" -> "March 4, 2026" */
+export function formatDay(iso: string): string {
+  return `${MONTH_NAMES[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}, ${iso.slice(0, 4)}`;
 }

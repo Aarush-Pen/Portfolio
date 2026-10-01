@@ -9,3 +9,7 @@ reference/
 qa/
 .playwright-mcp/
 .DS_Store
+
+# Written by scripts/fetch-github.mjs before every build (the committed fallback is github.seed.json).
+src/data/github.json
+src/data/github.json.tmp

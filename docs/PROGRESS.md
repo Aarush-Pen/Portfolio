@@ -8,7 +8,7 @@
 - [x] 5 Experience and education (feat/experience)
 - [x] 5a Experience logos (feat/experience-logos)
 - [x] 6 Tech stack grid (feat/tech-stack)
-- [ ] 7 GitHub activity (feat/github)
+- [x] 7 GitHub activity (feat/github)
 - [ ] 8 Contact, footer, SEO (feat/contact-seo)
 - [ ] 9 Interactions and motion (feat/interactions)
 - [ ] 10 GitHub data refresh (chore/github-refresh)
@@ -242,12 +242,57 @@
   names read first. A missing logo file fails the build.
 - 2026-10-01 - M6: the type-tech style is gone (chips use `small`), so tokens.css and /styleguide are
   unchanged from main.
+- 2026-10-01 - M7: scripts/fetch-github.mjs uses Node's own fetch and process.loadEnvFile, no
+  packages. A real environment variable wins over .env, so `GITHUB_TOKEN= npm run build` forces the
+  fallback. 15 s timeout; the file is written to a .tmp and renamed, so a crash can't leave half a
+  file. Validation (52-54 consecutive-day weeks starting Sunday, levels 0-4, the login) runs on fresh
+  data, on the last github.json and on the seed; a corrupt github.json is replaced by the seed.
+- 2026-10-01 - M7: the seed is a real snapshot from 2026-10-01: 193 contributions, the same number
+  github.com/users/Aarush-Pen/contributions shows publicly. It was fetched with the gh CLI's session
+  token (there was no .env yet), passed to one command and never printed or saved.
+- 2026-10-01 - M7: pinned repos are fetched (name, description, url, stars, language - the M7 brief)
+  but not rendered - DESIGN.md 6 measured that site 1 shows none, and the profile has 0 pinned today.
+- 2026-10-01 - M7: tooltips show on hover AND keyboard focus (the M7 brief), replacing DESIGN.md's
+  native `title` with no focusable cells. The calendar is an ARIA grid with one Tab stop (roving
+  tabindex, the APG grid pattern): arrows move by day and week, Home/End to the ends, Esc hides the
+  tooltip (WCAG 1.4.13) - 369 separate Tab stops would trap keyboard users. Click and tap focus a day
+  too, so touch gets tooltips. No `title`: it would double the tooltip.
+- 2026-10-01 - M7: grid rows are weeks ("Week of March 1, 2026") and cells are days, matching the
+  visual columns. DOM order is date order, so the script steps +/-1 and +/-7. Without row names Chrome
+  named each row with all seven days' text.
+- 2026-10-01 - M7: each day's text ("3 contributions on March 4, 2026") is its aria-label, and the
+  tooltip is that label drawn by ::after only while hovered or focused (`content: attr(aria-label) /
+  ""`, so it isn't read twice). One element per day (369, not 738) and no hidden boxes at rest. The
+  tooltip slides by the column's place in the view (--p), so it never leaves the calendar at any
+  width. It appears instantly; a fade is M9's call.
+- 2026-10-01 - M7: the latest 22 weeks below 368 px - 26 weeks (335 px) need a 367 px viewport and
+  360 px phones would scroll sideways. A second rule outside 640/768/1024, after the header's <360.
+- 2026-10-01 - M7: "right-aligned (most recent)" in DESIGN.md 4.6 is read as "crop the oldest weeks";
+  the calendar itself stays left-aligned with the heading (right-aligning it left a 23 px indent at
+  390 that read as a bug). The footer row is as wide as the calendar, so the legend ends on its edge.
+- 2026-10-01 - M7: month labels go on the first column whose Sunday is in the month, plus one on the
+  first column of a cropped view (Apr at 390, May at 360); a label needs 3 columns before the next one
+  and none goes on the last column, so labels never collide or stick out.
+- 2026-10-01 - M7: the screen-reader summary adds ", most active in <Month YYYY>" to the visible total
+  (DESIGN.md 6). The grid is described by it.
+- 2026-10-01 - M7: day cells stay 10 px (DESIGN.md), under the 24 px target size of WCAG 2.5.8 - the
+  calendar's form is the information (2.5.8's "essential" exception), and the total and busiest month
+  are given as text.
+- 2026-10-01 - M7: GitHub data for a login other than site.github.username fails the build with a
+  fix-it message - a config error, not an outage, and showing someone else's calendar would be worse.
 - 2026-10-01 - Deferred to M9: project card lift (`translateY(-2px)`) and link arrow nudge (4 px).
 - 2026-10-01 - Deferred to M9: active-section nav highlight, header shadow after scroll, menu
   open/close animation, primary-button sweep and :active scale, status/avatar fade-in, copy
   icon crossfade.
 
 ## Open questions for Aarush
+- GITHUB_TOKEN: there was no .env in the repo, and the Vercel project has no environment variables,
+  so preview and production builds show the 2026-10-01 seed. Create a classic token with no scopes
+  (or fine-grained, public read-only), put it in .env, and add it in Vercel for Production and
+  Preview.
+- Pinned repos: your profile has 0. Hireability item 8 wants them to match the projects on the page:
+  pin those repos once the projects are real. Want them listed under the calendar too (data is
+  already fetched)?
 - Degree and major for the Education entry (BRIEF says FILL IN; it shows "Degree and major (TODO)").
 - Relevant coursework: 3-5 real courses, or drop the line (placeholder "Course One, Two, Three").
 - Email in the hero: BRIEF (#5) now asks for one expanding copy-email button with no mailto, in the
@@ -266,6 +311,8 @@
   /preview/logos (production builds don't have it)?
 
 ## Still placeholder
+- GitHub activity on Vercel: the 2026-10-01 seed until GITHUB_TOKEN is set there (M10 adds the daily
+  refresh)
 - Bio
 - Projects (4)
 - Experience: 2 placeholder roles (one is ongoing, so "Present" shows), the degree and coursework

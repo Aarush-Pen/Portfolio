@@ -264,7 +264,7 @@ sweep or lift on hover (color changes only).
 | List row hover lift | bg `→ #fafafa`, `scale(1.005) translateY(−2px)`, no transition (instant) | ADAPT | Project card: `translateY(−2px)` + border-strong, 200 ms standard |
 | Button border | `border-color .25s` | ADAPT | Folded into `--dur-base` |
 | Link hover | `#646cff → #747bff` | DROP | Off-palette; we use the site 3 link color |
-| GitHub cell tooltip | "N contribution on DD.MM.YYYY" | ADAPT | Native `title` on cells + screen-reader summary |
+| GitHub cell tooltip | "N contribution on DD.MM.YYYY" | ADAPT | CSS tooltip on hover and keyboard focus (one Tab stop, arrow keys), same text as the cell's accessible name; screen-reader summary (M7) |
 | Projects carousel arrows/dots | JS slider | DROP | Replaced by a static grid |
 | Sound toggle, audio clip | audio | DROP | Distraction |
 | Focus style | browser default | ADAPT | Same custom ring as above |
@@ -427,13 +427,31 @@ page order.)
 - Superseded (M6 first build, before the preview): site 2's 78 px cards with a 56 px tinted tile and a
   2-4 word descriptor, in 3/2/2 columns.
 
-**6. GitHub activity** (site 1, rebuilt)
+**6. GitHub activity** (site 1, rebuilt; M7)
 - Purpose: evidence of steady work.
-- Content: eyebrow + `h2` · contribution calendar · "N contributions in the last year" ·
-  Less→More legend · "View profile ↗".
-- Layout: cells 10 px + 3 px gap, radius 2. ≥768: 53 weeks (686 px). <768: last 26 weeks (335 px),
-  right-aligned (most recent). Month labels above, `caption` subtle.
-- Interactions: native `title` per cell; no focusable cells.
+- Content: eyebrow "On GitHub" + `h2` "Activity" · contribution calendar · "N contributions in the
+  last year" (`small`, muted; a visually hidden ", most active in <Month YYYY>" follows) · Less→More
+  legend (`caption` subtle, the five level colors, `aria-hidden`) · "View profile ↗" ghost button
+  with the GitHub icon.
+- Layout: cells 10 px + 3 px gap, radius 2 (`radius-xs`), one column per week, Sunday on top, colored
+  `--color-gh-0` … `--color-gh-4`. ≥768: the whole year, 53 weeks (686 px; 54 if GitHub sends 54).
+  <768: the latest 26 weeks (335 px). <368: the latest 22 (283 px), because 26 weeks need a 367 px
+  viewport and 360 px phones would scroll sideways. Cropping always drops the oldest weeks ("right-
+  aligned" in the M1 spec); the calendar itself stays left-aligned with the heading. Month labels
+  (`caption` subtle) sit above the first column whose Sunday is in that month, plus one on the first
+  column of a cropped view; a label needs 3 columns before the next and isn't drawn in the last one.
+- Footer row: as wide as the calendar (`w-min`), so the legend ends on its right edge. ≥768: one row,
+  total · View profile · legend (pushed right); 12 px from the cells to the text. <768: total on the
+  first line; the link (pulled 12 px left onto the column edge) and the legend share the second.
+- Interactions (M7): the calendar is an ARIA grid (week rows named "Week of March 1, 2026", day
+  cells named "3 contributions on March 4, 2026") with one Tab stop, the newest day. Arrow keys move
+  by day (up/down) and week (left/right), Home/End jump to the first/last day shown. Hovering,
+  focusing, clicking or tapping a day shows its name as a tooltip (`::after`, surface fill, 1 px
+  border, `radius-sm`, `caption` text) 6 px above the cell. It slides with the column's place in the
+  view (left-aligned on the oldest column, right-aligned on the newest), so it never leaves the
+  calendar. Hover: 1 px `text-subtle` outline; focus: the global ring at 1 px offset. With the pointer
+  on the calendar only the hovered day's tooltip shows; Esc hides it until the next move (WCAG
+  1.4.13). Without JS, hover and click still show tooltips. No motion yet (M9 may fade them in).
 
 **7. Contact** (site 1 footer CTA, ADAPT)
 - Purpose: make reaching out effortless.
@@ -619,25 +637,36 @@ total line, a Less/More legend and per-day hover tooltips. No pinned repos, no s
           weeks { contributionDays { date contributionCount contributionLevel } }
         }
       }
+      pinnedItems(first: 6, types: REPOSITORY) {
+        nodes { ... on Repository { name description url stargazerCount primaryLanguage { name } } }
+      }
     }
   }
   ```
   `contributionLevel` (`NONE`, `FIRST_QUARTILE` … `FOURTH_QUARTILE`) maps to 0-4.
 - Output `src/data/github.json`:
-  `{ fetchedAt, login, total, weeks: [[{ date, count, level }]] }`. It's validated (53-ish weeks of
-  7 days, numbers) before writing.
-- Failure handling, so it never fails the build: no token, network error, non-200, GraphQL errors
-  or a schema mismatch all log a warning and exit 0. It keeps the existing `github.json` if there
-  is one; otherwise it copies `src/data/github.seed.json` (a real snapshot committed in M7).
-  `github.json` is git-ignored, so on Vercel the fallback is the seed.
-- Rendering: an Astro component at build time, 7 × 53 CSS grid of `<span>`s with `title="N
-  contributions on Mon D"`, `aria-hidden` on the grid, plus a visually hidden sentence ("N
-  contributions in the last year, most active in <month>"). Zero client JS.
-- Secrets: `.env` locally (git-ignored); Vercel env var `GITHUB_TOKEN` for Production and Preview.
+  `{ fetchedAt, login, total, weeks: [[{ date, count, level }]], pinned: [{ name, description, url,
+  stars, language }] }`, one day per line. It's validated before writing: 52-54 weeks of consecutive
+  days, every week but the first starting on Sunday, whole counts, levels 0-4, the right login.
+  Pinned repos are fetched (up to 6) but not shown: site 1 has none (M7; the profile has 0 today).
+- Failure handling, so it never fails the build: no token, network error, 15 s timeout, non-200,
+  GraphQL errors or data that doesn't validate all log a `[github] warning:` and exit 0. It keeps the
+  existing `github.json` if that validates; otherwise it copies `src/data/github.seed.json` (a real
+  snapshot, committed in M7). `github.json` is git-ignored, so on Vercel the fallback is the seed. If
+  neither file exists the section renders without the calendar (just "View profile"). The page loads
+  `github.json`, or the seed when the script hasn't run yet (a dev server or `astro check` on a fresh
+  clone); data for a login other than `site.github.username` fails the build with a fix-it message.
+- Rendering: src/lib/github.ts builds the columns, labels and summary at build time;
+  src/components/Activity/ renders them as static HTML (4.6). The only script is the grid's arrow-key
+  navigation (~40 lines).
+- Secrets: `.env` locally (git-ignored; `.env.example` lists the variable); Vercel env var
+  `GITHUB_TOKEN` for Production and Preview. A real environment variable wins over `.env`, so
+  `GITHUB_TOKEN= npm run build` forces the fallback.
 - Freshness (M10): a daily scheduled GitHub Action calls a Vercel deploy hook (URL kept in Actions
   secrets).
 - Differences from site 1, on purpose: no third-party API, no client-side fetch, violet levels
-  instead of gray, and a 26-week view on phones instead of a clipped full year.
+  instead of gray, a 26-week view on phones (22 below 368 px) instead of a clipped full year, and
+  tooltips that work from the keyboard and on touch.
 
 ---
 

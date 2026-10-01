@@ -7,6 +7,8 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "github": "node scripts/fetch-github.mjs",
+    "prebuild": "node scripts/fetch-github.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",

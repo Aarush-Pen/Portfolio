@@ -1,0 +1,247 @@
+---
+/**
+ * The contribution calendar (DESIGN.md 4.6), built at build time: one column per week, one cell per
+ * day, colored by GitHub's 0-4 level (--color-gh-*). The whole year from 768 px, the latest 26
+ * weeks below that, 22 below 368 px (src/lib/github.ts).
+ *
+ * An ARIA grid with one Tab stop: arrow keys move by day (up/down) and week (left/right), Home and
+ * End jump to the first and last day shown. Each day's label, "3 contributions on March 4, 2026", is
+ * both its accessible name and its tooltip, drawn in CSS on hover and focus; Esc hides it. Without
+ * JS, hover and click (or tap) still show it.
+ */
+import type { Calendar, CalendarWeek } from '../../lib/github';
+
+interface Props {
+  calendar: Calendar;
+  /** id of the text that sums the calendar up. */
+  describedBy?: string;
+}
+
+const { calendar, describedBy } = Astro.props;
+
+/** The column's place in each view, for the tooltip (see .day::after below). */
+const style = ({ position }: CalendarWeek) =>
+  Object.entries(position)
+    .map(([width, p]) => `--p-${width}:${p}`)
+    .join(';');
+---
+
+<div
+  role="grid"
+  aria-readonly="true"
+  aria-label="Contributions by day"
+  aria-describedby={describedBy}
+  class="calendar"
+  data-calendar
+>
+  {
+    calendar.weeks.map((week) => (
+      <div role="row" aria-label={week.label} class="week" data-shown-from={week.shownFrom} style={style(week)}>
+        <span aria-hidden="true" class="month" data-only={week.month?.only}>
+          {week.month?.label}
+        </span>
+        {Array.from({ length: week.offset }, () => (
+          <span role="gridcell" class="day" />
+        ))}
+        {week.days.map((day) => (
+          <span
+            role="gridcell"
+            aria-label={day.label}
+            tabindex={day.date === calendar.lastDate ? 0 : -1}
+            class="day"
+            data-date={day.date}
+            data-level={day.level}
+          />
+        ))}
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .calendar {
+    --cell: calc(var(--spacing) * 2.5); /* 10 px */
+    --gap: calc(var(--spacing) * 0.75); /* 3 px */
+    display: flex;
+    gap: var(--gap);
+  }
+
+  .week {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    --p: var(--p-wide);
+  }
+
+  /* md: the latest 26 weeks. */
+  @media (width < 48rem) {
+    .week {
+      --p: var(--p-narrow);
+    }
+    .week[data-shown-from='wide'] {
+      display: none;
+    }
+  }
+
+  /* Below 368 px 26 weeks (335 px) don't fit between 16 px gutters: the latest 22. */
+  @media (width < 23rem) {
+    .week {
+      --p: var(--p-tiny);
+    }
+    .week[data-shown-from='narrow'] {
+      display: none;
+    }
+  }
+
+  .month {
+    width: var(--cell);
+    height: var(--type-caption-leading);
+    margin-bottom: var(--spacing);
+    font-family: var(--type-caption-family);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-leading);
+    font-weight: var(--type-caption-weight);
+    color: var(--color-text-subtle);
+    white-space: nowrap;
+  }
+
+  /* A label that marks where a cropped view starts shows in that view alone. */
+  .month[data-only] {
+    visibility: hidden;
+  }
+  @media (23rem <= width < 48rem) {
+    .month[data-only='narrow'] {
+      visibility: visible;
+    }
+  }
+  @media (width < 23rem) {
+    .month[data-only='tiny'] {
+      visibility: visible;
+    }
+  }
+
+  .day {
+    position: relative;
+    width: var(--cell);
+    height: var(--cell);
+    border-radius: var(--radius-xs);
+  }
+
+  .day[data-level='0'] {
+    background-color: var(--color-gh-0);
+  }
+  .day[data-level='1'] {
+    background-color: var(--color-gh-1);
+  }
+  .day[data-level='2'] {
+    background-color: var(--color-gh-2);
+  }
+  .day[data-level='3'] {
+    background-color: var(--color-gh-3);
+  }
+  .day[data-level='4'] {
+    background-color: var(--color-gh-4);
+  }
+
+  .day[data-date]:hover:not(:focus-visible) {
+    outline: 1px solid var(--color-text-subtle);
+    outline-offset: 0;
+  }
+
+  /* The global ring, 1 px closer so it stays inside the 3 px gaps. */
+  .day:focus-visible {
+    outline-offset: 1px;
+  }
+
+  /*
+   * The tooltip: the day's own label, drawn only while it's hovered or focused. It sits above the
+   * cell and slides by the column's place in the view (--p, 0 to 1): left-aligned on the oldest
+   * column, centered in the middle, right-aligned on the newest, so it never leaves the calendar.
+   */
+  .day[aria-label]:is(:hover, :focus)::after {
+    content: attr(aria-label);
+    /* It's already the cell's name: screen readers shouldn't read it twice. */
+    content: attr(aria-label) / '';
+    position: absolute;
+    bottom: calc(100% + var(--gap) * 2);
+    left: calc(var(--p) * var(--cell));
+    translate: calc(var(--p) * -100%) 0;
+    z-index: 10;
+    padding: var(--spacing) calc(var(--spacing) * 2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--type-caption-family);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-leading);
+    font-weight: var(--type-caption-weight);
+    white-space: nowrap;
+  }
+
+  /* Bridges the gap above the cell, so the pointer can move onto the tooltip (WCAG 1.4.13). */
+  .day[aria-label]:hover::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: calc(var(--gap) * 2);
+  }
+
+  /* With the pointer on the calendar, only the hovered day's tooltip shows; Esc hides them. */
+  .calendar:hover .day:focus:not(:hover)::after,
+  .calendar[data-tips-hidden] .day::after,
+  .calendar[data-tips-hidden] .day::before {
+    content: none;
+  }
+</style>
+
+<script>
+  const STEPS: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 };
+
+  for (const grid of document.querySelectorAll<HTMLElement>('[data-calendar]')) {
+    // Days in date order (columns are weeks), minus the weeks hidden at this width.
+    const days = () =>
+      [...grid.querySelectorAll<HTMLElement>('[data-date]')].filter((day) => day.offsetParent !== null);
+
+    // Roving tabindex: the grid's one Tab stop follows the last day focused.
+    const makeTabStop = (day: HTMLElement) => {
+      for (const other of grid.querySelectorAll<HTMLElement>('[data-date][tabindex="0"]')) other.tabIndex = -1;
+      day.tabIndex = 0;
+    };
+
+    grid.addEventListener('keydown', (event) => {
+      const day = (event.target as HTMLElement).closest<HTMLElement>('[data-date]');
+      if (!day) return;
+      if (event.key === 'Escape') {
+        grid.dataset.tipsHidden = '';
+        return;
+      }
+      const list = days();
+      let target: HTMLElement | undefined;
+      if (event.key in STEPS) target = list[list.indexOf(day) + STEPS[event.key]];
+      else if (event.key === 'Home') target = list[0];
+      else if (event.key === 'End') target = list.at(-1);
+      else return;
+      event.preventDefault();
+      target?.focus();
+    });
+
+    // A click or tap focuses a day too.
+    grid.addEventListener('focusin', (event) => {
+      const day = (event.target as HTMLElement).closest<HTMLElement>('[data-date]');
+      if (day) makeTabStop(day);
+      delete grid.dataset.tipsHidden;
+    });
+    grid.addEventListener('pointerover', () => delete grid.dataset.tipsHidden);
+
+    // If the Tab stop's week gets hidden by a resize, move it to the newest day.
+    for (const query of ['(width < 48rem)', '(width < 23rem)']) {
+      window.matchMedia(query).addEventListener('change', () => {
+        const stop = grid.querySelector<HTMLElement>('[data-date][tabindex="0"]');
+        const newest = days().at(-1);
+        if (newest && stop?.offsetParent === null) makeTabStop(newest);
+      });
+    }
+  }
+</script>
