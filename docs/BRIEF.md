@@ -35,8 +35,7 @@ Tech logos come from an open-licensed set (Simple Icons or Devicon), not from si
   live demo URL, image, and an optional impact line (a number where possible).
 - Tech stack: [FILL IN, grouped as Languages / Frontend / Backend / Tools, or "placeholder set"]
 - Resume: /resume.pdf (I'll add the file). Resume button in the nav and the hero.
-- Email: penmetsa.aarush@gmail.com. Mailto link plus a copy-to-clipboard button with a short
-  confirmation.
+- Email: penmetsa.aarush@gmail.com. One shared copy button (no mailto): envelope icon and the address; hover/focus expands it and reveals a copy icon; pressing it copies, animates to "Copied!" and back. Used in the hero and the contact section.
 - LinkedIn: https://www.linkedin.com/in/aarushpen/
 - GitHub: https://github.com/Aarush-Pen (username Aarush-Pen)
 - Images: neutral placeholders in public/placeholders/ until I add mine.
