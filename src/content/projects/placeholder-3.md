@@ -1,0 +1,16 @@
+---
+# TODO: placeholder. Replace with a real project. Shows the "no demo" case.
+title: Project Three
+summary: Placeholder. One line on what it is and why it exists.
+role: Solo
+impact:
+  metric: 92%
+  text: accuracy on the held-out test set
+tags: [Python, PyTorch]
+github: https://github.com/Aarush-Pen
+linkNote: No live demo. TODO, one line on why (e.g. it needs a local GPU).
+image:
+  src: /placeholders/project-3.svg
+  alt: Placeholder image for Project Three
+order: 3
+---
