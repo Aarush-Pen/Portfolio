@@ -21,7 +21,8 @@ const { from, to } = formatDateRange(start, end, expected);
   <h3 class="type-h3">{title}</h3>
   <p class="type-small">
     <span class="text-text-muted">{org}</span>
-    {location && <span class="text-text-subtle"> · {location}</span>}
+    <!-- On a narrow screen the line breaks after the dot, never inside "Charlottesville, VA". -->
+    {location && <span class="text-text-subtle">&nbsp;· <span class="whitespace-nowrap">{location}</span></span>}
   </p>
   <!-- The dash is read as "to"; screen readers skip a bare en dash. -->
   <p class="type-small whitespace-nowrap text-text-subtle sm:col-start-2 sm:row-start-1 sm:text-right">
@@ -41,7 +42,7 @@ const { from, to } = formatDateRange(start, end, expected);
 
 {
   bullets.length > 0 && (
-    <ul class="mt-2 max-w-measure list-disc pl-5 text-text-muted marker:text-text-subtle">
+    <ul class="mt-2 max-w-measure list-disc pl-4 text-text-muted marker:text-text-subtle">
       {bullets.map((bullet) => <li>{bullet}</li>)}
     </ul>
   )
