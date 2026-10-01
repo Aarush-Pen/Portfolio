@@ -32,9 +32,11 @@ const responsive =
      for now; the lift and arrow nudge come with the motion pass (M9). -->
 <article
   aria-labelledby={titleId}
-  class="group flex h-full flex-col overflow-hidden rounded-md border border-border bg-surface transition-colors duration-base ease-standard hover:border-border-strong hover:bg-surface-hover has-focus-visible:border-border-strong has-focus-visible:bg-surface-hover"
+  class="group flex h-full flex-col rounded-md border border-border bg-surface transition-colors duration-base ease-standard hover:border-border-strong hover:bg-surface-hover has-focus-visible:border-border-strong has-focus-visible:bg-surface-hover"
 >
-  <!-- width/height reserve the 16:10 box before the image loads, so nothing shifts. -->
+  <!-- width/height reserve the 16:10 box before the image loads, so nothing shifts. The image
+       rounds its own top corners (card radius minus the border) instead of the card clipping its
+       content, so focus rings near the card edge are never cut off. -->
   <Image
     src={image.src}
     alt={image.alt}
@@ -42,7 +44,7 @@ const responsive =
     height={450}
     {...responsive}
     loading={eager ? 'eager' : 'lazy'}
-    class="aspect-16/10 w-full border-b border-border object-cover"
+    class="aspect-16/10 w-full rounded-t-[calc(var(--radius-md)-1px)] border-b border-border object-cover"
   />
 
   <div class="flex flex-1 flex-col p-card">
