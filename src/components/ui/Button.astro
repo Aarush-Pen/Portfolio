@@ -1,0 +1,65 @@
+---
+/**
+ * A link that looks like a button (DESIGN.md 3.3). Every button on this site goes somewhere, so
+ * it's always an <a>; actions that stay on the page use CopyButton or a plain <button>.
+ */
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+  href: string;
+  label: string;
+  variant?: 'primary' | 'secondary' | 'ghost';
+  /** Leading icon. */
+  icon?: IconName;
+  /** Opens in a new tab: adds rel="noopener noreferrer", a trailing arrow and a screen-reader note. */
+  newTab?: boolean;
+  /** Below 640 px only the icon shows (44 px square); the label stays as the accessible name. */
+  iconOnlyBelowSm?: boolean;
+  class?: string;
+}
+
+const {
+  href,
+  label,
+  variant = 'secondary',
+  icon,
+  newTab = false,
+  iconOnlyBelowSm = false,
+  class: className,
+} = Astro.props;
+
+const newTabNote = '(opens in a new tab)';
+// Starts with the visible label so voice control users can say what they see (WCAG 2.5.3).
+const ariaLabel = iconOnlyBelowSm ? (newTab ? `${label} ${newTabNote}` : label) : undefined;
+
+const variants = {
+  primary: 'px-5 bg-text text-bg hover:bg-cta hover:text-on-cta',
+  secondary: 'px-5 border border-border-strong text-text hover:border-accent hover:text-accent',
+  ghost: 'px-3 text-text-muted hover:text-link-hover',
+};
+---
+
+<a
+  href={href}
+  target={newTab ? '_blank' : undefined}
+  rel={newTab ? 'noopener noreferrer' : undefined}
+  aria-label={ariaLabel}
+  class:list={[
+    'inline-flex min-h-11 items-center justify-center gap-2 rounded-full type-small whitespace-nowrap',
+    'transition-colors duration-fast ease-standard',
+    variants[variant],
+    iconOnlyBelowSm && 'max-sm:size-11 max-sm:px-0',
+    className,
+  ]}
+>
+  {icon && <Icon name={icon} class={iconOnlyBelowSm ? 'max-sm:size-5' : undefined} />}
+  <span class:list={[iconOnlyBelowSm && 'max-sm:sr-only']}>{label}</span>
+  {
+    newTab && (
+      <>
+        <Icon name="arrow-up-right" class:list={['size-3.5', iconOnlyBelowSm && 'max-sm:hidden']} />
+        {!ariaLabel && <span class="sr-only">{newTabNote}</span>}
+      </>
+    )
+  }
+</a>

@@ -1,0 +1,65 @@
+---
+/**
+ * Sticky site header (DESIGN.md 4.1): name, in-page links and a Resume button, aligned to the
+ * 768 px column. Links are "/#id" so they also work from other pages (404). Below 768 px the links
+ * move into MobileMenu; Resume stays visible.
+ */
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import MobileMenu from './MobileMenu.astro';
+import { site } from '../../data/site';
+
+const initials = site.name
+  .split(' ')
+  .map((part) => part[0])
+  .join('');
+---
+
+<header class="sticky top-0 z-40 h-header border-b border-border bg-bg/80 backdrop-blur-md">
+  <div class="page-column flex h-full items-center justify-between gap-4">
+    <!-- Below 360 px the full name doesn't fit next to Resume and Menu: show initials, keep the
+         name as the link's accessible text. -->
+    <a
+      href="/#top"
+      class="inline-flex min-h-11 min-w-11 items-center type-h3 whitespace-nowrap text-text transition-colors duration-fast ease-standard hover:text-link-hover"
+    >
+      <span class="max-[22.5rem]:sr-only">{site.name}</span>
+      <span class="hidden max-[22.5rem]:inline" aria-hidden="true">{initials}</span>
+    </a>
+
+    <div class="flex items-center gap-2 md:gap-3">
+      <nav aria-label="Primary" class="hidden md:block">
+        <ul class="flex items-center">
+          {
+            site.nav.map((link) => (
+              <li>
+                <a
+                  href={`/#${link.id}`}
+                  class="inline-flex min-h-11 items-center px-2.5 type-small text-text-muted transition-colors duration-fast ease-standard hover:text-link-hover"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <Button href={site.resume} label="Resume" variant="secondary" newTab class="max-md:px-4" />
+
+      <!-- Needs the menu script, so it only shows when JS runs. -->
+      <button
+        type="button"
+        aria-label="Menu"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        aria-controls="site-menu"
+        class="hidden size-11 items-center justify-center rounded-full border border-border-strong text-text transition-colors duration-fast ease-standard hover:border-accent hover:text-accent js:max-md:inline-flex"
+      >
+        <Icon name="menu" class="size-5" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<MobileMenu />

@@ -1,13 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
+import Header from '../components/Header/Header.astro';
+import Hero from '../components/Hero/Hero.astro';
 import { site } from '../data/site';
 ---
 
 <Base title={`${site.name} · ${site.title}`} description={site.description}>
+  <Header slot="header" />
+
   <!-- Final section order (DESIGN.md section 4). Each section gets its content in its own milestone. -->
-  <section id="hero" aria-labelledby="hero-title" class="pt-section">
-    <h1 id="hero-title" class="type-h1">{site.name}</h1>
-  </section>
+  <Hero />
 
   <section id="projects" aria-labelledby="projects-title" class="pt-section">
     <h2 id="projects-title" class="type-h2">Projects</h2>

@@ -3,6 +3,9 @@
 @import './tokens.css';
 @import './fonts.css';
 
+/* js:… applies only when JS runs (Base.astro adds .js to <html>), for controls that need a script. */
+@custom-variant js (&:where(.js *));
+
 @layer base {
   html {
     color-scheme: dark;
@@ -35,6 +38,12 @@
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
+  }
+
+  /* Set the ring color before focus, so transition-colors on links and buttons doesn't fade the
+     ring in from currentColor. */
+  :where(a, button, [tabindex]) {
+    outline-color: var(--color-accent);
   }
 
   ::selection {
