@@ -6,9 +6,12 @@
  * from the environment or .env (a classic token with no scopes, or a fine-grained one with public
  * read-only access). The token is only sent to api.github.com: never logged, never written.
  *
- * Never fails the build: any problem logs a warning and the script still exits 0.
+ * Never fails the build. With no token, a network error or timeout, a non-200, GraphQL errors or data
+ * that doesn't validate, it logs a warning and keeps the last good github.json; if there is none
+ * (a fresh clone, every Vercel build), it copies src/data/github.seed.json, a real snapshot
+ * committed to the repo. It always exits 0.
  */
-import { rename, writeFile } from 'node:fs/promises';
+import { readFile, rename, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
 
@@ -19,6 +22,7 @@ const TIMEOUT_MS = 15_000;
 
 const root = new URL('../', import.meta.url);
 const OUT = { url: new URL('src/data/github.json', root), name: 'src/data/github.json' };
+const SEED = { url: new URL('src/data/github.seed.json', root), name: 'src/data/github.seed.json' };
 
 const QUERY = `query ($login: String!) {
   user(login: $login) {
@@ -166,22 +170,49 @@ async function writeJson(file, data) {
   await rename(tmp, file.url);
 }
 
+/** The file's data if it exists and validates; otherwise null, with a warning if it's broken. */
+async function readGood(file) {
+  let data;
+  try {
+    data = JSON.parse(await readFile(file.url, 'utf8'));
+  } catch (error) {
+    if (error?.code !== 'ENOENT') warn(`ignoring ${file.name}: ${error?.code ?? 'not valid JSON'}`);
+    return null;
+  }
+  const bad = problem(data);
+  if (bad) warn(`ignoring ${file.name}: ${bad}`);
+  return bad ? null : data;
+}
+
+/** Keep the last good github.json; without one, start from the seed. */
+async function fallback(reason) {
+  warn(reason);
+  const last = await readGood(OUT);
+  if (last) return warn(`keeping the last good ${OUT.name} (fetched ${last.fetchedAt})`);
+  const seed = await readGood(SEED);
+  if (!seed) return warn(`no usable ${OUT.name} or ${SEED.name}: the Activity section shows no calendar`);
+  await writeJson(OUT, seed);
+  warn(`no last good ${OUT.name}; copied ${SEED.name} (fetched ${seed.fetchedAt})`);
+}
+
 async function main() {
   loadDotEnv();
   const token = process.env.GITHUB_TOKEN?.trim();
-  if (!token) return warn(`GITHUB_TOKEN is not set; ${OUT.name} was not refreshed`);
+  if (!token) return fallback('GITHUB_TOKEN is not set');
 
   let data;
   try {
     data = await fetchActivity(token);
   } catch (error) {
-    return warn(`couldn't fetch GitHub activity: ${error.message}`);
+    return fallback(`couldn't fetch GitHub activity: ${error.message}`);
   }
   const bad = problem(data);
-  if (bad) return warn(`GitHub sent unexpected data (${bad}); ${OUT.name} was not refreshed`);
+  if (bad) return fallback(`GitHub sent unexpected data: ${bad}`);
 
   await writeJson(OUT, data);
   log(`${data.total} contributions in the last year, ${data.pinned.length} pinned repos -> ${OUT.name}`);
 }
 
-main().catch((error) => warn(`unexpected error (${error?.message}); the build goes on`));
+main()
+  .catch((error) => fallback(`unexpected error: ${error?.message}`))
+  .catch((error) => warn(`fallback failed too (${error?.message}); the build goes on`));
