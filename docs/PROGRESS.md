@@ -80,6 +80,10 @@
   transitions outline-color, so the ring faded in from grey.
 - 2026-10-01 - Social icons: GitHub from Simple Icons (CC0), LinkedIn from Devicon (MIT; Simple
   Icons no longer ships it); UI glyphs are drawn in-house. Inline SVG in ui/Icon, no package.
+- 2026-10-01 - Below 640 px the hero's GitHub and LinkedIn icons sit on their own row, centered on
+  the Resume + Email pair (not the screen) - Aarush's request. One grid with the first button
+  group as `display: contents`, so there's no duplicate markup and the tab order stays Resume,
+  Email, Copy, GitHub, LinkedIn; 640 px and up are pixel-identical to before.
 - 2026-10-01 - Deferred to M9: active-section nav highlight, header shadow after scroll, menu
   open/close animation, primary-button sweep and :active scale, status/avatar fade-in, copy
   icon crossfade.

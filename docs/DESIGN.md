@@ -300,9 +300,11 @@ the hero (they were ~1.6 screens down). Everything else keeps site 1's relative 
   Engineer · UVA '28" · one-liner (`lead`, muted; option 1 below) · [Resume ↗] [✉ Email] (mailto)
   [⧉] (icon-only copy-email button) · GitHub and LinkedIn icon links with visible labels at ≥640.
 - Layout: 1440/768: left-aligned in the column, padding 64 px top / 40 px bottom, faint static
-  64 px grid background, bounded by the column and radially masked. 390: same stack, padding
-  40/32; Resume and Email full-width side by side with the copy button (all 44 px tall), GitHub
-  and LinkedIn icons on the row below.
+  64 px grid background, bounded by the column and radially masked. 390 (everything below 640):
+  same stack, padding 40/32. Row 1: Resume and Email full-width side by side, then the copy button
+  (all 44 px tall). Row 2: GitHub and LinkedIn as icons (44 × 44 tap targets), centered on the
+  Resume + Email pair, not the screen. Same links at every width (responsive classes, no
+  duplicates), so the tab order never changes.
 - Interactions: no entrance on h1/lead (protects LCP); status pill + avatar fade 500 ms.
 - One-liner options (option 1 chosen 2026-10-01):
   1. "Computer science student at UVA who builds full-stack web apps and ML projects end to end."
@@ -431,7 +433,7 @@ the hero (they were ~1.6 screens down). Everything else keeps site 1's relative 
 │ One-liner, lead 16/24, muted,    │
 │ wraps to 2-3 lines.              │
 │ [ Resume ↗ ][ ✉ Email ][⧉]       │ 44 px tall each
-│ ◯  ◯                             │
+│           ◯  ◯                   │ 44 px targets, centered on Resume + Email
 ├──────────────────────────────────┤
 │ Featured                         │
 │ Projects              (h2 20/28) │
