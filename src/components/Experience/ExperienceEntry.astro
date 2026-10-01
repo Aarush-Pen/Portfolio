@@ -1,15 +1,18 @@
 ---
 /**
  * One role or degree (DESIGN.md 4.4), in F-pattern order (hireability item 7): bold title, org,
- * dates, then one or two impact bullets and the tech used.
+ * dates, then one or two impact bullets and the tech used (or coursework for education).
  */
 import type { CollectionEntry } from 'astro:content';
+import TagList from '../ui/TagList.astro';
+import { formatDateRange } from '../../lib/dates';
 
 interface Props {
   entry: CollectionEntry<'experience'>;
 }
 
-const { title, org, location, start, end, bullets } = Astro.props.entry.data;
+const { title, org, location, start, end, expected, bullets, tags, coursework } = Astro.props.entry.data;
+const { from, to } = formatDateRange(start, end, expected);
 ---
 
 <!-- Source order is title, org, dates (what a screen reader hears). From 640 px the dates move up to
@@ -20,8 +23,19 @@ const { title, org, location, start, end, bullets } = Astro.props.entry.data;
     <span class="text-text-muted">{org}</span>
     {location && <span class="text-text-subtle"> · {location}</span>}
   </p>
+  <!-- The dash is read as "to"; screen readers skip a bare en dash. -->
   <p class="type-small whitespace-nowrap text-text-subtle sm:col-start-2 sm:row-start-1 sm:text-right">
-    <time datetime={start}>{start}</time> – {end ? <time datetime={end}>{end}</time> : 'Present'}
+    {expected && 'Expected '}
+    {
+      from && (
+        <>
+          <time datetime={from.datetime}>{from.label}</time>
+          <span aria-hidden="true"> – </span>
+          <span class="sr-only"> to </span>
+        </>
+      )
+    }
+    {to.datetime ? <time datetime={to.datetime}>{to.label}</time> : to.label}
   </p>
 </div>
 
@@ -32,3 +46,13 @@ const { title, org, location, start, end, bullets } = Astro.props.entry.data;
     </ul>
   )
 }
+
+{
+  coursework.length > 0 && (
+    <p class="mt-2 max-w-measure text-text-muted">
+      <span class="text-text-subtle">Relevant coursework:</span> {coursework.join(', ')}
+    </p>
+  )
+}
+
+{tags.length > 0 && <TagList tags={tags} label="Tech used" class="mt-3" />}

@@ -3,12 +3,20 @@
  * Experience & Education (DESIGN.md 4.4): one timeline of the entries in src/content/experience/,
  * with the resume one click away in the header row (hireability item 3).
  */
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import Button from '../ui/Button.astro';
 import ExperienceEntry from './ExperienceEntry.astro';
 import { site } from '../../data/site';
 
-const entries = await getCollection('experience');
+// Roles first, then education. Within each: ongoing first, then latest end, then latest start.
+// "YYYY-MM" strings sort correctly as text.
+const endKey = (e: CollectionEntry<'experience'>) => (e.data.end === 'present' ? '9999-12' : e.data.end);
+const entries = (await getCollection('experience')).sort(
+  (a, b) =>
+    Number(a.data.kind === 'education') - Number(b.data.kind === 'education') ||
+    endKey(b).localeCompare(endKey(a)) ||
+    b.data.start.localeCompare(a.data.start),
+);
 ---
 
 <section id="experience" aria-labelledby="experience-title" class="pt-section">

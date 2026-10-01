@@ -9,4 +9,5 @@ end: '2026-08'
 bullets:
   - Placeholder. What you built and its impact, with a number (e.g. cut build time 30%).
   - Placeholder. A second outcome, also with a number.
+tags: [TypeScript, React, PostgreSQL]
 ---
