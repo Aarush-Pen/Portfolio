@@ -6,6 +6,7 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import Button from '../ui/Button.astro';
+import TagList from '../ui/TagList.astro';
 
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -65,9 +66,7 @@ const responsive =
       )
     }
 
-    <ul role="list" aria-label="Built with" class="mt-4 flex flex-wrap gap-2">
-      {tags.map((tag) => <li class="rounded-sm border border-border px-2 py-0.5 type-caption text-text-subtle">{tag}</li>)}
-    </ul>
+    <TagList tags={tags} class="mt-4" />
 
     <!-- Pinned to the bottom so links line up across a row. -->
     <div class="mt-auto pt-4">

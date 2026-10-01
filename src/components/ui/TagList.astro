@@ -1,0 +1,18 @@
+---
+/**
+ * Tech tags as small chips (DESIGN.md 4.3): `caption` text, 1 px decorative border. Used by project
+ * cards and experience entries, so both lists look the same.
+ */
+interface Props {
+  tags: readonly string[];
+  /** Accessible name for the list. */
+  label?: string;
+  class?: string;
+}
+
+const { tags, label = 'Built with', class: className } = Astro.props;
+---
+
+<ul role="list" aria-label={label} class:list={['flex flex-wrap gap-2', className]}>
+  {tags.map((tag) => <li class="rounded-sm border border-border px-2 py-0.5 type-caption text-text-subtle">{tag}</li>)}
+</ul>
