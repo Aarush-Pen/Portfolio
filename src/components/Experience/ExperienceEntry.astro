@@ -12,14 +12,18 @@ interface Props {
 const { title, org, location, start, end, bullets } = Astro.props.entry.data;
 ---
 
-<h3 class="type-h3">{title}</h3>
-<p class="type-small">
-  <span class="text-text-muted">{org}</span>
-  {location && <span class="text-text-subtle"> · {location}</span>}
-</p>
-<p class="type-small text-text-subtle">
-  <time datetime={start}>{start}</time> – {end ? <time datetime={end}>{end}</time> : 'Present'}
-</p>
+<!-- Source order is title, org, dates (what a screen reader hears). From 640 px the dates move up to
+     the right end of the title row; below that they sit under the org line. -->
+<div class="sm:grid sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-x-4">
+  <h3 class="type-h3">{title}</h3>
+  <p class="type-small">
+    <span class="text-text-muted">{org}</span>
+    {location && <span class="text-text-subtle"> · {location}</span>}
+  </p>
+  <p class="type-small whitespace-nowrap text-text-subtle sm:col-start-2 sm:row-start-1 sm:text-right">
+    <time datetime={start}>{start}</time> – {end ? <time datetime={end}>{end}</time> : 'Present'}
+  </p>
+</div>
 
 {
   bullets.length > 0 && (

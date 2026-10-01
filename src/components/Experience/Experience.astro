@@ -23,13 +23,47 @@ const entries = await getCollection('experience');
     </div>
   </div>
 
-  <ol role="list" class="mt-4">
+  <!-- Vertical timeline: a 9 px accent-ringed node on each title, joined by a dashed rule. -->
+  <ol role="list" class="timeline mt-4">
     {
       entries.map((entry) => (
-        <li>
+        <li class="relative pb-6 pl-6 last:pb-0 md:pb-8">
           <ExperienceEntry entry={entry} />
         </li>
       ))
     }
   </ol>
 </section>
+
+<style>
+  .timeline {
+    --node-size: 9px;
+    /* Node centered on the first line of the h3. */
+    --node-top: calc((var(--type-h3-leading) - var(--node-size)) / 2);
+    --node-center: calc(var(--node-top) + var(--node-size) / 2);
+  }
+
+  /* The node. Its fill hides the rule ends underneath it. */
+  .timeline > li::after {
+    content: '';
+    position: absolute;
+    top: var(--node-top);
+    left: 0;
+    width: var(--node-size);
+    height: var(--node-size);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-full);
+    background-color: var(--color-bg);
+  }
+
+  /* The rule, one segment per gap: from this node's center to the next node's center. Each
+     segment starts and ends under a node, so the dash pattern never shows a seam. */
+  .timeline > li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: var(--node-center);
+    bottom: calc(var(--node-center) * -1);
+    left: calc(var(--node-size) / 2 - 0.5px);
+    border-left: 1px dashed var(--color-border-strong);
+  }
+</style>
