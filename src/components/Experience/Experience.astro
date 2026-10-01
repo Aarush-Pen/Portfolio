@@ -1,20 +1,21 @@
 ---
 /**
- * Experience & Education (DESIGN.md 4.4): one timeline of the entries in src/content/experience/.
- * No resume link here: the sticky header and the hero already have one.
+ * Experience & Education (DESIGN.md 4.3), from src/content/experience/: roles on a timeline, then
+ * each education entry in its own tile. No resume link here: the sticky header and the hero have one.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
 import ExperienceEntry from './ExperienceEntry.astro';
 
-// Roles first, then education. Within each: ongoing first, then latest end, then latest start.
-// "YYYY-MM" strings sort correctly as text.
-const endKey = (e: CollectionEntry<'experience'>) => (e.data.end === 'present' ? '9999-12' : e.data.end);
-const entries = (await getCollection('experience')).sort(
-  (a, b) =>
-    Number(a.data.kind === 'education') - Number(b.data.kind === 'education') ||
-    endKey(b).localeCompare(endKey(a)) ||
-    b.data.start.localeCompare(a.data.start),
-);
+type Entry = CollectionEntry<'experience'>;
+
+// Ongoing first, then latest end, then latest start. "YYYY-MM" strings sort correctly as text.
+const endKey = (e: Entry) => (e.data.end === 'present' ? '9999-12' : e.data.end);
+const newestFirst = (a: Entry, b: Entry) =>
+  endKey(b).localeCompare(endKey(a)) || b.data.start.localeCompare(a.data.start);
+
+const entries = await getCollection('experience');
+const roles = entries.filter((e) => e.data.kind === 'work').sort(newestFirst);
+const education = entries.filter((e) => e.data.kind === 'education').sort(newestFirst);
 ---
 
 <section id="experience" aria-labelledby="experience-title" class="pt-section">
@@ -22,15 +23,30 @@ const entries = (await getCollection('experience')).sort(
   <h2 id="experience-title" class="type-h2">Experience &amp; Education</h2>
 
   <!-- Vertical timeline: a 9 px accent-ringed node on each title, joined by a dashed rule. -->
-  <ol role="list" class="timeline mt-4">
-    {
-      entries.map((entry) => (
-        <li class="relative pb-6 pl-6 last:pb-0 md:pb-8">
-          <ExperienceEntry entry={entry} />
-        </li>
-      ))
-    }
-  </ol>
+  {
+    roles.length > 0 && (
+      <ol role="list" class="timeline mt-4">
+        {roles.map((entry) => (
+          <li class="relative pb-6 pl-6 last:pb-0 md:pb-8">
+            <ExperienceEntry entry={entry} />
+          </li>
+        ))}
+      </ol>
+    )
+  }
+
+  <!-- Education sits apart from the roles, in its own tile. Not a link, so no hover state. -->
+  {
+    education.length > 0 && (
+      <div class:list={['grid gap-4', roles.length > 0 ? 'mt-6 md:mt-8' : 'mt-4']}>
+        {education.map((entry) => (
+          <div class="rounded-md border border-border bg-surface p-card">
+            <ExperienceEntry entry={entry} />
+          </div>
+        ))}
+      </div>
+    )
+  }
 </section>
 
 <style>
