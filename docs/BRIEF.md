@@ -11,6 +11,8 @@ GitHub and resume in one click.
    IGNORE: the "fun side" section, YouTube links, blog links.
 2. https://andrijaweb.vercel.app/ is for the TECH STACK SECTION only: a static grid of cards,
    each with a logo, the technology name and a 2-4 word descriptor. No scrolling marquee.
+   (M6: after the first preview I switched to compact chips, a full-color logo and the name, no
+   descriptor. See docs/PROGRESS.md.)
    IGNORE everything else, including testimonials and client avatars.
 3. https://www.thegr8binil.me/ is for the COLOR PALETTE and MICRO-INTERACTIONS (hover states,
    transitions, cursor and scroll effects, button feedback).
@@ -47,7 +49,7 @@ Tech logos come from an open-licensed set (Simple Icons or Devicon), not from si
   Check crops at /preview/logos on a local or Vercel preview build (never built in production).
 - Projects: 4 placeholders. Each has a title, a one-line what-and-why, tech tags, GitHub URL,
   live demo URL, image, and an optional impact line (a number where possible).
-- Tech stack: [FILL IN, grouped as Languages / Frontend / Backend / Tools, or "placeholder set"]
+- Tech stack: [FILL IN, grouped as Languages / Frameworks / Tools, or "placeholder set"]
 - Resume: /resume.pdf (I'll add the file). Resume button in the nav and the hero.
 - Email: penmetsa.aarush@gmail.com. One shared copy button (no mailto): envelope icon and the address; hover/focus expands it and reveals a copy icon; pressing it copies, animates to "Copied!" and back. Used in the hero and the contact section.
 - LinkedIn: https://www.linkedin.com/in/aarushpen/

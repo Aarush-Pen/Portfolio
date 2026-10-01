@@ -32,7 +32,7 @@
   fake cursors, infinite ping/pulse/marquee/border-beam, blur in reveals - performance,
   distraction or WCAG 2.2.2 (see DESIGN.md section 3).
 - 2026-10-01 - No entrance animation on the hero h1/lead - opacity-0 text delays LCP.
-- 2026-10-01 - Tech cards are static (no hover) and use 2 columns on phones - they aren't links;
+- 2026-10-01 - (Columns superseded in M6, see below; still no hover.) Tech cards are static (no hover) and use 2 columns on phones - they aren't links;
   2 columns halves the scroll length.
 - 2026-10-01 - GitHub data from the official GraphQL API at build time; github.json git-ignored,
   seed is a committed real snapshot - no third-party API, no client fetch, never fails the build.
@@ -193,32 +193,55 @@
 - 2026-10-01 - M5a: /preview/logos is injected by an inline integration in astro.config.mjs unless
   VERCEL_ENV is "production": it exists in dev, local builds and Vercel previews, never in
   production (checked with `VERCEL_ENV=production npm run build`: 2 pages, no dist/preview). noindex.
-- 2026-10-01 - M6: simple-icons is a dependency (^16.33.0, CC0) - Aarush's OK. It's only read at
+- 2026-10-01 - (Superseded later in M6, see below.) M6: simple-icons is a dependency (^16.33.0, CC0) - Aarush's OK. It's only read at
   build time (src/lib/tech.ts inlines each path), so nothing ships to the browser; adding a tech is
   one line with a slug. Java isn't in Simple Icons (removed at Oracle's request), so its Devicon
   2.17.0 path (MIT) is vendored in src/lib/tech.ts as "devicon:java". No Devicon package.
 - 2026-10-01 - M6: the tech list is a placeholder set (Aarush's pick): the placeholder project and
   role tags, plus Astro and Tailwind CSS (this site's source) and Git (the GitHub section), 3 per
   group so each group fills one row at 1440.
-- 2026-10-01 - M6: logo colors are data, not tokens: the brand hex from the icon set, passed as an
+- 2026-10-01 - (Superseded later in M6, see below.) M6: logo colors are data, not tokens: the brand hex from the icon set, passed as an
   inline `--logo` variable; the tile is `--logo` at 20%. The build holds each logo to 3:1 on its tile
   (decorative, so WCAG doesn't require it, but it should read), mixing a short brand color toward
   `--color-text`. Python and PostgreSQL move 5% lighter; numbers in DESIGN.md 2.2.
-- 2026-10-01 - M6: new `type-tech` text style (Manrope 600, 14/20 below 640, 18/28 from 640) - site
+- 2026-10-01 - (Superseded later in M6, see below.) M6: new `type-tech` text style (Manrope 600, 14/20 below 640, 18/28 from 640) - site
   2's card name had no token and the compact card switches at 640. /styleguide lists it, and its
   size line now shows switches at 640.
-- 2026-10-01 - M6: columns follow DESIGN.md 4.5 (3 from 1024, 2 at 640-1023, 2 compact below 640),
+- 2026-10-01 - (Superseded later in M6, see below.) M6: columns follow DESIGN.md 4.5 (3 from 1024, 2 at 640-1023, 2 compact below 640),
   not site 2's raw 4/2/1 - DESIGN.md had already adapted those for our 720 px column and halved the
   phone scroll. Grid gap 16 px at every width (site 2 measured).
-- 2026-10-01 - M6: one column below 360 px (the header's cutoff) - at 320 a compact card leaves 66 px
+- 2026-10-01 - (Superseded later in M6, see below.) M6: one column below 360 px (the header's cutoff) - at 320 a compact card leaves 66 px
   for text and "PostgreSQL" overflowed. At 360-383 some descriptors wrap to two lines (cards 70 px,
   90 px at exactly 360 when "Tailwind CSS" wraps); nothing overflows.
 - 2026-10-01 - M6: no hover or focus state on tech cards, despite the milestone's "base hover and
   focus states" rule - DESIGN.md 4.5 and the M1 decision: they aren't links, and nothing in the
   section is focusable. Nothing animates, so reduced motion has nothing to stop.
-- 2026-10-01 - M6: group headings are `h3` (`small`, muted) and label their lists; card names and
+- 2026-10-01 - (Superseded later in M6, see below.) M6: group headings are `h3` (`small`, muted) and label their lists; card names and
   descriptors are plain text, not headings. The build fails on an unknown icon slug or a descriptor
   outside 2-4 words.
+- 2026-10-01 - M6 (after the first preview, Aarush's call): the tech stack is compact chips, not site
+  2's cards. Groups are Languages / Frameworks / Tools; each chip is a full-color logo and the name,
+  no descriptor; chips wrap; groups sit 16 px apart (heading to chips 8) so the section reads as one
+  block. The section is 350 px tall at 1440 (the cards took ~650). Placeholder set regrouped: React,
+  Astro, Tailwind CSS, FastAPI, Spring Boot and PyTorch under Frameworks; PostgreSQL, Git and Docker
+  under Tools.
+- 2026-10-01 - M6: logos are Devicon 2.17.0 "original" SVGs vendored in src/assets/tech/ with the MIT
+  license, not a package - Simple Icons only ships one-color paths, and the vendored files are
+  1-9 KB each. simple-icons is uninstalled. Adding a tech = drop Devicon's SVG in that folder and
+  add a line to src/data/tech.ts (the build error names the download URL). Spring Boot uses the
+  Spring leaf (Devicon has no Spring Boot logo).
+- 2026-10-01 - M6: logos are inlined with their gradient ids prefixed per logo - Python and Astro both
+  use id="a", and inline SVGs share one document. SVGs with script, style or foreignObject fail the
+  build.
+- 2026-10-01 - M6: a logo too dark for the chip sits on a white plate (--color-logo-light). The build
+  renders each logo with sharp and plates it when more than half its pixels are under 1.5:1 on
+  `surface` - visible Devicon logos measure 0-11%, dark ones 83-100% (Astro, Next.js, Prisma,
+  Three.js). Only Astro is plated today. Buffer isn't typed here (no @types/node), so sharp gets a
+  Uint8Array.
+- 2026-10-01 - M6: group headings stay `h3` labelling their lists, now `small` subtle so the muted chip
+  names read first. A missing logo file fails the build.
+- 2026-10-01 - M6: the type-tech style is gone (chips use `small`), so tokens.css and /styleguide are
+  unchanged from main.
 - 2026-10-01 - Deferred to M9: project card lift (`translateY(-2px)`) and link arrow nudge (4 px).
 - 2026-10-01 - Deferred to M9: active-section nav highlight, header shadow after scroll, menu
   open/close animation, primary-button sweep and :active scale, status/avatar fade-in, copy
@@ -232,10 +255,8 @@
   DESIGN.md 3.3/4.2/4.7 still describe mailto. Rework both in M8 with Contact?
 - Status line: confirm the final wording (placeholder "Open to Summer 2027 internships").
 - Experience entries, or keep 2 placeholders?
-- Tech stack: your real list per group (a placeholder set is in src/data/tech.ts). Keep descriptors
-  around 15 characters so phone cards stay on one line.
-- Tech stack at exactly 360 px (common on Android): 2 columns with some two-line cards, or 1 column
-  (twice the scroll)? It's 2 columns now.
+- Tech stack: your real list per group, Languages / Frameworks / Tools (a placeholder set is in
+  src/data/tech.ts).
 - Hero avatar: send a photo (the placeholder SVG shows for now).
 - Keep the decorative "Aarush" footer wordmark, or drop it?
 - Dark only for v1, or do you want a light theme later?

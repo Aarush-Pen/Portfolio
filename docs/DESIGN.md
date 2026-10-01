@@ -53,7 +53,7 @@ footer + wordmark 3909-4250.
 | Section | Verdict | Why |
 |---|---|---|
 | Floating pill nav, hero, avatar stack | DROP | Brief: ignore everything except the tech grid |
-| Tech grid ("current technologies") | KEEP | Static cards: logo tile, name, 2-4 word descriptor. Measurements in 4.5 |
+| Tech grid ("current technologies") | ADAPT | Static, no marquee. M6 first built site 2's cards (logo tile, name, descriptor); after the preview Aarush switched to compact full-color chips with no descriptor (4.5) |
 | Portfolio cards, testimonials, contact CTA, footer | DROP | Brief: ignore |
 
 ### Site 3: thegr8binil.me (palette + micro-interactions only)
@@ -104,7 +104,7 @@ a light theme is an open question in PROGRESS.md.
 | `--color-status` | `#0ae448` | site 3 `--bgreen` | "Open to internships" dot |
 | `--color-uva-blue` | `#40b5ff` | derived: stands in for UVA Jefferson Blue `#232d4b` (1.41:1 on bg, disappears); one step lighter than the site blue `#18a0fb`, which read thinner than the orange at 1 px | Education tile border, blue part |
 | `--color-uva-orange` | `#e57200` | UVA Rotunda Orange | Education tile border, orange part |
-| `--color-logo-light` | `#ffffff` | derived (M5a) | White plate behind experience logos with transparency; light backdrop on /preview/logos |
+| `--color-logo-light` | `#ffffff` | derived (M5a) | White plate behind experience logos with transparency and behind tech logos too dark for their chip; light backdrop on /preview/logos |
 
 Also measured on site 3 and not used: `--bblue #00bad5`, `--bviolet #9d95ff`, `--bpink #fec5fb`,
 `--borange #ff8709`, `--green #37c713`, `--accentl #ffffe3` (same as text).
@@ -134,12 +134,13 @@ boundaries and focus indicators need 3:1.
 | **Adjusted:** candidate border `#5a5a4a` vs bg | 2.72 | FAIL → `#6b6b5a` (3.52) |
 | `--color-border #323228` vs bg | 1.48 | Decorative only, never the sole boundary of a control |
 
-Tech logos (M6) aren't tokens: each takes its brand color from Simple Icons or Devicon, on a tile of
-that color at 20% over `surface`. Logos are decorative, but `src/lib/tech.ts` still holds each one to
-3:1 against its tile at build time, mixing a brand color that falls short toward `--color-text` in
-5% steps. In the placeholder set, Python `#3776ab` (2.95) becomes `#417dae` (3.20) and PostgreSQL
-`#4169e1` (2.98) becomes `#4b71e1` (3.19); the other ten keep their brand color (3.14-6.79). A black
-logo would come out grey `#808072` (3.41).
+Tech logos (M6) keep their own colors (Devicon "original" SVGs), so they aren't tokens and can't be
+recolored. They're decorative, but each must still be visible on its `surface` chip: at build time
+`src/lib/tech.ts` renders the logo at 64 px with sharp and counts the painted pixels under 1.5:1
+against `surface`. When that's more than half the logo, it sits on a white `--color-logo-light`
+plate. Measured on Devicon: visible logos have at most 11% (PostgreSQL's dark outline 11%, Docker 3%,
+the rest 0%); dark ones 83% and up (Astro 83%, Next.js 88%, Prisma and Three.js 100%). In the
+placeholder set only Astro gets the plate.
 
 GitHub calendar levels (violet over surface): L0 `#262622` 1.16, L1 `#3c3051` 1.45, L2 `#5e478b`
 2.31, L3 `#815dc5` 3.61, L4 `#a374ff` 5.45. Low levels sit under 3:1, as on GitHub itself, so the
@@ -160,7 +161,6 @@ so on a Mac it renders as system-ui. We self-host Inter so it looks the same eve
 | `small` | 14/20 | 14/20 | Inter 500 | meta, dates 14/20 | Dates, descriptors, buttons |
 | `eyebrow` | 14/20 | 14/20 | Inter 400 | Inter 300 14/20 olive | Section kicker above h2 (300 → 400: thin strokes break up on dark bg) |
 | `caption` | 12/16 | 12/16 | Inter 500 | org names, chips 12/16 | Tags, legend |
-| `tech` | 14/20 | 18/28 (from 640) | Manrope 600 | site 2 card name 18/28 | Tech card names; switches at 640 with the compact card (M6) |
 | `menu` | 40/44 | — | Manrope 400 | site 3 menu 48/48 w300 | Mobile menu links (smaller so 5 items fit 390×664) |
 
 Letter spacing: normal everywhere (site 1 measured normal, except one decorative line at 1 px).
@@ -408,27 +408,24 @@ page order.)
   `surface-hover`, title → accent, 200 ms (M4). Card lift `translateY(−2px)` and link arrow nudge
   4 px come with the motion pass (M9).
 
-**5. Tech stack** (site 2 card, site 3 color)
-- Purpose: skills at a glance, grouped Languages / Frontend / Backend / Tools.
-- Content: eyebrow "Tools I use" + `h2` · per group, a small `h3` (`small`, muted) and a list of
-  cards. Data in `src/data/tech.ts` (name, descriptor, category, icon slug), cards in file order,
-  groups in category order, empty groups left out.
-- Card content: logo (inline SVG, decorative `aria-hidden`), name, 2-4 word descriptor (the build
-  fails outside 2-4 words). Logos come from Simple Icons (CC0, the `simple-icons` package, build time
-  only), or from Devicon (MIT, path vendored in `src/lib/tech.ts`) when Simple Icons lacks one: Java,
-  removed from Simple Icons at Oracle's request. An unknown slug fails the build.
-- Card (site 2 measured): flex row, gap 20, padding 10, radius 12, 1 px `--color-border` border,
-  `surface` fill, height 78; icon tile 56 × 56 (radius 8, logo color at 20% alpha), icon 32; name
-  `tech` (Manrope 600 18/28), descriptor `small` subtle. Logo color and contrast: see 2.2.
-- Layout: grid gap 16 at every width (site 2 measured). Group heading → cards 12; groups 24 apart,
-  32 at ≥768. ≥1024: 3 columns (site 2 uses 4, but our column is 720, not 1280). 640-1023: 2
-  columns. <640: 2 columns, compact card (tile 40, icon 24, gap 12, padding 8, name 14/20,
-  descriptor `caption` 12/16, height 58). Site 2 goes to 1 column; 2 columns halves scroll length on
-  phones. <360: 1 column (compact card): at 320 a two-column card leaves 66 px for text and
-  "PostgreSQL" overflows. Same 360 cutoff as the header. A word too long for its card breaks
-  instead of overflowing.
-- Interactions: **none.** Site 2 gives non-clickable cards a hover state; that falsely signals
-  they're clickable. Nothing in the section is focusable, and nothing moves (no marquee).
+**5. Tech stack** (site 2's static idea, compact chips; Aarush's call after the M6 preview)
+- Purpose: skills at a glance, grouped Languages / Frameworks / Tools, as one compact block.
+- Content: eyebrow "Tools I use" + `h2` · per group, a small `h3` (`small`, subtle) and a wrapping
+  list of chips. Data in `src/data/tech.ts` (name, category, icon file), chips in file order, groups
+  in category order, empty groups left out. No descriptors.
+- Chip: `surface` fill, 1 px `--color-border` border, `radius-md`, padding 6 × 10, gap 8, 34 px tall:
+  logo 20 × 20, then the name (`small`, muted).
+- Logos: Devicon 2.17.0 "original" SVGs in their own colors (MIT; files and license in
+  `src/assets/tech/`), inlined at build time with gradient ids prefixed per logo (Python's and
+  Astro's both use `id="a"`). An SVG with `<script>`, `<style>` or `<foreignObject>`, or a missing
+  file, fails the build. Decorative, `aria-hidden`: the name is the text. A logo too dark for the
+  chip (rule in 2.2) sits on a 20 px white plate (`radius-sm`) at 14 px.
+- Layout: chips wrap with an 8 px gap. Heading → chips 8; groups 16 apart, so the groups read as one
+  section. At 1440 and 768 each group is one row; at 390 Frameworks wraps to two.
+- Interactions: **none.** The chips aren't links, so no hover (site 2's hover falsely signals a
+  click). Nothing in the section is focusable, and nothing moves (no marquee).
+- Superseded (M6 first build, before the preview): site 2's 78 px cards with a 56 px tinted tile and a
+  2-4 word descriptor, in 3/2/2 columns.
 
 **6. GitHub activity** (site 1, rebuilt)
 - Purpose: evidence of steady work.
@@ -498,10 +495,11 @@ page order.)
 │  Tools I use                                                                  │
 │  Tech stack                                                                   │
 │  Languages                                                                    │
-│  ┌[▣] Python ───────┐ ┌[▣] TypeScript ───┐ ┌[▣] Java ─────────┐               │
-│  │    Data & ML     │ │    Typed JS      │ │    OOP, DSA      │  78 px tall   │
-│  └──────────────────┘ └──────────────────┘ └──────────────────┘               │
-│  Frontend / Backend / Tools ... (same grid)                                   │
+│  [▣ Python] [▣ TypeScript] [▣ Java]                       34 px chips, wrap   │
+│  Frameworks                                                                   │
+│  [▣ React] [▣ Astro] [▣ Tailwind CSS] [▣ FastAPI] [▣ Spring Boot] [▣ PyTorch] │
+│  Tools                                                                        │
+│  [▣ PostgreSQL] [▣ Git] [▣ Docker]                                            │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  On GitHub                                                                    │
 │  Activity                                                                     │
@@ -560,9 +558,12 @@ page order.)
 ├──────────────────────────────────┤
 │ Tech stack                       │
 │ Languages                        │
-│ ┌[▣]Python──┐ ┌[▣]TypeScript┐    │ compact, 2 cols
-│ │  Data & ML│ │  Typed JS   │    │
-│ └───────────┘ └─────────────┘    │
+│ [▣ Python] [▣ TypeScript] [▣ Java]│
+│ Frameworks                       │
+│ [▣ React] [▣ Astro] [▣ Tailwind] │
+│ [▣ FastAPI] [▣ Spring] … (wrap)  │
+│ Tools                            │
+│ [▣ PostgreSQL] [▣ Git] [▣ Docker]│
 ├──────────────────────────────────┤
 │ Activity                         │
 │  Apr  May  Jun  Jul  Aug  Sep    │
