@@ -1,0 +1,29 @@
+---
+/**
+ * One technology (DESIGN.md 4.5): its logo in full color, then its name. Not a link, so no hover
+ * state: one would say it's clickable.
+ */
+import type { TechEntry } from '../../lib/tech';
+
+interface Props {
+  tech: TechEntry;
+}
+
+const { name, logo } = Astro.props.tech;
+---
+
+<div class="flex items-center gap-2 rounded-md border border-border bg-surface px-2.5 py-1.5">
+  <!-- Decorative: the name next to it is the text. A logo too dark for the chip sits on a white plate
+       (src/lib/tech.ts decides). -->
+  <span class:list={['flex size-5 shrink-0 items-center justify-center', logo.plate && 'rounded-sm bg-logo-light']}>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox={logo.viewBox}
+      aria-hidden="true"
+      focusable="false"
+      class:list={[logo.plate ? 'size-3.5' : 'size-5']}
+      set:html={logo.body}
+    />
+  </span>
+  <span class="type-small text-text-muted">{name}</span>
+</div>

@@ -1,33 +1,32 @@
 ---
 /**
- * Tech stack (DESIGN.md 4.5), from src/data/tech.ts: one small heading and grid of cards per group
- * (Languages / Frontend / Backend / Tools). Static: no marquee, no hover, nothing to focus.
+ * Tech stack (DESIGN.md 4.5), from src/data/tech.ts: a small heading and a wrapping row of chips per
+ * group (Languages / Frameworks / Tools), spaced tightly so the groups read as one block. Static: no
+ * marquee, no hover, nothing to focus.
  */
 import { getTechGroups } from '../../lib/tech';
-import TechCard from './TechCard.astro';
+import TechChip from './TechChip.astro';
 
-const groups = getTechGroups();
+const groups = await getTechGroups();
 ---
 
 <section id="stack" aria-labelledby="stack-title" class="pt-section">
   <p class="type-eyebrow text-accent">Tools I use</p>
   <h2 id="stack-title" class="type-h2">Tech stack</h2>
 
-  <div class="mt-4 grid gap-6 md:gap-8">
+  <div class="mt-4 grid gap-4">
     {
       groups.map(({ category, items }) => {
         const headingId = `stack-${category.toLowerCase()}`;
-        // 2 columns (compact cards below 640), 3 from 1024. Site 2 uses 1 column on phones; 2 halves
-        // the scroll. Below 360 a compact card is too narrow for "PostgreSQL", so it's 1 column there.
         return (
           <div>
-            <h3 id={headingId} class="type-small text-text-muted">
+            <h3 id={headingId} class="type-small text-text-subtle">
               {category}
             </h3>
-            <ul role="list" aria-labelledby={headingId} class="mt-3 grid grid-cols-2 gap-4 max-[22.5rem]:grid-cols-1 lg:grid-cols-3">
+            <ul role="list" aria-labelledby={headingId} class="mt-2 flex flex-wrap gap-2">
               {items.map((tech) => (
                 <li>
-                  <TechCard tech={tech} />
+                  <TechChip tech={tech} />
                 </li>
               ))}
             </ul>
