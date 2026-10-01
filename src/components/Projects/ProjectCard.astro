@@ -1,0 +1,56 @@
+---
+/**
+ * One project (DESIGN.md 4.3): image, title, role, what and why, impact, tech tags, and GitHub /
+ * live demo links, or a one-line reason when one is missing (hireability items 4-5).
+ */
+import type { CollectionEntry } from 'astro:content';
+import Button from '../ui/Button.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  /** Above the fold on first load: skip lazy loading so the image doesn't hold back LCP. */
+  eager?: boolean;
+}
+
+const { project, eager = false } = Astro.props;
+const { title, role, summary, impact, tags, github, demo, linkNote, image } = project.data;
+const titleId = `project-${project.id}`;
+---
+
+<article aria-labelledby={titleId} class="overflow-hidden rounded-md border border-border bg-surface">
+  <img
+    src={image.src}
+    alt={image.alt}
+    width="1600"
+    height="1000"
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+    class="aspect-16/10 w-full border-b border-border object-cover"
+  />
+
+  <div class="p-4">
+    <h3 id={titleId} class="type-h3">{title}</h3>
+    {role && <p class="type-small text-text-subtle">{role}</p>}
+    <p class="mt-2 text-text-muted">{summary}</p>
+    {
+      impact && (
+        <p class="mt-2 text-text-muted">
+          {impact.metric && <strong class="font-semibold text-highlight-yellow">{impact.metric}</strong>}{' '}
+          {impact.text}
+        </p>
+      )
+    }
+
+    <ul role="list" aria-label="Built with" class="mt-4 flex flex-wrap gap-2">
+      {tags.map((tag) => <li class="rounded-sm border border-border px-2 py-0.5 type-caption text-text-subtle">{tag}</li>)}
+    </ul>
+
+    <div class="mt-4">
+      <div class="-mx-3 flex flex-wrap items-center">
+        {github && <Button href={github} label="GitHub" ariaLabel={`GitHub repo for ${title}`} icon="github" variant="ghost" newTab />}
+        {demo && <Button href={demo} label="Live demo" ariaLabel={`Live demo of ${title}`} icon="globe" variant="ghost" newTab />}
+      </div>
+      {linkNote && <p class="type-small text-text-subtle">{linkNote}</p>}
+    </div>
+  </div>
+</article>
