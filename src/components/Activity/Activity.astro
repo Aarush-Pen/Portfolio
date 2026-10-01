@@ -1,0 +1,62 @@
+---
+/**
+ * GitHub activity (DESIGN.md 4.6): the last year's contribution calendar from src/data/github.json,
+ * the total, a Less-More legend and a link to the profile. All static; the calendar's small script
+ * only adds arrow-key navigation.
+ */
+import Button from '../ui/Button.astro';
+import ContributionCalendar from './ContributionCalendar.astro';
+import { getCalendar, getGitHubData } from '../../lib/github';
+import { site } from '../../data/site';
+
+const data = getGitHubData();
+const calendar = data && getCalendar(data);
+
+// Same colors as the calendar's cells, lowest level first.
+const legend = ['bg-gh-0', 'bg-gh-1', 'bg-gh-2', 'bg-gh-3', 'bg-gh-4'];
+---
+
+<section id="activity" aria-labelledby="activity-title" class="pt-section">
+  <p class="type-eyebrow text-accent">On GitHub</p>
+  <h2 id="activity-title" class="type-h2">Activity</h2>
+
+  <!-- As wide as the calendar, so the legend ends on its right edge. -->
+  <div class="mt-4 w-min">
+    {calendar && <ContributionCalendar calendar={calendar} describedBy="activity-summary" />}
+
+    <!-- One row from 768 px, where the 44 px link row already leaves 12 px above the text. Below, the
+         total takes the first line and the link (pulled onto the column edge) and the legend share
+         the second. -->
+    <div class:list={['flex flex-wrap items-center gap-x-1', calendar && 'mt-2 md:mt-0']}>
+      {
+        calendar && (
+          <p id="activity-summary" class="type-small text-text-muted">
+            {calendar.summary}{calendar.busiestMonth && <span class="sr-only">, most active in {calendar.busiestMonth}</span>}
+          </p>
+        )
+      }
+      <Button
+        href={site.github.url}
+        label="View profile"
+        ariaLabel="View profile on GitHub"
+        icon="github"
+        variant="ghost"
+        newTab
+        class={calendar ? 'max-md:-ml-3' : '-ml-3'}
+      />
+      {
+        calendar && (
+          <div aria-hidden="true" class="ml-auto flex items-center gap-1.5 type-caption text-text-subtle">
+            Less
+            <span class="flex gap-0.75">
+              {legend.map((color) => (
+                <span class:list={['size-2.5 rounded-xs', color]} />
+              ))}
+            </span>
+            More
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>
