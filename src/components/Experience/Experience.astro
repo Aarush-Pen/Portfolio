@@ -40,7 +40,7 @@ const education = entries.filter((e) => e.data.kind === 'education').sort(newest
     education.length > 0 && (
       <div class:list={['grid gap-4', roles.length > 0 ? 'mt-6 md:mt-8' : 'mt-4']}>
         {education.map((entry) => (
-          <div class="edu-tile rounded-md p-card">
+          <div class="edu-tile relative rounded-md border border-transparent bg-surface p-card">
             <ExperienceEntry entry={entry} />
           </div>
         ))}
@@ -81,12 +81,43 @@ const education = entries.filter((e) => e.data.kind === 'education').sort(newest
     border-left: 1px dashed var(--color-border-strong);
   }
 
-  /* Education tile: a 1 px border, left half blue, right half orange (UVA). The surface fills the
-     padding box; the split gradient shows through the transparent border around it. */
+  /* Education tile border: 1 px, blue on the left, orange on the right (UVA). Two copies of the same
+     real border over the tile's transparent one, each clipped to its side, so both colors are always
+     the same thickness. The split is offset: blue runs past the middle along the top, orange along
+     the bottom. */
   .edu-tile {
-    border: 1px solid transparent;
-    background:
-      linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
-      linear-gradient(to right, var(--color-uva-blue) 50%, var(--color-uva-orange) 50%) border-box;
+    --split-offset: calc(var(--spacing) * 3);
+    --split-top: calc(50% + var(--split-offset));
+    --split-bottom: calc(50% - var(--split-offset));
+  }
+
+  .edu-tile::before,
+  .edu-tile::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 1px solid var(--color-uva-blue);
+    border-radius: inherit;
+    pointer-events: none;
+    clip-path: polygon(
+      0 0,
+      var(--split-top) 0,
+      var(--split-top) 50%,
+      var(--split-bottom) 50%,
+      var(--split-bottom) 100%,
+      0 100%
+    );
+  }
+
+  .edu-tile::after {
+    border-color: var(--color-uva-orange);
+    clip-path: polygon(
+      var(--split-top) 0,
+      100% 0,
+      100% 100%,
+      var(--split-bottom) 100%,
+      var(--split-bottom) 50%,
+      var(--split-top) 50%
+    );
   }
 </style>

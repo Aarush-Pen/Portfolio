@@ -41,9 +41,11 @@
   --color-highlight-pink: #ee46d3;
   --color-status: #0ae448;
 
-  /* Education tile border, half blue, half orange (4.3). Orange is UVA's Rotunda Orange. Blue is
-     the site blue: UVA's Jefferson Blue (#232d4b) measures 1.41:1 on bg and disappears. */
-  --color-uva-blue: #18a0fb;
+  /* Education tile border, half blue, half orange (4.3). Orange is UVA's Rotunda Orange. UVA's
+     Jefferson Blue (#232d4b) measures 1.41:1 on bg and disappears, so the blue is a light azure: the
+     site blue #18a0fb read as a thinner line than the orange at 1 px (warm lines look heavier on
+     dark), and this one step lighter (OKLCH L .75) carries the same weight. */
+  --color-uva-blue: #40b5ff;
   --color-uva-orange: #e57200;
 
   /* GitHub calendar levels 0-4, violet over surface (2.2). */
