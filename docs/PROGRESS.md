@@ -102,9 +102,10 @@
   (radius-md minus the 1 px border) - at 390 the link focus ring sat exactly on the clip edge.
 - 2026-10-01 - M4: the section ends with a centered "All repos on GitHub" outline button (site 1
   centers its "show all" button); URL in site.ts (`github.repos`).
-- 2026-10-01 - M5: experience copy is the eyebrow "Background" and "Prefer a PDF? [Resume]" -
-  DESIGN.md's "So far" and "Need a copy?" are site 1's exact words, and we never copy reference
-  text. The pattern (resume in the section header) stays.
+- 2026-10-01 - M5: the experience eyebrow is "Background" - DESIGN.md's "So far" is site 1's exact
+  wording, and we never copy reference text.
+- 2026-10-01 - M5: no resume link in the experience header - Aarush's call: it's redundant with the
+  sticky header and the hero. BRIEF and DESIGN.md hireability item 3 now list those two.
 - 2026-10-01 - M5: `end` is required: "YYYY-MM" or "present" (any case), instead of omitting it
   for an ongoing role - explicit in the file. The schema also rejects an end before the start,
   `expected` with "present", and coursework on a role.
