@@ -40,6 +40,12 @@
     outline-offset: 2px;
   }
 
+  /* Set the ring color before focus, so transition-colors on links and buttons doesn't fade the
+     ring in from currentColor. */
+  :where(a, button, [tabindex]) {
+    outline-color: var(--color-accent);
+  }
+
   ::selection {
     background-color: var(--color-accent);
     color: var(--color-on-cta);
