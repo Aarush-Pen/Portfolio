@@ -40,7 +40,7 @@ const education = entries.filter((e) => e.data.kind === 'education').sort(newest
     education.length > 0 && (
       <div class:list={['grid gap-4', roles.length > 0 ? 'mt-6 md:mt-8' : 'mt-4']}>
         {education.map((entry) => (
-          <div class="rounded-md border border-border bg-surface p-card">
+          <div class="edu-tile rounded-md p-card">
             <ExperienceEntry entry={entry} />
           </div>
         ))}
@@ -79,5 +79,14 @@ const education = entries.filter((e) => e.data.kind === 'education').sort(newest
     bottom: calc(var(--node-center) * -1);
     left: calc(var(--node-size) / 2 - 0.5px);
     border-left: 1px dashed var(--color-border-strong);
+  }
+
+  /* Education tile: a 1 px border, left half blue, right half orange (UVA). The surface fills the
+     padding box; the split gradient shows through the transparent border around it. */
+  .edu-tile {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+      linear-gradient(to right, var(--color-uva-blue) 50%, var(--color-uva-orange) 50%) border-box;
   }
 </style>

@@ -11,7 +11,9 @@ interface Props {
   entry: CollectionEntry<'experience'>;
 }
 
-const { title, org, location, start, end, expected, bullets, tags, coursework } = Astro.props.entry.data;
+const { kind, title, org, location, start, end, expected, bullets, tags, coursework } = Astro.props.entry.data;
+// The education tile bolds the school and keeps coursework small, so the degree reads first.
+const isEducation = kind === 'education';
 const { from, to } = formatDateRange(start, end, expected);
 ---
 
@@ -20,7 +22,7 @@ const { from, to } = formatDateRange(start, end, expected);
 <div class="sm:grid sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-x-4">
   <h3 class="type-h3">{title}</h3>
   <p class="type-small">
-    <span class="text-text-muted">{org}</span>
+    <span class:list={['text-text-muted', isEducation && 'font-bold']}>{org}</span>
     <!-- On a narrow screen the line breaks after the dot, never inside "Charlottesville, VA". -->
     {location && <span class="text-text-subtle">&nbsp;· <span class="whitespace-nowrap">{location}</span></span>}
   </p>
@@ -50,7 +52,7 @@ const { from, to } = formatDateRange(start, end, expected);
 
 {
   coursework.length > 0 && (
-    <p class="mt-2 max-w-measure text-text-muted">
+    <p class="mt-2 max-w-measure type-small font-normal text-text-muted">
       <span class="text-text-subtle">Relevant coursework:</span> {coursework.join(', ')}
     </p>
   )
