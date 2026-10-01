@@ -62,10 +62,20 @@ Rebuild whatever site 1's GitHub feature is (contribution graph, pinned repos, s
 - SEO: title, description, Open Graph image, favicon, sitemap, canonical URL, 404 page.
 - Lighthouse mobile at 95 or higher in all four categories by launch.
 
-## Hireability checklist (Milestone 1 refines this)
-- What I do is clear within 5 seconds.
-- Projects are one scroll or one click away.
-- Resume is one click away from anywhere on the page.
-- Every project has GitHub and live demo links, or says why not.
-- Fast, and works well on a phone.
-- No filler: every sentence earns its place.
+## Hireability checklist (refined in Milestone 1; sources in docs/DESIGN.md)
+1. In 5 seconds a visitor knows who I am, what I build, and that I'm open to internships
+   (name, role, one-liner above the fold at 390 and 1440).
+2. Projects come straight after the hero: one scroll, or one click from the nav.
+3. The resume opens in one click from anywhere (sticky header, hero, experience header).
+4. 3-4 finished projects, not many half-done ones. Each says what it is and why, my role,
+   the stack, and an outcome with a number where possible.
+5. Every project has a working GitHub link and live demo, or one line saying why not.
+   Links are checked before each launch.
+6. Skills are backed by evidence: every listed technology appears in a project or role.
+7. Experience and education scan in an F-pattern: bold title, org, dates, then 1-2 impact
+   bullets.
+8. GitHub activity and the pinned repos on my profile match the projects on the page.
+9. Fast and solid on a phone: Lighthouse mobile >= 95, no layout shift, 44 px tap targets,
+   no horizontal scroll.
+10. No filler: every sentence earns its place, and contact (copy email, LinkedIn) is one
+    click away.
