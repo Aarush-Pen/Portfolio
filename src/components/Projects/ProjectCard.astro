@@ -17,7 +17,12 @@ const { title, role, summary, impact, tags, github, demo, linkNote, image } = pr
 const titleId = `project-${project.id}`;
 ---
 
-<article aria-labelledby={titleId} class="overflow-hidden rounded-md border border-border bg-surface">
+<!-- Hover, or keyboard focus on one of its links, highlights the card (DESIGN.md 3.3). Color only
+     for now; the lift and arrow nudge come with the motion pass (M9). -->
+<article
+  aria-labelledby={titleId}
+  class="group flex h-full flex-col overflow-hidden rounded-md border border-border bg-surface transition-colors duration-base ease-standard hover:border-border-strong hover:bg-surface-hover has-focus-visible:border-border-strong has-focus-visible:bg-surface-hover"
+>
   <img
     src={image.src}
     alt={image.alt}
@@ -28,8 +33,13 @@ const titleId = `project-${project.id}`;
     class="aspect-16/10 w-full border-b border-border object-cover"
   />
 
-  <div class="p-4">
-    <h3 id={titleId} class="type-h3">{title}</h3>
+  <div class="flex flex-1 flex-col p-card">
+    <h3
+      id={titleId}
+      class="type-h3 transition-colors duration-base ease-standard group-hover:text-accent group-has-focus-visible:text-accent"
+    >
+      {title}
+    </h3>
     {role && <p class="type-small text-text-subtle">{role}</p>}
     <p class="mt-2 text-text-muted">{summary}</p>
     {
@@ -45,7 +55,8 @@ const titleId = `project-${project.id}`;
       {tags.map((tag) => <li class="rounded-sm border border-border px-2 py-0.5 type-caption text-text-subtle">{tag}</li>)}
     </ul>
 
-    <div class="mt-4">
+    <!-- Pinned to the bottom so links line up across a row. -->
+    <div class="mt-auto pt-4">
       <div class="-mx-3 flex flex-wrap items-center">
         {github && <Button href={github} label="GitHub" ariaLabel={`GitHub repo for ${title}`} icon="github" variant="ghost" newTab />}
         {demo && <Button href={demo} label="Live demo" ariaLabel={`Live demo of ${title}`} icon="globe" variant="ghost" newTab />}
