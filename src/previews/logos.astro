@@ -103,11 +103,12 @@ const plateNote = (logo: ResolvedLogo) =>
                 <figure class:list={['rounded-md border p-card', backdrop.class]}>
                   <figcaption class="type-caption opacity-70">{backdrop.name}</figcaption>
 
-                  <!-- Actual size, laid out as on the page: centered on the title's first line. A
-                       tile without a logo has no marker, so its title isn't indented. -->
+                  <!-- Actual size, laid out as on the page: a logo's top at the title's cap top, a
+                       dot centered on its first line. A tile without a logo has no marker, so its
+                       title isn't indented. -->
                   {logo || entry.data.kind === 'work' ? (
                     <div class="sample mt-3">
-                      <span class="sample-marker">
+                      <span class:list={['sample-marker', logo && 'is-logo']}>
                         {logo ? <OrgLogo logo={logo} /> : <span class="sample-dot" />}
                       </span>
                       <p class="type-h3">{entry.data.title}</p>
@@ -149,13 +150,18 @@ const plateNote = (logo: ResolvedLogo) =>
     align-items: start;
   }
 
-  /* One line tall, so the marker centers on the title's first line (a 32 px circle overflows the
-     28 px line evenly). */
+  /* One line tall, so a dot centers on the title's first line. */
   .sample-marker {
     display: flex;
     height: var(--type-h3-leading);
     align-items: center;
     justify-content: center;
+  }
+
+  /* A logo starts at the top of the title's capitals, as on the page. */
+  .sample-marker.is-logo {
+    height: auto;
+    padding-top: var(--type-h3-cap-top);
   }
 
   /* Same size, ring and color as the timeline node. */

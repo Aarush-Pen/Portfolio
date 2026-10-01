@@ -74,11 +74,13 @@ const rolesHaveLogos = roles.some((e) => logos.get(e.id));
 </section>
 
 <style>
-  /* All markers sit on one vertical axis, centered on the first line of the h3. With a logo on any
-     role the axis moves to the circle's center, and the text indent grows to clear the circle. */
+  /* All markers sit on one vertical axis. A node is centered on the first line of the h3; a logo's
+     top lines up with the top of the title's capitals. With a logo on any role the axis moves to the
+     circle's center, and the text indent grows to clear the circle. */
   .timeline {
     --node-size: 9px;
     --node-center: calc(var(--type-h3-leading) / 2);
+    --logo-center: calc(var(--type-h3-cap-top) + var(--logo-size) / 2);
     --axis: calc(var(--node-size) / 2);
     --indent: calc(var(--spacing) * 6);
     /* A logo with no plate still hides the rule's end, like the node's fill. */
@@ -90,8 +92,19 @@ const rolesHaveLogos = roles.some((e) => logos.get(e.id));
     --indent: calc(var(--logo-size) + var(--spacing) * 3);
   }
 
+  /* Each entry's marker center, and the next entry's, for the rule between them. */
   .timeline > li {
+    --center: var(--node-center);
+    --next-center: var(--node-center);
     padding-left: var(--indent);
+  }
+
+  .timeline > li.has-logo {
+    --center: var(--logo-center);
+  }
+
+  .timeline > li:has(+ li.has-logo) {
+    --next-center: var(--logo-center);
   }
 
   /* The node. Its fill hides the rule ends underneath it. */
@@ -110,7 +123,7 @@ const rolesHaveLogos = roles.some((e) => logos.get(e.id));
   /* The logo, in the node's place. */
   .timeline-logo {
     position: absolute;
-    top: calc(var(--node-center) - var(--logo-size) / 2);
+    top: var(--type-h3-cap-top);
     left: calc(var(--axis) - var(--logo-size) / 2);
   }
 
@@ -119,13 +132,13 @@ const rolesHaveLogos = roles.some((e) => logos.get(e.id));
   .timeline > li:not(:last-child)::before {
     content: '';
     position: absolute;
-    top: var(--node-center);
-    bottom: calc(var(--node-center) * -1);
+    top: var(--center);
+    bottom: calc(var(--next-center) * -1);
     left: calc(var(--axis) - 0.5px);
     border-left: 1px dashed var(--color-border-strong);
   }
 
-  /* Education tile with a logo: the circle left of the title, centered on its first line. */
+  /* Education tile with a logo: the circle left of the title, its top at the title's cap top. */
   .tile-with-logo {
     display: grid;
     grid-template-columns: var(--logo-size) minmax(0, 1fr);
@@ -133,7 +146,7 @@ const rolesHaveLogos = roles.some((e) => logos.get(e.id));
   }
 
   .tile-logo {
-    margin-top: calc((var(--type-h3-leading) - var(--logo-size)) / 2);
+    margin-top: var(--type-h3-cap-top);
   }
 
   /* Education tile border: 1 px, blue on the left, orange on the right (UVA). Two copies of the same
