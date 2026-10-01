@@ -12,23 +12,28 @@ interface Props {
 const { name, descriptor, logo } = Astro.props.tech;
 ---
 
-<div class="flex h-full items-center gap-5 rounded-lg border border-border bg-surface p-2.5" style={`--logo: ${logo.color}`}>
+<!-- Below 640 the card is compact (40 px tile, 24 px logo, tighter spacing) so two fit side by side. -->
+<div
+  class="flex h-full items-center gap-3 rounded-lg border border-border bg-surface p-2 sm:gap-5 sm:p-2.5"
+  style={`--logo: ${logo.color}`}
+>
   <!-- The tile is the logo's color at 20% over the card; src/lib/tech.ts makes sure the logo reaches
        3:1 on it. The logo is decorative: the name next to it is the text. -->
-  <span class="flex size-14 shrink-0 items-center justify-center rounded-md bg-(--logo)/20 text-(--logo)">
+  <span class="flex size-10 shrink-0 items-center justify-center rounded-md bg-(--logo)/20 text-(--logo) sm:size-14">
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox={logo.viewBox}
       aria-hidden="true"
       focusable="false"
       fill="currentColor"
-      class="size-8"
+      class="size-6 sm:size-8"
     >
       <path d={logo.path} />
     </svg>
   </span>
-  <div class="min-w-0">
+  <!-- A word too long for the card breaks instead of overflowing it (a safety net; the data fits). -->
+  <div class="min-w-0 wrap-break-word">
     <p class="type-tech">{name}</p>
-    <p class="type-small text-text-subtle">{descriptor}</p>
+    <p class="type-caption text-text-subtle sm:type-small">{descriptor}</p>
   </div>
 </div>

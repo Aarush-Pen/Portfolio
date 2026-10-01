@@ -24,14 +24,14 @@ export interface Tech {
 export const tech: readonly Tech[] = [
   { name: 'Python', descriptor: 'ML and scripting', category: 'Languages', icon: 'python' },
   { name: 'TypeScript', descriptor: 'Typed JavaScript', category: 'Languages', icon: 'typescript' },
-  { name: 'Java', descriptor: 'Algorithms and OOP', category: 'Languages', icon: 'devicon:java' },
+  { name: 'Java', descriptor: 'Data structures', category: 'Languages', icon: 'devicon:java' },
 
   { name: 'React', descriptor: 'Component UIs', category: 'Frontend', icon: 'react' },
   { name: 'Astro', descriptor: 'Static sites', category: 'Frontend', icon: 'astro' },
   { name: 'Tailwind CSS', descriptor: 'Utility-first CSS', category: 'Frontend', icon: 'tailwindcss' },
 
-  { name: 'FastAPI', descriptor: 'Python REST APIs', category: 'Backend', icon: 'fastapi' },
-  { name: 'Spring Boot', descriptor: 'Java web services', category: 'Backend', icon: 'springboot' },
+  { name: 'FastAPI', descriptor: 'REST APIs', category: 'Backend', icon: 'fastapi' },
+  { name: 'Spring Boot', descriptor: 'Java services', category: 'Backend', icon: 'springboot' },
   { name: 'PostgreSQL', descriptor: 'Relational data', category: 'Backend', icon: 'postgresql' },
 
   { name: 'Git', descriptor: 'Source control', category: 'Tools', icon: 'git' },
