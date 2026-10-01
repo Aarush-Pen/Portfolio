@@ -48,6 +48,10 @@
   --color-uva-blue: #40b5ff;
   --color-uva-orange: #e57200;
 
+  /* White plate behind experience logos with transparency (4.3); the light backdrop on
+     /preview/logos. The dark plate is --color-surface. */
+  --color-logo-light: #ffffff;
+
   /* GitHub calendar levels 0-4, violet over surface (2.2). */
   --color-gh-0: #262622;
   --color-gh-1: #3c3051;
@@ -151,6 +155,8 @@
     --space-section: 2.5rem;
     --space-card: 1rem;
     --header-height: 4rem;
+    /* Experience logo circle (4.3): the h3 line height on phones, a little more from 768. */
+    --logo-size: 1.75rem;
 
     /* Motion (2.8). */
     --dur-fast: 150ms;
@@ -181,6 +187,7 @@
 
       --space-section: 4rem;
       --space-card: 1.25rem;
+      --logo-size: 2rem;
     }
   }
 
@@ -197,11 +204,12 @@
 
 /* 3 ------------------------------------------------------------------------------------------ */
 @theme inline {
-  /* px-gutter, py-section, p-card, h-header, scroll-mt-header ... */
+  /* px-gutter, py-section, p-card, h-header, scroll-mt-header, size-logo ... */
   --spacing-gutter: var(--gutter);
   --spacing-section: var(--space-section);
   --spacing-card: var(--space-card);
   --spacing-header: var(--header-height);
+  --spacing-logo: var(--logo-size);
 
   /* duration-fast, duration-base, duration-slow, duration-reveal */
   --transition-duration-fast: var(--dur-fast);

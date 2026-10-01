@@ -107,9 +107,13 @@ export const typeStyles: TypeStyle[] = [...root.keys()]
 export const spacingUnit = theme.get('spacing') ?? '0.25rem';
 
 /** Spacing tokens that are not plain steps of the scale. */
-export const layoutSpacing = ['gutter', 'space-section', 'space-card', 'header-height'].map(
-  (name) => ({ name, ...responsive(name) }),
-);
+export const layoutSpacing = [
+  'gutter',
+  'space-section',
+  'space-card',
+  'header-height',
+  'logo-size',
+].map((name) => ({ name, ...responsive(name) }));
 
 export const radii = prefixed(theme, 'radius-');
 export const shadows = prefixed(theme, 'shadow-');
