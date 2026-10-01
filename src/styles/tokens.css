@@ -149,6 +149,13 @@
     --type-caption-size: 0.75rem;
     --type-caption-leading: 1rem;
 
+    /* Tech card names (4.5): site 2's card name, Manrope 600 18/28, at 14/20 in the compact phone
+       card. Switches at 640 with the card, not at 768. */
+    --type-tech-family: var(--font-display);
+    --type-tech-weight: 600;
+    --type-tech-size: 0.875rem;
+    --type-tech-leading: 1.25rem;
+
     --type-menu-family: var(--font-display);
     --type-menu-weight: 400;
     --type-menu-size: 2.5rem;
@@ -174,6 +181,8 @@
   @media (width >= 40rem) {
     :root {
       --gutter: 1.5rem;
+      --type-tech-size: 1.125rem;
+      --type-tech-leading: 1.75rem;
     }
   }
 
@@ -278,6 +287,12 @@
   font-size: var(--type-caption-size);
   line-height: var(--tw-leading, var(--type-caption-leading));
   font-weight: var(--tw-font-weight, var(--type-caption-weight));
+}
+@utility type-tech {
+  font-family: var(--type-tech-family);
+  font-size: var(--type-tech-size);
+  line-height: var(--tw-leading, var(--type-tech-leading));
+  font-weight: var(--tw-font-weight, var(--type-tech-weight));
 }
 @utility type-menu {
   font-family: var(--type-menu-family);

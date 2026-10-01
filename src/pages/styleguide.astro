@@ -53,6 +53,7 @@ const typeClass: Record<string, string> = {
   small: 'type-small',
   eyebrow: 'type-eyebrow',
   caption: 'type-caption',
+  tech: 'type-tech',
   menu: 'type-menu',
 };
 const typeSample: Record<string, string> = {
@@ -65,6 +66,7 @@ const typeSample: Record<string, string> = {
   small: 'Small: dates, descriptors, buttons',
   eyebrow: 'Eyebrow: section kicker',
   caption: 'Caption: tags, legend',
+  tech: 'TypeScript',
   menu: 'Projects',
 };
 const typeUse: Record<string, string> = {
@@ -77,13 +79,23 @@ const typeUse: Record<string, string> = {
   small: 'Dates, descriptors, buttons',
   eyebrow: 'Kicker above h2',
   caption: 'Tags, legend',
+  tech: 'Tech card names',
   menu: 'Mobile menu links',
 };
 
-/** "30/36 · 36/40 ≥768" */
+/** "30/36 · 36/40 ≥768" (or "≥640" for a style that switches there) */
 const sizeLine = (size: Responsive, leading: Responsive) => {
-  const at = (key: 'base' | 'sm' | 'md') => `${px(size[key] ?? size.base)}/${px(leading[key] ?? leading.base)}`;
-  return [at('base'), size.md || leading.md ? `${at('md')} ≥768` : ''].filter(Boolean).join(' · ');
+  const at = (key: 'base' | 'sm' | 'md') => {
+    const pick = (r: Responsive) => (key === 'md' ? (r.md ?? r.sm) : key === 'sm' ? r.sm : undefined) ?? r.base;
+    return `${px(pick(size))}/${px(pick(leading))}`;
+  };
+  return [
+    at('base'),
+    size.sm || leading.sm ? `${at('sm')} ≥640` : '',
+    size.md || leading.md ? `${at('md')} ≥768` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 };
 const responsiveLine = (r: Responsive) =>
   [`${px(r.base)}px`, r.sm && `${px(r.sm)}px ≥640`, r.md && `${px(r.md)}px ≥768`].filter(Boolean).join(' · ');

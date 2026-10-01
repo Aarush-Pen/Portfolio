@@ -1,0 +1,37 @@
+---
+/**
+ * Tech stack (DESIGN.md 4.5), from src/data/tech.ts: one small heading and grid of cards per group
+ * (Languages / Frontend / Backend / Tools). Static: no marquee, no hover, nothing to focus.
+ */
+import { getTechGroups } from '../../lib/tech';
+import TechCard from './TechCard.astro';
+
+const groups = getTechGroups();
+---
+
+<section id="stack" aria-labelledby="stack-title" class="pt-section">
+  <p class="type-eyebrow text-accent">Tools I use</p>
+  <h2 id="stack-title" class="type-h2">Tech stack</h2>
+
+  <div class="mt-4 grid gap-6 md:gap-8">
+    {
+      groups.map(({ category, items }) => {
+        const headingId = `stack-${category.toLowerCase()}`;
+        return (
+          <div>
+            <h3 id={headingId} class="type-small text-text-muted">
+              {category}
+            </h3>
+            <ul role="list" aria-labelledby={headingId} class="mt-3 grid gap-4 sm:grid-cols-2">
+              {items.map((tech) => (
+                <li>
+                  <TechCard tech={tech} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })
+    }
+  </div>
+</section>
