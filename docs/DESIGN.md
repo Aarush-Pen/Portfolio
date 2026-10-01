@@ -40,7 +40,7 @@ footer + wordmark 3909-4250.
 | "Fun side" prompt | Link to an immersive alt portfolio | DROP | Brief: ignore |
 | Social row | 5 icon+label links | ADAPT | Keep GitHub, LinkedIn, Email only |
 | Career timeline | Nodes over a mountain illustration, dashed rules; overflows at 390 | ADAPT | Keep timeline idea and dashed rule; vertical list, no illustration, no overflow |
-| "Need a copy? Resume" | Resume link in the Career header row | KEEP | Puts the resume next to the evidence |
+| "Need a copy? Resume" | Resume link in the Career header row | KEEP | Puts the resume next to the evidence (pattern only; our copy is "Prefer a PDF?") |
 | Skills chips | Wrapped chips with logos | DROP | Replaced by site 2's tech grid |
 | Projects carousel | One slide visible of 5, arrows, dots, "show all" | ADAPT | Static grid of 4 cards: a carousel hides 80% of projects and needs JS |
 | GitHub contributions | Last-year calendar, total, legend, tooltips | KEEP | Rebuilt at build time with my data (section 5) |
@@ -327,12 +327,22 @@ the hero (they were ~1.6 screens down). Everything else keeps site 1's relative 
 
 **4. Experience & Education** (site 1 timeline, ADAPT)
 - Purpose: credibility (dates, orgs, education) in a scannable F-pattern.
-- Content: eyebrow + `h2`, with "Need a copy? Resume ↗" on the right of the header row (site 1
-  pattern) · entries: role (`h3`), org · location, dates (`small`, subtle), 1-2 impact bullets ·
-  Education entry: University of Virginia, degree TODO, expected May 2028.
-- Layout: vertical list with a 1 px dashed `--color-border-strong` rule on the left and 9 px
-  nodes (accent ring). 1440/768: dates right-aligned on the title row. 390: dates under the title.
-- Interactions: none beyond the reveal.
+- Content: eyebrow "Background" + `h2`, with "Prefer a PDF? [Resume ↗]" (outline button) on the
+  right of the header row (site 1's pattern, our wording) · entries: role (`h3`), org (`small`,
+  muted) · location (subtle), dates (`small`, subtle), 1-2 impact bullets (`body`, muted), tech
+  tags (`caption` chips, the same `ui/TagList` as project cards) · Education entry: University of
+  Virginia, degree TODO, "Expected May 2028", optional "Relevant coursework:" line.
+- Dates: stored as "YYYY-MM" or "present", formatted at build time: "May – Aug 2026" (same year),
+  "Jun 2024 – Aug 2025", "Sep 2025 – Present", "May 2026" (one month), "Expected May 2028". Screen
+  readers hear the dash as "to".
+- Order: roles first (ongoing, then latest end, then latest start), then education.
+- Layout: vertical list with a 1 px dashed `--color-border-strong` rule on the left and 9 px nodes
+  (2 px accent ring, bg fill) centered on the first title line; text indented 24 px; entries 24 px
+  apart, 32 px at ≥768. ≥640: dates right-aligned on the title row. <640: dates under the org line
+  (source order stays title → org → dates). The header row wraps the Resume group under the title
+  when it doesn't fit (390).
+- Interactions: none on entries (they aren't links); the Resume button has the outline button's
+  hover and focus states. The reveal comes in M9.
 
 **5. Tech stack** (site 2 card, site 3 color)
 - Purpose: skills at a glance, grouped Languages / Frontend / Backend / Tools.
@@ -396,12 +406,16 @@ the hero (they were ~1.6 screens down). Everything else keeps site 1's relative 
 │  │ ...                          │  │ ...                          │          │
 │  └──────────────────────────────┘  └──────────────────────────────┘          │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│  So far                                                                       │
-│  Experience & Education                     Need a copy? Resume ↗            │
+│  Background                                                                   │
+│  Experience & Education                 Prefer a PDF? (Resume ↗)              │
 │  ┆                                                                            │
-│  ◉ Role · Org, City                                       May 2026 – Aug 2026 │
+│  ◉ Role (h3)                                             Sep 2025 – Present   │
+│  ┆ Org · City, ST                                                             │
 │  ┆   • Impact bullet with a number                                            │
-│  ◉ B.S. Computer Science (TODO) · University of Virginia      Expected 2028   │
+│  ┆ [ts] [react]                                                               │
+│  ◉ Degree (TODO)                                          Expected May 2028   │
+│    University of Virginia · Charlottesville, VA                               │
+│    Relevant coursework: ...                                                   │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  Tools I use                                                                  │
 │  Tech stack                                                                   │
@@ -453,12 +467,16 @@ the hero (they were ~1.6 screens down). Everything else keeps site 1's relative 
 │ └──────────────────────────────┘ │
 │ ┌ ... 3 more cards, stacked ───┐ │
 ├──────────────────────────────────┤
+│ Background                       │
 │ Experience & Education           │
-│ Need a copy? Resume ↗            │
-│ ◉ Role · Org                     │
+│ Prefer a PDF? (Resume ↗)         │
+│ ◉ Role (h3)                      │
+│ ┆ Org · City, ST                 │
 │ ┆ May – Aug 2026                 │
 │ ┆ • Impact bullet                │
-│ ◉ UVA · Expected 2028            │
+│ ◉ Degree (TODO)                  │
+│   University of Virginia · …     │
+│   Expected May 2028              │
 ├──────────────────────────────────┤
 │ Tech stack                       │
 │ Languages                        │

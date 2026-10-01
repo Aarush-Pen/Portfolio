@@ -5,7 +5,7 @@
 - [x] 2 Scaffold, tokens, first deploy (feat/scaffold)
 - [x] 3 Nav and hero (feat/hero)
 - [x] 4 Projects (feat/projects)
-- [ ] 5 Experience and education (feat/experience)
+- [x] 5 Experience and education (feat/experience)
 - [ ] 6 Tech stack grid (feat/tech-stack)
 - [ ] 7 GitHub activity (feat/github)
 - [ ] 8 Contact, footer, SEO (feat/contact-seo)
@@ -102,13 +102,38 @@
   (radius-md minus the 1 px border) - at 390 the link focus ring sat exactly on the clip edge.
 - 2026-10-01 - M4: the section ends with a centered "All repos on GitHub" outline button (site 1
   centers its "show all" button); URL in site.ts (`github.repos`).
+- 2026-10-01 - M5: experience copy is the eyebrow "Background" and "Prefer a PDF? [Resume]" -
+  DESIGN.md's "So far" and "Need a copy?" are site 1's exact words, and we never copy reference
+  text. The pattern (resume in the section header) stays.
+- 2026-10-01 - M5: `end` is required: "YYYY-MM" or "present" (any case), instead of omitting it
+  for an ongoing role - explicit in the file. The schema also rejects an end before the start,
+  `expected` with "present", and coursework on a role.
+- 2026-10-01 - M5: dates are formatted at build time in src/lib/dates.ts with a fixed month list,
+  not Intl - same output on any build machine. Same-year ranges shorten to "May - Aug 2026";
+  education shows "Expected May 2028". The dash is aria-hidden with a visually hidden "to" (screen
+  readers skip a bare en dash).
+- 2026-10-01 - M5: order is roles (ongoing first, then latest end, then latest start), then
+  education - the DESIGN.md wireframe puts education last.
+- 2026-10-01 - M5: entries carry tech tags (M5 brief; hireability item 6). The chips moved to
+  ui/TagList, shared with project cards (same markup).
+- 2026-10-01 - M5: below 640 the dates sit under the org line, not straight under the title - one
+  source order (title, org, dates) for eyes and screen readers; a CSS grid moves the dates onto the
+  title row from 640.
+- 2026-10-01 - M5: the dashed rule is drawn per gap, node center to node center, ending under the
+  nodes - no dash seams between entries and no rule past the first or last node.
+- 2026-10-01 - M5: no hover on experience entries - they aren't links (same reason as the tech
+  cards). The location never breaks inside itself ("Charlottesville, VA" wrapped at 320).
 - 2026-10-01 - Deferred to M9: project card lift (`translateY(-2px)`) and link arrow nudge (4 px).
 - 2026-10-01 - Deferred to M9: active-section nav highlight, header shadow after scroll, menu
   open/close animation, primary-button sweep and :active scale, status/avatar fade-in, copy
   icon crossfade.
 
 ## Open questions for Aarush
-- Degree and major for the Education entry (BRIEF says FILL IN).
+- Degree and major for the Education entry (BRIEF says FILL IN; it shows "Degree and major (TODO)").
+- Relevant coursework: 3-5 real courses, or drop the line (placeholder "Course One, Two, Three").
+- Email in the hero: BRIEF (#5) now asks for one expanding copy-email button with no mailto, in the
+  hero and in Contact. The hero still has M3's Email mailto button + icon-only copy button, and
+  DESIGN.md 3.3/4.2/4.7 still describe mailto. Rework both in M8 with Contact?
 - Status line: confirm the final wording (placeholder "Open to Summer 2027 internships").
 - Experience entries, or keep 2 placeholders?
 - Tech stack list per group (Languages / Frontend / Backend / Tools), or a placeholder set?
@@ -120,7 +145,7 @@
 ## Still placeholder
 - Bio
 - Projects (4)
-- Experience
+- Experience: 2 placeholder roles (one is ongoing, so "Present" shows), the degree and coursework
 - public/resume.pdf
 - Photos and project images (hero avatar is public/placeholders/avatar.svg; project images are
   src/assets/projects/project-1..4.svg)
