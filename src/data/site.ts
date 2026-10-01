@@ -27,8 +27,8 @@ export const site = {
   },
   /** Header and menu links, in page order. Each id is a section id in src/pages/index.astro. */
   nav: [
-    { id: 'projects', label: 'Projects' },
     { id: 'experience', label: 'Experience' },
+    { id: 'projects', label: 'Projects' },
     { id: 'stack', label: 'Stack' },
     { id: 'activity', label: 'Activity' },
     { id: 'contact', label: 'Contact' },
