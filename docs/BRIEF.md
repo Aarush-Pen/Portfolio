@@ -31,6 +31,19 @@ Tech logos come from an open-licensed set (Simple Icons or Devicon), not from si
 - Education: University of Virginia, [FILL IN degree/major], expected May 2028
 - Bio: 2-3 sentence placeholder, marked TODO
 - Experience: [FILL IN roles, or "2 placeholder entries"]
+  Each entry (role or education) can show its organization's logo in a circle next to the title,
+  in place of the timeline dot. Flat fields, so the Pages CMS form can edit them (M10b):
+  - `logo`: image in src/assets/logos/, as `../../assets/logos/<file>`. Optional; no logo keeps
+    the dot. Decorative (alt=""): the org name next to it is the text.
+  - `logoFit`: `auto` (default) trims empty or single-color borders, centers the logo and fits it
+    inside the circle with even padding. `manual` uses the three numbers below instead.
+  - `logoZoom`: 50-300, default 100 (manual only). 100 = the image's longer side matches the
+    circle's width; 200 = twice as big.
+  - `logoOffsetX`, `logoOffsetY`: -50 to 50, default 0 (manual only). Moves the image by a percent
+    of the circle's width; + is right / down.
+  - `logoBackground`: `auto` (default: white behind logos with transparency, none otherwise),
+    `white`, `dark` or `none`.
+  Check crops at /preview/logos on a local or Vercel preview build (never built in production).
 - Projects: 4 placeholders. Each has a title, a one-line what-and-why, tech tags, GitHub URL,
   live demo URL, image, and an optional impact line (a number where possible).
 - Tech stack: [FILL IN, grouped as Languages / Frontend / Backend / Tools, or "placeholder set"]

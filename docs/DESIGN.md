@@ -104,6 +104,7 @@ a light theme is an open question in PROGRESS.md.
 | `--color-status` | `#0ae448` | site 3 `--bgreen` | "Open to internships" dot |
 | `--color-uva-blue` | `#40b5ff` | derived: stands in for UVA Jefferson Blue `#232d4b` (1.41:1 on bg, disappears); one step lighter than the site blue `#18a0fb`, which read thinner than the orange at 1 px | Education tile border, blue part |
 | `--color-uva-orange` | `#e57200` | UVA Rotunda Orange | Education tile border, orange part |
+| `--color-logo-light` | `#ffffff` | derived (M5a) | White plate behind experience logos with transparency; light backdrop on /preview/logos |
 
 Also measured on site 3 and not used: `--bblue #00bad5`, `--bviolet #9d95ff`, `--bpink #fec5fb`,
 `--borange #ff8709`, `--green #37c713`, `--accentl #ffffe3` (same as text).
@@ -121,6 +122,7 @@ boundaries and focus indicators need 3:1.
 | link-hover `#18a0fb` on bg / surface | 6.78 / 6.25 | PASS |
 | cyan / yellow / pink / green on bg | 13.22 / 13.21 / 5.87 / 11.10 | PASS |
 | uva-blue / uva-orange vs bg (decorative border) | 8.43 / 6.13 | PASS (3:1 not required) |
+| logo ring `border #323228` vs logo-light / surface (decorative) | 12.94 / 1.36 | Edge for white plates; logos are decorative |
 | on-cta `#0e100f` on cta `#18a0fb` | 6.78 | PASS |
 | on-cta `#0e100f` on accent `#a374ff` | 5.91 | PASS |
 | bg `#0e100f` on text-colored fill `#ffffe3` (primary button) | 18.79 | PASS |
@@ -176,6 +178,8 @@ Site 1 uses the Tailwind 4 px scale (measured frequency: 8 ×107, 4 ×78, 16 ×3
   because we drop the illustrations that separated site 1's sections).
 - Section title block → content: 16 px. Card internal padding: 16 px (<640), 20 px (≥768).
 - Header height: 64 px (site 1 measured).
+- Experience logo circle `--logo-size`: 28 px (<768), 32 px (≥768). 28 is the h3 line height; 32 is
+  a little more, from where the h3 grows to 20 px (M5a).
 - Gutters: 16 px (<640), 24 px (≥640). Site 1 uses 12 px; 16 px is the minimum comfortable
   touch gutter.
 
@@ -331,6 +335,36 @@ page order.)
   (2 px accent ring, bg fill) centered on the first title line; text indented 24 px; entries 24 px
   apart, 32 px at ≥768. ≥640: dates right-aligned on the title row. <640: dates under the org line
   (source order stays title → org → dates).
+- Logos (M5a): a role's logo replaces its node, a circle of `--logo-size` centered on the title's
+  first line (its top is (28 − size) / 2 px, so −2 px at 32). Every marker sits on one vertical axis
+  and the rule runs from marker center to marker center, hidden under each marker. When any role has
+  a logo the axis moves to the circle's center (16 px; 14 px <768) and the text indent becomes
+  logo size + 12 px (44 px; 40 px <768); dots on roles without a logo center on the same axis. With
+  no logos the axis stays at 4.5 px and the indent at 24 px.
+  - Circle: `radius-full`, clipped. Plate from `logoBackground`: white `--color-logo-light`, dark
+    `--color-surface`, none = no plate (on the timeline it shows `--color-bg`, so the rule's end stays
+    hidden like under a node's fill). A 1 px `--color-border` ring is drawn inside the edge, over the
+    image, so a white plate keeps its edge on a light background.
+  - Image: `alt=""` (the org name next to it is the text), lazy, 32 × 32 with 1x/2x/3x files
+    (32/64/96 px) from astro:assets, lossless webp (flat colors and thin strokes blur under lossy).
+  - Auto fit (`logoFit: auto`, default), at build time in `src/lib/logo.ts`, by the image's edge
+    pixels: a **transparent** edge is trimmed; **one solid color** (98% of edge pixels within 16/255)
+    is trimmed and then extended to fill the circle; a **busy** edge (photo, gradient) isn't trimmed
+    and the image covers the circle. Trimmed content is centered on its bounding box and scaled so
+    its farthest pixel sits 10% of the diameter inside the circle's edge: round marks fill the
+    circle, square marks fit by their diagonal, wordmarks fit by their width.
+  - Manual fit (`logoFit: manual`): `logoZoom` and `logoOffsetX/Y` place the image as uploaded,
+    untrimmed. Zoom 100% = the image's longer side equals the circle's diameter; offsets are a
+    percent of the diameter, + right / down. Auto fit computes the same three numbers, and
+    /preview/logos prints them as a starting point.
+  - `logoBackground: auto` = white if the image has any transparency, none otherwise.
+  - Education tile: a logo sits left of the degree in a two-column grid (`--logo-size`, 12 px gap),
+    centered on the title's first line. Without a logo the tile is unchanged.
+- /preview/logos (M5a): every entry's logo at actual size next to its title and at 4× (128 px) with
+  the circle's outline over the fitted square (dimmed where the circle cuts it), on dark (`bg`) and
+  light (`logo-light`) panels, plus the resolved fit and plate. Built for dev, local and Vercel preview
+  builds only (an inline integration in astro.config.mjs skips it when `VERCEL_ENV=production`),
+  `noindex`.
 - Education tile (Aarush, M5): `--color-surface`, `radius-md`, card padding (16 → 20), full column
   width, 24 px below the last role (32 at ≥768); same inner layout as a role. With no roles it
   follows the heading at 16 px.
@@ -340,8 +374,9 @@ page order.)
     border), each clipped to its side, so both colors are always the same thickness.
   - The school name is bold (`small`, 700, muted). Coursework is `small` 14/20 at 400 instead of
     `body`, so the degree reads first.
-- Interactions: none (entries and the tile aren't links; the section has no controls). The reveal
-  comes in M9.
+- Interactions: none (entries and the tile aren't links; the section has no controls). Logos get no
+  hover either: the nodes they replace have none, and a hover would signal a link. The reveal comes
+  in M9.
 
 **4. Projects** (site 1 content model, our layout)
 - Purpose: proof of ability, one click from the nav, right after Experience & Education.
