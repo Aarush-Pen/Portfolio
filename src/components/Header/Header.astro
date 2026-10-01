@@ -1,0 +1,46 @@
+---
+/**
+ * Sticky site header (DESIGN.md 4.1): name, in-page links and a Resume button, aligned to the
+ * 768 px column. Links are "/#id" so they also work from other pages (404).
+ */
+import Button from '../ui/Button.astro';
+import { site } from '../../data/site';
+
+const links = [
+  { id: 'projects', label: 'Projects' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'stack', label: 'Stack' },
+  { id: 'activity', label: 'Activity' },
+  { id: 'contact', label: 'Contact' },
+];
+---
+
+<header class="sticky top-0 z-40 border-b border-border bg-bg/80 backdrop-blur-md">
+  <div class="page-column flex h-header items-center justify-between gap-4">
+    <a
+      href="/#top"
+      class="type-h3 whitespace-nowrap text-text transition-colors duration-fast ease-standard hover:text-link-hover"
+    >
+      {site.name}
+    </a>
+
+    <nav aria-label="Primary">
+      <ul class="flex items-center">
+        {
+          links.map((link) => (
+            <li>
+              <a
+                href={`/#${link.id}`}
+                class="inline-flex min-h-11 items-center px-2.5 type-small text-text-muted transition-colors duration-fast ease-standard hover:text-link-hover"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <Button href={site.resume} label="Resume" variant="secondary" newTab />
+  </div>
+</header>
