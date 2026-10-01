@@ -129,8 +129,10 @@
   matched the orange's weight in a side-by-side.
 - 2026-10-01 - M5: the border is two copies of one real 1 px border (pseudo-elements), each clipped
   to its side with clip-path, instead of a gradient border-box - same geometry for both colors in
-  every engine, and the split can be offset per edge. Blue runs 12 px past the middle along the top,
-  orange 12 px past it along the bottom (Aarush's call). The school name is bold, and coursework drops from `body` 16/24 to
+  every engine, and the split can be offset per edge. Blue runs past the middle along the top,
+  orange past it along the bottom (Aarush's call): first by 12 px, later widened to 10% of the tile's
+  width (blue to 60%, orange from 40%) at Aarush's request - a percent keeps the step in proportion
+  from 390 to 1440. The school name is bold, and coursework drops from `body` 16/24 to
   `small` 14/20 at weight 400 so the degree stands out - the next step down in the type scale.
 - 2026-10-01 - M5: section order is Header, Hero, Experience & Education, Projects, Tech stack,
   GitHub activity, Contact, Footer - Aarush's call; it's also site 1's own order (Career before

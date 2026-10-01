@@ -382,7 +382,7 @@ page order.)
   width, 24 px below the last role (32 at ≥768); same inner layout as a role. With no roles it
   follows the heading at 16 px.
   - Border: 1 px, `--color-uva-blue` on the left, `--color-uva-orange` on the right. The split is
-    offset by 12 px: blue runs 12 px past the middle along the top, orange 12 px past it along the
+    offset by 10% of the tile's width: blue runs to 60% along the top, orange from 40% along the
     bottom. Built as two copies of one real 1 px border (pseudo-elements over the tile's transparent
     border), each clipped to its side, so both colors are always the same thickness.
   - The school name is bold (`small`, 700, muted). Coursework is `small` 14/20 at 400 instead of
