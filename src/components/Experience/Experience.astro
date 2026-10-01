@@ -152,9 +152,9 @@ const rolesHaveLogos = roles.some((e) => logos.get(e.id));
   /* Education tile border: 1 px, blue on the left, orange on the right (UVA). Two copies of the same
      real border over the tile's transparent one, each clipped to its side, so both colors are always
      the same thickness. The split is offset: blue runs past the middle along the top, orange along
-     the bottom. */
+     the bottom, each by 10% of the tile's width. */
   .edu-tile {
-    --split-offset: calc(var(--spacing) * 3);
+    --split-offset: 10%;
     --split-top: calc(50% + var(--split-offset));
     --split-bottom: calc(50% - var(--split-offset));
   }

@@ -126,11 +126,16 @@
 - 2026-10-01 - M5: `uva-blue` is #40b5ff, not the site blue #18a0fb - Aarush saw the blue line as
   thinner. Pixels were identical (measured at 1x/1.25x/1.8x/2x/2.2x/3x); it's perceptual (warm lines
   look heavier on dark, though both are OKLCH L ~.68, C .17). One step lighter (L .75, 8.43:1 on bg)
-  matched the orange's weight in a side-by-side.
+  matched the orange's weight in a side-by-side. (Superseded by the next entry.)
+- 2026-10-01 - `uva-blue` is now UVA Cyan #009fdf (6.39:1 on bg), from UVA's secondary palette -
+  Aarush asked for UVA's blue, slightly darker. UVA Blue proper (#232d4b) is still too dark at
+  1.41:1; Cyan is UVA's own and its contrast sits next to the orange's 6.13.
 - 2026-10-01 - M5: the border is two copies of one real 1 px border (pseudo-elements), each clipped
   to its side with clip-path, instead of a gradient border-box - same geometry for both colors in
-  every engine, and the split can be offset per edge. Blue runs 12 px past the middle along the top,
-  orange 12 px past it along the bottom (Aarush's call). The school name is bold, and coursework drops from `body` 16/24 to
+  every engine, and the split can be offset per edge. Blue runs past the middle along the top,
+  orange past it along the bottom (Aarush's call): first by 12 px, later widened to 10% of the tile's
+  width (blue to 60%, orange from 40%) at Aarush's request - a percent keeps the step in proportion
+  from 390 to 1440. The school name is bold, and coursework drops from `body` 16/24 to
   `small` 14/20 at weight 400 so the degree stands out - the next step down in the type scale.
 - 2026-10-01 - M5: section order is Header, Hero, Experience & Education, Projects, Tech stack,
   GitHub activity, Contact, Footer - Aarush's call; it's also site 1's own order (Career before
