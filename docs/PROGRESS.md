@@ -2,7 +2,7 @@
 
 ## Milestones
 - [x] 0-1 Research and design spec (docs/design-spec)
-- [ ] 2 Scaffold, tokens, first deploy (feat/scaffold)
+- [x] 2 Scaffold, tokens, first deploy (feat/scaffold)
 - [ ] 3 Nav and hero (feat/hero)
 - [ ] 4 Projects (feat/projects)
 - [ ] 5 Experience and education (feat/experience)
@@ -35,6 +35,31 @@
   2 columns halves the scroll length.
 - 2026-10-01 - GitHub data from the official GraphQL API at build time; github.json git-ignored,
   seed is a committed real snapshot - no third-party API, no client fetch, never fails the build.
+- 2026-10-01 - Astro 7.3.5 + Tailwind 4.3 via `astro add tailwind` (@tailwindcss/vite) - Astro's
+  official route for Tailwind 4; @astrojs/tailwind is the deprecated v3 integration.
+  @astrojs/check + typescript added because `npx astro check` needs them.
+- 2026-10-01 - Tokens are Tailwind 4 CSS-first (`@theme` in src/styles/tokens.css, no
+  tailwind.config) with Tailwind's default colors, sizes, radii, shadows, easings, breakpoints and
+  containers removed - only DESIGN.md values can be used. Text styles are `type-*` utilities
+  (family + weight + size + line height in one class).
+- 2026-10-01 - Type, section gap and card padding switch at 768; gutters switch at 640 - DESIGN.md
+  tables say "<640 / >=768", so 640-767 uses the phone values for everything except gutters.
+- 2026-10-01 - Added tokens DESIGN.md implies but didn't name: --radius-xs 2px (GitHub cells),
+  --color-gh-0..4 (calendar levels), --container-measure 65ch.
+- 2026-10-01 - Fonts: latin variable woff2 from Google Fonts (OFL texts in public/fonts/), only
+  Manrope preloaded. Fallback faces are Arial with size-adjust/ascent/descent computed from the
+  font tables (Manrope 400 vs Arial, Manrope 700 vs Arial Bold, Inter 400 vs Arial) - near-zero
+  shift on swap.
+- 2026-10-01 - Tailwind scans src/ only - docs/ and CLAUDE.md mention class names that would ship
+  as unused CSS.
+- 2026-10-01 - /styleguide reads tokens.css at build time (src/lib/tokens.ts) and computes
+  contrast - no hex duplicated outside tokens.css. Ratios match DESIGN.md 2.2 exactly.
+- 2026-10-01 - Project images are a string path into public/placeholders/ (as the brief asks), not
+  Astro's image() - when real screenshots arrive (M4), move them to src/assets and switch the
+  schema to image() so Astro optimizes them.
+- 2026-10-01 - Experience dates are "YYYY-MM" strings - a Date would shift a month in US time zones.
+- 2026-10-01 - Projects without a GitHub or demo link must have linkNote; the schema enforces it
+  (hireability item 5).
 
 ## Open questions for Aarush
 - Hero one-liner: pick option 1 or 2 in DESIGN.md section 4 (or write your own).
@@ -45,6 +70,9 @@
 - Hero avatar photo: yes (72 px) or no?
 - Keep the decorative "Aarush" footer wordmark, or drop it?
 - Dark only for v1, or do you want a light theme later?
+- Vercel: the repo isn't connected yet (no deployments, no bot on PRs). Import it once at
+  vercel.com/new (preset Astro, defaults) so PRs get preview links.
+- Production domain for `site` in astro.config.mjs (placeholder https://example.com).
 
 ## Still placeholder
 - Bio
@@ -52,3 +80,8 @@
 - Experience
 - public/resume.pdf
 - Photos and project images
+- `site` URL in astro.config.mjs (example.com)
+- Favicon (Astro's default until M8)
+
+## Remove or exclude before launch
+- /styleguide (src/pages/styleguide.astro, noindex): keep it out of the sitemap in M8, delete in M11.
