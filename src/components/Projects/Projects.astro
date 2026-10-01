@@ -1,0 +1,35 @@
+---
+/**
+ * Projects (DESIGN.md 4.3): one card per entry in src/content/projects/, sorted by `order`, then a
+ * link to every repo on GitHub.
+ */
+import { getCollection } from 'astro:content';
+import Button from '../ui/Button.astro';
+import ProjectCard from './ProjectCard.astro';
+import { site } from '../../data/site';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
+);
+// Cards 1-2 sit above the fold at 768 and 1440 (card 1 at 390); the rest load lazily.
+const EAGER_COUNT = 2;
+---
+
+<section id="projects" aria-labelledby="projects-title" class="pt-section">
+  <p class="type-eyebrow text-accent">Featured</p>
+  <h2 id="projects-title" class="type-h2">Projects</h2>
+
+  <ul role="list" class="mt-4 grid gap-4 sm:grid-cols-2">
+    {
+      projects.map((project, i) => (
+        <li>
+          <ProjectCard project={project} eager={i < EAGER_COUNT} />
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="mt-6 flex justify-center">
+    <Button href={site.github.repos} label="All repos on GitHub" icon="github" newTab />
+  </div>
+</section>

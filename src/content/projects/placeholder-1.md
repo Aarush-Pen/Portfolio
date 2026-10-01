@@ -10,7 +10,7 @@ tags: [TypeScript, React, PostgreSQL]
 github: https://github.com/Aarush-Pen
 demo: https://example.com
 image:
-  src: /placeholders/project-1.svg
+  src: ../../assets/projects/project-1.svg
   alt: Placeholder image for Project One
 order: 1
 ---

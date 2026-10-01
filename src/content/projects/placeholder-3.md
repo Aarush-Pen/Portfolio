@@ -10,7 +10,7 @@ tags: [Python, PyTorch]
 github: https://github.com/Aarush-Pen
 linkNote: No live demo. TODO, one line on why (e.g. it needs a local GPU).
 image:
-  src: /placeholders/project-3.svg
+  src: ../../assets/projects/project-3.svg
   alt: Placeholder image for Project Three
 order: 3
 ---

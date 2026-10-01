@@ -262,7 +262,7 @@ sweep or lift on hover (color changes only).
 - Copy-to-clipboard (small vanilla script): label "Copy" → "Copied" with a check icon for 2000 ms.
   Icon crossfade 150 ms. `aria-live="polite"` announces "Email copied". Fallback when the
   Clipboard API is missing: select the address text.
-- Project card: hover/focus-within → `translateY(−2px)`, border → `--color-border-strong`, title →
+- Project card: hover or keyboard focus inside (`:has(:focus-visible)`) → `translateY(−2px)`, border → `--color-border-strong`, title →
   `--color-accent`, link arrow `translateX(4px)`; 200 ms standard.
 - Scroll reveal (small script, IntersectionObserver, threshold 0.15, once): section blocks only,
   opacity 0→1 + `translateY(16px)→0`, 500 ms soft-out. Gated behind `html.js` so content shows
@@ -312,12 +312,18 @@ the hero (they were ~1.6 screens down). Everything else keeps site 1's relative 
 
 **3. Projects** (site 1 content model, our layout)
 - Purpose: proof of ability, one scroll from the top.
-- Content: eyebrow + `h2` · 4 cards. Each card: image (16:10, explicit width/height, Astro
-  `<Image>`), `h3` title, one-line what-and-why, impact line (number in `--color-highlight-yellow`),
-  tech tags (`caption` chips), links "GitHub" and "Live demo", or a short reason when one is
-  missing.
+- Content: eyebrow "Featured" + `h2` · 4 equal cards (no featured card), sorted by `order` ·
+  a centered "All repos on GitHub ↗" outline button at the end (site 1's "show all" position).
+- Card: image (16:10, explicit 720 × 450 box, Astro `<Image>`, top corners rounded to the card),
+  `h3` title, role (`small`, subtle), one-line what-and-why (`body`, muted), impact line (number
+  in `--color-highlight-yellow`, semibold), tech tags (`caption` chips, 1 px decorative border),
+  then "GitHub ↗" and "Live demo ↗" as ghost buttons with icons, pinned to the card bottom, or a
+  short reason (`small`, subtle) when one is missing.
 - Layout: 1440/768: 2 × 2 grid, gap 16 px, cards 352 px wide. 640-767: 2 columns. 390: 1 column.
-- Interactions: card lift + border + title color, 200 ms; link arrow nudge 4 px.
+  Cards in a row share a height.
+- Interactions: on hover or keyboard focus inside: border → `border-strong`, background →
+  `surface-hover`, title → accent, 200 ms (M4). Card lift `translateY(−2px)` and link arrow nudge
+  4 px come with the motion pass (M9).
 
 **4. Experience & Education** (site 1 timeline, ADAPT)
 - Purpose: credibility (dates, orgs, education) in a scannable F-pattern.

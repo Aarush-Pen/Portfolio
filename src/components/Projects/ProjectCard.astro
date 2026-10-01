@@ -1,0 +1,81 @@
+---
+/**
+ * One project (DESIGN.md 4.3): image, title, role, what and why, impact, tech tags, and GitHub /
+ * live demo links, or a one-line reason when one is missing (hireability items 4-5).
+ */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Button from '../ui/Button.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  /** Above the fold on first load: skip lazy loading so the image doesn't hold back LCP. */
+  eager?: boolean;
+}
+
+const { project, eager = false } = Astro.props;
+const { title, role, summary, impact, tags, github, demo, linkNote, image } = project.data;
+const titleId = `project-${project.id}`;
+
+// Screenshots get a srcset. Rendered width: 352 px from 768 up, half the column at 640-767, the
+// full column below 640. SVG placeholders scale on their own, so one file is enough.
+const responsive =
+  image.src.format === 'svg'
+    ? {}
+    : {
+        widths: [360, 720, 1080],
+        sizes: '(min-width: 48rem) 352px, (min-width: 40rem) calc(50vw - 2rem), calc(100vw - 2rem)',
+      };
+---
+
+<!-- Hover, or keyboard focus on one of its links, highlights the card (DESIGN.md 3.3). Color only
+     for now; the lift and arrow nudge come with the motion pass (M9). -->
+<article
+  aria-labelledby={titleId}
+  class="group flex h-full flex-col rounded-md border border-border bg-surface transition-colors duration-base ease-standard hover:border-border-strong hover:bg-surface-hover has-focus-visible:border-border-strong has-focus-visible:bg-surface-hover"
+>
+  <!-- width/height reserve the 16:10 box before the image loads, so nothing shifts. The image
+       rounds its own top corners (card radius minus the border) instead of the card clipping its
+       content, so focus rings near the card edge are never cut off. -->
+  <Image
+    src={image.src}
+    alt={image.alt}
+    width={720}
+    height={450}
+    {...responsive}
+    loading={eager ? 'eager' : 'lazy'}
+    class="aspect-16/10 w-full rounded-t-[calc(var(--radius-md)-1px)] border-b border-border object-cover"
+  />
+
+  <div class="flex flex-1 flex-col p-card">
+    <h3
+      id={titleId}
+      class="type-h3 transition-colors duration-base ease-standard group-hover:text-accent group-has-focus-visible:text-accent"
+    >
+      {title}
+    </h3>
+    {role && <p class="type-small text-text-subtle">{role}</p>}
+    <p class="mt-2 text-text-muted">{summary}</p>
+    {
+      impact && (
+        <p class="mt-2 text-text-muted">
+          {impact.metric && <strong class="font-semibold text-highlight-yellow">{impact.metric}</strong>}{' '}
+          {impact.text}
+        </p>
+      )
+    }
+
+    <ul role="list" aria-label="Built with" class="mt-4 flex flex-wrap gap-2">
+      {tags.map((tag) => <li class="rounded-sm border border-border px-2 py-0.5 type-caption text-text-subtle">{tag}</li>)}
+    </ul>
+
+    <!-- Pinned to the bottom so links line up across a row. -->
+    <div class="mt-auto pt-4">
+      <div class="-mx-3 flex flex-wrap items-center">
+        {github && <Button href={github} label="GitHub" ariaLabel={`GitHub repo for ${title}`} icon="github" variant="ghost" newTab />}
+        {demo && <Button href={demo} label="Live demo" ariaLabel={`Live demo of ${title}`} icon="globe" variant="ghost" newTab />}
+      </div>
+      {linkNote && <p class="type-small text-text-subtle">{linkNote}</p>}
+    </div>
+  </div>
+</article>
