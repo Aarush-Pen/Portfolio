@@ -347,6 +347,8 @@ page order.)
     image, so a white plate keeps its edge on a light background.
   - Image: `alt=""` (the org name next to it is the text), lazy, 32 × 32 with 1x/2x/3x files
     (32/64/96 px) from astro:assets, lossless webp (flat colors and thin strokes blur under lossy).
+    Sources are PNG, JPG or WebP; the schema rejects SVG (in Astro 7's build an SVG import becomes
+    a component with no file to read and fit).
   - Auto fit (`logoFit: auto`, default), at build time in `src/lib/logo.ts`, by the image's edge
     pixels: a **transparent** edge is trimmed; **one solid color** (98% of edge pixels within 16/255)
     is trimmed and then extended to fill the circle; a **busy** edge (photo, gradient) isn't trimmed

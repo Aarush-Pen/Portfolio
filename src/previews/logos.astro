@@ -103,17 +103,18 @@ const plateNote = (logo: ResolvedLogo) =>
                 <figure class:list={['rounded-md border p-card', backdrop.class]}>
                   <figcaption class="type-caption opacity-70">{backdrop.name}</figcaption>
 
-                  <!-- Actual size, laid out as on the page: centered on the title's first line. -->
-                  <div class="sample mt-3">
-                    <span class="sample-marker">
-                      {logo ? (
-                        <OrgLogo logo={logo} />
-                      ) : (
-                        entry.data.kind === 'work' && <span class="sample-dot" />
-                      )}
-                    </span>
-                    <p class="type-h3">{entry.data.title}</p>
-                  </div>
+                  <!-- Actual size, laid out as on the page: centered on the title's first line. A
+                       tile without a logo has no marker, so its title isn't indented. -->
+                  {logo || entry.data.kind === 'work' ? (
+                    <div class="sample mt-3">
+                      <span class="sample-marker">
+                        {logo ? <OrgLogo logo={logo} /> : <span class="sample-dot" />}
+                      </span>
+                      <p class="type-h3">{entry.data.title}</p>
+                    </div>
+                  ) : (
+                    <p class="mt-3 type-h3">{entry.data.title}</p>
+                  )}
 
                   {logo && square && (
                     <div class="zoom mt-4" style={`--zoom-size: ${zoomSize}px`}>

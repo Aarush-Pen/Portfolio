@@ -33,8 +33,9 @@ Tech logos come from an open-licensed set (Simple Icons or Devicon), not from si
 - Experience: [FILL IN roles, or "2 placeholder entries"]
   Each entry (role or education) can show its organization's logo in a circle next to the title,
   in place of the timeline dot. Flat fields, so the Pages CMS form can edit them (M10b):
-  - `logo`: image in src/assets/logos/, as `../../assets/logos/<file>`. Optional; no logo keeps
-    the dot. Decorative (alt=""): the org name next to it is the text.
+  - `logo`: PNG, JPG or WebP in src/assets/logos/, as `../../assets/logos/<file>` (not SVG: export
+    a PNG, 256 px or more). Optional; no logo keeps the dot. Decorative (alt=""): the org name next
+    to it is the text.
   - `logoFit`: `auto` (default) trims empty or single-color borders, centers the logo and fits it
     inside the circle with even padding. `manual` uses the three numbers below instead.
   - `logoZoom`: 50-300, default 100 (manual only). 100 = the image's longer side matches the

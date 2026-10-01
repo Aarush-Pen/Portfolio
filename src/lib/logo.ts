@@ -69,21 +69,17 @@ type LogoFields = Pick<
 >;
 
 /**
- * Decodes an image to raw RGBA with its orientation applied. Raster images are scaled up to at
- * least `minSize` on the longer side, or down to `maxSize`; SVGs are drawn at that size, and at
- * least at ANALYSIS_SIZE.
+ * Decodes an image to raw RGBA with its orientation applied, scaled up to at least `minSize` on the
+ * longer side or down to `maxSize`.
  */
 async function decode(input: Uint8Array | string, minSize = 0, maxSize = Infinity) {
   const meta = await sharp(input).metadata();
-  const isSvg = meta.format === 'svg';
   const [w, h] =
     (meta.orientation ?? 1) >= 5 ? [meta.height ?? 1, meta.width ?? 1] : [meta.width ?? 1, meta.height ?? 1];
   const longer = Math.max(w, h);
-  const target = Math.min(Math.max(isSvg ? ANALYSIS_SIZE : longer, minSize), maxSize);
-  // An SVG is drawn at the density that gives the target size (72 dpi = its own size).
-  const density = isSvg ? Math.min(72 * (target / longer), 9600) : undefined;
-  let image = sharp(input, { failOn: 'none', ...(density && { density }) }).rotate();
-  if (!isSvg && target !== longer) {
+  const target = Math.min(Math.max(longer, minSize), maxSize);
+  let image = sharp(input, { failOn: 'none' }).rotate();
+  if (target !== longer) {
     const scale = target / longer;
     image = image.resize(Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)), {
       kernel: 'lanczos3',
@@ -93,7 +89,7 @@ async function decode(input: Uint8Array | string, minSize = 0, maxSize = Infinit
   return {
     data,
     raw: { width: info.width, height: info.height, channels: 4 as const },
-    /** The file's own size, oriented (an SVG's at 72 dpi). */
+    /** The file's own size, oriented. */
     source: { width: w, height: h },
   };
 }

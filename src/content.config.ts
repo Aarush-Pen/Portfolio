@@ -78,8 +78,18 @@ const experience = defineCollection({
          * Logo: a circle next to the title, in place of the timeline dot (DESIGN.md 4.3). Flat fields
          * so a CMS form can edit them. Decorative: the org name next to it is the text.
          */
-        /** Image in src/assets/logos/, as a path from the entry: ../../assets/logos/x.png. */
-        logo: blank(image().optional()),
+        /**
+         * PNG, JPG or WebP in src/assets/logos/, as a path from the entry: ../../assets/logos/x.png.
+         * Not SVG: Astro turns an SVG into a component with no file to read and fit.
+         */
+        logo: blank(
+          z.preprocess((path, ctx) => {
+            if (typeof path === 'string' && /\.svg$/i.test(path)) {
+              ctx.addIssue({ code: 'custom', message: 'SVG logos are not supported: export a PNG' });
+            }
+            return path;
+          }, image().optional()),
+        ),
         /**
          * auto: trims empty or single-color borders, centers the logo and fits it in the circle.
          * manual: logoZoom and the offsets place the image as uploaded, untrimmed.
