@@ -2,9 +2,17 @@
 export const site = {
   name: 'Aarush Penmetsa',
   title: 'Software Engineer',
-  /** Meta description. TODO: refresh once the hero one-liner is chosen. */
+  school: { short: 'UVA', classOf: 2028 },
+  /** Hero status line, next to the green dot. TODO: confirm the final wording. */
+  status: 'Open to Summer 2027 internships',
+  /** Hero one-liner (DESIGN.md 4.2, option 1). */
+  oneLiner:
+    'Computer science student at UVA who builds full-stack web apps and ML projects end to end.',
+  /** Meta description. */
   description:
-    'Aarush Penmetsa, Software Engineer and University of Virginia student (class of 2028). Projects, experience and contact.',
+    'Aarush Penmetsa, Software Engineer. Computer science student at UVA who builds full-stack web apps and ML projects end to end.',
+  /** 72 px in the hero. alt is empty because the name sits right next to it. TODO: real photo. */
+  avatar: { src: '/placeholders/avatar.svg', alt: '' },
   email: 'penmetsa.aarush@gmail.com',
   /** Opens in a new tab from the header, hero and experience header. TODO: add public/resume.pdf. */
   resume: '/resume.pdf',
@@ -15,4 +23,15 @@ export const site = {
   linkedin: {
     url: 'https://www.linkedin.com/in/aarushpen/',
   },
+  /** Header and menu links, in page order. Each id is a section id in src/pages/index.astro. */
+  nav: [
+    { id: 'projects', label: 'Projects' },
+    { id: 'experience', label: 'Experience' },
+    { id: 'stack', label: 'Stack' },
+    { id: 'activity', label: 'Activity' },
+    { id: 'contact', label: 'Contact' },
+  ],
 } as const;
+
+/** "Software Engineer · UVA '28" */
+export const roleLine = `${site.title} · ${site.school.short} '${String(site.school.classOf).slice(-2)}`;

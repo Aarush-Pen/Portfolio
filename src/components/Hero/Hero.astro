@@ -5,29 +5,27 @@
  */
 import Button from '../ui/Button.astro';
 import CopyButton from '../ui/CopyButton.astro';
-import { site } from '../../data/site';
+import { roleLine, site } from '../../data/site';
 ---
 
 <section id="hero" aria-labelledby="hero-title" class="hero relative isolate pt-section pb-8 md:pb-10">
   <div class="flex flex-wrap items-center gap-3">
     <img
-      src="/placeholders/avatar.svg"
-      alt=""
+      src={site.avatar.src}
+      alt={site.avatar.alt}
       width="72"
       height="72"
       class="size-18 rounded-full border border-border"
     />
     <p class="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 type-small text-text-muted">
       <span class="size-2 shrink-0 rounded-full bg-status" aria-hidden="true"></span>
-      Open to Summer 2027 internships
+      {site.status}
     </p>
   </div>
 
   <h1 id="hero-title" class="mt-4 type-h1">{site.name}</h1>
-  <p class="mt-2 type-lead text-text">{site.title} · UVA '28</p>
-  <p class="mt-3 max-w-measure type-lead text-text-muted">
-    Computer science student at UVA who builds full-stack web apps and ML projects end to end.
-  </p>
+  <p class="mt-2 type-lead text-text">{roleLine}</p>
+  <p class="mt-3 max-w-measure type-lead text-text-muted">{site.oneLiner}</p>
 
   <!-- Phone: [Resume][Email][copy] on one row, GitHub and LinkedIn icons below. >=640: one row. -->
   <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center md:mt-8">

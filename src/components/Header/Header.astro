@@ -8,14 +8,6 @@ import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import MobileMenu from './MobileMenu.astro';
 import { site } from '../../data/site';
-
-const links = [
-  { id: 'projects', label: 'Projects' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'stack', label: 'Stack' },
-  { id: 'activity', label: 'Activity' },
-  { id: 'contact', label: 'Contact' },
-];
 ---
 
 <header class="sticky top-0 z-40 h-header border-b border-border bg-bg/80 backdrop-blur-md">
@@ -31,7 +23,7 @@ const links = [
       <nav aria-label="Primary" class="hidden md:block">
         <ul class="flex items-center">
           {
-            links.map((link) => (
+            site.nav.map((link) => (
               <li>
                 <a
                   href={`/#${link.id}`}
@@ -62,4 +54,4 @@ const links = [
   </div>
 </header>
 
-<MobileMenu links={links} />
+<MobileMenu />

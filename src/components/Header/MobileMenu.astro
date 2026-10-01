@@ -6,12 +6,6 @@
  */
 import Icon from '../ui/Icon.astro';
 import { site } from '../../data/site';
-
-interface Props {
-  links: readonly { id: string; label: string }[];
-}
-
-const { links } = Astro.props;
 ---
 
 <dialog
@@ -37,7 +31,7 @@ const { links } = Astro.props;
   <nav aria-label="Primary" class="page-column flex flex-1 flex-col justify-center py-8">
     <ol class="flex flex-col gap-3">
       {
-        links.map((link, i) => (
+        site.nav.map((link, i) => (
           <li>
             <a
               href={`/#${link.id}`}
