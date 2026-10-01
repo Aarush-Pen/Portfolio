@@ -4,10 +4,11 @@
  * on the name or one-liner, so they paint as the LCP right away.
  */
 import Button from '../ui/Button.astro';
+import CopyButton from '../ui/CopyButton.astro';
 import { site } from '../../data/site';
 ---
 
-<section id="hero" aria-labelledby="hero-title" class="pt-section pb-8">
+<section id="hero" aria-labelledby="hero-title" class="hero relative isolate pt-section pb-8 md:pb-10">
   <div class="flex flex-wrap items-center gap-3">
     <img
       src="/placeholders/avatar.svg"
@@ -17,7 +18,7 @@ import { site } from '../../data/site';
       class="size-18 rounded-full border border-border"
     />
     <p class="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 type-small text-text-muted">
-      <span class="size-2 rounded-full bg-status" aria-hidden="true"></span>
+      <span class="size-2 shrink-0 rounded-full bg-status" aria-hidden="true"></span>
       Open to Summer 2027 internships
     </p>
   </div>
@@ -28,10 +29,34 @@ import { site } from '../../data/site';
     Computer science student at UVA who builds full-stack web apps and ML projects end to end.
   </p>
 
-  <div class="mt-6 flex flex-wrap items-center gap-3">
-    <Button href={site.resume} label="Resume" variant="primary" newTab />
-    <Button href={`mailto:${site.email}`} label="Email" icon="mail" />
-    <Button href={site.github.url} label="GitHub" icon="github" variant="ghost" newTab />
-    <Button href={site.linkedin.url} label="LinkedIn" icon="linkedin" variant="ghost" newTab />
+  <!-- Phone: [Resume][Email][copy] on one row, GitHub and LinkedIn icons below. >=640: one row. -->
+  <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center md:mt-8">
+    <div class="grid grid-cols-2 gap-2 js:grid-cols-[1fr_1fr_auto] sm:flex sm:items-center">
+      <Button href={site.resume} label="Resume" variant="primary" newTab />
+      <Button href={`mailto:${site.email}`} label="Email" icon="mail" />
+      <CopyButton value={site.email} label="Copy email address" announcement="Email address copied" />
+    </div>
+    <div class="flex items-center max-sm:-ml-3">
+      <Button href={site.github.url} label="GitHub" icon="github" variant="ghost" newTab iconOnlyBelowSm />
+      <Button href={site.linkedin.url} label="LinkedIn" icon="linkedin" variant="ghost" newTab iconOnlyBelowSm />
+    </div>
   </div>
 </section>
+
+<style>
+  /* Faint static 64 px grid (site 3's hero cells, without the hover), fading out from the text.
+     Bounded by the 768 px column, so it can never cause horizontal scroll. */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(var(--gutter) * -1);
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--color-border) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
+    background-size: calc(var(--spacing) * 16) calc(var(--spacing) * 16);
+    mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black, transparent);
+  }
+</style>
