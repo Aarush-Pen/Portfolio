@@ -1,0 +1,564 @@
+# Design spec
+
+Source of truth for how the site looks and moves. docs/BRIEF.md says what to build; this file
+says how. Every value marked "measured" was read from the live reference with `getComputedStyle`,
+`document.getAnimations()` or rAF sampling on 2026-10-01. Values marked "derived" are mine, with
+the reason given.
+
+Captures live in `reference/<site>/` (git-ignored, never committed):
+
+| Site | Folder | Full page | States |
+|---|---|---|---|
+| 1 prasoon-mahawar.dev (base) | `reference/prasoon-mahawar/` | 1440/768/390.png | buttons, nav, socials, chips, cert row, career node, GitHub cell tooltip, focus |
+| 2 andrijaweb.vercel.app (tech stack) | `reference/andrijaweb/` | 1440/768/390.png | tech card rest/hover |
+| 3 thegr8binil.me (color, motion) | `reference/thegr8binil/` | 1440/768/390.png | nav, contact, CTA sweep, social dock, case/project rows, load-more, footer link, mobile menu, focus 0-5 |
+
+Capture notes:
+- Engine: Chromium (Playwright MCP + Google Chrome). The brief asked for WebKit; the MCP's
+  default channel is Chrome and the cached WebKit build didn't match the MCP version, so we
+  switched. Re-check Safari during the M11 QA loop.
+- Site 1 scrolls inside an inner `overflow-y: scroll` div wrapped in `position: fixed`
+  ancestors. Full-page captures un-fix those ancestors in the local session only.
+- Site 3 mounts sections lazily and its scroll reveals reset when they leave the viewport, so a
+  normal full-page shot is blank below the hero. Its captures are stitched from 900 px viewport
+  tiles with fixed chrome hidden after the first tile.
+
+---
+
+## 1. Section inventory
+
+### Site 1: prasoon-mahawar.dev (base: layout, order, spacing, type, GitHub)
+Measured order (1440): header 0-64, hero 64-640, socials 640-732, Career 748-1180, Skills
+1180-1406, **Projects 1446-2205 (~1.6 screens down)**, GitHub 2205-2491, Streams, Certifications,
+footer + wordmark 3909-4250.
+
+| Section | What it is | Verdict | Why |
+|---|---|---|---|
+| Header | Right-aligned text link + two icon toggles (settings, sound), 64 px tall | ADAPT | Keep 64 px height and column alignment; replace contents with section anchors + Resume button |
+| Hero banner illustration | Full-width illustration above the name | DROP | Their artwork; no content value |
+| Hero text | Name (h2), role line, two small buttons ("hire", "email") | ADAPT | Keep density and order; buttons become Resume + copy-email; add status line and one-liner |
+| "Fun side" prompt | Link to an immersive alt portfolio | DROP | Brief: ignore |
+| Social row | 5 icon+label links | ADAPT | Keep GitHub, LinkedIn, Email only |
+| Career timeline | Nodes over a mountain illustration, dashed rules; overflows at 390 | ADAPT | Keep timeline idea and dashed rule; vertical list, no illustration, no overflow |
+| "Need a copy? Resume" | Resume link in the Career header row | KEEP | Puts the resume next to the evidence |
+| Skills chips | Wrapped chips with logos | DROP | Replaced by site 2's tech grid |
+| Projects carousel | One slide visible of 5, arrows, dots, "show all" | ADAPT | Static grid of 4 cards: a carousel hides 80% of projects and needs JS |
+| GitHub contributions | Last-year calendar, total, legend, tooltips | KEEP | Rebuilt at build time with my data (section 5) |
+| Streams (YouTube) | Video thumbnails + timeline graphic | DROP | Brief: ignore |
+| Certifications | List rows with icons, "+5 more" | DROP | No content for it; not in the brief |
+| Footer | Illustration, socials, CTA button | ADAPT | Becomes Contact section + slim footer |
+| Giant name wordmark | Name at 180 px, cropped at page bottom | ADAPT | Both site 1 and site 3 end this way; keep as a decorative signature in Manrope (no Clash Display) |
+
+### Site 2: andrijaweb.vercel.app (tech stack section only)
+| Section | Verdict | Why |
+|---|---|---|
+| Floating pill nav, hero, avatar stack | DROP | Brief: ignore everything except the tech grid |
+| Tech grid ("current technologies") | KEEP | Static cards: logo tile, name, 2-4 word descriptor. Measurements in 2.9 |
+| Portfolio cards, testimonials, contact CTA, footer | DROP | Brief: ignore |
+
+### Site 3: thegr8binil.me (palette + micro-interactions only)
+| Section | Verdict | Why |
+|---|---|---|
+| Fixed blurred header (bg 80% + 12 px blur) | ADAPT | Sticky header uses this treatment; layout stays site 1 |
+| 3 px gradient scroll-progress bar | ADAPT | CSS-only scroll timeline, no spring (2.8, 4) |
+| Hero interactive cell grid (~600 hover cells) | ADAPT | Static CSS grid background only: hundreds of DOM nodes and hover handlers for decoration |
+| Animated fake cursors with labels (infinite) | DROP | Infinite motion pulls focus; no pause control (WCAG 2.2.2) |
+| Multicolor gradient headline | ADAPT | Palette yes; at most one accent-colored word |
+| Status pill with ping dot (infinite) | ADAPT | Status dot kept, ping removed |
+| Social "dock" magnification | DROP | Per-mousemove JS, neighbors shift, no touch equivalent |
+| Rounded CTA: circle fill sweep + magnetic pull | ADAPT | Sweep in CSS; magnetic pull dropped |
+| Case-study / project rows: slide + recolor on hover | ADAPT | Recolor kept; 48 px slide shrunk for cards |
+| "What I do" cards, experience rows, case studies | DROP | Their layout and copy; brief says ignore layout |
+| Tech logo marquee (`scroll` keyframe, 40 s loop) | DROP | Brief: no marquee |
+| Footer link columns + giant wordmark | ADAPT | Wordmark idea merged with site 1's |
+| Lenis smooth scroll (`html.lenis`) | DROP | Hijacks native scrolling; JS on every frame |
+| Full-screen mobile menu, numbered links | ADAPT | Kept with `<dialog>`, shorter stagger |
+
+---
+
+## 2. Design tokens
+
+Tokens live only in `src/styles/tokens.css` and the Tailwind theme. No raw hex in components.
+
+### 2.1 Color (dark only)
+Site 3 is dark only (no light variables, no `prefers-color-scheme` rule). We ship dark only in v1;
+a light theme is an open question in PROGRESS.md.
+
+| Token | Value | Source | Use |
+|---|---|---|---|
+| `--color-bg` | `#0e100f` | site 3 `--background` | Page |
+| `--color-surface` | `#191917` | site 3 `--bgcard` | Cards, menu panel |
+| `--color-surface-hover` | `#22221f` | derived (site 2 hover lifts bg ~+12/channel) | Card hover |
+| `--color-border` | `#323228` | site 3 `--bline` | Dividers, card borders (decorative) |
+| `--color-border-strong` | `#6b6b5a` | derived; ≥3:1 for UI boundaries | Outline buttons, card hover border, timeline rule |
+| `--color-text` | `#ffffe3` | site 3 `--primarytext` | Headings, body |
+| `--color-text-muted` | `#d1d1d1` | site 3 `--sectext` | Lead, descriptions |
+| `--color-text-subtle` | `#9a9a8b` | derived; replaces site 3 `--placeholder #454533` (fails) | Dates, meta, chips |
+| `--color-accent` | `#a374ff` | site 3 `--accentv` | Eyebrows, active nav/menu item, project title hover, focus ring, GitHub levels |
+| `--color-link-hover` | `#18a0fb` | site 3 `--accentb` | Nav/text/footer link hover (site 3 `hover:text-accentb`) |
+| `--color-cta` | `#18a0fb` | site 3 CTA circle fill | Primary button sweep |
+| `--color-on-cta` | `#0e100f` | derived (see fail below) | Text on CTA/accent fills |
+| `--color-highlight-cyan` | `#17f1d1` | site 3 `--accentc` | Progress bar, rare highlight |
+| `--color-highlight-yellow` | `#ffd074` | site 3 `--accenty` | Impact numbers on project cards |
+| `--color-highlight-pink` | `#ee46d3` | site 3 `--accentp` | Reserved |
+| `--color-status` | `#0ae448` | site 3 `--bgreen` | "Open to internships" dot |
+
+Also measured on site 3 and not used: `--bblue #00bad5`, `--bviolet #9d95ff`, `--bpink #fec5fb`,
+`--borange #ff8709`, `--green #37c713`, `--accentl #ffffe3` (same as text).
+
+### 2.2 Contrast (WCAG 2.2 AA)
+Computed with a dependency-free script (relative luminance, WCAG formula). Text needs 4.5:1; UI
+boundaries and focus indicators need 3:1.
+
+| Pair | Ratio | Result |
+|---|---|---|
+| text `#ffffe3` on bg / surface / surface-hover | 18.79 / 17.33 / 15.70 | PASS |
+| muted `#d1d1d1` on bg / surface / surface-hover | 12.51 / 11.53 / 10.44 | PASS |
+| subtle `#9a9a8b` on bg / surface / surface-hover | 6.70 / 6.18 / 5.60 | PASS |
+| accent `#a374ff` on bg / surface / surface-hover | 5.91 / 5.45 / 4.94 | PASS |
+| link-hover `#18a0fb` on bg / surface | 6.78 / 6.25 | PASS |
+| cyan / yellow / pink / green on bg | 13.22 / 13.21 / 5.87 / 11.10 | PASS |
+| on-cta `#0e100f` on cta `#18a0fb` | 6.78 | PASS |
+| on-cta `#0e100f` on accent `#a374ff` | 5.91 | PASS |
+| bg `#0e100f` on text-colored fill `#ffffe3` (primary button) | 18.79 | PASS |
+| focus ring accent vs bg / surface (non-text) | 5.91 / 5.45 | PASS |
+| border-strong `#6b6b5a` vs bg / surface (non-text) | 3.52 / 3.25 | PASS |
+| **Adjusted:** site 3 CTA text `#ffffe3` on `#18a0fb` | 2.77 | FAIL → use `#0e100f` (6.78) |
+| **Adjusted:** site 3 placeholder `#454533` on bg | 1.96 | FAIL → `--color-text-subtle #9a9a8b` (6.70) |
+| **Adjusted:** `#ffffe3` on violet fill | 3.18 | FAIL → never put light text on accent fills |
+| **Adjusted:** candidate border `#5a5a4a` vs bg | 2.72 | FAIL → `#6b6b5a` (3.52) |
+| `--color-border #323228` vs bg | 1.48 | Decorative only, never the sole boundary of a control |
+
+GitHub calendar levels (violet over surface): L0 `#262622` 1.16, L1 `#3c3051` 1.45, L2 `#5e478b`
+2.31, L3 `#815dc5` 3.61, L4 `#a374ff` 5.45. Low levels sit under 3:1, as on GitHub itself, so the
+information is also given as text (total + screen-reader summary, see section 5).
+
+### 2.3 Typography
+Site 1 sets the scale (measured). Site 1 declares Inter but never loads it (no `@font-face`),
+so on a Mac it renders as system-ui. We self-host Inter so it looks the same everywhere.
+
+| Token | <640 | ≥768 | Family / weight | Site 1 measured | Use |
+|---|---|---|---|---|---|
+| `display` | 70/70 | 180/180 | Manrope 800 | Clash Display Bold 70/70 → 180/180 | Footer wordmark (aria-hidden) |
+| `h1` | 30/36 | 36/40 | Manrope 700 | name 30/36 → 36/40 | Name |
+| `h2` | 20/28 | 24/32 | Manrope 700 | section titles 20/28 → 24/32 | Section titles |
+| `h3` | 18/28 | 20/28 | Manrope 700 | project title 16/24 → 24/32; site 2 card name 18/28 | Project, role titles |
+| `lead` | 16/24 | 20/28 | Manrope 400 | role line 16/24 → 20/28 | Hero one-liner |
+| `body` | 16/24 | 16/24 | Inter 400 | 16/24 (cert titles) | Paragraphs, bullets |
+| `small` | 14/20 | 14/20 | Inter 500 | meta, dates 14/20 | Dates, descriptors, buttons |
+| `eyebrow` | 14/20 | 14/20 | Inter 400 | Inter 300 14/20 olive | Section kicker above h2 (300 → 400: thin strokes break up on dark bg) |
+| `caption` | 12/16 | 12/16 | Inter 500 | org names, chips 12/16 | Tags, legend |
+| `menu` | 40/44 | — | Manrope 400 | site 3 menu 48/48 w300 | Mobile menu links (smaller so 5 items fit 390×664) |
+
+Letter spacing: normal everywhere (site 1 measured normal, except one decorative line at 1 px).
+Measure: body copy max 65ch.
+
+### 2.4 Fonts
+| Font | Where seen | License | Plan |
+|---|---|---|---|
+| Manrope (variable 200-800) | site 1 headings, name | SIL OFL 1.1, free | **Use.** Self-host latin woff2 in `public/fonts/`, preload, `font-display: swap`, metric-matched fallback |
+| Inter (variable 100-900) | site 1 UI/meta (declared, not loaded) | SIL OFL 1.1, free | **Use.** Self-host latin woff2, no preload |
+| Clash Display | site 1 footer wordmark | **ITF Free Font License: free for commercial use, but closed-source and not redistributable** | **Not used.** Committing its files to a public repo is a gray area. Wordmark uses Manrope 800. Closest OFL alternative if you want that look: Bricolage Grotesque |
+| Playwrite | site 1 "fun side" only | SIL OFL 1.1 | Not used (section ignored) |
+| Raleway | site 2 | SIL OFL 1.1 | Not used (site 1 owns type) |
+| Hanken Grotesk | site 3 | SIL OFL 1.1 | Not used (site 1 owns type) |
+
+No commercial fonts are needed. Font files are downloaded once from the official OFL sources and
+committed (OFL allows this). No font npm package, so nothing to ask about.
+
+### 2.5 Spacing
+Site 1 uses the Tailwind 4 px scale (measured frequency: 8 ×107, 4 ×78, 16 ×34, 32 ×19, 12 ×17,
+40 ×10, 20 ×8, 24 ×5, 64 ×1). Tokens: `1=4 2=8 3=12 4=16 5=20 6=24 8=32 10=40 16=64 24=96`.
+- Section gap: 40 px at <640, 64 px at ≥768 (site 1 measured 32-40 px; I lengthen it at desktop
+  because we drop the illustrations that separated site 1's sections).
+- Section title block → content: 16 px. Card internal padding: 16 px (<640), 20 px (≥768).
+- Header height: 64 px (site 1 measured).
+- Gutters: 16 px (<640), 24 px (≥640). Site 1 uses 12 px; 16 px is the minimum comfortable
+  touch gutter.
+
+### 2.6 Layout, max width, breakpoints
+- Single centered column, **max-width 768 px** including gutters (site 1 `max-w-3xl`, measured
+  768 px at 1440). Content width: 720 px at ≥768, viewport − 32 px at <640.
+- Breakpoints: Tailwind defaults, the same on sites 1 and 2 (measured media queries): `sm 640`,
+  `md 768`, `lg 1024`, `xl 1280`. The layout changes only at 640, 768 and 1024.
+- Site 1 uses no CSS grid (flex only). Ours uses grid for projects and tech cards.
+
+### 2.7 Radii and shadows
+| Token | Value | Source |
+|---|---|---|
+| `--radius-sm` | 6 px | site 1 chips/buttons (4 px ×28, 6 px ×24) |
+| `--radius-md` | 8 px | site 1 cards/images, site 2 icon tile |
+| `--radius-lg` | 12 px | site 2 tech card |
+| `--radius-full` | 9999 px | site 3 pill buttons, status dot |
+
+Shadows: site 1's are light-theme (`0 1px 3px rgba(0,0,0,.1)`, a 1 px zinc ring) and don't read on
+dark. Elevation comes from surface color and borders instead. One token:
+`--shadow-overlay: 0 8px 24px rgb(0 0 0 / .4)` for the header after scroll and the menu panel.
+
+### 2.8 Motion
+| Token | Value | Source (measured) |
+|---|---|---|
+| `--dur-fast` | 150 ms | site 3 nav/footer link color (`.15s`) |
+| `--dur-base` | 200 ms | site 2 card bg/border (`.2s`) |
+| `--dur-slow` | 300 ms | site 3 row meta shift (`.3s`); CTA sweep measured ~380 ms, shortened |
+| `--dur-reveal` | 500 ms | site 3 reveal ~650-800 ms, shortened |
+| `--ease-standard` | `cubic-bezier(0.4, 0, 0.2, 1)` | sites 2 and 3 transitions |
+| `--ease-out-soft` | `cubic-bezier(0.21, 0.47, 0.32, 0.98)` | site 3 blur-fade (WAAPI timing) |
+| `--stagger` | 40 ms | site 3 menu stagger ~65 ms, hero 100-150 ms steps, shortened |
+
+Reduced motion (`prefers-reduced-motion: reduce`): durations become 0.01 ms, reveals render in
+place with no transform, the progress bar is hidden, `scroll-behavior` is `auto`, and there's no
+sweep or lift on hover (color changes only).
+
+---
+
+## 3. Interactions
+
+### 3.1 Site 3, everything measured
+| # | Effect | Trigger | Property / values | Duration / easing / delay | Verdict | Reason |
+|---|---|---|---|---|---|---|
+| 1 | Nav link color | hover | `#ffffe3 → #18a0fb` | 150 ms, standard, 0 | KEEP | Cheap, clear feedback |
+| 2 | Footer link color | hover (group) | `→ #18a0fb` | 150 ms, standard | KEEP | Same as 1 |
+| 3 | Case/project row title | hover (group) | `translateX(0 → 48px)` + color `→ #a374ff` / `#00bad5` | 500 ms, standard | ADAPT | Recolor to accent; slide shrunk to 4 px arrow nudge inside cards |
+| 4 | Row meta / metric | hover (group) | meta `+48px`, metric `−48px` | 300 ms, standard | DROP | Large text motion inside a card is distracting |
+| 5 | Rounded CTA fill sweep | hover | circle `#18a0fb`, 125% × 150% of button, rises from below to `top: −25%`, width grows to 150% | ~380 ms, accelerating (ease-in) | ADAPT | Pure CSS `::before` translateY, 300 ms standard; dark text on fill for contrast |
+| 6 | Magnetic button | pointer move over CTA | `translate` toward pointer up to ~41 px x / −12 px y, spring overshoot, settles ~500 ms | spring | DROP | Per-mousemove JS; the target moves away from the pointer |
+| 7 | Social dock magnify | pointer proximity | icon 40 → 60 px by distance; neighbors 53/46 px | spring | DROP | JS on mousemove, layout shifts, no touch equivalent |
+| 8 | Hero blur-fade entrance | load | opacity 0→1, `blur(6-10px)→0`, `translateY(12px)→0` | 800 ms, `cubic-bezier(.21,.47,.32,.98)`, delays 100-1300 ms | ADAPT | No entrance on h1/lead (LCP); only status pill and avatar fade, 500 ms, no blur |
+| 9 | Scroll reveal | element enters view | opacity 0→1, `blur(10px)→0`, `translateY(28px)→0`; resets and replays on every re-entry | ~650 ms, ease-out | ADAPT | Once only, opacity + 16 px, 500 ms soft-out, no blur (`filter` is expensive on big text) |
+| 10 | Scroll progress bar | scroll | 3 px fixed top, `scaleX(progress)`, origin left, gradient violet→cyan→yellow, smoothed | follows scroll | ADAPT | CSS `animation-timeline: scroll()` only, no smoothing JS; hidden if unsupported or reduced motion |
+| 11 | Status ping | always | `animate-ping`: scale 1→2, opacity .75→0 | 1 s, `cubic-bezier(0,0,.2,1)`, infinite | ADAPT | Static dot; infinite motion distracts |
+| 12 | Fake animated cursors | always | translate loops | 1000 ms linear, infinite; labels 2 s ease-in-out | DROP | Distraction, infinite motion |
+| 13 | Hero cell grid hover | hover cell | `opacity → .8` | 150 ms, standard | ADAPT | Static CSS background grid only, no hover |
+| 14 | Logo marquee | always | `scroll` keyframe | 40 s linear infinite | DROP | Brief forbids marquee |
+| 15 | Border beam / pulse | always | animated border light / pulse | `calc(var(--duration)*1s)` / 2 s infinite | DROP | Decorative infinite motion |
+| 16 | Smooth scroll (Lenis) | wheel/touch | eased scroll position | continuous | DROP | Hijacks native scroll; anchors use CSS `scroll-behavior: smooth` |
+| 17 | Mobile menu open | tap toggle | overlay opacity 0→1; links opacity 0→1 + `translateY(28px)→0`, staggered ~65 ms | overlay ~280 ms; links ~400 ms ease-out | ADAPT | `<dialog>`; 200 ms overlay, links 16 px, 300 ms soft-out, 40 ms stagger |
+| 18 | Mobile menu close | tap / Esc | all links fade + drift down ~31 px together | ~200 ms | KEEP | 200 ms fade, no drift |
+| 19 | Menu a11y | — | `aria-expanded`, `aria-label` swap, body scroll lock, Esc closes | — | KEEP | Plus focus return to the toggle (dialog does this) |
+| 20 | Sticky header | scroll | fixed, `bg #0e100f/80%`, `backdrop-filter: blur(12px)` | — | KEEP | Sticky (not fixed), same treatment |
+| 21 | Focus style | keyboard | browser default `rgb(0,95,204) auto 1px` | — | ADAPT | Custom 2 px accent ring, 2 px offset |
+| 22 | Custom cursor | — | none (body `cursor: default`) | — | n/a | Nothing to port |
+| 23 | Page transitions | — | multi-page Next.js routes | — | DROP | One-page site; no view transitions needed |
+
+### 3.2 Site 1, notable
+| Effect | Measured | Verdict | Reason |
+|---|---|---|---|
+| List row hover lift | bg `→ #fafafa`, `scale(1.005) translateY(−2px)`, no transition (instant) | ADAPT | Project card: `translateY(−2px)` + border-strong, 200 ms standard |
+| Button border | `border-color .25s` | ADAPT | Folded into `--dur-base` |
+| Link hover | `#646cff → #747bff` | DROP | Off-palette; we use the site 3 link color |
+| GitHub cell tooltip | "N contribution on DD.MM.YYYY" | ADAPT | Native `title` on cells + screen-reader summary |
+| Projects carousel arrows/dots | JS slider | DROP | Replaced by a static grid |
+| Sound toggle, audio clip | audio | DROP | Distraction |
+| Focus style | browser default | ADAPT | Same custom ring as above |
+
+### 3.3 What we build (all CSS unless noted; every one has a reduced-motion fallback)
+- Link color: `color` 150 ms standard → `--color-link-hover`.
+- Primary button (Resume): pill, `--color-text` fill and `--color-bg` text at rest; on hover a
+  `--color-cta` layer sweeps up from below via `translateY(100% → 0)`, 300 ms standard, text stays
+  `--color-on-cta`. `:active` scale .98 over 100 ms. Reduced motion: instant fill swap.
+- Secondary button (copy email, outline): border `--color-border-strong`; hover border + text →
+  `--color-accent`, 150 ms.
+- Copy-to-clipboard (small vanilla script): label "Copy" → "Copied" with a check icon for 2000 ms.
+  Icon crossfade 150 ms. `aria-live="polite"` announces "Email copied". Fallback when the
+  Clipboard API is missing: select the address text.
+- Project card: hover/focus-within → `translateY(−2px)`, border → `--color-border-strong`, title →
+  `--color-accent`, link arrow `translateX(4px)`; 200 ms standard.
+- Scroll reveal (small script, IntersectionObserver, threshold 0.15, once): section blocks only,
+  opacity 0→1 + `translateY(16px)→0`, 500 ms soft-out. Gated behind `html.js` so content shows
+  without JS.
+- Scroll progress bar: CSS scroll-driven animation, `@supports (animation-timeline: scroll())`.
+- Active nav item (small script, IntersectionObserver): `aria-current="true"` + accent color.
+- Mobile menu (`<dialog>` + small script): see #17-19.
+- Focus ring: `outline: 2px solid var(--color-accent); outline-offset: 2px` on `:focus-visible`.
+
+---
+
+## 4. My page, section by section (final order)
+
+Site 1's order is Hero → Career → Skills → **Projects** → GitHub. Projects move to directly under
+the hero (they were ~1.6 screens down). Everything else keeps site 1's relative order.
+
+**0. Scroll progress bar** (site 3, ADAPT). 3 px, fixed top, z above header, gradient
+`--color-accent → --color-highlight-cyan → --color-highlight-yellow`. Hidden under reduced motion.
+
+**1. Header** (site 1 height + site 3 treatment)
+- Purpose: orientation, and one-click Resume from anywhere.
+- Content: "Aarush Penmetsa" home link · Projects · Experience · Stack · Activity · Contact ·
+  **Resume** (outline pill, opens `/resume.pdf` in a new tab).
+- Layout: sticky, 64 px, aligned to the 768 column, `bg/80% + blur(12px)`, 1 px bottom border.
+  - 1440/768: all links inline, `small` size, muted → link-hover.
+  - 390: name + Resume (compact) + Menu button. Resume stays visible outside the menu.
+- Interactions: link color 150 ms; active section in accent; menu dialog at <768.
+
+**2. Hero** (site 1 structure, site 3 color)
+- Purpose: who, what, and the three actions, within 5 seconds.
+- Content: status line (green dot + "Open to SWE internships", TODO confirm wording) · `h1`
+  Aarush Penmetsa · role line "Software Engineer · UVA '28" · one-liner (`lead`, muted; see the
+  2 options below) · [Resume] [Copy email] · GitHub and LinkedIn icon links with visible labels at
+  ≥640. Optional 72 px avatar placeholder.
+- Layout: 1440/768: left-aligned in the column, padding 64 px top / 40 px bottom, faint static
+  64 px grid background masked to fade out. 390: same stack, padding 40/32, buttons full-width
+  side by side (min height 44 px).
+- Interactions: no entrance on h1/lead (protects LCP); status pill + avatar fade 500 ms.
+- One-liner options (pick one):
+  1. "Computer science student at UVA who builds full-stack web apps and ML projects end to end."
+  2. "I build fast, reliable software at UVA, from full-stack web apps to the ML features inside them."
+
+**3. Projects** (site 1 content model, our layout)
+- Purpose: proof of ability, one scroll from the top.
+- Content: eyebrow + `h2` · 4 cards. Each card: image (16:10, explicit width/height, Astro
+  `<Image>`), `h3` title, one-line what-and-why, impact line (number in `--color-highlight-yellow`),
+  tech tags (`caption` chips), links "GitHub" and "Live demo", or a short reason when one is
+  missing.
+- Layout: 1440/768: 2 × 2 grid, gap 16 px, cards 352 px wide. 640-767: 2 columns. 390: 1 column.
+- Interactions: card lift + border + title color, 200 ms; link arrow nudge 4 px.
+
+**4. Experience & Education** (site 1 timeline, ADAPT)
+- Purpose: credibility (dates, orgs, education) in a scannable F-pattern.
+- Content: eyebrow + `h2`, with "Need a copy? Resume ↗" on the right of the header row (site 1
+  pattern) · entries: role (`h3`), org · location, dates (`small`, subtle), 1-2 impact bullets ·
+  Education entry: University of Virginia, degree TODO, expected May 2028.
+- Layout: vertical list with a 1 px dashed `--color-border-strong` rule on the left and 9 px
+  nodes (accent ring). 1440/768: dates right-aligned on the title row. 390: dates under the title.
+- Interactions: none beyond the reveal.
+
+**5. Tech stack** (site 2 card, site 3 color)
+- Purpose: skills at a glance, grouped Languages / Frontend / Backend / Tools.
+- Content per card: logo (Simple Icons, CC0; inline SVG, decorative `aria-hidden`), name, 2-4
+  word descriptor.
+- Card (site 2 measured): flex row, gap 20, padding 10, radius 12, 1 px border, height 78; icon
+  tile 56 × 56 (padding 12, radius 8, brand color at 20% alpha), icon 32; name `h3`-small (Manrope
+  600 18/28), descriptor `small` subtle.
+- Layout: ≥1024: 3 columns (site 2 uses 4, but our column is 720, not 1280). 640-1023: 2
+  columns. <640: 2 columns, compact card (tile 40, icon 24, gap 12, padding 8, name 14/20,
+  descriptor 12/16). Site 2 goes to 1 column; 2 columns halves scroll length on phones.
+- Interactions: **none.** Site 2 gives non-clickable cards a hover state; that falsely signals
+  they're clickable.
+
+**6. GitHub activity** (site 1, rebuilt)
+- Purpose: evidence of steady work.
+- Content: eyebrow + `h2` · contribution calendar · "N contributions in the last year" ·
+  Less→More legend · "View profile ↗".
+- Layout: cells 10 px + 3 px gap, radius 2. ≥768: 53 weeks (686 px). <768: last 26 weeks (335 px),
+  right-aligned (most recent). Month labels above, `caption` subtle.
+- Interactions: native `title` per cell; no focusable cells.
+
+**7. Contact** (site 1 footer CTA, ADAPT)
+- Purpose: make reaching out effortless.
+- Content: `h2` + one short line · email as a mailto link + Copy button with confirmation ·
+  LinkedIn · GitHub.
+- Layout: left-aligned; 390: stacked, buttons full width.
+
+**8. Footer**
+- Content: © 2026 Aarush Penmetsa · source link · decorative wordmark "Aarush" (`display`,
+  Manrope 800, `--color-surface-hover`, `aria-hidden`, cropped by the page bottom like site 1).
+
+---
+
+## 5. Wireframes
+
+### 1440 (768 column centered; 336 px margins not drawn)
+```
+┌──────────────────────────────────────────────────────────────────────────────┐
+│▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 3px progress      │
+│ Aarush Penmetsa     Projects Experience Stack Activity Contact  (Resume ↗)   │ 64 sticky
+├──────────────────────────────────────────────────────────────────────────────┤
+│  ● Open to SWE internships                                                   │
+│  Aarush Penmetsa                                         (h1 36/40)          │
+│  Software Engineer · UVA '28                                                  │
+│  One-liner in lead 20/28, muted, max 65ch ......................             │
+│  [ Resume ↗ ]  [ ⧉ Copy email ]   ◯ GitHub  ◯ LinkedIn                        │
+│                                         (faint static grid, fades out)       │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  Featured                                                                     │
+│  Projects                                                (h2 24/32)          │
+│  ┌──────────────────────────────┐  ┌──────────────────────────────┐          │
+│  │ [ image 16:10  352×220 ]     │  │ [ image 16:10 ]              │          │
+│  │ Title (h3 20/28)             │  │ Title                        │          │
+│  │ What it is and why.          │  │ What it is and why.          │          │
+│  │ ▲ 40% faster (yellow)        │  │ ▲ impact                     │          │
+│  │ [ts] [react] [postgres]      │  │ [py] [fastapi]               │          │
+│  │ GitHub ↗   Live demo ↗       │  │ GitHub ↗   Live demo ↗       │          │
+│  └──────────────────────────────┘  └──────────────────────────────┘          │
+│  ┌──────────────────────────────┐  ┌──────────────────────────────┐          │
+│  │ ...                          │  │ ...                          │          │
+│  └──────────────────────────────┘  └──────────────────────────────┘          │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  So far                                                                       │
+│  Experience & Education                     Need a copy? Resume ↗            │
+│  ┆                                                                            │
+│  ◉ Role · Org, City                                       May 2026 – Aug 2026 │
+│  ┆   • Impact bullet with a number                                            │
+│  ◉ B.S. Computer Science (TODO) · University of Virginia      Expected 2028   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  Tools I use                                                                  │
+│  Tech stack                                                                   │
+│  Languages                                                                    │
+│  ┌[▣] Python ───────┐ ┌[▣] TypeScript ───┐ ┌[▣] Java ─────────┐               │
+│  │    Data & ML     │ │    Typed JS      │ │    OOP, DSA      │  78 px tall   │
+│  └──────────────────┘ └──────────────────┘ └──────────────────┘               │
+│  Frontend / Backend / Tools ... (same grid)                                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  On GitHub                                                                    │
+│  Activity                                                                     │
+│   Oct  Nov  Dec  Jan  Feb  Mar  Apr  May  Jun  Jul  Aug  Sep                  │
+│  ▪▪▫▪▪▪▫▫▪▪▪▪▪▫▪▪▪▪▪▪▫▪▪▪▪▪▪▪▫▪▪▪▪▪▪▪▪▫▪▪▪▪▪▪▪▪▪▪▫▪▪▪▪ (7 rows × 53)      │
+│  N contributions in the last year · View profile ↗        Less ▫▪▪▪▪ More     │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  Contact                                                                      │
+│  Let's talk                                                                   │
+│  One short line.                                                              │
+│  penmetsa.aarush@gmail.com  [ ⧉ Copy ]    LinkedIn ↗   GitHub ↗               │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  © 2026 Aarush Penmetsa · Source                                              │
+│  A A R U S H  (180px wordmark, cropped, decorative)                           │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 390 (16 px gutters, 358 px content)
+```
+┌──────────────────────────────────┐
+│▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░░░░░░░░░░│ 3px
+│ Aarush P.        (Resume) [Menu] │ 64 sticky
+├──────────────────────────────────┤
+│ ● Open to SWE internships        │
+│ Aarush Penmetsa       (h1 30/36) │
+│ Software Engineer · UVA '28      │
+│ One-liner, lead 16/24, muted,    │
+│ wraps to 2-3 lines.              │
+│ [ Resume ↗ ][ ⧉ Copy email ]     │ 44 px tall each
+│ ◯  ◯                             │
+├──────────────────────────────────┤
+│ Featured                         │
+│ Projects              (h2 20/28) │
+│ ┌──────────────────────────────┐ │
+│ │ [ image 16:10  358×224 ]     │ │
+│ │ Title (h3 18/28)             │ │
+│ │ What and why.                │ │
+│ │ ▲ impact                     │ │
+│ │ [ts] [react]                 │ │
+│ │ GitHub ↗  Live demo ↗        │ │
+│ └──────────────────────────────┘ │
+│ ┌ ... 3 more cards, stacked ───┐ │
+├──────────────────────────────────┤
+│ Experience & Education           │
+│ Need a copy? Resume ↗            │
+│ ◉ Role · Org                     │
+│ ┆ May – Aug 2026                 │
+│ ┆ • Impact bullet                │
+│ ◉ UVA · Expected 2028            │
+├──────────────────────────────────┤
+│ Tech stack                       │
+│ Languages                        │
+│ ┌[▣]Python──┐ ┌[▣]TypeScript┐    │ compact, 2 cols
+│ │  Data & ML│ │  Typed JS   │    │
+│ └───────────┘ └─────────────┘    │
+├──────────────────────────────────┤
+│ Activity                         │
+│  Apr  May  Jun  Jul  Aug  Sep    │
+│ ▪▪▫▪▪▪▫▫▪▪▪▪▪▫▪▪▪▪▪▪▫▪▪▪▪▪ (26w) │
+│ N contributions in the last year │
+│ Less ▫▪▪▪▪ More                  │
+├──────────────────────────────────┤
+│ Let's talk                       │
+│ penmetsa.aarush@gmail.com        │
+│ [ ⧉ Copy email ]                 │
+│ LinkedIn ↗  GitHub ↗             │
+├──────────────────────────────────┤
+│ © 2026 · Source                  │
+│ AARUSH (70px, cropped)           │
+└──────────────────────────────────┘
+
+Menu open (<dialog>, full screen):
+┌──────────────────────────────────┐
+│ Aarush P.                    [✕] │
+│                                  │
+│ 01  Projects        (menu 40/44) │
+│ 02  Experience                   │
+│ 03  Stack                        │
+│ 04  Activity                     │
+│ 05  Contact                      │
+│ ──────────────────────────────── │
+│ Resume ↗   penmetsa.aarush@...   │
+└──────────────────────────────────┘
+```
+
+---
+
+## 6. GitHub integration plan
+
+**What site 1 does (measured):** a client-side `fetch` to the third-party
+`https://github-contributions-api.jogruber.de/v4/<user>?y=last`, which returns
+`{ total: { lastYear }, contributions: [{ date, count, level 0-4 }] }` (369 days). It renders an
+SVG calendar of square 11 px cells in 5 gray opacity levels (.05/.2/.4/.6/.8), month labels, a
+total line, a Less/More legend and per-day hover tooltips. No pinned repos, no stats.
+
+**What we build:** the same feature, with official data at build time.
+- `scripts/fetch-github.mjs` (Node, native `fetch`, no new packages), run by an npm `prebuild`
+  script and by `npm run github` for manual refreshes.
+- GitHub GraphQL API with `GITHUB_TOKEN` from the environment (classic token with no scopes, or
+  fine-grained with public read-only access). It's never a `PUBLIC_` variable and never reaches
+  the browser:
+  ```graphql
+  query ($login: String!) {
+    user(login: $login) {
+      contributionsCollection {
+        contributionCalendar {
+          totalContributions
+          weeks { contributionDays { date contributionCount contributionLevel } }
+        }
+      }
+    }
+  }
+  ```
+  `contributionLevel` (`NONE`, `FIRST_QUARTILE` … `FOURTH_QUARTILE`) maps to 0-4.
+- Output `src/data/github.json`:
+  `{ fetchedAt, login, total, weeks: [[{ date, count, level }]] }`. It's validated (53-ish weeks of
+  7 days, numbers) before writing.
+- Failure handling, so it never fails the build: no token, network error, non-200, GraphQL errors
+  or a schema mismatch all log a warning and exit 0. It keeps the existing `github.json` if there
+  is one; otherwise it copies `src/data/github.seed.json` (a real snapshot committed in M7).
+  `github.json` is git-ignored, so on Vercel the fallback is the seed.
+- Rendering: an Astro component at build time, 7 × 53 CSS grid of `<span>`s with `title="N
+  contributions on Mon D"`, `aria-hidden` on the grid, plus a visually hidden sentence ("N
+  contributions in the last year, most active in <month>"). Zero client JS.
+- Secrets: `.env` locally (git-ignored); Vercel env var `GITHUB_TOKEN` for Production and Preview.
+- Freshness (M10): a daily scheduled GitHub Action calls a Vercel deploy hook (URL kept in Actions
+  secrets).
+- Differences from site 1, on purpose: no third-party API, no client-side fetch, violet levels
+  instead of gray, and a 26-week view on phones instead of a clipped full year.
+
+---
+
+## 7. Hireability checklist
+(Same list as docs/BRIEF.md; QA checks every milestone against it.)
+1. In 5 seconds a visitor knows who I am, what I build, and that I'm open to internships (name,
+   role, one-liner above the fold at 390 and 1440).
+2. Projects come straight after the hero: one scroll, or one click from the nav.
+3. The resume opens in one click from anywhere (sticky header, hero, experience header).
+4. 3-4 finished projects, not many half-done ones. Each says what it is and why, my role, the
+   stack, and an outcome with a number where possible.
+5. Every project has a working GitHub link and live demo, or one line saying why not. Links are
+   checked before each launch.
+6. Skills are backed by evidence: every listed technology appears in a project or role.
+7. Experience and education scan in an F-pattern: bold title, org, dates, then 1-2 impact bullets.
+8. GitHub activity and the pinned repos on my profile match the projects on the page.
+9. Fast and solid on a phone: Lighthouse mobile ≥ 95, no layout shift, 44 px tap targets, no
+   horizontal scroll.
+10. No filler: every sentence earns its place, and contact (copy email, LinkedIn) is one click away.
+
+### Sources
+- NACE, "The High-Impact Skills College Students Should Showcase on Their Resumes" (Job Outlook
+  2026 Spring Update), Apr 2026: employers want examples, not lists of skills; internship
+  experience is the tie-breaker.
+  https://www.naceweb.org/about-us/press/2026/the-high-impact-skills-college-students-should-showcase-on-their-resumes
+- Ladders, recruiter eye-tracking study update (2018): 7.4-second initial scan, F/E-pattern
+  layouts, clear headers, summary at the top.
+  https://www.prnewswire.com/news-releases/ladders-updates-popular-recruiter-eye-tracking-study-with-new-key-insights-on-how-job-seekers-can-improve-their-resumes-300744217.html
+- Underdog.io, "What Hiring Managers Look for on GitHub" (Jun 2026): ~30-second scan, 4 polished
+  pinned projects over 6 random ones, live demo links, finished over ambitious.
+  https://underdog.io/blog/what-hiring-managers-look-for-on-github
+- Arc.dev (Simon Barker), "12 Common Mistakes Keeping You From Landing Your First Developer Job"
+  (Apr 2024): show working, complete demos as evidence you can build.
+  https://arc.dev/talent-blog/mistakes-applying-first-developer-job/
