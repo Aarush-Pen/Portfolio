@@ -45,39 +45,66 @@ const projects = defineCollection({
       }),
 });
 
+/**
+ * A form field left empty (Pages CMS may write '' or null) counts as not set, so the default
+ * applies instead of failing the build.
+ */
+const blank = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === '' || value === null ? undefined : value), schema);
+
 const experience = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/experience' }),
-  schema: z
-    .object({
-      kind: z.enum(['work', 'education']),
-      /** Role, or degree for education. */
-      title: z.string(),
-      org: z.string(),
-      location: z.string().optional(),
-      start: yearMonth,
-      /** "present" while the role is ongoing. */
-      end: endDate,
-      /** The end date is a future, expected date (graduation): shown as "Expected May 2028". */
-      expected: z.boolean().default(false),
-      /** One or two impact bullets, with a number where possible. */
-      bullets: z.array(z.string()).max(2).default([]),
-      /** Tech used in the role, shown as chips (hireability item 6: skills backed by evidence). */
-      tags: z.array(z.string()).default([]),
-      /** Education only: course names for the optional "Relevant coursework" line. */
-      coursework: z.array(z.string()).default([]),
-    })
-    .refine((e) => e.end === 'present' || e.end >= e.start, {
-      message: 'end is before start',
-      path: ['end'],
-    })
-    .refine((e) => !(e.expected && e.end === 'present'), {
-      message: 'An expected end needs a date (YYYY-MM)',
-      path: ['expected'],
-    })
-    .refine((e) => e.kind === 'education' || e.coursework.length === 0, {
-      message: 'coursework is for education entries',
-      path: ['coursework'],
-    }),
+  schema: ({ image }) =>
+    z
+      .object({
+        kind: z.enum(['work', 'education']),
+        /** Role, or degree for education. */
+        title: z.string(),
+        org: z.string(),
+        location: z.string().optional(),
+        start: yearMonth,
+        /** "present" while the role is ongoing. */
+        end: endDate,
+        /** The end date is a future, expected date (graduation): shown as "Expected May 2028". */
+        expected: z.boolean().default(false),
+        /** One or two impact bullets, with a number where possible. */
+        bullets: z.array(z.string()).max(2).default([]),
+        /** Tech used in the role, shown as chips (hireability item 6: skills backed by evidence). */
+        tags: z.array(z.string()).default([]),
+        /** Education only: course names for the optional "Relevant coursework" line. */
+        coursework: z.array(z.string()).default([]),
+
+        /*
+         * Logo: a circle next to the title, in place of the timeline dot (DESIGN.md 4.3). Flat fields
+         * so a CMS form can edit them. Decorative: the org name next to it is the text.
+         */
+        /** Image in src/assets/logos/, as a path from the entry: ../../assets/logos/x.png. */
+        logo: blank(image().optional()),
+        /**
+         * auto: trims empty or single-color borders, centers the logo and fits it in the circle.
+         * manual: logoZoom and the offsets place the image as uploaded, untrimmed.
+         */
+        logoFit: blank(z.enum(['auto', 'manual']).default('auto')),
+        /** Manual only. Percent; 100 = the image's longer side matches the circle's width. */
+        logoZoom: blank(z.number().min(50).max(300).default(100)),
+        /** Manual only. Moves the image by a percent of the circle's width; + is right / down. */
+        logoOffsetX: blank(z.number().min(-50).max(50).default(0)),
+        logoOffsetY: blank(z.number().min(-50).max(50).default(0)),
+        /** Plate behind the logo. auto: white if the image has transparency, none otherwise. */
+        logoBackground: blank(z.enum(['auto', 'white', 'dark', 'none']).default('auto')),
+      })
+      .refine((e) => e.end === 'present' || e.end >= e.start, {
+        message: 'end is before start',
+        path: ['end'],
+      })
+      .refine((e) => !(e.expected && e.end === 'present'), {
+        message: 'An expected end needs a date (YYYY-MM)',
+        path: ['expected'],
+      })
+      .refine((e) => e.kind === 'education' || e.coursework.length === 0, {
+        message: 'coursework is for education entries',
+        path: ['coursework'],
+      }),
 });
 
 export const collections = { projects, experience };
