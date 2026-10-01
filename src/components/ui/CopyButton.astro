@@ -54,7 +54,7 @@ const { value, label, announcement = 'Copied to clipboard', class: className } =
         await navigator.clipboard.writeText(value);
       } catch {
         // No Clipboard API (insecure context, old browser) or permission denied.
-        window.prompt('Copy this:', value);
+        window.prompt(button.getAttribute('aria-label') ?? '', value);
         return;
       }
       root.dataset.copied = '';
