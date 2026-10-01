@@ -1,1 +1,67 @@
-@import "tailwindcss";
+/* Scan src/ only; docs/ and CLAUDE.md mention class names that would otherwise ship. */
+@import 'tailwindcss' source('..');
+@import './tokens.css';
+@import './fonts.css';
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-bg);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--type-body-family);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-leading);
+    font-weight: var(--type-body-weight);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* In-page links land below the sticky header. */
+  [id] {
+    scroll-margin-top: var(--header-height);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-on-cta);
+  }
+}
+
+/* Every animation and transition collapses to an instant change when the user asks for less
+   motion. Components add their own fallbacks on top (no transform, no sweep). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The single centered column (DESIGN.md 2.6): 768 px including gutters. */
+@utility page-column {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--container-page);
+  padding-inline: var(--gutter);
+}

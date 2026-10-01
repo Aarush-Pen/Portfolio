@@ -1,0 +1,267 @@
+/*
+ * Design tokens: the only place raw design values live. Source: docs/DESIGN.md section 2.
+ * Components use the Tailwind utilities (bg-surface, text-text-muted, rounded-lg, type-h2,
+ * px-gutter, duration-fast, ease-standard...) or var(--token) in <style>. No raw hex anywhere else.
+ *
+ * File shape (src/lib/tokens.ts and /styleguide parse it, keep it):
+ *   1. @theme static   fixed tokens. Tailwind builds utilities from them and always emits the vars.
+ *   2. :root blocks    tokens that change with viewport width or reduced motion.
+ *   3. @theme inline   exposes the responsive tokens as Tailwind utilities.
+ *   4. @utility type-* text styles (family + weight + size + line height in one class).
+ */
+
+/* 1 ------------------------------------------------------------------------------------------ */
+@theme static {
+  /* Remove Tailwind's defaults so only DESIGN.md values exist. */
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --ease-*: initial;
+  --animate-*: initial;
+  --breakpoint-*: initial;
+  --container-*: initial;
+  --font-serif: initial;
+
+  /* Color (2.1). Dark only. */
+  --color-bg: #0e100f;
+  --color-surface: #191917;
+  --color-surface-hover: #22221f;
+  --color-border: #323228;
+  --color-border-strong: #6b6b5a;
+  --color-text: #ffffe3;
+  --color-text-muted: #d1d1d1;
+  --color-text-subtle: #9a9a8b;
+  --color-accent: #a374ff;
+  --color-link-hover: #18a0fb;
+  --color-cta: #18a0fb;
+  --color-on-cta: #0e100f;
+  --color-highlight-cyan: #17f1d1;
+  --color-highlight-yellow: #ffd074;
+  --color-highlight-pink: #ee46d3;
+  --color-status: #0ae448;
+
+  /* GitHub calendar levels 0-4, violet over surface (2.2). */
+  --color-gh-0: #262622;
+  --color-gh-1: #3c3051;
+  --color-gh-2: #5e478b;
+  --color-gh-3: #815dc5;
+  --color-gh-4: #a374ff;
+
+  /* Font families (2.4). Faces and metric-matched fallbacks live in fonts.css. */
+  --font-display: 'Manrope', 'Manrope Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Spacing (2.5): Tailwind's 4 px scale. Steps in use: 1 2 3 4 5 6 8 10 16 24. */
+  --spacing: 0.25rem;
+
+  /* Breakpoints (2.6). The layout changes only at sm, md and lg. */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+
+  /* Max widths (2.6, 2.3). */
+  --container-page: 48rem; /* 768 px column, gutters included */
+  --container-measure: 65ch; /* body copy */
+
+  /* Radii (2.7). */
+  --radius-xs: 0.125rem; /* 2 px: GitHub calendar cells (section 4.6) */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-full: 9999px;
+
+  /* Shadow (2.7). Elevation is otherwise surface color + border. */
+  --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.4);
+
+  /* Easing (2.8). */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out-soft: cubic-bezier(0.21, 0.47, 0.32, 0.98);
+
+  /* Used by transition-* utilities when no duration-* / ease-* class is given. */
+  --default-transition-duration: var(--dur-base);
+  --default-transition-timing-function: var(--ease-standard);
+}
+
+/* 2 ------------------------------------------------------------------------------------------ */
+@layer theme {
+  :root {
+    /* Type scale (2.3). Phone values here, >=768 overrides below. */
+    --type-display-family: var(--font-display);
+    --type-display-weight: 800;
+    --type-display-size: 4.375rem;
+    --type-display-leading: 4.375rem;
+
+    --type-h1-family: var(--font-display);
+    --type-h1-weight: 700;
+    --type-h1-size: 1.875rem;
+    --type-h1-leading: 2.25rem;
+
+    --type-h2-family: var(--font-display);
+    --type-h2-weight: 700;
+    --type-h2-size: 1.25rem;
+    --type-h2-leading: 1.75rem;
+
+    --type-h3-family: var(--font-display);
+    --type-h3-weight: 700;
+    --type-h3-size: 1.125rem;
+    --type-h3-leading: 1.75rem;
+
+    --type-lead-family: var(--font-display);
+    --type-lead-weight: 400;
+    --type-lead-size: 1rem;
+    --type-lead-leading: 1.5rem;
+
+    --type-body-family: var(--font-sans);
+    --type-body-weight: 400;
+    --type-body-size: 1rem;
+    --type-body-leading: 1.5rem;
+
+    --type-small-family: var(--font-sans);
+    --type-small-weight: 500;
+    --type-small-size: 0.875rem;
+    --type-small-leading: 1.25rem;
+
+    --type-eyebrow-family: var(--font-sans);
+    --type-eyebrow-weight: 400;
+    --type-eyebrow-size: 0.875rem;
+    --type-eyebrow-leading: 1.25rem;
+
+    --type-caption-family: var(--font-sans);
+    --type-caption-weight: 500;
+    --type-caption-size: 0.75rem;
+    --type-caption-leading: 1rem;
+
+    --type-menu-family: var(--font-display);
+    --type-menu-weight: 400;
+    --type-menu-size: 2.5rem;
+    --type-menu-leading: 2.75rem;
+
+    /* Layout spacing (2.5). */
+    --gutter: 1rem;
+    --space-section: 2.5rem;
+    --space-card: 1rem;
+    --header-height: 4rem;
+
+    /* Motion (2.8). */
+    --dur-fast: 150ms;
+    --dur-base: 200ms;
+    --dur-slow: 300ms;
+    --dur-reveal: 500ms;
+    --stagger: 40ms;
+  }
+
+  @media (width >= 40rem) {
+    :root {
+      --gutter: 1.5rem;
+    }
+  }
+
+  @media (width >= 48rem) {
+    :root {
+      --type-display-size: 11.25rem;
+      --type-display-leading: 11.25rem;
+      --type-h1-size: 2.25rem;
+      --type-h1-leading: 2.5rem;
+      --type-h2-size: 1.5rem;
+      --type-h2-leading: 2rem;
+      --type-h3-size: 1.25rem;
+      --type-h3-leading: 1.75rem;
+      --type-lead-size: 1.25rem;
+      --type-lead-leading: 1.75rem;
+
+      --space-section: 4rem;
+      --space-card: 1.25rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --dur-fast: 0.01ms;
+      --dur-base: 0.01ms;
+      --dur-slow: 0.01ms;
+      --dur-reveal: 0.01ms;
+      --stagger: 0ms;
+    }
+  }
+}
+
+/* 3 ------------------------------------------------------------------------------------------ */
+@theme inline {
+  /* px-gutter, py-section, p-card, h-header, scroll-mt-header ... */
+  --spacing-gutter: var(--gutter);
+  --spacing-section: var(--space-section);
+  --spacing-card: var(--space-card);
+  --spacing-header: var(--header-height);
+
+  /* duration-fast, duration-base, duration-slow, duration-reveal */
+  --transition-duration-fast: var(--dur-fast);
+  --transition-duration-base: var(--dur-base);
+  --transition-duration-slow: var(--dur-slow);
+  --transition-duration-reveal: var(--dur-reveal);
+}
+
+/* 4 ------------------------------------------------------------------------------------------ */
+/* leading-* and font-* classes still override, like Tailwind's own text-* utilities. */
+@utility type-display {
+  font-family: var(--type-display-family);
+  font-size: var(--type-display-size);
+  line-height: var(--tw-leading, var(--type-display-leading));
+  font-weight: var(--tw-font-weight, var(--type-display-weight));
+}
+@utility type-h1 {
+  font-family: var(--type-h1-family);
+  font-size: var(--type-h1-size);
+  line-height: var(--tw-leading, var(--type-h1-leading));
+  font-weight: var(--tw-font-weight, var(--type-h1-weight));
+}
+@utility type-h2 {
+  font-family: var(--type-h2-family);
+  font-size: var(--type-h2-size);
+  line-height: var(--tw-leading, var(--type-h2-leading));
+  font-weight: var(--tw-font-weight, var(--type-h2-weight));
+}
+@utility type-h3 {
+  font-family: var(--type-h3-family);
+  font-size: var(--type-h3-size);
+  line-height: var(--tw-leading, var(--type-h3-leading));
+  font-weight: var(--tw-font-weight, var(--type-h3-weight));
+}
+@utility type-lead {
+  font-family: var(--type-lead-family);
+  font-size: var(--type-lead-size);
+  line-height: var(--tw-leading, var(--type-lead-leading));
+  font-weight: var(--tw-font-weight, var(--type-lead-weight));
+}
+@utility type-body {
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--tw-leading, var(--type-body-leading));
+  font-weight: var(--tw-font-weight, var(--type-body-weight));
+}
+@utility type-small {
+  font-family: var(--type-small-family);
+  font-size: var(--type-small-size);
+  line-height: var(--tw-leading, var(--type-small-leading));
+  font-weight: var(--tw-font-weight, var(--type-small-weight));
+}
+@utility type-eyebrow {
+  font-family: var(--type-eyebrow-family);
+  font-size: var(--type-eyebrow-size);
+  line-height: var(--tw-leading, var(--type-eyebrow-leading));
+  font-weight: var(--tw-font-weight, var(--type-eyebrow-weight));
+}
+@utility type-caption {
+  font-family: var(--type-caption-family);
+  font-size: var(--type-caption-size);
+  line-height: var(--tw-leading, var(--type-caption-leading));
+  font-weight: var(--tw-font-weight, var(--type-caption-weight));
+}
+@utility type-menu {
+  font-family: var(--type-menu-family);
+  font-size: var(--type-menu-size);
+  line-height: var(--tw-leading, var(--type-menu-leading));
+  font-weight: var(--tw-font-weight, var(--type-menu-weight));
+}
