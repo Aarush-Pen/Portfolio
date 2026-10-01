@@ -276,15 +276,17 @@ sweep or lift on hover (color changes only).
 
 ## 4. My page, section by section (final order)
 
-Site 1's order is Hero → Career → Skills → **Projects** → GitHub. Projects move to directly under
-the hero (they were ~1.6 screens down). Everything else keeps site 1's relative order.
+Site 1's order is Hero → Career → Skills → Projects → GitHub, and ours keeps that relative order:
+Hero → Experience & Education → Projects → Tech stack → Activity → Contact. (M1 put Projects
+straight under the hero; Aarush moved them after Experience & Education in M5. The nav follows the
+page order.)
 
 **0. Scroll progress bar** (site 3, ADAPT). 3 px, fixed top, z above header, gradient
 `--color-accent → --color-highlight-cyan → --color-highlight-yellow`. Hidden under reduced motion.
 
 **1. Header** (site 1 height + site 3 treatment)
 - Purpose: orientation, and one-click Resume from anywhere.
-- Content: "Aarush Penmetsa" home link · Projects · Experience · Stack · Activity · Contact ·
+- Content: "Aarush Penmetsa" home link · Experience · Projects · Stack · Activity · Contact ·
   **Resume** (outline pill, opens `/resume.pdf` in a new tab).
 - Layout: sticky, 64 px, aligned to the 768 column, `bg/80% + blur(12px)`, 1 px bottom border.
   - 1440/768: all links inline, `small` size, muted → link-hover.
@@ -310,8 +312,30 @@ the hero (they were ~1.6 screens down). Everything else keeps site 1's relative 
   1. "Computer science student at UVA who builds full-stack web apps and ML projects end to end."
   2. "I build fast, reliable software at UVA, from full-stack web apps to the ML features inside them."
 
-**3. Projects** (site 1 content model, our layout)
-- Purpose: proof of ability, one scroll from the top.
+**3. Experience & Education** (site 1 timeline, ADAPT)
+- Purpose: credibility (dates, orgs, education) in a scannable F-pattern.
+- Content: eyebrow "Background" + `h2` (no resume link: the sticky header and hero have one) ·
+  entries: role (`h3`), org (`small`, muted) · location (subtle), dates (`small`, subtle), 1-2
+  impact bullets (`body`, muted), tech tags (`caption` chips, the same `ui/TagList` as project
+  cards) · Education: its own tile after the roles (University of Virginia, degree TODO,
+  "Expected May 2028", optional "Relevant coursework:" line).
+- Dates: stored as "YYYY-MM" or "present", formatted at build time: "May – Aug 2026" (same year),
+  "Jun 2024 – Aug 2025", "Sep 2025 – Present", "May 2026" (one month), "Expected May 2028". Screen
+  readers hear the dash as "to".
+- Order: roles newest first (ongoing, then latest end, then latest start), then the education
+  tile(s), same order.
+- Layout: vertical list with a 1 px dashed `--color-border-strong` rule on the left and 9 px nodes
+  (2 px accent ring, bg fill) centered on the first title line; text indented 24 px; entries 24 px
+  apart, 32 px at ≥768. ≥640: dates right-aligned on the title row. <640: dates under the org line
+  (source order stays title → org → dates).
+- Education tile (Aarush, M5): `--color-surface`, 1 px `--color-border`, `radius-md`, card padding
+  (16 → 20), full column width, 24 px below the last role (32 at ≥768); same inner layout as a role.
+  With no roles it follows the heading at 16 px.
+- Interactions: none (entries and the tile aren't links; the section has no controls). The reveal
+  comes in M9.
+
+**4. Projects** (site 1 content model, our layout)
+- Purpose: proof of ability, one click from the nav, right after Experience & Education.
 - Content: eyebrow "Featured" + `h2` · 4 equal cards (no featured card), sorted by `order` ·
   a centered "All repos on GitHub ↗" outline button at the end (site 1's "show all" position).
 - Card: image (16:10, explicit 720 × 450 box, Astro `<Image>`, top corners rounded to the card),
@@ -319,29 +343,13 @@ the hero (they were ~1.6 screens down). Everything else keeps site 1's relative 
   in `--color-highlight-yellow`, semibold), tech tags (`caption` chips, 1 px decorative border),
   then "GitHub ↗" and "Live demo ↗" as ghost buttons with icons, pinned to the card bottom, or a
   short reason (`small`, subtle) when one is missing.
+- Images all load lazily: the section starts below the first screen at 390, 768 and 1440, so the
+  LCP is the hero one-liner (M5).
 - Layout: 1440/768: 2 × 2 grid, gap 16 px, cards 352 px wide. 640-767: 2 columns. 390: 1 column.
   Cards in a row share a height.
 - Interactions: on hover or keyboard focus inside: border → `border-strong`, background →
   `surface-hover`, title → accent, 200 ms (M4). Card lift `translateY(−2px)` and link arrow nudge
   4 px come with the motion pass (M9).
-
-**4. Experience & Education** (site 1 timeline, ADAPT)
-- Purpose: credibility (dates, orgs, education) in a scannable F-pattern.
-- Content: eyebrow "Background" + `h2` (no resume link: the sticky header and hero have one) ·
-  entries: role (`h3`), org (`small`, muted) · location (subtle), dates (`small`, subtle), 1-2
-  impact bullets (`body`, muted), tech tags (`caption` chips, the same `ui/TagList` as project
-  cards) · Education entry: University of Virginia, degree TODO, "Expected May 2028", optional
-  "Relevant coursework:" line.
-- Dates: stored as "YYYY-MM" or "present", formatted at build time: "May – Aug 2026" (same year),
-  "Jun 2024 – Aug 2025", "Sep 2025 – Present", "May 2026" (one month), "Expected May 2028". Screen
-  readers hear the dash as "to".
-- Order: roles first (ongoing, then latest end, then latest start), then education.
-- Layout: vertical list with a 1 px dashed `--color-border-strong` rule on the left and 9 px nodes
-  (2 px accent ring, bg fill) centered on the first title line; text indented 24 px; entries 24 px
-  apart, 32 px at ≥768. ≥640: dates right-aligned on the title row. <640: dates under the org line
-  (source order stays title → org → dates).
-- Interactions: none (entries aren't links, and the section has no controls). The reveal comes in
-  M9.
 
 **5. Tech stack** (site 2 card, site 3 color)
 - Purpose: skills at a glance, grouped Languages / Frontend / Backend / Tools.
@@ -382,7 +390,7 @@ the hero (they were ~1.6 screens down). Everything else keeps site 1's relative 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 3px progress      │
-│ Aarush Penmetsa     Projects Experience Stack Activity Contact  (Resume ↗)   │ 64 sticky
+│ Aarush Penmetsa     Experience Projects Stack Activity Contact  (Resume ↗)   │ 64 sticky
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  (◯) ● Open to Summer 2027 internships                                       │
 │  Aarush Penmetsa                                         (h1 36/40)          │
@@ -390,6 +398,22 @@ the hero (they were ~1.6 screens down). Everything else keeps site 1's relative 
 │  One-liner in lead 20/28, muted, max 65ch ......................             │
 │  [ Resume ↗ ] [ ✉ Email ] [⧉]   ◯ GitHub  ◯ LinkedIn                          │
 │                                         (faint static grid, fades out)       │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  Background                                                                  │
+│  Experience & Education                                                      │
+│  ┆                                                                           │
+│  ◉ Role (h3)                                             Sep 2025 – Present  │
+│  ┆ Org · City, ST                                                            │
+│  ┆   • Impact bullet with a number                                           │
+│  ┆ [ts] [react]                                                              │
+│  ◉ Role (h3)                                                 May – Aug 2026  │
+│    Org · City, ST · bullets · tags                                           │
+│                                                                              │
+│  ┌────────────────────────────────────────────────────────────────────────┐  │ education tile
+│  │ Degree (TODO)                                        Expected May 2028 │  │
+│  │ University of Virginia · Charlottesville, VA                           │  │
+│  │ Relevant coursework: ...                                               │  │
+│  └────────────────────────────────────────────────────────────────────────┘  │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  Featured                                                                     │
 │  Projects                                                (h2 24/32)          │
@@ -404,17 +428,6 @@ the hero (they were ~1.6 screens down). Everything else keeps site 1's relative 
 │  ┌──────────────────────────────┐  ┌──────────────────────────────┐          │
 │  │ ...                          │  │ ...                          │          │
 │  └──────────────────────────────┘  └──────────────────────────────┘          │
-├──────────────────────────────────────────────────────────────────────────────┤
-│  Background                                                                   │
-│  Experience & Education                                                       │
-│  ┆                                                                            │
-│  ◉ Role (h3)                                             Sep 2025 – Present   │
-│  ┆ Org · City, ST                                                             │
-│  ┆   • Impact bullet with a number                                            │
-│  ┆ [ts] [react]                                                               │
-│  ◉ Degree (TODO)                                          Expected May 2028   │
-│    University of Virginia · Charlottesville, VA                               │
-│    Relevant coursework: ...                                                   │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  Tools I use                                                                  │
 │  Tech stack                                                                   │
@@ -454,6 +467,19 @@ the hero (they were ~1.6 screens down). Everything else keeps site 1's relative 
 │ [ Resume ↗ ][ ✉ Email ][⧉]       │ 44 px tall each
 │           ◯  ◯                   │ 44 px targets, centered on Resume + Email
 ├──────────────────────────────────┤
+│ Background                       │
+│ Experience & Education           │
+│ ◉ Role (h3)                      │
+│ ┆ Org · City, ST                 │
+│ ┆ Sep 2025 – Present             │
+│ ┆ • Impact bullet                │
+│ ◉ Role (h3) ...                  │
+│ ┌──────────────────────────────┐ │ education tile
+│ │ Degree (TODO)                │ │
+│ │ University of Virginia · …   │ │
+│ │ Expected May 2028            │ │
+│ └──────────────────────────────┘ │
+├──────────────────────────────────┤
 │ Featured                         │
 │ Projects              (h2 20/28) │
 │ ┌──────────────────────────────┐ │
@@ -465,16 +491,6 @@ the hero (they were ~1.6 screens down). Everything else keeps site 1's relative 
 │ │ GitHub ↗  Live demo ↗        │ │
 │ └──────────────────────────────┘ │
 │ ┌ ... 3 more cards, stacked ───┐ │
-├──────────────────────────────────┤
-│ Background                       │
-│ Experience & Education           │
-│ ◉ Role (h3)                      │
-│ ┆ Org · City, ST                 │
-│ ┆ May – Aug 2026                 │
-│ ┆ • Impact bullet                │
-│ ◉ Degree (TODO)                  │
-│   University of Virginia · …     │
-│   Expected May 2028              │
 ├──────────────────────────────────┤
 │ Tech stack                       │
 │ Languages                        │
@@ -501,8 +517,8 @@ Menu open (<dialog>, full screen):
 ┌──────────────────────────────────┐
 │ Aarush P.                    [✕] │
 │                                  │
-│ 01  Projects        (menu 40/44) │
-│ 02  Experience                   │
+│ 01  Experience      (menu 40/44) │
+│ 02  Projects                     │
 │ 03  Stack                        │
 │ 04  Activity                     │
 │ 05  Contact                      │
@@ -562,7 +578,7 @@ total line, a Less/More legend and per-day hover tooltips. No pinned repos, no s
 (Same list as docs/BRIEF.md; QA checks every milestone against it.)
 1. In 5 seconds a visitor knows who I am, what I build, and that I'm open to internships (name,
    role, one-liner above the fold at 390 and 1440).
-2. Projects come straight after the hero: one scroll, or one click from the nav.
+2. Projects are one click from the nav; on the page they follow Experience & Education.
 3. The resume opens in one click from anywhere (sticky header, hero).
 4. 3-4 finished projects, not many half-done ones. Each says what it is and why, my role, the
    stack, and an outcome with a number where possible.

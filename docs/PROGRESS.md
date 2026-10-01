@@ -17,9 +17,9 @@
 (date - decision - why)
 - 2026-10-01 - Reference captures use Chromium (Playwright MCP + Chrome), not WebKit - the MCP
   defaults to Chrome and the cached WebKit build didn't match; Safari is re-checked in M11.
-- 2026-10-01 - Section order: Header, Hero, Projects, Experience & Education, Tech stack, GitHub
-  activity, Contact, Footer - site 1 puts Projects ~1.6 screens down; the checklist needs them
-  one scroll away.
+- 2026-10-01 - (Superseded in M5, see below.) Section order: Header, Hero, Projects, Experience &
+  Education, Tech stack, GitHub activity, Contact, Footer - site 1 puts Projects ~1.6 screens
+  down; the checklist needs them one scroll away.
 - 2026-10-01 - Dark only, site 3 palette - site 3 has no light theme; color follows site 3.
 - 2026-10-01 - Two site 3 colors adjusted for AA: CTA text is #0e100f (not #ffffe3) on #18a0fb;
   meta text is #9a9a8b (not #454533) - the originals measure 2.77:1 and 1.96:1.
@@ -86,12 +86,13 @@
 - 2026-10-01 - M4: project images live in src/assets/projects/ and the schema uses image() -
   Astro checks the path, knows the size, and turns screenshots into webp at 360/720/1080 w with
   `sizes` matching the grid. SVG placeholders skip the srcset (they scale on their own).
-- 2026-10-01 - M4: no featured or larger first project card - DESIGN.md 4.3 specifies four equal
+- 2026-10-01 - M4: no featured or larger first project card - DESIGN.md 4.4 specifies four equal
   cards.
-- 2026-10-01 - M4: the first two project images load eagerly, the rest lazily - cards 1-2 are
-  above the fold at 768 and 1440, and measured LCP is card 1's image at 390 and 1440.
+- 2026-10-01 - (Superseded in M5, see below.) M4: the first two project images load eagerly, the
+  rest lazily - cards 1-2 are above the fold at 768 and 1440, and measured LCP is card 1's image
+  at 390 and 1440.
 - 2026-10-01 - M4: the card shows `role` as a small subtle line under the title - hireability
-  item 4 asks for "my role"; DESIGN.md 4.3 updated.
+  item 4 asks for "my role"; DESIGN.md 4.4 updated.
 - 2026-10-01 - M4: card links are ghost buttons with icons (GitHub mark, globe for the demo).
   Their accessible names start with the visible label: "GitHub repo for <title>", "Live demo of
   <title>" (WCAG 2.5.3). Button gained an `ariaLabel` prop for this.
@@ -113,8 +114,18 @@
   not Intl - same output on any build machine. Same-year ranges shorten to "May - Aug 2026";
   education shows "Expected May 2028". The dash is aria-hidden with a visually hidden "to" (screen
   readers skip a bare en dash).
-- 2026-10-01 - M5: order is roles (ongoing first, then latest end, then latest start), then
-  education - the DESIGN.md wireframe puts education last.
+- 2026-10-01 - M5: roles are newest first (ongoing first, then latest end, then latest start).
+- 2026-10-01 - M5: education is its own tile after the role timeline - Aarush's call. A surface
+  card like a project card, but no hover (it isn't a link). With no roles there's no empty timeline;
+  the tile follows the heading.
+- 2026-10-01 - M5: section order is Header, Hero, Experience & Education, Projects, Tech stack,
+  GitHub activity, Contact, Footer - Aarush's call; it's also site 1's own order (Career before
+  Projects). The header nav and the menu follow the page order. DESIGN.md 4.3 is now Experience and
+  4.4 Projects; code comments and older decisions point at the new numbers.
+- 2026-10-01 - M5: all project images load lazily - the section now starts below the first screen
+  (top at 1174 px at 390x844, 1046 px at 768x1024 and 1440x900). LCP is the hero one-liner. CLS is 0
+  at 768/1440 and 0.00006 at 390: Inter swapping in moves "City, ST" sideways now that the experience
+  text is on the first screen. Too small to act on; Inter stays un-preloaded.
 - 2026-10-01 - M5: entries carry tech tags (M5 brief; hireability item 6). The chips moved to
   ui/TagList, shared with project cards (same markup).
 - 2026-10-01 - M5: below 640 the dates sit under the org line, not straight under the title - one

@@ -64,7 +64,7 @@ Rebuild whatever site 1's GitHub feature is (contribution graph, pinned repos, s
 ## Hireability checklist (refined in Milestone 1; sources in docs/DESIGN.md)
 1. In 5 seconds a visitor knows who I am, what I build, and that I'm open to internships
    (name, role, one-liner above the fold at 390 and 1440).
-2. Projects come straight after the hero: one scroll, or one click from the nav.
+2. Projects are one click from the nav; on the page they follow Experience & Education.
 3. The resume opens in one click from anywhere (sticky header, hero).
 4. 3-4 finished projects, not many half-done ones. Each says what it is and why, my role,
    the stack, and an outcome with a number where possible.
