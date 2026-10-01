@@ -7,7 +7,7 @@ tags: [Java, Spring Boot]
 github: https://github.com/Aarush-Pen
 demo: https://example.com
 image:
-  src: /placeholders/project-4.svg
+  src: ../../assets/projects/project-4.svg
   alt: Placeholder image for Project Four
 order: 4
 ---

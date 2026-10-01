@@ -3,6 +3,7 @@
  * One project (DESIGN.md 4.3): image, title, role, what and why, impact, tech tags, and GitHub /
  * live demo links, or a one-line reason when one is missing (hireability items 4-5).
  */
+import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import Button from '../ui/Button.astro';
 
@@ -15,6 +16,16 @@ interface Props {
 const { project, eager = false } = Astro.props;
 const { title, role, summary, impact, tags, github, demo, linkNote, image } = project.data;
 const titleId = `project-${project.id}`;
+
+// Screenshots get a srcset. Rendered width: 352 px from 768 up, half the column at 640-767, the
+// full column below 640. SVG placeholders scale on their own, so one file is enough.
+const responsive =
+  image.src.format === 'svg'
+    ? {}
+    : {
+        widths: [360, 720, 1080],
+        sizes: '(min-width: 48rem) 352px, (min-width: 40rem) calc(50vw - 2rem), calc(100vw - 2rem)',
+      };
 ---
 
 <!-- Hover, or keyboard focus on one of its links, highlights the card (DESIGN.md 3.3). Color only
@@ -23,13 +34,14 @@ const titleId = `project-${project.id}`;
   aria-labelledby={titleId}
   class="group flex h-full flex-col overflow-hidden rounded-md border border-border bg-surface transition-colors duration-base ease-standard hover:border-border-strong hover:bg-surface-hover has-focus-visible:border-border-strong has-focus-visible:bg-surface-hover"
 >
-  <img
+  <!-- width/height reserve the 16:10 box before the image loads, so nothing shifts. -->
+  <Image
     src={image.src}
     alt={image.alt}
-    width="1600"
-    height="1000"
+    width={720}
+    height={450}
+    {...responsive}
     loading={eager ? 'eager' : 'lazy'}
-    decoding="async"
     class="aspect-16/10 w-full border-b border-border object-cover"
   />
 
