@@ -37,9 +37,9 @@ const newTabNote = '(opens in a new tab)';
 const ariaLabel = name && newTab ? `${name} ${newTabNote}` : name;
 
 const variants = {
-  primary: 'px-5 bg-text text-bg hover:bg-cta hover:text-on-cta',
-  secondary: 'px-5 border border-border-strong text-text hover:border-accent hover:text-accent',
-  ghost: 'px-3 text-text-muted hover:text-link-hover',
+  primary: 'px-5 bg-text text-bg interact:bg-cta interact:text-on-cta',
+  secondary: 'px-5 border border-border-strong text-text interact:border-accent interact:text-accent',
+  ghost: 'px-3 text-text-muted interact:text-link-hover',
 };
 ---
 
@@ -50,7 +50,7 @@ const variants = {
   aria-label={ariaLabel}
   class:list={[
     'inline-flex min-h-11 items-center justify-center gap-2 rounded-full type-small whitespace-nowrap',
-    'transition-[color,background-color,border-color,scale] duration-fast ease-standard motion-safe:active:scale-98',
+    'transition-[color,background-color,border-color,scale] ui-timing press',
     variants[variant],
     iconOnlyBelowSm && 'max-sm:size-11 max-sm:px-0',
     className,

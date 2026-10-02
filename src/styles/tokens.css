@@ -1,7 +1,7 @@
 /*
  * Design tokens: the only place raw design values live. Source: docs/DESIGN.md section 2.
  * Components use the Tailwind utilities (bg-surface, text-text-muted, rounded-lg, type-h2,
- * px-gutter, duration-fast, ease-standard...) or var(--token) in <style>. No raw hex anywhere else.
+ * px-gutter, duration-fast, ease-out...) or var(--token) in <style>. No raw hex anywhere else.
  *
  * File shape (src/lib/tokens.ts and /styleguide parse it, keep it):
  *   1. @theme static   fixed tokens. Tailwind builds utilities from them and always emits the vars.
@@ -103,13 +103,14 @@
   /* Shadow (2.7). Elevation is otherwise surface color + border. */
   --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.4);
 
-  /* Easing (2.8). */
-  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-out-soft: cubic-bezier(0.21, 0.47, 0.32, 0.98);
+  /* Easing (DESIGN.md 8.5): ease-out for entrances and anything moving toward "on" (hover-in),
+     ease-in-out for the way back and for the background's loops. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
   /* Used by transition-* utilities when no duration-* / ease-* class is given. */
   --default-transition-duration: var(--dur-base);
-  --default-transition-timing-function: var(--ease-standard);
+  --default-transition-timing-function: var(--ease-out);
 }
 
 /* 2 ------------------------------------------------------------------------------------------ */
@@ -179,12 +180,22 @@
        baseline. */
     --logo-size: 2rem;
 
-    /* Motion (2.8). */
+    /* Motion (DESIGN.md 8.5), used by everything in 9a and 9b. Each duration has an -out partner,
+       1.3x slower, for the way back (hover-out, close, drain). */
     --dur-fast: 150ms;
-    --dur-base: 200ms;
-    --dur-slow: 300ms;
-    --dur-reveal: 500ms;
+    --dur-fast-out: 195ms;
+    --dur-base: 240ms;
+    --dur-base-out: 312ms;
+    --dur-slow: 420ms;
+    --dur-slow-out: 546ms;
     --stagger: 40ms;
+    --stagger-intro: 60ms;
+    --wave-step: 20ms;
+    /* The background's own loops (8.6): the only things that move on their own. */
+    --dur-breathe: 8s;
+    --dur-drift-1: 66s;
+    --dur-drift-2: 78s;
+    --dur-drift-3: 88s;
   }
 
   @media (width >= 40rem) {
@@ -215,10 +226,14 @@
   @media (prefers-reduced-motion: reduce) {
     :root {
       --dur-fast: 0.01ms;
+      --dur-fast-out: 0.01ms;
       --dur-base: 0.01ms;
+      --dur-base-out: 0.01ms;
       --dur-slow: 0.01ms;
-      --dur-reveal: 0.01ms;
+      --dur-slow-out: 0.01ms;
       --stagger: 0ms;
+      --stagger-intro: 0ms;
+      --wave-step: 0ms;
     }
   }
 }
@@ -232,11 +247,13 @@
   --spacing-header: var(--header-height);
   --spacing-logo: var(--logo-size);
 
-  /* duration-fast, duration-base, duration-slow, duration-reveal */
+  /* duration-fast, duration-fast-out, duration-base ... duration-slow-out */
   --transition-duration-fast: var(--dur-fast);
+  --transition-duration-fast-out: var(--dur-fast-out);
   --transition-duration-base: var(--dur-base);
+  --transition-duration-base-out: var(--dur-base-out);
   --transition-duration-slow: var(--dur-slow);
-  --transition-duration-reveal: var(--dur-reveal);
+  --transition-duration-slow-out: var(--dur-slow-out);
 }
 
 /* 4 ------------------------------------------------------------------------------------------ */

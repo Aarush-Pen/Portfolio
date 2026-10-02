@@ -44,7 +44,7 @@ const iconSize = { always: 'size-4', sm: 'size-4 max-sm:size-5', never: 'size-5'
   style={`--brand: var(--color-${network})`}
   class:list={[
     'social inline-flex min-h-11 items-center justify-center gap-2 rounded-full type-small whitespace-nowrap text-text-muted',
-    'transition-[color,scale] duration-fast ease-standard motion-safe:active:scale-98',
+    'transition-[color,scale] ui-timing press',
     labels === 'never' ? 'size-11' : 'px-3',
     labels === 'sm' && 'max-sm:size-11 max-sm:px-0',
     className,
@@ -86,7 +86,7 @@ const iconSize = { always: 'size-4', sm: 'size-4 max-sm:size-5', never: 'size-5'
   .social :global(.brand-copy) {
     color: var(--brand);
     clip-path: inset(calc((1 - var(--fill)) * 100%) 0 0 0);
-    transition: clip-path var(--dur-slow) var(--ease-standard);
+    transition: clip-path var(--io-slow) var(--io-ease);
   }
 
   /* GitHub: the label (and its arrow) take the color. */
@@ -110,6 +110,6 @@ const iconSize = { always: 'size-4', sm: 'size-4 max-sm:size-5', never: 'size-5'
     background-color: var(--brand);
     transform: scaleX(var(--fill));
     transform-origin: left;
-    transition: transform var(--dur-base) var(--ease-standard);
+    transition: transform var(--io-base) var(--io-ease);
   }
 </style>

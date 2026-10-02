@@ -6,6 +6,19 @@
 /* js:… applies only when JS runs (Base.astro adds .js to <html>), for controls that need a script. */
 @custom-variant js (&:where(.js *));
 
+/* interact:… is hover with a fine pointer, or keyboard focus (DESIGN.md 8.5): every hover effect plays
+   for keyboard users too (plus the ring), and touch taps don't leave anything stuck on. */
+@custom-variant interact {
+  &:focus-visible {
+    @slot;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
 @layer base {
   html {
     color-scheme: dark;
@@ -50,6 +63,34 @@
     outline-color: var(--color-accent);
   }
 
+  /* In and out timing (DESIGN.md 8.5). Transitions inside a control read --io-fast/-base/-slow and
+     --io-ease. At rest they hold the 1.3x slower -out partners and ease-in-out, the timing for the
+     way back; while the control is hovered (fine pointer), focused or pressed they hold the in
+     timing and ease-out. The browser uses the timing of the state it's moving to, so hover-in runs
+     at the in timing and hover-out at the out timing. Children inherit them. */
+  :root {
+    --io-fast: var(--dur-fast-out);
+    --io-base: var(--dur-base-out);
+    --io-slow: var(--dur-slow-out);
+    --io-ease: var(--ease-in-out);
+  }
+
+  :where(a, button):is(:focus-visible, :active) {
+    --io-fast: var(--dur-fast);
+    --io-base: var(--dur-base);
+    --io-slow: var(--dur-slow);
+    --io-ease: var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :where(a, button):hover {
+      --io-fast: var(--dur-fast);
+      --io-base: var(--dur-base);
+      --io-slow: var(--dur-slow);
+      --io-ease: var(--ease-out);
+    }
+  }
+
   ::selection {
     background-color: var(--color-accent);
     color: var(--color-on-cta);
@@ -80,6 +121,41 @@
    and tags inside read --section-accent. */
 @utility section-* {
   --section-accent: --value(--color-*);
+}
+
+/* A control's own transitions at the in/out timing (fast). Pair with transition-colors,
+   transition-[...] and so on, in place of duration-* ease-*. */
+@utility ui-timing {
+  transition-duration: var(--io-fast);
+  transition-timing-function: var(--io-ease);
+}
+
+/* Press feedback: scale(.98) while pressed, none under reduced motion. Add scale to the transition. */
+@utility press {
+  @media (prefers-reduced-motion: no-preference) {
+    &:active {
+      scale: 0.98;
+    }
+  }
+}
+
+/* A text link that turns accent-2 on hover or keyboard focus (nav, menu, footer, header name). */
+@utility ui-link {
+  transition-property: color, text-decoration-color;
+  transition-duration: var(--io-fast);
+  transition-timing-function: var(--io-ease);
+
+  &:focus-visible {
+    color: var(--color-link-hover);
+    text-decoration-color: var(--color-link-hover);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--color-link-hover);
+      text-decoration-color: var(--color-link-hover);
+    }
+  }
 }
 
 /* The single centered column (DESIGN.md 2.6): 768 px including gutters. */

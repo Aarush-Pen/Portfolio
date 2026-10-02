@@ -23,7 +23,7 @@ import { site } from '../../data/site';
         type="button"
         data-menu-close
         aria-label="Close menu"
-        class="inline-flex size-11 items-center justify-center rounded-full border border-border-strong transition-colors duration-fast ease-standard hover:border-accent hover:text-accent"
+        class="inline-flex size-11 items-center justify-center rounded-full border border-border-strong transition-colors ui-timing interact:border-accent interact:text-accent"
       >
         <Icon name="close" class="size-5" />
       </button>
@@ -38,7 +38,7 @@ import { site } from '../../data/site';
             <a
               href={`/#${link.id}`}
               data-nav
-              class="flex items-baseline gap-4 type-menu transition-colors duration-fast ease-standard hover:text-link-hover aria-[current=true]:text-accent"
+              class="ui-link flex items-baseline gap-4 type-menu aria-[current=true]:text-accent"
             >
               <span class="w-5 shrink-0 type-caption text-text-subtle" aria-hidden="true">
                 {String(i + 1).padStart(2, '0')}
@@ -57,7 +57,7 @@ import { site } from '../../data/site';
         href={site.resume}
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex min-h-11 items-center gap-2 type-small transition-colors duration-fast ease-standard hover:text-link-hover"
+        class="ui-link inline-flex min-h-11 items-center gap-2 type-small"
       >
         Resume <Icon name="arrow-up-right" class="size-3.5" />
         <span class="sr-only">(opens in a new tab)</span>
@@ -73,26 +73,31 @@ import { site } from '../../data/site';
     overflow: hidden;
   }
 
-  /* Open: the panel fades in (--dur-base) as the links rise 16 px and fade in, one stagger apart
-     (--dur-slow, soft-out). Close: the panel fades out (--dur-base), links still. allow-discrete
-     keeps the dialog displayed and in the top layer until the fade ends; browsers without it open
-     and close instantly. */
+  /* Open: the panel fades in (--dur-base, ease-out) as the links rise 16 px and fade in, one stagger
+     apart (--dur-slow, ease-out). Close: the panel fades out (--dur-base-out, ease-in-out), links
+     still. Each rule's timing belongs to the state it moves toward. allow-discrete keeps the dialog
+     displayed and in the top layer until the fade ends; browsers without it open and close
+     instantly. */
   #site-menu {
     opacity: 0;
     transition:
-      opacity var(--dur-base) var(--ease-standard),
-      display var(--dur-base) allow-discrete,
-      overlay var(--dur-base) allow-discrete;
+      opacity var(--dur-base-out) var(--ease-in-out),
+      display var(--dur-base-out) allow-discrete,
+      overlay var(--dur-base-out) allow-discrete;
   }
 
   #site-menu[open] {
     opacity: 1;
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      display var(--dur-base) allow-discrete,
+      overlay var(--dur-base) allow-discrete;
   }
 
   #site-menu li {
     transition:
-      opacity var(--dur-slow) var(--ease-out-soft),
-      transform var(--dur-slow) var(--ease-out-soft);
+      opacity var(--dur-slow) var(--ease-out),
+      transform var(--dur-slow) var(--ease-out);
     transition-delay: calc(var(--i) * var(--stagger));
   }
 
