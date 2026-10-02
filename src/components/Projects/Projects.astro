@@ -4,7 +4,7 @@
  * link to every repo on GitHub.
  */
 import { getCollection } from 'astro:content';
-import Button from '../ui/Button.astro';
+import FillLink from '../ui/FillLink.astro';
 import ProjectCard from './ProjectCard.astro';
 import { site } from '../../data/site';
 
@@ -28,6 +28,6 @@ const projects = (await getCollection('projects')).sort(
   </ul>
 
   <div class="mt-6 flex justify-center">
-    <Button href={site.github.repos} label="All repos on GitHub" icon="github" newTab />
+    <FillLink href={site.github.repos} label="All repos on GitHub" icon="github" color="github" variant="outline" />
   </div>
 </section>

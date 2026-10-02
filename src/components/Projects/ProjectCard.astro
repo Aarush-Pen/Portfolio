@@ -5,7 +5,7 @@
  */
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import Button from '../ui/Button.astro';
+import FillLink from '../ui/FillLink.astro';
 import TagList from '../ui/TagList.astro';
 
 interface Props {
@@ -70,8 +70,10 @@ const responsive =
     <!-- Pinned to the bottom so links line up across a row. -->
     <div class="mt-auto pt-4">
       <div class="-mx-3 flex flex-wrap items-center">
-        {github && <Button href={github} label="GitHub" ariaLabel={`GitHub repo for ${title}`} icon="github" variant="ghost" newTab />}
-        {demo && <Button href={demo} label="Live demo" ariaLabel={`Live demo of ${title}`} icon="globe" variant="ghost" newTab />}
+        <!-- On hover the GitHub icon fills green and the label turns green, like every GitHub link;
+             the Live demo globe and label turn link blue. -->
+        {github && <FillLink href={github} label="GitHub" ariaLabel={`GitHub repo for ${title}`} icon="github" color="github" />}
+        {demo && <FillLink href={demo} label="Live demo" ariaLabel={`Live demo of ${title}`} icon="globe" color="link-hover" />}
       </div>
       {linkNote && <p class="type-small text-text-subtle">{linkNote}</p>}
     </div>
