@@ -2,10 +2,8 @@
 /**
  * Full-screen menu below 768 px (DESIGN.md 4.1, 3.1 #17-19). A modal <dialog> traps focus and
  * closes on Esc; the script keeps the toggle's aria-expanded in sync and returns focus to it.
- * Opening fades the panel in and lifts the links in one by one; closing fades it all out at once.
- * CSS only; where a browser can't animate a closing dialog it just closes.
+ * The open/close animation comes in Milestone 9.
  */
-import CopyEmailButton from '../ui/CopyEmailButton.astro';
 import Icon from '../ui/Icon.astro';
 import { site } from '../../data/site';
 ---
@@ -23,7 +21,7 @@ import { site } from '../../data/site';
         type="button"
         data-menu-close
         aria-label="Close menu"
-        class="inline-flex size-11 items-center justify-center rounded-full border border-border-strong ui-transition interact:border-accent interact:text-accent"
+        class="inline-flex size-11 items-center justify-center rounded-full border border-border-strong transition-colors duration-fast ease-standard hover:border-accent hover:text-accent"
       >
         <Icon name="close" class="size-5" />
       </button>
@@ -34,11 +32,10 @@ import { site } from '../../data/site';
     <ol class="flex flex-col gap-3">
       {
         site.nav.map((link, i) => (
-          <li style={`--i: ${i}`}>
+          <li>
             <a
               href={`/#${link.id}`}
-              data-nav={link.id}
-              class="section-link flex items-baseline gap-4 type-menu"
+              class="flex items-baseline gap-4 type-menu transition-colors duration-fast ease-standard hover:text-link-hover"
             >
               <span class="w-5 shrink-0 type-caption text-text-subtle" aria-hidden="true">
                 {String(i + 1).padStart(2, '0')}
@@ -52,58 +49,25 @@ import { site } from '../../data/site';
   </nav>
 
   <div class="page-column shrink-0 pb-8">
-    <div class="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border pt-4">
+    <div class="flex flex-wrap items-center gap-x-6 border-t border-border pt-4">
       <a
         href={site.resume}
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex min-h-11 items-center gap-2 type-small ui-transition interact:text-link-hover"
+        class="inline-flex min-h-11 items-center gap-2 type-small transition-colors duration-fast ease-standard hover:text-link-hover"
       >
-        Resume <Icon name="arrow-up-right" data-arrow class="size-3.5" />
+        Resume <Icon name="arrow-up-right" class="size-3.5" />
         <span class="sr-only">(opens in a new tab)</span>
       </a>
-      <!-- The site's one email control; below 640 px it takes its own row. -->
-      <CopyEmailButton fill class="max-sm:basis-full" />
+      <a
+        href={`mailto:${site.email}`}
+        class="inline-flex min-h-11 items-center type-small text-text-muted transition-colors duration-fast ease-standard hover:text-link-hover"
+      >
+        {site.email}
+      </a>
     </div>
   </div>
 </dialog>
-
-<style>
-  /* Open: the panel fades in (base, ease-out) while the links rise 16 px and fade in, 40 ms apart
-     (slow, ease-out). Close: the panel fades out (base-out, ease-in-out) with the links as they are,
-     no drift. The panel stays displayed and in the top layer until its fade ends (allow-discrete). */
-  dialog {
-    opacity: 0;
-    transition:
-      opacity var(--dur-base-out) var(--ease-in-out),
-      display var(--dur-base-out) allow-discrete,
-      overlay var(--dur-base-out) allow-discrete;
-  }
-
-  dialog[open] {
-    opacity: 1;
-    transition-duration: var(--dur-base);
-    transition-timing-function: var(--ease-out);
-  }
-
-  @starting-style {
-    dialog[open] {
-      opacity: 0;
-    }
-  }
-
-  dialog[open] li {
-    animation: menu-link-in var(--dur-slow) var(--ease-out) both;
-    animation-delay: calc(var(--i) * var(--stagger));
-  }
-
-  @keyframes menu-link-in {
-    from {
-      opacity: 0;
-      transform: translateY(calc(var(--spacing) * 4));
-    }
-  }
-</style>
 
 <style is:global>
   /* Scroll lock while the menu is open. */

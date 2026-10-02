@@ -1,6 +1,6 @@
 /**
  * The site icon (DESIGN.md 4.9): "AP" in `text` on a `bg` tile, over a bar in the scroll-progress
- * gradient (accent-2 -> accent: teal to ember). Colors come from tokens.css, so the
+ * gradient (accent -> highlight-cyan -> highlight-yellow). Colors come from tokens.css, so the
  * favicon endpoints in src/pages/ rebuild it with the palette. Letters are drawn for this site
  * on a 64 px grid (cap height 28, stems 6.5), not set in a font, so it renders the same everywhere.
  */
@@ -16,8 +16,9 @@ export function iconSvg({ rounded = true } = {}): string {
   return [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">',
     '<defs><linearGradient id="bar" x1="0" x2="1">',
-    `<stop offset="0" stop-color="${color('accent-2')}"/>`,
-    `<stop offset="1" stop-color="${color('accent')}"/>`,
+    `<stop offset="0" stop-color="${color('accent')}"/>`,
+    `<stop offset=".5" stop-color="${color('highlight-cyan')}"/>`,
+    `<stop offset="1" stop-color="${color('highlight-yellow')}"/>`,
     '</linearGradient></defs>',
     `<rect width="64" height="64"${rounded ? ' rx="14"' : ''} fill="${color('bg')}"/>`,
     `<path fill="${color('text')}" fill-rule="evenodd" d="${LETTERS}"/>`,
@@ -27,7 +28,7 @@ export function iconSvg({ rounded = true } = {}): string {
 }
 
 /** The icon as a size x size PNG, drawn at 4x and scaled down for even edges at 16 px. */
-export async function iconPng(size: number, options?: { rounded?: boolean }): Promise<Uint8Array<ArrayBuffer>> {
+export async function iconPng(size: number, options?: { rounded?: boolean }): Promise<Uint8Array> {
   const svg = new TextEncoder().encode(iconSvg(options));
   const png = await sharp(svg, { density: (72 * size * 4) / 64 })
     .resize(size, size)
@@ -37,7 +38,7 @@ export async function iconPng(size: number, options?: { rounded?: boolean }): Pr
 }
 
 /** A .ico holding one PNG per size (PNG entries: every browser since IE Vista-era reads them). */
-export async function iconIco(sizes: number[]): Promise<Uint8Array<ArrayBuffer>> {
+export async function iconIco(sizes: number[]): Promise<Uint8Array> {
   const images = await Promise.all(sizes.map((size) => iconPng(size)));
   const headerSize = 6 + 16 * images.length;
   const ico = new Uint8Array(headerSize + images.reduce((sum, png) => sum + png.length, 0));
