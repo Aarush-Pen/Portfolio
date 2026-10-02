@@ -1,7 +1,8 @@
 ---
 /**
  * Hero (DESIGN.md 4.2): who, what, and the actions, readable in 5 seconds. No entrance animation
- * on the name or one-liner, so they paint as the LCP right away.
+ * on the name or one-liner, so they paint as the LCP right away; only the avatar and the status
+ * pill fade in (CSS, so it plays without JS).
  */
 import CopyEmailButton from '../ui/CopyEmailButton.astro';
 import ResumeButton from '../ui/ResumeButton.astro';
@@ -16,9 +17,9 @@ import { roleLine, site } from '../../data/site';
       alt={site.avatar.alt}
       width="72"
       height="72"
-      class="size-18 rounded-full border border-border"
+      class="hero-fade size-18 rounded-full border border-border"
     />
-    <p class="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 type-small text-text-muted">
+    <p class="hero-fade hero-fade-next inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 type-small text-text-muted">
       <span class="size-2 shrink-0 rounded-full bg-status" aria-hidden="true"></span>
       {site.status}
     </p>
@@ -44,3 +45,21 @@ import { roleLine, site } from '../../data/site';
     <CopyEmailButton fill class="col-span-2 sm:max-md:basis-full" />
   </div>
 </section>
+
+<style>
+  /* Site 3's hero entrance (DESIGN.md 3.1 #8) without the blur and the rise: opacity only, one
+     stagger apart. Reduced motion makes it instant. */
+  .hero-fade {
+    animation: hero-fade var(--dur-reveal) var(--ease-out-soft) both;
+  }
+
+  .hero-fade-next {
+    animation-delay: var(--stagger);
+  }
+
+  @keyframes hero-fade {
+    from {
+      opacity: 0;
+    }
+  }
+</style>
