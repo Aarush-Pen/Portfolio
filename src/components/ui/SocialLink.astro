@@ -44,7 +44,7 @@ const iconSize = { always: 'size-4', sm: 'size-4 max-sm:size-5', never: 'size-5'
   style={`--brand: var(--color-${network})`}
   class:list={[
     'social inline-flex min-h-11 items-center justify-center gap-2 rounded-full type-small whitespace-nowrap text-text-muted',
-    'transition-colors duration-fast ease-standard',
+    'transition-[color,scale] duration-fast ease-standard motion-safe:active:scale-98',
     labels === 'never' ? 'size-11' : 'px-3',
     labels === 'sm' && 'max-sm:size-11 max-sm:px-0',
     className,

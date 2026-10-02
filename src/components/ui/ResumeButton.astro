@@ -28,7 +28,7 @@ const label = 'Resume';
   rel="noopener noreferrer"
   class:list={[
     'resume relative isolate inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5',
-    'type-small whitespace-nowrap',
+    'type-small whitespace-nowrap transition-[scale] duration-fast ease-standard motion-safe:active:scale-98',
     variant === 'filled' ? 'bg-text text-bg' : 'border border-border-strong text-text',
     className,
   ]}
