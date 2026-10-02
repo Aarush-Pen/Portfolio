@@ -27,11 +27,12 @@ const responsive =
       };
 ---
 
-<!-- Hover, or keyboard focus on one of its links, highlights the card (DESIGN.md 3.3). Color only
-     for now; the lift and arrow nudge come with the motion pass (M9). -->
+<!-- Hover, or keyboard focus on one of its links, highlights the card (DESIGN.md 3.3): it lifts
+     2 px, its border and fill brighten, the title turns accent and the link arrows nudge 4 px
+     right. 200 ms; transform for the movement, so nothing around it shifts. -->
 <article
   aria-labelledby={titleId}
-  class="group flex h-full flex-col rounded-md border border-border bg-surface transition-colors duration-base ease-standard hover:border-border-strong hover:bg-surface-hover has-focus-visible:border-border-strong has-focus-visible:bg-surface-hover"
+  class="card group flex h-full flex-col rounded-md border border-border bg-surface transition-[color,background-color,border-color,translate] duration-base ease-standard hover:-translate-y-0.5 hover:border-border-strong hover:bg-surface-hover has-focus-visible:-translate-y-0.5 has-focus-visible:border-border-strong has-focus-visible:bg-surface-hover"
 >
   <!-- width/height reserve the 16:10 box before the image loads, so nothing shifts. The image
        rounds its own top corners (card radius minus the border) instead of the card clipping its
@@ -76,3 +77,20 @@ const responsive =
     </div>
   </div>
 </article>
+
+<style>
+  .card :global([data-arrow]) {
+    transition: translate var(--dur-base) var(--ease-standard);
+  }
+
+  /* Same triggers as the card's own hover and focus classes. */
+  .card:has(:focus-visible) :global([data-arrow]) {
+    translate: var(--spacing) 0;
+  }
+
+  @media (hover: hover) {
+    .card:hover :global([data-arrow]) {
+      translate: var(--spacing) 0;
+    }
+  }
+</style>
