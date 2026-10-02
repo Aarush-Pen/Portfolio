@@ -15,6 +15,10 @@ const initials = site.name
   .join('');
 ---
 
+<!-- Reading progress (DESIGN.md 4.0): shown only where CSS scroll timelines work, never under reduced
+     motion. -->
+<div class="scroll-progress" aria-hidden="true"></div>
+
 <header class="sticky top-0 z-40 h-header border-b border-border bg-bg/80 backdrop-blur-md">
   <div class="page-column flex h-full items-center justify-between gap-4">
     <!-- Below 360 px the full name doesn't fit next to Resume and Menu: show initials, keep the
@@ -63,3 +67,45 @@ const initials = site.name
 </header>
 
 <MobileMenu />
+
+<style>
+  .scroll-progress {
+    display: none;
+  }
+
+  /* Longhands on purpose: the build's minifier folds animation-timeline into the animation
+     shorthand, which browsers then drop. It starts at scaleX(0), so a page too short to scroll
+     shows nothing. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .scroll-progress {
+        display: block;
+        position: fixed;
+        inset-inline: 0;
+        top: 0;
+        z-index: 50;
+        height: 3px;
+        pointer-events: none;
+        background-image: linear-gradient(
+          to right,
+          var(--color-accent),
+          var(--color-highlight-cyan),
+          var(--color-highlight-yellow)
+        );
+        transform: scaleX(0);
+        transform-origin: left;
+        animation-name: scroll-progress;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root block);
+      }
+    }
+  }
+
+  @keyframes scroll-progress {
+    to {
+      transform: scaleX(1);
+    }
+  }
+</style>
