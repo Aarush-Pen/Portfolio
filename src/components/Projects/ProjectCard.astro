@@ -1,11 +1,20 @@
 ---
 /**
- * One project (DESIGN.md 4.4): image, title, role, what and why, impact, tech tags, and GitHub /
+ * One project (DESIGN.md 4.4, 8.15): image, title, role, what and why, impact, tech tags, and GitHub /
  * live demo links, or a one-line reason when one is missing (hireability items 4-5).
+ *
+ * At rest the card is a thin border around the content, like site 3's. Hover (fine pointer) or
+ * keyboard focus inside plays a short sequence: at 0 the card lifts 4 px, a frosted surface, the
+ * accent ring and the accent glare (a soft light over the card, the image included) fade in; at 60 ms the title grows 4% and a purple-to-pink shimmer
+ * sweeps through it once; at 120 ms the image zooms 4% in its frame; from 160 ms the tags lift, 40 ms
+ * apart. The pointer also tilts the card toward it (6° at most) with the glare following, and pulls
+ * the links a few px (the script below, on the shared pointer loop). The card's accent tints only the
+ * glare, the ring and the tags; the links keep their brand fills. Only transform and opacity move,
+ * plus the shimmer's background-position and the link fills, so nothing shifts.
  */
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import Button from '../ui/Button.astro';
+import FillLink from '../ui/FillLink.astro';
 import TagList from '../ui/TagList.astro';
 
 interface Props {
@@ -13,7 +22,7 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { title, role, summary, impact, tags, github, demo, linkNote, image } = project.data;
+const { title, role, summary, impact, tags, github, demo, linkNote, image, accent } = project.data;
 const titleId = `project-${project.id}`;
 
 // Screenshots get a srcset. Rendered width: 352 px from 768 up, half the column at 640-767, the
@@ -27,54 +36,265 @@ const responsive =
       };
 ---
 
-<!-- Hover, or keyboard focus on one of its links, highlights the card (DESIGN.md 3.3): border, fill
-     and title color and a 2 px lift (no lift under reduced motion). Each link's arrow nudges on its
-     own (DESIGN.md 8.10). A transparent strip reaches 4 px below the card, so a pointer resting on its
-     bottom edge stays on it after the lift instead of flickering in and out. -->
+<!-- The article never moves, so it's a steady hover target while the surface inside lifts and tilts.
+     The card's accent reaches the tags through --section-accent (TagList). -->
 <article
   aria-labelledby={titleId}
-  class="card group relative flex h-full flex-col rounded-md border border-border bg-surface transition-[translate,background-color,border-color] duration-base ease-out after:absolute after:inset-x-0 after:top-full after:h-1 hover:border-border-strong hover:bg-surface-hover has-focus-visible:border-border-strong has-focus-visible:bg-surface-hover motion-safe:hover:-translate-y-0.5 motion-safe:has-focus-visible:-translate-y-0.5"
+  data-card
+  class="card h-full"
+  style={`--card-accent: var(--color-project-${accent}); --card-glare: var(--glare-${accent}); --section-accent: var(--card-accent)`}
 >
-  <!-- width/height reserve the 16:10 box before the image loads, so nothing shifts. The image
-       rounds its own top corners (card radius minus the border) instead of the card clipping its
-       content, so focus rings near the card edge are never cut off. -->
-  <Image
-    src={image.src}
-    alt={image.alt}
-    width={720}
-    height={450}
-    {...responsive}
-    loading="lazy"
-    class="aspect-16/10 w-full rounded-t-[calc(var(--radius-md)-1px)] border-b border-border object-cover"
-  />
+  <div data-card-surface class="card-surface relative isolate flex h-full flex-col rounded-md border border-border">
+    <!-- Behind the content: the frost, faded in on hover. -->
+    <div class="card-frost frost" aria-hidden="true"></div>
 
-  <div class="flex flex-1 flex-col p-card">
-    <h3
-      id={titleId}
-      class="type-h3 transition-colors duration-base ease-out group-hover:text-accent group-has-focus-visible:text-accent"
-    >
-      {title}
-    </h3>
-    {role && <p class="type-small text-text-subtle">{role}</p>}
-    <p class="mt-2 text-text-muted">{summary}</p>
-    {
-      impact && (
-        <p class="mt-2 text-text-muted">
-          {impact.metric && <strong class="font-semibold text-metric">{impact.metric}</strong>}{' '}
-          {impact.text}
-        </p>
-      )
-    }
+    <!-- width/height reserve the 16:10 box before the image loads, so nothing shifts. The frame clips
+         only the zooming image, so focus rings near the card edge are never cut off. -->
+    <div class="card-frame">
+      <Image
+        src={image.src}
+        alt={image.alt}
+        width={720}
+        height={450}
+        {...responsive}
+        loading="lazy"
+        class="card-image aspect-16/10 w-full object-cover"
+      />
+    </div>
 
-    <TagList tags={tags} class="mt-4" />
+    <div class="flex flex-1 flex-col p-card">
+      <!-- The heading grows (transform); the text inside carries the shimmer (an inline box, so the
+           band runs through the letters, line by line). -->
+      <h3 id={titleId} class="card-title type-h3"><span class="card-title-text">{title}</span></h3>
+      {role && <p class="type-small text-text-subtle">{role}</p>}
+      <p class="mt-2 text-text-muted">{summary}</p>
+      {
+        impact && (
+          <p class="mt-2 text-text-muted">
+            {impact.metric && <strong class="font-semibold text-metric">{impact.metric}</strong>}{' '}
+            {impact.text}
+          </p>
+        )
+      }
 
-    <!-- Pinned to the bottom so links line up across a row. -->
-    <div class="mt-auto pt-4">
-      <div class="-mx-3 flex flex-wrap items-center">
-        {github && <Button href={github} label="GitHub" ariaLabel={`GitHub repo for ${title}`} icon="github" variant="ghost" newTab />}
-        {demo && <Button href={demo} label="Live demo" ariaLabel={`Live demo of ${title}`} icon="globe" variant="ghost" newTab />}
+      <TagList tags={tags} class="mt-4" />
+
+      <!-- Pinned to the bottom so links line up across a row. -->
+      <div class="mt-auto pt-4">
+        {
+          (github || demo) && (
+            <div class="-mx-3 flex flex-wrap items-center">
+              {github && (
+                <FillLink href={github} label="GitHub" icon="github" brand="github" ariaLabel={`GitHub repo for ${title}`} data-magnet />
+              )}
+              {demo && (
+                <FillLink href={demo} label="Live demo" icon="globe" brand="demo" ariaLabel={`Live demo of ${title}`} data-magnet />
+              )}
+            </div>
+          )
+        }
+        {linkNote && <p class="type-small text-text-subtle">{linkNote}</p>}
       </div>
-      {linkNote && <p class="type-small text-text-subtle">{linkNote}</p>}
+    </div>
+
+    <!-- Over the content: the accent glare, screen-blended so it only lightens (the image too), clipped
+         to the card. -->
+    <div class="card-glare-clip" aria-hidden="true">
+      <div data-card-glare class="card-glare"></div>
     </div>
   </div>
 </article>
+
+<style>
+  /* One state for the whole card: --on is 1 while it's hovered (fine pointer) or a link inside has
+     keyboard focus (a mouse click doesn't leave it lit). The in timing (ease-out) applies on the way
+     in, the 1.3x slower out timing (ease-in-out) on the way back, and the delays only on the way in,
+     so leaving unwinds everything together. */
+  .card {
+    --on: 0;
+    --card-fast: var(--dur-fast-out);
+    --card-base: var(--dur-base-out);
+    --card-slow: var(--dur-slow-out);
+    --card-ease: var(--ease-in-out);
+  }
+
+  .card:has(:focus-visible) {
+    --on: 1;
+    --card-fast: var(--dur-fast);
+    --card-base: var(--dur-base);
+    --card-slow: var(--dur-slow);
+    --card-ease: var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover {
+      --on: 1;
+      --card-fast: var(--dur-fast);
+      --card-base: var(--dur-base);
+      --card-slow: var(--dur-slow);
+      --card-ease: var(--ease-out);
+    }
+  }
+
+  /* 0 ms: lift (below), frost, ring and glare. */
+  .card-surface {
+    transition:
+      translate var(--card-base) var(--card-ease),
+      scale var(--card-fast) var(--card-ease);
+  }
+
+  .card-frost,
+  .card-glare-clip {
+    position: absolute;
+    inset: 0;
+    border-radius: calc(var(--radius-md) - 1px);
+    opacity: var(--on);
+    transition: opacity var(--card-base) var(--card-ease);
+    pointer-events: none;
+  }
+
+  .card-frost {
+    z-index: -1;
+  }
+
+  /* Screen only lightens: the glare's alpha per accent (tokens.css) keeps every text color at 4.5:1
+     at its peak. */
+  .card-glare-clip {
+    overflow: clip;
+    mix-blend-mode: screen;
+  }
+
+  /* The accent spotlight: centered 30% across and 15% down the card at rest (keyboard focus, no JS,
+     reduced motion); the script moves it under the pointer with transform. */
+  .card-glare {
+    position: absolute;
+    left: 30%;
+    top: 15%;
+    width: 140%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background-image: radial-gradient(
+      closest-side,
+      var(--card-glare),
+      color-mix(in srgb, var(--card-glare) 40%, transparent) 50%,
+      transparent
+    );
+  }
+
+  /* The accent ring over the resting border. Decorative: the card isn't a control. */
+  .card-surface::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 1px solid color-mix(in srgb, var(--card-accent) 60%, var(--color-border));
+    border-radius: inherit;
+    opacity: var(--on);
+    transition: opacity var(--card-base) var(--card-ease);
+    pointer-events: none;
+  }
+
+  .card-frame {
+    overflow: clip;
+    border-bottom: 1px solid var(--color-border);
+    border-radius: calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0 0;
+  }
+
+  /* 60 ms: the title grows from its left edge. 120 ms: the image zooms around its focus point. From
+     160 ms: the tags lift, one --stagger apart (the sixth and later together). */
+  .card-title {
+    transform-origin: left center;
+    transition: scale var(--card-base) var(--card-ease) calc(var(--on) * var(--card-delay-title));
+  }
+
+  .card-image {
+    display: block;
+    transform-origin: var(--image-focus, center);
+    transition: scale var(--card-slow) var(--card-ease) calc(var(--on) * var(--card-delay-image));
+  }
+
+  .card :global(.tag) {
+    transition: translate var(--card-fast) var(--card-ease)
+      calc(var(--on) * (var(--card-delay-tags) + min(var(--i, 0), 5) * var(--stagger)));
+  }
+
+  /* Movement, none under reduced motion (the frost, ring and glare still appear, instantly). */
+  @media (prefers-reduced-motion: no-preference) {
+    .card-surface {
+      translate: 0 calc(var(--on) * var(--card-lift));
+    }
+
+    .card-title {
+      scale: calc(1 + var(--on) * (var(--card-title-grow) - 1));
+    }
+
+    .card-image {
+      scale: calc(1 + var(--on) * (var(--card-zoom) - 1));
+    }
+
+    .card :global(.tag) {
+      translate: 0 calc(var(--on) * var(--card-tag-lift));
+    }
+
+    /* The one-time shimmer: a purple-to-pink band sweeps through the letters (background-clip: text),
+       then the title is solid text color. It plays each time the card turns on and is dropped at
+       once when it turns off (the text is already solid by then, or snaps back to it). */
+    .card:has(:focus-visible) .card-title-text {
+      color: transparent;
+      background-image: var(--gradient-shimmer);
+      background-size: 250% 100%;
+      background-position: 0 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: card-shimmer var(--dur-slow) var(--ease-in-out) var(--card-delay-title) both;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .card:hover .card-title-text {
+        color: transparent;
+        background-image: var(--gradient-shimmer);
+        background-size: 250% 100%;
+        background-position: 0 0;
+        -webkit-background-clip: text;
+        background-clip: text;
+        animation: card-shimmer var(--dur-slow) var(--ease-in-out) var(--card-delay-title) both;
+      }
+    }
+
+    /* Touch: the surface presses down while tapped; the links inside skip their own press so it
+       doesn't double. */
+    @media (hover: none) {
+      .card:active {
+        --card-fast: var(--dur-fast);
+      }
+
+      .card:active .card-surface {
+        scale: 0.98;
+      }
+
+      .card :global([data-magnet]):active {
+        scale: none;
+      }
+    }
+  }
+
+  @keyframes card-shimmer {
+    from {
+      background-position: 100% 0;
+    }
+  }
+
+  /* Own layers only while the pointer is on the card or it's still settling (the script sets and
+     clears data-active). */
+  .card[data-active] .card-surface {
+    will-change: transform, translate;
+  }
+
+  .card[data-active] .card-glare {
+    will-change: transform;
+  }
+
+  .card[data-active] :global([data-magnet]) {
+    will-change: translate;
+  }
+</style>
+
