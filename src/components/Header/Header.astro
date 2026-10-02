@@ -4,9 +4,9 @@
  * 768 px column. Links are "/#id" so they also work from other pages (404). Below 768 px the links
  * move into MobileMenu; Resume stays visible.
  */
-import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import MobileMenu from './MobileMenu.astro';
+import ResumeButton from '../ui/ResumeButton.astro';
 import { site } from '../../data/site';
 
 const initials = site.name
@@ -45,7 +45,7 @@ const initials = site.name
         </ul>
       </nav>
 
-      <Button href={site.resume} label="Resume" variant="secondary" newTab class="max-md:px-4" />
+      <ResumeButton variant="outline" class="max-md:px-4" />
 
       <!-- Needs the menu script, so it only shows when JS runs. -->
       <button
