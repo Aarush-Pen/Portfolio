@@ -50,11 +50,14 @@
   --color-highlight: var(--color-accent);
   --color-status: #0ae448;
 
-  /* Brand colors that fill the GitHub and LinkedIn icons on hover (3.3), and color their labels.
-     Both pass 4.5:1 as text on bg (5.94 / 8.79) and surface (5.48 / 8.10). LinkedIn is its
-     dark-mode blue: #0a66c2 (3.36 on bg) falls under 3:1 over a 5% wash (8.1). */
+  /* Fixed brand colors that fill the GitHub and LinkedIn icons on hover (3.3), and color their
+     labels. Both pass 4.5:1 as text on bg (6.09 / 9.02), surface-1 (5.73 / 8.48) and the brightest
+     background point (4.95 / 7.33). LinkedIn is its dark-mode blue: #0a66c2 is 3.45 on bg. */
   --color-github: #2da44e;
   --color-linkedin: #70b5f9;
+  /* Live demo links: a clear sky blue, well apart from the ice-cyan accent-2 (7.25 on surface-1,
+     6.76 on a hovered card). */
+  --color-demo: #60a5fa;
 
   /* White plate behind experience logos with transparency (4.3); the light backdrop on
      /preview/logos. The dark plate is --color-surface-1. */
