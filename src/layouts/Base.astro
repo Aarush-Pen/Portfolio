@@ -10,9 +10,11 @@ interface Props {
   description: string;
   /** Keep the page out of search results (/styleguide, /preview/, 404). Drops the canonical URL. */
   noindex?: boolean;
+  /** Play the hero intro (DESIGN.md 8.11) on the first load of this page in a tab. Home only. */
+  intro?: boolean;
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, intro = false } = Astro.props;
 // `site` in astro.config.mjs, so preview deployments still point at production.
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // 1200 x 630, a screenshot of /preview/og (src/previews/og.astro says how to regenerate it).
@@ -26,6 +28,20 @@ const ogImageAlt = `${site.name}, ${roleLine}. ${site.oneLiner}`;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>document.documentElement.classList.add('js');</script>
+    {
+      /* The hero intro, once per tab (sessionStorage) and never when a #link lands further down. If
+         storage is blocked, no intro. Without JS there is no class, so nothing is ever hidden. */
+      intro && (
+        <script is:inline>
+          try {
+            if (!location.hash && !sessionStorage.getItem('intro')) {
+              sessionStorage.setItem('intro', '1');
+              document.documentElement.classList.add('intro');
+            }
+          } catch {}
+        </script>
+      )
+    }
     <link
       rel="preload"
       href="/fonts/manrope-latin-wght.woff2"
