@@ -36,7 +36,8 @@ import { site } from '../../data/site';
           <li>
             <a
               href={`/#${link.id}`}
-              class="flex items-baseline gap-4 type-menu transition-colors duration-fast ease-standard hover:text-link-hover"
+              data-nav
+              class="flex items-baseline gap-4 type-menu transition-colors duration-fast ease-standard hover:text-link-hover aria-[current=true]:text-accent"
             >
               <span class="w-5 shrink-0 type-caption text-text-subtle" aria-hidden="true">
                 {String(i + 1).padStart(2, '0')}

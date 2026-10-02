@@ -39,7 +39,8 @@ const initials = site.name
               <li>
                 <a
                   href={`/#${link.id}`}
-                  class="inline-flex min-h-11 items-center px-2.5 type-small text-text-muted transition-colors duration-fast ease-standard hover:text-link-hover"
+                  data-nav
+                  class="inline-flex min-h-11 items-center px-2.5 type-small text-text-muted transition-colors duration-fast ease-standard hover:text-link-hover aria-[current=true]:text-accent"
                 >
                   {link.label}
                 </a>
@@ -138,3 +139,53 @@ const initials = site.name
     }
   }
 </style>
+
+<script>
+  // Active section (DESIGN.md 3.3): the nav link (header and menu) for the section being read gets
+  // aria-current and the accent color. A section is being read while it crosses a thin band 40% of
+  // the way down the screen. At the very bottom of the page the last linked section is current:
+  // Contact is too short to reach the band on tall screens. Sections without a link (Tech stack,
+  // Activity) leave every link plain.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-nav]')];
+  const sections = [...new Set(links.map((link) => link.hash.slice(1)))]
+    .map((id) => document.getElementById(id))
+    .filter((section) => section !== null);
+  const end = document.querySelector('[data-page-end]');
+
+  if (sections.length > 0) {
+    let inBand: string | null = null;
+    let atEnd = false;
+
+    const update = () => {
+      const current = atEnd ? sections[sections.length - 1].id : inBand;
+      for (const link of links) {
+        if (link.hash.slice(1) === current) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      }
+    };
+
+    const band = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) inBand = entry.target.id;
+          else if (inBand === entry.target.id) inBand = null;
+        }
+        update();
+      },
+      { rootMargin: '-40% 0px -59% 0px' },
+    );
+    for (const section of sections) band.observe(section);
+
+    // The page's height can end in a fraction of a pixel that scrolling never reaches, so the
+    // marker counts as seen from 2 px below the screen.
+    if (end) {
+      new IntersectionObserver(
+        ([entry]) => {
+          atEnd = entry.isIntersecting;
+          update();
+        },
+        { rootMargin: '0px 0px 2px 0px' },
+      ).observe(end);
+    }
+  }
+</script>
