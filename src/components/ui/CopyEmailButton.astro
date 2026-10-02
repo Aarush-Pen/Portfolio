@@ -8,9 +8,12 @@
  * holds the grown pill, so nothing around it ever moves. Without a hover-capable fine pointer the
  * pill starts grown, icon showing.
  *
- * Press: copies the address and swaps the label to "Copied!" (announced) for 1.5 s. If the
- * Clipboard API fails, the label asks for Ctrl/Cmd+C and the address is selected. Without JS it's
- * the address as plain text, selected by one click.
+ * Press: copies the address. The envelope fills with accent from the bottom up and a check draws
+ * on over it, while the address slides up and out and "Copied!" slides up into its place
+ * (announced). It holds 1.5 s, then plays back in reverse. Pressing again only restarts the hold.
+ * If the Clipboard API fails, "Press Ctrl/Cmd+C" slides in instead and the address is selected;
+ * copying it that way plays the "Copied!" animation. Without JS it's the address as plain text,
+ * selected by one click.
  */
 import Icon from './Icon.astro';
 import { site } from '../../data/site';
@@ -52,7 +55,12 @@ const { fill = false, class: className } = Astro.props;
     </svg>
 
     <span class="content">
-      <Icon name="mail" />
+      <!-- The mail icon, plus an accent fill that rises over it and a check drawn on top. -->
+      <svg class="envelope size-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path class="envelope-line" d="M4 6h16v12H4zM4 7l8 6 8-6"></path>
+        <path class="envelope-fill" d="M4 6h16v12H4z"></path>
+        <path class="envelope-check" d="m7.5 12 3 3 6-6" pathLength="1"></path>
+      </svg>
       <!-- All labels share one cell, so the pill keeps the address's width whatever it says. -->
       <span class="labels">
         <span class="label label-address select-text" data-address>{site.email}</span>
@@ -163,8 +171,10 @@ const { fill = false, class: className } = Astro.props;
     text-align: left;
   }
 
+  /* The labels slide through the cell, never fade: up and out, up and in, and back down. */
   .label {
     grid-area: 1 / 1;
+    transition: transform var(--dur-slow) var(--ease-standard);
   }
 
   .label-copied {
@@ -184,6 +194,46 @@ const { fill = false, class: className } = Astro.props;
   [data-state='copied'] .label-copied,
   [data-state='hint'] .label-hint {
     transform: none;
+  }
+
+  .envelope {
+    fill: none;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .envelope-line {
+    stroke: currentColor;
+  }
+
+  /* Rises from the bottom edge; on the way back it waits for the check to un-draw, then drains
+     down the way it came. */
+  .envelope-fill {
+    fill: var(--color-accent);
+    stroke: var(--color-accent);
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path var(--dur-slow) var(--ease-standard) var(--dur-base);
+  }
+
+  [data-state='copied'] .envelope-fill {
+    clip-path: inset(0);
+    transition-delay: 0s;
+  }
+
+  /* Drawn once the fill is in, un-drawn first on the way back. At rest the dash sits a quarter of
+     its length before the start, so its round cap can't show as a dot. */
+  .envelope-check {
+    stroke: var(--color-on-cta);
+    stroke-width: 2.25;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.25;
+    transition: stroke-dashoffset var(--dur-base) var(--ease-standard);
+  }
+
+  [data-state='copied'] .envelope-check {
+    stroke-dashoffset: 0;
+    transition-delay: var(--dur-slow);
   }
 
   /* Out of the flow, just after the address, so the address stays centered in a full-width pill.
@@ -215,6 +265,16 @@ const { fill = false, class: className } = Astro.props;
   const HOLD_MS = 1500;
   const HINT_MS = 4000;
 
+  // The "Copied!" animation: the fill (--dur-slow), then the check (--dur-base). The hold starts
+  // once it's in. Read from the tokens, so reduced motion (0.01 ms) shortens it too. The build
+  // minifies "300ms" to ".3s", so both units are handled.
+  const token = (name: string) => {
+    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const n = parseFloat(value) || 0;
+    return value.endsWith('ms') ? n : n * 1000;
+  };
+  const inMs = () => token('--dur-slow') + token('--dur-base');
+
   for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-copy-email]')) {
     const status = button.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
     const address = button.querySelector<HTMLElement>('[data-address]');
@@ -234,10 +294,17 @@ const { fill = false, class: className } = Astro.props;
       if (address && selection?.containsNode(address, true)) selection.removeAllRanges();
     };
 
+    // Setting the same state again changes nothing on screen, so a second press only restarts the
+    // hold; a press while it's playing back makes the transitions turn around where they are.
     const show = (state: 'copied' | 'hint', holdMs: number) => {
       button.dataset.state = state;
       window.clearTimeout(timer);
-      timer = window.setTimeout(reset, holdMs);
+      timer = window.setTimeout(reset, inMs() + holdMs);
+    };
+
+    const copied = () => {
+      show('copied', HOLD_MS);
+      announce('Copied!');
     };
 
     button.addEventListener('click', async () => {
@@ -252,8 +319,12 @@ const { fill = false, class: className } = Astro.props;
         announce('Press Ctrl/Cmd+C');
         return;
       }
-      show('copied', HOLD_MS);
-      announce('Copied!');
+      copied();
+    });
+
+    // The fallback worked: the address was copied with the keyboard.
+    document.addEventListener('copy', () => {
+      if (button.dataset.state === 'hint') copied();
     });
   }
 </script>
