@@ -14,6 +14,8 @@ export const site = {
   /** 72 px in the hero. alt is empty because the name sits right next to it. TODO: real photo. */
   avatar: { src: '/placeholders/avatar.svg', alt: '' },
   email: 'penmetsa.aarush@gmail.com',
+  /** The line under "Let's talk" in Contact. TODO: confirm the wording. */
+  contact: 'Hiring an intern, or building something interesting? Email is the fastest way to reach me.',
   /** Opens in a new tab from the header and the hero. TODO: add public/resume.pdf. */
   resume: '/resume.pdf',
   github: {
