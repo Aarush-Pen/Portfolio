@@ -1,5 +1,8 @@
 /* Scan src/ only; docs/ and CLAUDE.md mention class names that would otherwise ship. */
 @import 'tailwindcss' source('..');
+/* Words in comments and CSS property names that Tailwind would otherwise turn into unused utilities
+   (backdrop-filter, filter, blur...): none of them is used as a class. */
+@source not inline('filter backdrop-filter blur transform resize');
 @import './tokens.css';
 @import './fonts.css';
 
