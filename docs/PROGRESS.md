@@ -368,7 +368,7 @@
   surface, so the lighter variants aren't used. GitHub labels (including "View profile") turn
   green (5.94:1); the LinkedIn label can't (3.36:1), so it gets a LinkedIn-blue underline growing
   from the left - the brief's rule for the View activity link, applied to both networks.
-- 2026-10-01 - M9: SocialLink covers profile links only (hero, Contact, footer, Activity). Project
+- 2026-10-01 - (Superseded after the first M9 preview, see below.) M9: SocialLink covers profile links only (hero, Contact, footer, Activity). Project
   card "GitHub" links and "All repos on GitHub" keep ui/Button: they point at repos and weren't in
   the brief's list.
 - 2026-10-01 - M9: the footer opens with the hero's controls (Aarush's call): ResumeButton, icon-only
@@ -393,6 +393,19 @@
 - 2026-10-01 - M9: Lighthouse mobile (local production build, 3 runs each, lighthouse 13.5 via npx,
   not a dependency - Aarush's OK): before 100/100/100/100, LCP 1.7 s, TBT 0, CLS 0; after
   100/100/100/100, LCP 1.7 s, TBT 0, CLS 0, FCP 1.4 -> 1.1 s.
+- 2026-10-01 - M9, after the first preview (Aarush's asks): the icon fill moved into ui/FillLink (any
+  icon and color; SocialLink is its GitHub/LinkedIn preset). Project-card GitHub links fill green,
+  Live demo links fill the globe and label link blue (--color-link-hover, 5.67:1 on the hovered
+  card), and "All repos on GitHub" turns green (outline variant) - the GitHub links in Projects now
+  match every other GitHub link.
+- 2026-10-01 - M9, after the first preview: the card hover is smoother - 300 ms soft-out instead of
+  200 ms standard, plus a 4 px strip under the card so the 2 px lift can't flicker hover on and off
+  at its bottom edge. The title grows 4% from its left edge; its color runs through it letter by
+  letter (a new effect on the site: 200 ms per letter, spread over 300 ms, draining back from the
+  end); the lighter fill spreads as a circle from the pointer's entry point (clip-path, 500 ms in,
+  300 ms out) instead of fading. Split letters are aria-hidden with a visually hidden plain title,
+  so screen readers and copy are unchanged; rest renders match the unsplit title. Lighthouse mobile
+  still 100/100/100/100.
 - 2026-10-01 - M9: fixed favicon.ts return types (Uint8Array<ArrayBuffer>) - `astro check` failed on
   main under TypeScript 6 (2 errors in the favicon endpoints).
 

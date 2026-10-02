@@ -298,10 +298,13 @@ touches the tab order.
 | Email copied | envelope fill rises; address up and out, "Copied!" up and in | 300 ms standard |
 | Email copied | check draws on after the fill | 200 ms standard, 300 ms delay |
 | Email copied | hold, then all of it in reverse (check, fill after 200 ms, text) | 1500 ms hold |
-| Social icon fill (`ui/SocialLink`) | brand copy of the icon revealed bottom→top, drains down | 300 ms standard |
+| Icon fill (`ui/FillLink`: social links, card GitHub/Live demo) | colored copy of the icon revealed bottom→top, drains down | 300 ms standard |
 | LinkedIn label | blue underline grows from the left | 200 ms standard |
 | Press (all buttons and links styled as buttons) | `scale(.98)` | 150 ms standard |
-| Project card | lift 2 px; link arrows 4 px right | 200 ms standard |
+| Project card | lift 2 px, border brightens, link arrows 4 px right | 300 ms ease-out-soft |
+| Project card fill | `surface-hover` circle grows from the pointer's entry point, shrinks toward its exit | 500 ms in / 300 ms out, ease-out-soft |
+| Project title | grows to 104% from its left edge | 300 ms ease-out-soft |
+| Project title color | accent runs through it letter by letter (back from the last letter on leave) | 200 ms standard per letter, spread over 300 ms |
 | Section reveal (script) | opacity 0→1, 16 px rise, once | 500 ms ease-out-soft |
 | Hero avatar + status | opacity 0→1 on load | 500 ms ease-out-soft, 40 ms apart |
 | Scroll progress bar | `scaleX` with page scroll | scroll-linked |
@@ -343,15 +346,32 @@ touches the tab order.
     announced, for 4 s; copying it that way plays the "Copied!" animation.
   - No JS: a static pill with the address as text (`user-select: all`).
   - Accessible name: "Copy email address <address>".
-- **Social links** (`ui/SocialLink`, M9): every GitHub and LinkedIn profile link (hero, Contact,
-  footer, Activity's "View profile"). Hover or focus fills the icon with its brand color from the
-  bottom up, like liquid rising (a brand copy of the icon revealed with `clip-path`), and drains it
-  back down. The base icon keeps the resting color. Labels follow the 4.5:1 rule: GitHub labels
-  turn GitHub green (5.94); LinkedIn blue fails as text (3.36), so its label gets a blue underline
-  growing from the left. Labels can show always, from 640 px only (hero), or never (footer).
-  Project-card repo links and "All repos on GitHub" stay `ui/Button` (repos, not the profile).
-- **Project card**: hover or keyboard focus inside (`:has(:focus-visible)`) → lift 2 px, border →
-  `--color-border-strong`, fill → surface-hover, title → accent, link arrows 4 px right.
+- **Icon-fill links** (`ui/FillLink`, M9): hover or focus fills the icon with a color from the
+  bottom up, like liquid rising (a colored copy of the icon revealed with `clip-path`), and drains
+  it back down; the base icon keeps the resting color. Labels follow the 4.5:1 rule: where the
+  color passes as text the label (and an outline variant's border) takes it, otherwise the label
+  gets an underline in that color growing from the left. Labels can show always, from 640 px only
+  (hero), or never (footer).
+  - `ui/SocialLink` is its GitHub/LinkedIn preset: every profile link (hero, Contact, footer,
+    Activity's "View profile"). GitHub labels turn GitHub green (5.94); LinkedIn blue fails as text
+    (3.36), so its label gets the underline.
+  - Project cards: "GitHub" fills green (label 4.96 on the hovered card), "Live demo" fills its
+    globe and label with `--color-link-hover` (5.67). "All repos on GitHub" is the outline variant
+    in green: border, icon and label.
+- **Project card** (hover with a fine pointer, or keyboard focus inside via `:has(:focus-visible)`),
+  everything on the soft-out curve:
+  - lift 2 px, border → `--color-border-strong`, link arrows 4 px right (300 ms). A transparent
+    strip reaches 4 px below the card so the lift can't pull it out from under a pointer resting on
+    its bottom edge (no hover flicker).
+  - The `surface-hover` fill spreads as a circle (`clip-path`) from where the pointer entered and
+    shrinks toward where it left (500 ms in, 300 ms out). A small script places the circle before
+    it grows and marks the card hovered; keyboard focus, and hover without JS, grow it from the
+    center. It sits under the image and text.
+  - The title grows to 104% from its left edge (300 ms) while its color runs through it letter by
+    letter: each letter 200 ms, staggered over 300 ms whatever the length, draining back from the
+    last letter on leave. The letters are split at build time in an `aria-hidden` span; screen
+    readers and copy get the plain title from a visually hidden copy. Rest-state renders match the
+    unsplit title (no kerning lost).
 - **Scroll reveal** (small script, IntersectionObserver, once): the five sections after the hero.
   A section reveals when its top passes 85% of the screen (`rootMargin` -15%, not a 15% threshold:
   15% of a 2000 px section would sit blank for 300 px). The script hides only sections still below
@@ -491,8 +511,9 @@ page order.)
   LCP is the hero one-liner (M5).
 - Layout: 1440/768: 2 × 2 grid, gap 16 px, cards 352 px wide. 640-767: 2 columns. 390: 1 column.
   Cards in a row share a height.
-- Interactions: on hover or keyboard focus inside: border → `border-strong`, background →
-  `surface-hover`, title → accent (M4), lift 2 px and link arrows 4 px right (M9); 200 ms.
+- Interactions (3.3): on hover or keyboard focus inside: lift 2 px, border → `border-strong`, a
+  `surface-hover` fill spreading from the pointer, the title growing 4% while accent runs through
+  it letter by letter, link arrows 4 px right. GitHub links fill green, Live demo links blue.
 
 **5. Tech stack** (site 2's static idea, compact chips; Aarush's call after the M6 preview)
 - Purpose: skills at a glance, grouped Languages / Frameworks / Tools, as one compact block.
