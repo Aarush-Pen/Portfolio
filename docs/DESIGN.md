@@ -36,7 +36,7 @@ footer + wordmark 3909-4250.
 |---|---|---|---|
 | Header | Right-aligned text link + two icon toggles (settings, sound), 64 px tall | ADAPT | Keep 64 px height and column alignment; replace contents with section anchors + Resume button |
 | Hero banner illustration | Full-width illustration above the name | DROP | Their artwork; no content value |
-| Hero text | Name (h2), role line, two small buttons ("hire", "email") | ADAPT | Keep density and order; buttons become Resume + copy-email; add status line and one-liner |
+| Hero text | Name (h2), role line, two small buttons ("hire", "email") | ADAPT | Keep density and order; buttons become Resume + the copy-email pill; add status line and one-liner |
 | "Fun side" prompt | Link to an immersive alt portfolio | DROP | Brief: ignore |
 | Social row | 5 icon+label links | ADAPT | Keep GitHub, LinkedIn, Email only |
 | Career timeline | Nodes over a mountain illustration, dashed rules; overflows at 390 | ADAPT | Keep timeline idea and dashed rule; vertical list, no illustration, no overflow |
@@ -274,11 +274,18 @@ sweep or lift on hover (color changes only).
 - Primary button (Resume): pill, `--color-text` fill and `--color-bg` text at rest; on hover a
   `--color-cta` layer sweeps up from below via `translateY(100% → 0)`, 300 ms standard, text stays
   `--color-on-cta`. `:active` scale .98 over 100 ms. Reduced motion: instant fill swap.
-- Secondary button (copy email, outline): border `--color-border-strong`; hover border + text →
+- Secondary button (outline): border `--color-border-strong`; hover border + text →
   `--color-accent`, 150 ms.
-- Copy-to-clipboard (small vanilla script): label "Copy" → "Copied" with a check icon for 2000 ms.
-  Icon crossfade 150 ms. `aria-live="polite"` announces "Email copied". Fallback when the
-  Clipboard API is missing: select the address text.
+- Copy-email pill (`ui/EmailButton`, small vanilla script; the site's one email control, in the hero
+  and Contact, M8): a secondary pill with an envelope and the address. Hover or keyboard focus
+  (`:focus-visible`) reveals a copy icon after the address, so the pill grows by 24 px. A click
+  copies the address; the label becomes "Copied!" (left-aligned, the pill keeps the address's
+  width) and the copy icon a check, in accent, for 2000 ms; an `aria-live="polite"` region says
+  "Email address copied". Its accessible name is "Copy email address <address>". Without JS it's a
+  mailto link with the same look; if the Clipboard API fails (insecure context, denied), the click
+  opens the mail app. The pill always comes last in its row or before links that still fit when
+  it grows, so hovering never wraps a row. M9: animate the grow and crossfade label and icons,
+  150 ms.
 - Project card: hover or keyboard focus inside (`:has(:focus-visible)`) → `translateY(−2px)`, border → `--color-border-strong`, title →
   `--color-accent`, link arrow `translateX(4px)`; 200 ms standard.
 - Scroll reveal (small script, IntersectionObserver, threshold 0.15, once): section blocks only,
@@ -316,14 +323,16 @@ page order.)
 - Purpose: who, what, and the three actions, within 5 seconds.
 - Content: 72 px avatar (placeholder until a photo arrives) + status pill (green dot + "Open to
   Summer 2027 internships", TODO confirm wording) · `h1` Aarush Penmetsa · role line "Software
-  Engineer · UVA '28" · one-liner (`lead`, muted; option 1 below) · [Resume ↗] [✉ Email] (mailto)
-  [⧉] (icon-only copy-email button) · GitHub and LinkedIn icon links with visible labels at ≥640.
+  Engineer · UVA '28" · one-liner (`lead`, muted; option 1 below) · [Resume ↗] · GitHub and
+  LinkedIn icon links with visible labels at ≥640 · the copy-email pill (3.3). M8 replaced M3's
+  Email (mailto) button + icon-only copy button with the pill (BRIEF #5, Aarush's call).
 - Layout: 1440/768: left-aligned in the column, padding 64 px top / 40 px bottom, faint static
-  64 px grid background, bounded by the column and radially masked. 390 (everything below 640):
-  same stack, padding 40/32. Row 1: Resume and Email full-width side by side, then the copy button
-  (all 44 px tall). Row 2: GitHub and LinkedIn as icons (44 × 44 tap targets), centered on the
-  Resume + Email pair, not the screen. Same links at every width (responsive classes, no
-  duplicates), so the tab order never changes.
+  64 px grid background (the shared `grid-backdrop` utility), bounded by the column and radially
+  masked. ≥768: one row, Resume · GitHub · LinkedIn · email pill (629 px, 653 px with the pill grown,
+  in a 720 column). 640-767: the same, with the pill on its own row. 390 (everything below 640): same
+  stack, padding 40/32. Row 1: Resume filling the row, then GitHub and LinkedIn as icons (44 × 44
+  tap targets). Row 2: the email pill, full width. Visual order is DOM order at every width (Resume,
+  GitHub, LinkedIn, email), so the tab order never changes.
 - Interactions: no entrance on h1/lead (protects LCP); status pill + avatar fade 500 ms.
 - One-liner options (option 1 chosen 2026-10-01):
   1. "Computer science student at UVA who builds full-stack web apps and ML projects end to end."
@@ -453,15 +462,56 @@ page order.)
   on the calendar only the hovered day's tooltip shows; Esc hides it until the next move (WCAG
   1.4.13). Without JS, hover and click still show tooltips. No motion yet (M9 may fade them in).
 
-**7. Contact** (site 1 footer CTA, ADAPT)
+**7. Contact** (site 1 footer CTA, ADAPT; M8)
 - Purpose: make reaching out effortless.
-- Content: `h2` + one short line · email as a mailto link + Copy button with confirmation ·
-  LinkedIn · GitHub.
-- Layout: left-aligned; 390: stacked, buttons full width.
+- Content: eyebrow "Contact" + `h2` "Let's talk" · one short line (`body`, muted, `text-wrap:
+  pretty`; `site.contact`, wording TODO) · the copy-email pill (3.3) · LinkedIn ↗ · GitHub ↗ ·
+  Resume ↗ as ghost buttons (text + arrow, no leading icon, so the row fits at 640).
+- Layout: left-aligned. ≥640: one row, pill then links (557 px, 581 px with the pill grown: fits the
+  592 px column at 640, so hovering never wraps it). <640: the pill fills the row; the three links
+  share the next row in equal thirds (44 px tall).
+- Interactions: the pill's (3.3); links muted → link-hover, 150 ms.
 
-**8. Footer**
-- Content: © 2026 Aarush Penmetsa · source link · decorative wordmark "Aarush" (`display`,
-  Manrope 800, `--color-surface-hover`, `aria-hidden`, cropped by the page bottom like site 1).
+**8. Footer** (M8)
+- Content: "© <build year> Aarush Penmetsa · Built with Astro" (`small`, subtle; "Astro" links to
+  astro.build) · a design-credits line (`caption`, subtle; Aarush's call): "Design inspired by
+  prasoon-mahawar.dev, andrijaweb.vercel.app and thegr8binil.me.", each linked (`site.credits`) ·
+  decorative wordmark "Aarush" (`display`, Manrope 800, `--color-surface-hover`, `aria-hidden`).
+  No source link: the repo is private.
+- Layout: a 1 px `border` rule at the top of the column, 24 px above the text; the section gap
+  (40/64) above it. The wordmark sits 32 px (40 at ≥768) below and is cut at 0.66em, just above
+  the baseline (caps start at 0.16em with line-height 1), so the top two thirds of the letters show
+  and the page bottom crops them like site 1. The body is a full-height flex column with a growing
+  `main`, so on a short page (404) the wordmark still sits on the bottom edge.
+- The wordmark is a `::before` reading `data-wordmark`: decoration (WCAG 1.4.3 exempts it), and
+  with no text node Lighthouse's contrast audit doesn't flag its 1.19:1.
+- Inline links share the text color, so they're underlined (`border-strong`, 3 px offset); hover →
+  link-hover on text and underline, 150 ms.
+
+**9. SEO, icons and link previews** (M8)
+- `site` is `https://www.aarushpenmetsa.com` (the apex 308-redirects to www on Vercel).
+- Every page: title, description, `theme-color`, Open Graph (type, site name, locale, title,
+  description, url, image + type/size/alt) and Twitter (`summary_large_image`, title, description,
+  image + alt). Indexable pages get a canonical URL and og:url; `noindex` pages (404, /styleguide,
+  /preview/) drop both.
+- Home: Person JSON-LD (name, job title, URL, GitHub and LinkedIn as `sameAs`).
+- `/robots.txt` (endpoint): allow all, sitemap URL from `site`. `@astrojs/sitemap` lists `/` only;
+  /styleguide and /preview/ are filtered out and the 404 is left out by the integration.
+- Icons: an "AP" monogram drawn as paths on a 64 px grid (cap height 28, stems 6.5), `text` on a
+  `bg` tile with radius 14, over a 4.5 px bar in the scroll-progress gradient (accent → cyan →
+  yellow). `src/lib/favicon.ts` builds it from the tokens and build-time endpoints emit
+  `/favicon.svg`, `/favicon.ico` (16/32/48 PNG entries) and a full-bleed 180 px
+  `/apple-touch-icon.png`.
+- OG image: `public/og.png`, 1200 × 630, a screenshot of `/preview/og` (dev and preview builds
+  only, noindex): the hero's status pill, name (96 px), role line (40), one-liner (30, muted),
+  the domain bottom left, the monogram bottom right, a 6 px gradient rule on top and the 64 px grid
+  fading in from the right. Regenerate it when the name, status or one-liner changes (steps in
+  `src/previews/og.astro`).
+
+**10. 404** (M8)
+- Header, then the hero's type and grid backdrop, centered in the space above the footer: eyebrow
+  "Error 404", `h1` "Page not found", one `lead` line, [Back to home] (primary) and [See projects]
+  (secondary, `/#projects`), then the footer. `noindex`; Vercel serves it with a 404 status.
 
 ---
 
@@ -477,7 +527,7 @@ page order.)
 │  Aarush Penmetsa                                         (h1 36/40)          │
 │  Software Engineer · UVA '28                                                  │
 │  One-liner in lead 20/28, muted, max 65ch ......................             │
-│  [ Resume ↗ ] [ ✉ Email ] [⧉]   ◯ GitHub  ◯ LinkedIn                          │
+│  [ Resume ↗ ]  ◯ GitHub ↗  ◯ LinkedIn ↗  [ ✉ penmetsa.aarush@gmail.com ]     │
 │                                         (faint static grid, fades out)       │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  Background                                                                  │
@@ -528,9 +578,10 @@ page order.)
 │  Contact                                                                      │
 │  Let's talk                                                                   │
 │  One short line.                                                              │
-│  penmetsa.aarush@gmail.com  [ ⧉ Copy ]    LinkedIn ↗   GitHub ↗               │
+│  [ ✉ penmetsa.aarush@gmail.com ]  LinkedIn ↗  GitHub ↗  Resume ↗              │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│  © 2026 Aarush Penmetsa · Source                                              │
+│  © 2026 Aarush Penmetsa · Built with Astro                                    │
+│  Design inspired by prasoon-mahawar.dev, andrijaweb.vercel.app and …          │
 │  A A R U S H  (180px wordmark, cropped, decorative)                           │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -546,8 +597,8 @@ page order.)
 │ Software Engineer · UVA '28      │
 │ One-liner, lead 16/24, muted,    │
 │ wraps to 2-3 lines.              │
-│ [ Resume ↗ ][ ✉ Email ][⧉]       │ 44 px tall each
-│           ◯  ◯                   │ 44 px targets, centered on Resume + Email
+│ [      Resume ↗      ]  ◯   ◯    │ 44 px tall; GitHub, LinkedIn icons
+│ [ ✉ penmetsa.aarush@gmail.com  ] │ email pill, full width
 ├──────────────────────────────────┤
 │ Background                       │
 │ Experience & Education           │
@@ -590,11 +641,12 @@ page order.)
 │ Less ▫▪▪▪▪ More                  │
 ├──────────────────────────────────┤
 │ Let's talk                       │
-│ penmetsa.aarush@gmail.com        │
-│ [ ⧉ Copy email ]                 │
-│ LinkedIn ↗  GitHub ↗             │
+│ One short line, wraps.           │
+│ [ ✉ penmetsa.aarush@gmail.com  ] │ full width
+│  LinkedIn ↗  GitHub ↗  Resume ↗  │ equal thirds
 ├──────────────────────────────────┤
-│ © 2026 · Source                  │
+│ © 2026 Aarush Penmetsa · Built … │
+│ Design inspired by … (wraps)     │
 │ AARUSH (70px, cropped)           │
 └──────────────────────────────────┘
 
