@@ -324,7 +324,7 @@ touches the tab order.
   text fails on ember (2.04), so the fill lives in a window that slides in from the left while its
   content (fill + a dark copy of the label, `aria-hidden`) slides the other way by the same amount:
   the label stays put and flips light→dark exactly at the fill's edge. Measured on frozen frames:
-  5.91 on the fill, 18.79 off it, never light text on the fill. Opens `/resume.pdf` in a new tab.
+  9.19 on the fill (ember, M9a; 5.91 on M9's violet), 18.79 off it, never light text on the fill. Opens `/resume.pdf` in a new tab.
   (Replaces M1's blue sweep rising from below on the primary button.)
 - **Other buttons** (`ui/Button`): primary fills `--color-accent` with `--color-on-cta` text,
   secondary's border and text go accent, ghost text goes link-hover; 150 ms color.
@@ -996,6 +996,8 @@ at their starting point, no spotlight. No JS: washes, glow and grain as in CSS, 
 - Pill: 32 px tall, the item's width, `--indicator-fill` with a 1 px `--indicator-ring`. Built from
   three pieces (two end caps that translate, a middle that scales on x), so the round ends and the
   ring never stretch. FLIP: measure the old box, set the new one, invert with transforms, play.
+  No `will-change`: a running transform transition gets its own layer anyway (a flag that set it
+  stuck after interrupted glides in testing, so it's gone).
 - Glide: base, ease-out. A new target mid-glide retargets from where the pill is (rapid clicks).
   Appearing (no active item → one, e.g. leaving the hero): fades in where it lands, base, ease-out.
   Disappearing (back to the hero): fades out in place, base-out, ease-in-out.
@@ -1024,16 +1026,19 @@ at their starting point, no spotlight. No JS: washes, glow and grain as in CSS, 
 ### 8.7 Pointer loop (`src/scripts/pointer-loop.ts`)
 - One `requestAnimationFrame` loop for every pointer-driven effect: the spotlight now, the card tilt
   and magnetic links in M9b.
-- `subscribe({ measure, frame })` returns an unsubscribe function. `frame(state, dt)` gets the
-  pointer (client x/y, inside the window or not) and returns true while it still needs frames (for
-  example while smoothing settles).
-- Listeners are passive: `pointermove` (mouse and pen), the pointer leaving the document, `scroll`,
-  `resize`. Each wakes the loop; it stops when every subscriber says it's done, and while the tab is
-  hidden.
+- `subscribe({ element, measure, frame })` returns an unsubscribe function. `frame(state, dt)` gets
+  the pointer (client x/y, inside the window or not) and the page scroll (kept from scroll events,
+  so a frame never reads layout), and returns true while it still needs frames (for example while
+  smoothing settles). `wake()` asks for a frame.
+- Listeners are passive: `pointermove` (mouse and pen), the pointer leaving the window
+  (`pointerout` with no related target), `scroll`, and a ResizeObserver on `<html>` (window
+  resizes, fonts swapping in). Each wakes the loop; it stops when every subscriber says it's done,
+  and while the tab is hidden.
 - `measure()` runs on load, when the pointer enters the subscriber's element and on resize, never
   inside `frame()`. `frame()` reads cached numbers and writes only CSS custom properties and
   transforms.
-- All new M9a JS together stays under about 5 KB gzipped.
+- All new M9a JS together stays under about 5 KB gzipped: 1.9 KB measured (pointer loop and
+  background 1.28 KB, sliding indicator 0.65 KB).
 
 ### 8.8 Every interaction and its timing
 | Interaction | In | Out |
@@ -1057,3 +1062,28 @@ at their starting point, no spotlight. No JS: washes, glow and grain as in CSS, 
 | Hero avatar and status fade (M9) | slow, ease-out, stagger | — |
 | Menu open / close (M9) | panel base, ease-out; links slow, ease-out, 40 ms apart | panel base-out, ease-in-out |
 | Project card hover (M9; rebuilt in M9b) | token swap only: slow, ease-out | slow-out, ease-in-out |
+
+### 8.9 Verification (M9a, 2026-10-02)
+- Stress test, Chromium (Playwright MCP, Chrome), 1440 × 900 at 2x, CDP CPU throttling rate 4
+  (a warmed hot loop measures 3.3x slower): a 4-pass cursor sweep, the whole page scrolled down and
+  up with the wheel, every nav item clicked twice in quick succession. Frame times sampled with
+  requestAnimationFrame (the display runs at 120 Hz). Pre-9a: p95 9.2 ms, max 16.3 ms, 0 frames
+  over 20 ms, 0 long tasks. M9a, final build (two runs): p95 9.2 ms, max 17.4-17.6 ms, 0 frames
+  over 20 ms, 0 long tasks. (A first run showed one 25 ms frame; it was Playwright warming up its selector
+  engine inside the sampled window, and moved out of it.)
+- Break tests: ten nav clicks within ~100 ms, resizing mid-glide (1440 → 1100 → 1300), crossing the
+  768 breakpoint mid-glide, fast wheel scrolling, the tab hidden (simulated `visibilitychange`:
+  Playwright's Chrome never hides a page), reduced motion, JavaScript off. Every time the pill
+  ended exactly on the current link (0 px off) with no running animation, flag or will-change
+  left; the background loops paused and resumed; reduced motion left no background animation, no
+  spotlight, no arrow movement and instant colors; without JS there's no pill, no aria-current, no
+  spotlight, and every section shows.
+- Brightest real background point (glow at its peak, spotlight on it, all wash phases):
+  `#1d221e`, under the `#25251f` budget. On it: GitHub green 5.03, subtle 5.67, teal 6.98, ember
+  7.77, border-strong 3.54.
+- Lighthouse mobile (13.5 via npx, local production build, 3 runs each): pre-9a 100/100/100/100,
+  FCP 1.1 s, LCP 1.7 s, TBT 0, CLS 0; M9a the same. The HTML is 43.5 KB on the wire, 296 bytes
+  under the size where Lighthouse's simulated slow 4G needs a third round trip (+150 ms FCP and
+  LCP, Performance 99): watch it in M9b.
+- WebKit (Playwright 1.63 WebKit, headless and headed): same behavior and geometry as Chromium. It
+  draws no backdrop blur at all, on main too, so the glass is checked in real Safari in M11.
