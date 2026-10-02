@@ -80,11 +80,6 @@ const { class: className } = Astro.props;
     border-left: 0;
     border-radius: 0 var(--r) var(--r) 0;
   }
-
-  /* Own layers only while it moves. */
-  .ind[data-moving] .ind-piece {
-    will-change: transform;
-  }
 </style>
 
 <script>
@@ -116,8 +111,8 @@ const { class: className } = Astro.props;
       const y = box.top - rowBox.top + (box.height - height) / 2;
       const width = Math.max(box.width, radius * 2);
 
+      // No will-change: a running transform transition gets its own layer anyway, and only then.
       if (instant) ind.dataset.instant = '';
-      else ind.dataset.moving = '';
       start.style.transform = `translate(${x}px, ${y}px)`;
       // The middle overlaps each cap by half a pixel, so no seam shows between them.
       mid.style.transform = `translate(${x + radius - 0.5}px, ${y}px) scaleX(${(width - radius * 2 + 1) / midWidth})`;
@@ -142,10 +137,6 @@ const { class: className } = Astro.props;
         shown = false;
       }
     };
-
-    ind.addEventListener('transitionend', (event) => {
-      if (event.propertyName === 'transform') delete ind.dataset.moving;
-    });
 
     new MutationObserver(() => update()).observe(row, {
       subtree: true,
