@@ -4,7 +4,7 @@
  * GitHub and Resume. Below 640 px the email pill fills the row and the three links share the next.
  */
 import Button from '../ui/Button.astro';
-import EmailButton from '../ui/EmailButton.astro';
+import CopyEmailButton from '../ui/CopyEmailButton.astro';
 import { site } from '../../data/site';
 
 const links = [
@@ -19,10 +19,10 @@ const links = [
   <h2 id="contact-title" class="type-h2">Let's talk</h2>
   <p class="mt-2 max-w-measure text-pretty text-text-muted">{site.contact}</p>
 
-  <!-- The email pill comes first and its links follow on the same row from 640 px. They fit at 640
-       even with the pill grown by its copy icon, so hovering it never wraps the row. -->
+  <!-- The email pill comes first and its links follow on the same row from 640 px. The pill's box
+       always holds its grown size (copy icon out), so hovering it never moves the links. -->
   <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-    <EmailButton fullBelowSm />
+    <CopyEmailButton fill />
     <ul role="list" class="grid grid-cols-3 sm:flex sm:items-center">
       {
         links.map((link) => (
