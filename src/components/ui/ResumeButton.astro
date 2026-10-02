@@ -1,0 +1,112 @@
+---
+/**
+ * The Resume link (DESIGN.md 3.3), in the header, hero, Contact and footer. It opens the PDF in a
+ * new tab. Hover or keyboard focus sweeps an accent fill in from the left edge; on leave it drains
+ * back to the left.
+ *
+ * Filled (cream) pills keep their dark label: AA on cream (18.79:1) and on violet (5.91:1), so the
+ * text never needs to change. Outline pills have light text, which fails on violet (3.18:1), so the
+ * fill layer carries its own dark copy of the label, revealed with the fill. The text is light over
+ * the page and dark over the fill at every frame.
+ */
+import Icon from './Icon.astro';
+import { site } from '../../data/site';
+
+interface Props {
+  variant?: 'filled' | 'outline';
+  class?: string;
+}
+
+const { variant = 'filled', class: className } = Astro.props;
+const label = 'Resume';
+---
+
+<a
+  href={site.resume}
+  target="_blank"
+  rel="noopener noreferrer"
+  class:list={[
+    'resume relative isolate inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 type-small whitespace-nowrap',
+    variant === 'filled' ? 'overflow-hidden bg-text text-bg' : 'border border-border-strong text-text',
+    className,
+  ]}
+>
+  {variant === 'filled' && <span class="resume-fill" aria-hidden="true"></span>}
+  {label}
+  <Icon name="arrow-up-right" class="size-3.5" />
+  <span class="sr-only">(opens in a new tab)</span>
+  {
+    variant === 'outline' && (
+      <span class="resume-clip" aria-hidden="true">
+        <span class="resume-window">
+          <span class="resume-inner">
+            {label}
+            <Icon name="arrow-up-right" class="size-3.5" />
+          </span>
+        </span>
+      </span>
+    )
+  }
+</a>
+
+<style>
+  .resume {
+    /* 1 while hovered or focused. */
+    --sweep: 0;
+  }
+
+  .resume:focus-visible {
+    --sweep: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .resume:hover {
+      --sweep: 1;
+    }
+  }
+
+  /* Filled: an accent layer under the label, scaled out from the left edge. */
+  .resume-fill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--color-accent);
+    transform: scaleX(var(--sweep));
+    transform-origin: left;
+    transition: transform var(--dur-slow) var(--ease-standard);
+  }
+
+  /* Outline: the pill's shape, border included. Inside it a window slides in from the left while
+     its content (the fill and the dark label) slides the other way by the same amount, so the
+     label stays put and the window's edge reveals it like the filled sweep. Transform only. */
+  .resume-clip {
+    position: absolute;
+    inset: -1px;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .resume-window,
+  .resume-inner {
+    position: absolute;
+    inset: 0;
+    transition: transform var(--dur-slow) var(--ease-standard);
+  }
+
+  .resume-window {
+    overflow: hidden;
+    transform: translateX(calc((var(--sweep) - 1) * 100%));
+  }
+
+  .resume-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--spacing) * 2);
+    background-color: var(--color-accent);
+    color: var(--color-on-cta);
+    transform: translateX(calc((1 - var(--sweep)) * 100%));
+  }
+</style>
