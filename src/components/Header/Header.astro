@@ -18,7 +18,7 @@ const initials = site.name
 <!-- Reading progress (DESIGN.md 3.1 #10): scaled by the page's scroll position in CSS alone. -->
 <div class="scroll-progress" aria-hidden="true"></div>
 
-<header class="site-header sticky top-0 z-40 h-header border-b border-border bg-bg/80 backdrop-blur-md">
+<header class="site-header sticky top-0 z-40 h-header border-b border-border">
   <div class="page-column flex h-full items-center justify-between gap-4">
     <!-- Below 360 px the full name doesn't fit next to Resume and Menu: show initials, keep the
          name as the link's accessible text. -->
@@ -154,6 +154,33 @@ const initials = site.name
     background-image: linear-gradient(to right, var(--color-accent-2), var(--color-accent));
     transform: scaleX(0);
     transform-origin: left;
+    pointer-events: none;
+  }
+
+  /* Frosted glass (DESIGN.md 8.4): the page blurs and saturates through a 62% bg tint, with a 1 px
+     light line inside the top edge and a little grain. The header is one of at most three
+     backdrop-filter elements on a page. Without backdrop-filter: a nearly opaque bg. */
+  .site-header {
+    background-color: var(--glass-fallback);
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .site-header {
+      background-color: var(--glass-tint);
+      -webkit-backdrop-filter: var(--glass-filter);
+      backdrop-filter: var(--glass-filter);
+    }
+  }
+
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: var(--grain-image);
+    background-size: 10rem 10rem;
+    opacity: var(--glass-grain-opacity);
     pointer-events: none;
   }
 

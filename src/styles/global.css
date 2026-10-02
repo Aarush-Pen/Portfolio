@@ -155,3 +155,11 @@
     }
   }
 }
+
+/* Faux frost (DESIGN.md 8.4) for cards and chips: a semi-opaque surface gradient that lets the
+   background washes glow through faintly, and a 1 px light line inside the top edge. No
+   backdrop-filter: blurring over the moving background would cost a re-render every frame. */
+@utility faux-frost {
+  background-image: linear-gradient(to bottom, var(--frost-top), var(--frost-bottom));
+  box-shadow: inset 0 1px 0 var(--frost-highlight);
+}
