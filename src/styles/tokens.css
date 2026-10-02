@@ -175,6 +175,35 @@
     --dur-base-out: 312ms;
     --dur-slow-out: 546ms;
     --stagger: 40ms;
+
+    /* Background (8.3). Only these loops move on their own: one full breath of the hero glow, one
+       full drift of each wash (different lengths, so they never line up). */
+    --dur-breathe: 8s;
+    --dur-drift-1: 72s;
+    --dur-drift-2: 84s;
+    --dur-drift-3: 66s;
+    /* Spotlight: diameter, and the time constant of its trail behind the pointer (read by the
+       script). */
+    --spot-size: 22.5rem;
+    --spot-lag: 70ms;
+
+    /* Background colors (8.1), mixed from the palette. Peaks are opacities at a field's center,
+       capped so the brightest stacked point stays at or under #25251f (AA for every text color,
+       3:1 for control borders). */
+    --grid-line: color-mix(in srgb, var(--color-border-strong) 33%, transparent);
+    --spot-line: color-mix(in srgb, var(--color-accent) 22%, transparent);
+    --spot-fill: color-mix(in srgb, var(--color-accent) 2.5%, transparent);
+    --wash-teal: var(--color-accent-2);
+    --wash-ember: var(--color-accent);
+    /* M9b points this at the project accent. */
+    --wash-projects: var(--color-highlight-yellow);
+    --wash-peak: 0.05;
+    --wash-projects-peak: 0.04;
+    --glow-peak: 0.05;
+    /* Film grain: a 160 px grayscale noise tile, white with alpha, laid over the washes at 2% so
+       their gradients don't band. */
+    --grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.6 0 0 0 -.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+    --grain-opacity: 0.02;
   }
 
   @media (width >= 40rem) {

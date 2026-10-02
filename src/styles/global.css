@@ -112,7 +112,9 @@
 
 /* Faint static 64 px grid behind a block (site 3's hero cells, without the hover), fading out from
    its middle: the hero and the 404 page. It extends into the gutters but stays inside the 768 px
-   column, so it can never cause horizontal scroll. */
+   column, so it can never cause horizontal scroll. The lines are translucent (--grid-line), so a
+   background wash tints them; the spotlight (Background.astro) lines its own grid up with this one
+   by reading this ::before's position. */
 @utility grid-backdrop {
   position: relative;
   isolation: isolate;
@@ -125,8 +127,8 @@
     z-index: -1;
     pointer-events: none;
     background-image:
-      linear-gradient(to right, var(--color-border) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
     background-size: calc(var(--spacing) * 16) calc(var(--spacing) * 16);
     mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black, transparent);
   }

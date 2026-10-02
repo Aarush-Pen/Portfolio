@@ -936,34 +936,42 @@ Rules:
   is static (no drift, no breathing, no spotlight), the indicator jumps, arrows don't move.
 
 ### 8.3 Background: reactive grid glow
-Layers, bottom to top, all `aria-hidden` with no pointer events, behind the page content:
+`src/components/Background/Background.astro`, first in `<body>` (Base layout, so the 404 has it too).
+`<body>` is positioned and isolated, so these layers sit at z-index -1 above its background color and
+below all content. All `aria-hidden`, no pointer events. Bottom to top:
 
-1. **Washes.** One layer over the whole document (absolute, clipped, so it can never add horizontal
-   scroll). Three very large radial gradients with long feathered stops, no `filter: blur`:
-   teal around the top left (behind the hero), ember toward the lower right (Activity/Contact),
-   and a projects wash centered on `#projects` (`--wash-projects`: highlight-yellow in M9a, the
-   project accent in M9b). About `max(900px, 90vw)` across, larger on phones. Each drifts by
-   transform only, roughly 4-6vw and 60-90 px, on its own 66-84 s ease-in-out loop. The projects
-   wash is placed by measuring the section on load and resize; without JS it sits at a fixed
-   percentage of the page.
-2. **Breathing glow.** In the same layer, centered behind the hero's name block, about 640 px
-   (420 on phones): teal at the center into ember toward the edge, then transparent. Scale
-   0.94 → 1.06 and opacity 0.6 → 1 and back over 8 s, ease-in-out.
-3. **Grain.** A viewport-fixed layer tiled with a 160 px grayscale SVG noise (inline data URI,
-   about 300 bytes), ±1%. Static; it breaks up gradient banding.
-4. **Hero grid** (the existing `grid-backdrop`). Same 64 px geometry and radial fade; its lines
-   become `--grid-line`, which looks the same on plain bg and picks up a tint inside a wash.
-5. **Spotlight** (fine pointers, JS). A viewport-fixed 360 px window with a static feathered radial
-   mask. Inside it: the same 64 px grid drawn in `--spot-line`, shifted so its lines sit exactly on
-   the hero grid's (origin measured on load and resize), and a 2.5% ember fill. It brightens the
-   hero's lines and reveals the grid faintly wherever the cursor goes. The window and the grid
-   inside it move by transform only (no mask-position repaint). It trails the pointer slightly
-   (exponential smoothing, 70 ms), fades in on the first move (base, ease-out) and out when the
+1. **Washes.** One layer over the whole document (absolute, `overflow: hidden`, `contain: strict`,
+   so it can never add horizontal scroll). Three radial gradients `max(56rem, 90vw)` across with
+   long feathered stops (100, 92, 70, 40, 14, 0% of the color), no `filter: blur`: teal centered at
+   12% across and just below the hero (`--wash-peak` 5%), the projects wash at 70% across on the
+   middle of `#projects` (`--wash-projects`, highlight-yellow in M9a, the project accent in M9b; 4%;
+   measured on load and resize, 42% of the page without JS), and ember at 88% / 80% (5%). Each
+   drifts by `transform` along three waypoints (about 2-6vw and 2-6rem) on its own ease-in-out loop
+   (`--dur-drift-1/2/3`: 72 / 84 / 66 s).
+2. **Breathing glow.** In the same layer, behind the hero's name block (a third of the way into
+   the column, 10rem below the header), 40rem across (26rem below 768): teal at the center into
+   ember, then transparent, at `--glow-peak` 5%. An inner layer breathes: scale 0.94 → 1.06 and
+   opacity 0.6 → 1 and back over `--dur-breathe` (8 s), ease-in-out.
+3. **Spotlight** (fine pointers, JS). A viewport-fixed `--spot-size` (360 px) window with a static
+   feathered radial mask, holding a 2.5% ember fill and the hero's 64 px grid drawn in
+   `--spot-line`. The script reads the hero grid's position (`.grid-backdrop::before`) and shifts the
+   grid inside the window so its lines land exactly on the hero's, and snaps both to whole device
+   pixels so the lines stay sharp. Under the hero's translucent lines it brightens them; elsewhere it
+   reveals the grid faintly around the cursor. Window and grid move by `transform` only (no
+   mask-position repaint), through the pointer loop (8.7): it trails the pointer (exponential
+   smoothing, `--spot-lag` 70 ms), fades in on the first move (base, ease-out) and out when the
    pointer leaves the window (base-out, ease-in-out), and the loop sleeps once it settles.
+   `will-change` only while it's showing.
+4. **Grain.** A viewport-fixed layer tiled with `--grain-image`, a 160 px grayscale SVG noise
+   (inline data URI) as white with alpha, at `--grain-opacity` 2%: it adds 0.2-1.8% white, enough to
+   break up 8-bit banding in the washes. Static.
+5. **Hero grid** (the existing `grid-backdrop`, in the page content above the layers). Same 64 px
+   geometry and radial fade; its lines are `--grid-line`, the same color as before on plain bg, and
+   tinted where a wash passes under them.
 
-Touch or coarse pointers: layers 1-4, no spotlight. Hidden tab: CSS animations paused
-(`visibilitychange`) and the loop stopped. Reduced motion: layers 1-4 static, no spotlight.
-No JS: layers 1-4 as in CSS, no spotlight.
+Touch or coarse pointers: no spotlight. Hidden tab (`visibilitychange`) and the open mobile menu:
+the loops pause, and the pointer loop stops while hidden. Reduced motion: washes and glow stand still
+at their starting point, no spotlight. No JS: washes, glow and grain as in CSS, no spotlight.
 
 ### 8.4 Glass and faux frost
 - **Glass** (backdrop-filter; at most 3 elements on a page, 1 used in M9a): the header. Blur 20 px
