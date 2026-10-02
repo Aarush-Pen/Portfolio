@@ -41,6 +41,11 @@
   --color-highlight-pink: #ee46d3;
   --color-status: #0ae448;
 
+  /* Brand fills for the GitHub and LinkedIn icons (SocialLink, 3.3). Both clear 3:1 on bg (5.94 and
+     3.36), where every SocialLink sits, so the lighter variants (#3fb950, #70b5f9) aren't needed. */
+  --color-github: #2da44e;
+  --color-linkedin: #0a66c2;
+
   /* Education tile border, half blue, half orange (4.3). Orange is UVA's Rotunda Orange. UVA's
      Jefferson Blue (#232d4b) measures 1.41:1 on bg and disappears, so the blue is UVA's secondary
      Cyan (6.39:1 on bg, close to the orange's 6.13). */

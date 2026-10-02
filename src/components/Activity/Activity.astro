@@ -4,10 +4,9 @@
  * the total, a Less-More legend and a link to the profile. All static; the calendar's small script
  * only adds arrow-key navigation.
  */
-import Button from '../ui/Button.astro';
+import SocialLink from '../ui/SocialLink.astro';
 import ContributionCalendar from './ContributionCalendar.astro';
 import { getCalendar, getGitHubData } from '../../lib/github';
-import { site } from '../../data/site';
 
 const data = getGitHubData();
 const calendar = data && getCalendar(data);
@@ -35,13 +34,10 @@ const legend = ['bg-gh-0', 'bg-gh-1', 'bg-gh-2', 'bg-gh-3', 'bg-gh-4'];
           </p>
         )
       }
-      <Button
-        href={site.github.url}
+      <SocialLink
+        network="github"
         label="View profile"
         ariaLabel="View profile on GitHub"
-        icon="github"
-        variant="ghost"
-        newTab
         class={calendar ? 'max-md:-ml-3' : '-ml-3'}
       />
       {
