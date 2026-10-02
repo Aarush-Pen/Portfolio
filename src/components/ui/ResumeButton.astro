@@ -1,16 +1,19 @@
 ---
 /**
  * The Resume link (DESIGN.md 3.3), shared by the header, hero, Contact and the footer. Opens the PDF
- * in a new tab. Hover or keyboard focus sweeps an accent fill across from the left edge (a layer
- * scaled on x from the left); on leave it drains back from right to left.
+ * in a new tab. Hover or keyboard focus sweeps an accent fill across from the left edge; on leave it
+ * drains back from right to left.
+ *
+ * Everything that moves only translates, inside one rounded clip. Nothing scales: a scaled layer
+ * keeps the raster it was drawn at (0 wide), so GPU Chrome stretched it and flattened the pill's
+ * rounded right end.
  *
  * Filled (cream) pills keep their dark label: AA on cream (18.79:1) and on violet (5.91:1), so the
- * text never changes. The cream is a layer too, sliding out to the right as the fill comes in: a
- * cream background under the fill would show through the anti-aliased rounded edge as a light
- * fringe. Outline pills have a light label, which fails on violet (3.18:1), so a dark
- * copy of the label is revealed with the fill by a window that slides in from the left while its
- * content slides back by the same amount (transform only). Every letter is light over the page or
- * dark over the fill at every frame.
+ * text never changes. Cream and violet are one strip, twice the pill's width, that slides right by
+ * one width: one layer, so no seam, and no cream under the violet to show through its rounded edge.
+ * Outline pills have a light label, which fails on violet (3.18:1), so the violet and a dark copy of
+ * the label sit in a window that slides in from the left while its content slides back by the same
+ * amount. Every letter is light over the page or dark over violet at every frame.
  */
 import Icon from './Icon.astro';
 import { site } from '../../data/site';
@@ -40,8 +43,7 @@ const label = 'Resume';
   <span class="sr-only">(opens in a new tab)</span>
   <!-- Over the pill's border box, so on outline pills the fill covers the outline too. -->
   <span class:list={['sweep', variant === 'filled' && 'sweep-under']} aria-hidden="true">
-    {variant === 'filled' && <span class="cream" />}
-    <span class="fill"></span>
+    {variant === 'filled' && <span class="strip" />}
     {
       variant === 'outline' && (
         <span class="window">
@@ -86,35 +88,43 @@ const label = 'Resume';
     z-index: -1;
   }
 
-  /* Always on their own compositor layers. Otherwise the browser promotes them only while they
-     animate and clips them to the rounded ends differently then, so the pill's outline shifted
-     during the sweep and snapped back when it ended. */
-  .cream,
-  .fill,
+  /* Always on their own compositor layers, so rest, sweep and settled render the same way (promoted
+     only while animating, they were clipped differently until the animation ended). */
+  .strip,
   .window,
   .dark-label {
     position: absolute;
-    inset: 0;
+    inset-block: 0;
     will-change: transform;
     transition: transform var(--dur-slow) var(--ease-standard);
   }
 
-  .fill {
-    background-color: var(--color-accent);
-    transform: scaleX(var(--sweep));
-    transform-origin: left;
+  /* Moving layers overshoot the pill by 2 px on each side, so only the rounded clip ever forms its
+     ends. A layer edge or color stop landing on the end (the pill sits at fractional pixels) adds
+     its own anti-aliasing to the clip's, and the right end looked cut flat.
+
+     Filled: violet on the left half, cream on the right. At rest it spans one width + 6 px left of
+     the pill to 2 px past it, with the stop 2 px left of the pill: cream shows. Hovered, it has
+     slid right by half its length (width + 4 px): the stop is 2 px past the right end and violet
+     shows. */
+  .strip {
+    left: calc(-100% - 6px);
+    width: calc(200% + 8px);
+    background-image: linear-gradient(to right, var(--color-accent) 50%, var(--color-text) 50%);
+    transform: translateX(calc(var(--sweep) * 50%));
   }
 
-  /* Filled: the cream gives way exactly where the fill arrives (same duration and curve), so the two
-     never overlap. At rest it covers the pill; fully swept, it's out past the right end. */
-  .cream {
-    background-color: var(--color-text);
-    transform: translateX(calc(var(--sweep) * 100%));
+  /* Outline: a window as wide as the pill slides in from the left, its content (violet with the dark
+     label) slides the other way by the same amount, so the content stays put and shows exactly where
+     the window has reached. */
+  .window {
+    inset-inline: -2px;
   }
 
-  /* Outline: a window as wide as the pill slides in from the left, its content slides the other way
-     by the same amount, so the dark label stays where the light one is and appears exactly where
-     the fill has reached. Same duration and curve as the fill. */
+  .dark-label {
+    inset-inline: 0;
+  }
+
   .window {
     overflow: hidden;
     transform: translateX(calc((var(--sweep) - 1) * 100%));
@@ -125,6 +135,7 @@ const label = 'Resume';
     align-items: center;
     justify-content: center;
     gap: calc(var(--spacing) * 2);
+    background-color: var(--color-accent);
     color: var(--color-on-cta);
     transform: translateX(calc((1 - var(--sweep)) * 100%));
   }

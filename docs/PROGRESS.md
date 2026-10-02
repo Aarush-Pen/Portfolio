@@ -379,6 +379,16 @@
   pixels up to 139 levels off the rest/settled shape. The layers now have `will-change: transform`,
   so rest, sweep and settled render the same way: max 1 level (filled) and ~6 (outline, AA noise)
   in GPU Chrome, headless Chrome and WebKit at 1x, 1.5x and 2x.
+- 2026-10-02 - M9 (after the preview, Aarush saw the Resume pill's right side not fully rounded): the
+  violet was a `scaleX` layer, and with `will-change` a scaled layer keeps the raster it was drawn
+  at (0 wide), so Chrome stretched it and the hovered pill's right end missed the ideal semicircle
+  by up to 0.73 device px in headless Chrome at 2x (1.13 in GPU Chrome) vs 0.55 at rest. Nothing
+  scales now (filled: a violet/cream strip slides one width; outline: the window carries the violet),
+  and every moving layer overshoots the pill by 2 px each side so only the rounded clip forms the
+  ends. Hovered ends now match the resting ones exactly in Chrome and WebKit at 1x/1.5x/2x/3x, left
+  and right symmetric. Deviation from the brief: the fill slides instead of scaling (looks the
+  same). The remaining 0.27-0.55 px at rest is the browser snapping the pill's fractional width, the
+  same as before and on every pill.
 - 2026-10-02 - M9: SocialLink for GitHub and LinkedIn in the hero, Contact, footer and the activity
   link. Both brand colors clear 3:1 on bg (5.94, 3.36), so the lighter variants aren't used. The
   label rule from the brief applies to every SocialLink: GitHub labels turn green (5.94:1), LinkedIn

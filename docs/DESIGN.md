@@ -277,7 +277,7 @@ label roll becomes an instant swap (M9: state changes stay, motion goes).
 
 ### 3.3 What we build (M9, as built)
 All CSS unless noted. Only `transform` and `opacity` animate, plus the listed exceptions: text color
-on links and the Resume label, `clip-path` and `stroke-dashoffset` on the email button's icon and
+on links, `clip-path` and `stroke-dashoffset` on the email button's icon and
 border, and `clip-path` on the GitHub and LinkedIn icons. Nothing changes layout, so nothing shifts.
 Hover rules need a hover-capable fine pointer (`(hover: hover) and (pointer: fine)`) for the M9
 components and `(hover: hover)` for the older ones; keyboard focus (`:focus-visible`) plays the
@@ -293,7 +293,7 @@ cursor effects (site 3 has none worth porting; the real cursor is never hidden).
 | Copy-email hover/focus | CopyEmailButton | accent stroke drawn clockwise from the top left (`stroke-dashoffset` 1 → 0); right end slides out 24 px; copy icon `scale(0 → 1)` + 12 px outward | stroke 300 standard, 40 ms after the grow; end and icon 150 standard. Leave: icon shrinks at once, stroke un-draws 300, end returns after 150 | #5 (CTA), shortened |
 | Copy-email press | CopyEmailButton (small script) | envelope fill rises bottom → top (`clip-path`); check draws (`stroke-dashoffset`); address rolls up and out, "Copied!" rolls up in (`translateY`) | fill + roll 300 standard, then check 200 standard; holds 1500; back in reverse (check 200, then fill drain + roll 300) | #5 |
 | Copy-email fallback | CopyEmailButton | "Press Ctrl/Cmd+C" tag slides up 8 px and fades in above the pill; address selected | 150 standard; 5 s or until copied | n/a |
-| Resume sweep | ResumeButton | accent layer `scaleX(0 → 1)` from the left (`transform-origin: left`); outline pills reveal a dark label copy with a counter-translated window | 300 standard, both ways | #5, sweep turned sideways |
+| Resume sweep | ResumeButton | violet comes in from the left edge and drains back right to left, translate only: filled pills slide a violet/cream strip one width right; outline pills reveal violet with a dark label copy through a counter-translated window | 300 standard, both ways | #5, sweep turned sideways |
 | Brand icon fill | SocialLink | brand copy of the icon revealed bottom → top (`clip-path: inset(100% → 0 0 0 0)`) | 300 standard | replaces #7 (dock) |
 | Brand label | SocialLink | GitHub: `color` → green; LinkedIn: underline `scaleX(0 → 1)` from the left | 150 standard / 200 standard | #1 |
 | Press | Button, ResumeButton, SocialLink, CopyEmailButton | `scale(.98)` on `:active` | 150 standard (spec said 100; `--dur-fast` is the nearest token) | site 1 |
@@ -321,15 +321,22 @@ Component notes:
   content shifts left by half the icon slot to stay centered. Without JS it's the address as plain
   text in the same pill (`select-all`). Accessible name "Copy email address <address>".
 - **ResumeButton** (`ui/ResumeButton.astro`): filled (cream, hero and footer) or outline (header,
-  Contact). Filled: the dark label passes AA on cream (18.79) and violet (5.91) throughout. The
-  cream is a layer inside the same rounded clip as the fill, sliding out to the right
-  (`translateX(0 → 100%)`) exactly as the fill scales in, so the two never overlap: with the cream as
-  the link's own background, it showed through the fill's anti-aliased edge as a light fringe. The
-  moving layers keep `will-change: transform`, so they're clipped the same way at rest, mid-sweep
-  and after (promoted only while animating, the rounded ends rendered differently until it ended). Outline:
-  the light label would fail on violet (3.18), so a dark copy of the label sits in a window that
-  slides in from the left while its content slides back by the same amount; every glyph is light
-  over the page or dark over the fill at every frame.
+  Contact). Everything that moves only translates, inside one rounded clip (the pill's border box),
+  and overshoots the pill by 2 px on each side, so only the clip forms the rounded ends.
+  - Filled: one strip twice the pill's width, violet on the left half and cream on the right, slides
+    right by half its length; the dark label passes AA on cream (18.79) and violet (5.91) throughout.
+    One layer, so no seam and no cream under the violet's edge.
+  - Outline: the light label would fail on violet (3.18), so violet and a dark copy of the label sit in
+    a window that slides in from the left while its content slides back by the same amount; every
+    glyph is light over the page or dark over violet at every frame.
+  - The moving layers keep `will-change: transform`, so they render the same at rest, mid-sweep and
+    after.
+  - History (M9 preview fixes): a cream background under the violet bled through its anti-aliased
+    edge; layers promoted only while animating were clipped differently until the animation ended;
+    the violet was first a `scaleX` layer, and a scaled layer keeps the raster it was drawn at, so GPU
+    Chrome stretched it and the hovered pill's right end came out flattened (up to a device pixel off
+    the resting shape); layer edges landing exactly on the pill's ends added their own
+    anti-aliasing there.
 - **SocialLink** (`ui/SocialLink.astro`): GitHub and LinkedIn everywhere they appear (hero, Contact,
   footer, the activity section's "View profile"). `labels`: `always`, `sm` (icon only below 640) or
   `never` (44 px icon square). The base icon keeps its resting color; only the rising copy colors
