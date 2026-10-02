@@ -248,7 +248,8 @@ const { fill = false, class: className } = Astro.props;
   }
 
   /* Filling the row below 640 px, the pill is already as wide as it gets: centered content, both
-     ends fixed. */
+     ends fixed. While the copy icon is out, the content moves left by half its slot, so the address
+     and the icon are centered together (and the icon stays clear of the rounded end at 320 px). */
   @media (width < 40rem) {
     .email-fill {
       justify-content: center;
@@ -257,6 +258,11 @@ const { fill = false, class: className } = Astro.props;
 
     .email-fill .door-right {
       translate: none;
+    }
+
+    .email-fill .content {
+      translate: calc(var(--slot) / -2 * var(--grow)) 0;
+      transition: translate var(--dur-fast) var(--ease-standard) calc((1 - var(--grow)) * var(--dur-base));
     }
   }
 </style>
