@@ -305,7 +305,8 @@ touches the tab order.
 | Email copied | hold, then all of it in reverse (check, fill after 200 ms, text) | 1500 ms hold |
 | Icon fill (`ui/FillLink`: social links, card GitHub/Live demo) | colored copy of the icon revealed bottom→top, drains down | 300 ms standard |
 | Press (all buttons and links styled as buttons) | `scale(.98)` | 150 ms standard |
-| Project card | lift 2 px, border brightens, link arrows 4 px right | 300 ms ease-out-soft |
+| Project card | lift 2 px, border brightens (M9a: the 4 px arrow nudge moved to each link, 8.6) | 300 ms ease-out-soft |
+| Link arrows (M9a) | every arrow 2 px up-right with its own link's hover or focus | 150 ms in / 195 ms out (8.6) |
 | Project card fill | `surface-hover` circle grows from the pointer's entry point, shrinks toward its exit | 500 ms in / 300 ms out, ease-out-soft |
 | Project title | grows to 104% from its left edge | 300 ms ease-out-soft |
 | Project title color | accent runs through it letter by letter (back from the last letter on leave) | 200 ms standard per letter, spread over 300 ms |
@@ -364,7 +365,8 @@ touches the tab order.
     in green: border, icon and label.
 - **Project card** (hover with a fine pointer, or keyboard focus inside via `:has(:focus-visible)`),
   everything on the soft-out curve:
-  - lift 2 px, border → `--color-border-strong`, link arrows 4 px right (300 ms). A transparent
+  - lift 2 px, border → `--color-border-strong` (300 ms). (M9's 4 px arrow nudge on card hover is
+    gone in M9a: each link moves its own arrow, 8.6.) A transparent
     strip reaches 4 px below the card so the lift can't pull it out from under a pointer resting on
     its bottom edge (no hover flicker).
   - The `surface-hover` fill spreads as a circle (`clip-path`) from where the pointer entered and
@@ -518,7 +520,8 @@ page order.)
   Cards in a row share a height.
 - Interactions (3.3): on hover or keyboard focus inside: lift 2 px, border → `border-strong`, a
   `surface-hover` fill spreading from the pointer, the title growing 4% while accent runs through
-  it letter by letter, link arrows 4 px right. GitHub links fill green, Live demo links blue.
+  it letter by letter. Each link's arrow moves 2 px up-right with that link (8.6). GitHub links fill
+  green, Live demo links teal until M9b.
 
 **5. Tech stack** (site 2's static idea, compact chips; Aarush's call after the M6 preview)
 - Purpose: skills at a glance, grouped Languages / Frameworks / Tools, as one compact block.

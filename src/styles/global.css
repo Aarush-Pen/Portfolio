@@ -187,3 +187,30 @@
     transition: color var(--dur-base) var(--ease-out) calc(var(--dur-base) / 4);
   }
 }
+
+/* Link arrows (DESIGN.md 8.6): every arrow icon beside a link (marked data-arrow) moves 2 px the way
+   it points, up and right, while its link is hovered with a fine pointer or keyboard-focused, and
+   springs back 1.3x slower. It's the arrow's own translate, so it adds to the link's fill, sweep and
+   press. Reduced motion: it stays put. */
+[data-arrow] {
+  --arrow-x: 2px;
+  --arrow-y: -2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-arrow] {
+    transition: translate var(--dur-fast-out) var(--ease-in-out);
+  }
+
+  :is(a, button):focus-visible [data-arrow] {
+    translate: var(--arrow-x) var(--arrow-y);
+    transition: translate var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :is(a, button):hover [data-arrow] {
+      translate: var(--arrow-x) var(--arrow-y);
+      transition: translate var(--dur-fast) var(--ease-out);
+    }
+  }
+}

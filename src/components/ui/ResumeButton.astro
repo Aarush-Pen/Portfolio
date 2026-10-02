@@ -34,7 +34,7 @@ const label = 'Resume';
 >
   {variant === 'filled' && <span class="resume-fill" aria-hidden="true"></span>}
   {label}
-  <Icon name="arrow-up-right" class="size-3.5" />
+  <Icon name="arrow-up-right" data-arrow class="size-3.5" />
   <span class="sr-only">(opens in a new tab)</span>
   {
     variant === 'outline' && (
@@ -42,7 +42,7 @@ const label = 'Resume';
         <span class="resume-window">
           <span class="resume-inner">
             {label}
-            <Icon name="arrow-up-right" class="size-3.5" />
+            <Icon name="arrow-up-right" data-arrow class="size-3.5" />
           </span>
         </span>
       </span>

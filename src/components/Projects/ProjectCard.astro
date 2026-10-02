@@ -34,8 +34,9 @@ const responsive =
 
 <!-- Hover, or keyboard focus on one of its links, highlights the card (DESIGN.md 3.3): it lifts
      2 px and its border brightens, the lighter fill spreads out from where the pointer came in,
-     the title grows a little while its color runs through it letter by letter, and the link arrows
-     nudge 4 px right. Movement is transform only, so nothing around the card shifts. -->
+     and the title grows a little while its color runs through it letter by letter. The link arrows
+     move with their own link (global.css, DESIGN.md 8.6). Movement is transform only, so nothing
+     around the card shifts. -->
 <article aria-labelledby={titleId} data-card class="card relative isolate flex h-full flex-col rounded-md border border-border bg-surface">
   <span class="card-wash" aria-hidden="true" data-wash></span>
 
@@ -131,10 +132,6 @@ const responsive =
     transition-delay: calc((var(--n) - 1 - var(--i)) / var(--n) * var(--dur-slow));
   }
 
-  .card :global([data-arrow]) {
-    transition: translate var(--card-dur) var(--card-ease);
-  }
-
   /* Hovered (pointer) or a link inside focused (keyboard). */
   .card:has(:focus-visible),
   .card[data-hovered] {
@@ -161,11 +158,6 @@ const responsive =
     transition-delay: calc(var(--i) / var(--n) * var(--dur-slow));
   }
 
-  .card:has(:focus-visible) :global([data-arrow]),
-  .card[data-hovered] :global([data-arrow]) {
-    translate: var(--spacing) 0;
-  }
-
   /* Without the script, plain :hover does the same, the fill growing from the center. */
   @media (hover: hover) and (pointer: fine) {
     .card:not([data-card-js]):hover {
@@ -187,10 +179,6 @@ const responsive =
     .card:not([data-card-js]):hover .card-letter {
       color: var(--color-accent);
       transition-delay: calc(var(--i) / var(--n) * var(--dur-slow));
-    }
-
-    .card:not([data-card-js]):hover :global([data-arrow]) {
-      translate: var(--spacing) 0;
     }
   }
 </style>
