@@ -33,12 +33,11 @@ export const site = {
     { label: 'andrijaweb.vercel.app', url: 'https://andrijaweb.vercel.app/' },
     { label: 'thegr8binil.me', url: 'https://www.thegr8binil.me/' },
   ],
-  /** Header and menu links, in page order. Each id is a section id in src/pages/index.astro. */
+  /** Header and menu links, in page order. Each id is a section id in src/pages/index.astro. The
+      Tech stack (#stack) and GitHub activity (#activity) sections have no link (M9). */
   nav: [
     { id: 'experience', label: 'Experience' },
     { id: 'projects', label: 'Projects' },
-    { id: 'stack', label: 'Stack' },
-    { id: 'activity', label: 'Activity' },
     { id: 'contact', label: 'Contact' },
   ],
 } as const;

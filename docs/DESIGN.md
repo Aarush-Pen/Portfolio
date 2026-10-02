@@ -161,7 +161,7 @@ so on a Mac it renders as system-ui. We self-host Inter so it looks the same eve
 | `small` | 14/20 | 14/20 | Inter 500 | meta, dates 14/20 | Dates, descriptors, buttons |
 | `eyebrow` | 14/20 | 14/20 | Inter 400 | Inter 300 14/20 olive | Section kicker above h2 (300 → 400: thin strokes break up on dark bg) |
 | `caption` | 12/16 | 12/16 | Inter 500 | org names, chips 12/16 | Tags, legend |
-| `menu` | 40/44 | — | Manrope 400 | site 3 menu 48/48 w300 | Mobile menu links (smaller so 5 items fit 390×664) |
+| `menu` | 40/44 | — | Manrope 400 | site 3 menu 48/48 w300 | Mobile menu links (smaller than site 3 so the list fits 390×664; 3 items since M9) |
 
 Letter spacing: normal everywhere (site 1 measured normal, except one decorative line at 1 px).
 Measure: body copy max 65ch.
@@ -310,8 +310,12 @@ page order.)
 
 **1. Header** (site 1 height + site 3 treatment)
 - Purpose: orientation, and one-click Resume from anywhere.
-- Content: "Aarush Penmetsa" home link · Experience · Projects · Stack · Activity · Contact ·
-  **Resume** (outline pill, opens `/resume.pdf` in a new tab).
+- Content: "Aarush Penmetsa" home link · Experience · Projects · Contact · **Resume** (outline
+  pill, opens `/resume.pdf` in a new tab).
+- Nav (M9): Experience, Projects, Contact, in page order, from `site.nav`. Stack and Activity were
+  dropped from the header and the menu (Aarush's call); the Tech stack (`#stack`) and GitHub
+  activity (`#activity`) sections keep their ids, and nothing else linked to them. Links keep their
+  even spacing: each is `px-2.5` with no gap, so the space between labels is 20 px.
 - Layout: sticky, 64 px, aligned to the 768 column, `bg/80% + blur(12px)`, 1 px bottom border.
   - 1440/768: all links inline, `small` size, muted → link-hover.
   - 390: name + Resume (compact) + Menu button. Resume stays visible outside the menu.
@@ -521,7 +525,7 @@ page order.)
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 3px progress      │
-│ Aarush Penmetsa     Experience Projects Stack Activity Contact  (Resume ↗)   │ 64 sticky
+│ Aarush Penmetsa                    Experience  Projects  Contact  (Resume ↗) │ 64 sticky
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  (◯) ● Open to Summer 2027 internships                                       │
 │  Aarush Penmetsa                                         (h1 36/40)          │
@@ -656,9 +660,7 @@ Menu open (<dialog>, full screen):
 │                                  │
 │ 01  Experience      (menu 40/44) │
 │ 02  Projects                     │
-│ 03  Stack                        │
-│ 04  Activity                     │
-│ 05  Contact                      │
+│ 03  Contact                      │
 │ ──────────────────────────────── │
 │ Resume ↗   penmetsa.aarush@...   │
 └──────────────────────────────────┘
