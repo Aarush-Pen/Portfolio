@@ -3,7 +3,8 @@
  * Hero (DESIGN.md 4.2): who, what, and the actions, readable in 5 seconds. On the first load in a
  * tab its five groups rise 12 px and fade in, 60 ms apart (DESIGN.md 8.11). Everything is in the
  * HTML from the start: the intro is CSS, behind a class the head script adds, so without JS (or
- * under reduced motion) nothing is hidden or moves.
+ * under reduced motion) nothing is hidden or moves. Its own 64 px grid sits behind it (grid-backdrop);
+ * the cursor window lights its lines (DESIGN.md 8.6).
  */
 import CopyEmailButton from '../ui/CopyEmailButton.astro';
 import ResumeButton from '../ui/ResumeButton.astro';
@@ -11,7 +12,7 @@ import SocialLink from '../ui/SocialLink.astro';
 import { roleLine, site } from '../../data/site';
 ---
 
-<section id="hero" aria-labelledby="hero-title" class="pt-section pb-8 md:pb-10">
+<section id="hero" aria-labelledby="hero-title" class="grid-backdrop pt-section pb-8 md:pb-10">
   <div class="intro-item flex flex-wrap items-center gap-3" style="--n: 0">
     <img
       src={site.avatar.src}
