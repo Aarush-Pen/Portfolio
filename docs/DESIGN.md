@@ -81,6 +81,7 @@ footer + wordmark 3909-4250.
 Tokens live only in `src/styles/tokens.css` and the Tailwind theme. No raw hex in components.
 
 ### 2.1 Color (dark only)
+M9a replaced violet with ember and teal (section 8.1); the rows below show the current values.
 Site 3 is dark only (no light variables, no `prefers-color-scheme` rule). We ship dark only in v1;
 a light theme is an open question in PROGRESS.md.
 
@@ -90,22 +91,19 @@ a light theme is an open question in PROGRESS.md.
 | `--color-surface` | `#191917` | site 3 `--bgcard` | Cards, menu panel |
 | `--color-surface-hover` | `#22221f` | derived (site 2 hover lifts bg ~+12/channel) | Card hover |
 | `--color-border` | `#323228` | site 3 `--bline` | Dividers, card borders (decorative) |
-| `--color-border-strong` | `#6b6b5a` | derived; ≥3:1 for UI boundaries | Outline buttons, card hover border, timeline rule |
+| `--color-border-strong` | `#777764` | derived; ≥3:1 for UI boundaries, even over the background washes (M9a; was `#6b6b5a`) | Outline buttons, card hover border, timeline rule |
 | `--color-text` | `#ffffe3` | site 3 `--primarytext` | Headings, body |
 | `--color-text-muted` | `#d1d1d1` | site 3 `--sectext` | Lead, descriptions |
 | `--color-text-subtle` | `#9a9a8b` | derived; replaces site 3 `--placeholder #454533` (fails) | Dates, meta, chips |
-| `--color-accent` | `#a374ff` | site 3 `--accentv` | Eyebrows, active nav/menu item, project title hover, focus ring, GitHub levels |
-| `--color-link-hover` | `#18a0fb` | site 3 `--accentb` | Nav/text/footer link hover (site 3 `hover:text-accentb`) |
-| `--color-cta` | `#18a0fb` | site 3 CTA circle fill | Primary button sweep |
-| `--color-on-cta` | `#0e100f` | derived (see fail below) | Text on CTA/accent fills |
-| `--color-highlight-cyan` | `#17f1d1` | site 3 `--accentc` | Progress bar, rare highlight |
+| `--color-accent` | `#f0a35e` | ember (M9a; site 3's violet `#a374ff` before) | Eyebrows, active nav/menu item, project title hover, focus ring, Resume sweep, email trace |
+| `--color-accent-2` | `#6fb7b0` | teal (M9a) | Link hover, GitHub levels, gradient start, washes |
+| `--color-link-hover` | = `--color-accent-2` | M9a (site 3's `--accentb #18a0fb` before) | Nav/text/footer link hover, Live demo (until M9b) |
+| `--color-on-cta` | `#0e100f` | derived (see fail below) | Text on accent fills |
 | `--color-highlight-yellow` | `#ffd074` | site 3 `--accenty` | Impact numbers on project cards |
 | `--color-highlight-pink` | `#ee46d3` | site 3 `--accentp` | Reserved |
 | `--color-status` | `#0ae448` | site 3 `--bgreen` | "Open to internships" dot |
 | `--color-github` | `#2da44e` | GitHub's brand green (M9) | GitHub icon fill on hover; GitHub link labels on hover |
-| `--color-linkedin` | `#0a66c2` | LinkedIn's brand blue (M9) | LinkedIn icon fill and label underline on hover |
-| `--color-uva-blue` | `#009fdf` | UVA Cyan (secondary palette); stands in for UVA Jefferson Blue `#232d4b` (1.41:1 on bg, disappears) | Education tile border, blue part |
-| `--color-uva-orange` | `#e57200` | UVA Rotunda Orange | Education tile border, orange part |
+| `--color-linkedin` | `#70b5f9` | LinkedIn's dark-mode blue (M9a; `#0a66c2` before) | LinkedIn icon fill and label on hover |
 | `--color-logo-light` | `#ffffff` | derived (M5a) | White plate behind experience logos with transparency and behind tech logos too dark for their chip; light backdrop on /preview/logos |
 
 Also measured on site 3 and not used: `--bblue #00bad5`, `--bviolet #9d95ff`, `--bpink #fec5fb`,
@@ -120,25 +118,23 @@ boundaries and focus indicators need 3:1.
 | text `#ffffe3` on bg / surface / surface-hover | 18.79 / 17.33 / 15.70 | PASS |
 | muted `#d1d1d1` on bg / surface / surface-hover | 12.51 / 11.53 / 10.44 | PASS |
 | subtle `#9a9a8b` on bg / surface / surface-hover | 6.70 / 6.18 / 5.60 | PASS |
-| accent `#a374ff` on bg / surface / surface-hover | 5.91 / 5.45 / 4.94 | PASS |
-| link-hover `#18a0fb` on bg / surface | 6.78 / 6.25 | PASS |
-| cyan / yellow / pink / green on bg | 13.22 / 13.21 / 5.87 / 11.10 | PASS |
-| uva-blue / uva-orange vs bg (decorative border) | 6.39 / 6.13 | PASS (3:1 not required) |
+| accent (ember) `#f0a35e` on bg / surface / surface-hover | 9.19 / 8.47 / 7.68 | PASS |
+| accent-2 = link-hover (teal) `#6fb7b0` on bg / surface / surface-hover | 8.25 / 7.61 / 6.89 | PASS |
+| yellow / pink / green on bg | 13.21 / 5.87 / 11.10 | PASS |
 | logo ring `border #323228` vs logo-light / surface (decorative) | 12.94 / 1.36 | Edge for white plates; logos are decorative |
-| on-cta `#0e100f` on cta `#18a0fb` | 6.78 | PASS |
-| on-cta `#0e100f` on accent `#a374ff` | 5.91 | PASS |
+| on-cta `#0e100f` on accent `#f0a35e` (Resume sweep, primary hover) | 9.19 | PASS |
 | bg `#0e100f` on text-colored fill `#ffffe3` (primary button) | 18.79 | PASS |
-| focus ring accent vs bg / surface (non-text) | 5.91 / 5.45 | PASS |
-| border-strong `#6b6b5a` vs bg / surface (non-text) | 3.52 / 3.25 | PASS |
+| focus ring accent vs bg / surface (non-text) | 9.19 / 8.47 | PASS |
+| border-strong `#777764` vs bg / surface / surface-hover (non-text) | 4.19 / 3.86 / 3.50 | PASS; 3.38 at the brightest wash point (8.1) |
 | **Adjusted:** site 3 CTA text `#ffffe3` on `#18a0fb` | 2.77 | FAIL → use `#0e100f` (6.78) |
 | **Adjusted:** site 3 placeholder `#454533` on bg | 1.96 | FAIL → `--color-text-subtle #9a9a8b` (6.70) |
-| **Adjusted:** `#ffffe3` on violet fill | 3.18 | FAIL → never put light text on accent fills |
-| **Adjusted:** candidate border `#5a5a4a` vs bg | 2.72 | FAIL → `#6b6b5a` (3.52) |
+| **Adjusted:** `#ffffe3` on ember fill | 2.04 | FAIL → never put light text on accent fills |
+| **Adjusted:** candidate border `#5a5a4a` vs bg | 2.72 | FAIL → `#6b6b5a` (3.52); M9a: `#6b6b5a` falls to 2.95 over a wash → `#777764` |
 | `--color-border #323228` vs bg | 1.48 | Decorative only, never the sole boundary of a control |
 | github `#2da44e` on bg / surface (icon 3:1, label text 4.5:1) | 5.94 / 5.48 | PASS both: icon fills green, GitHub labels turn green |
-| linkedin `#0a66c2` on bg / surface (icon 3:1) | 3.36 / 3.10 | PASS as an icon; the lighter `#70b5f9` isn't needed |
-| **Adjusted:** linkedin `#0a66c2` as label text on bg | 3.36 | FAIL → the label gets a LinkedIn-blue underline instead (non-text, 3:1) |
-| **Adjusted:** outline Resume, light label `#ffffe3` over its accent sweep | 3.18 | FAIL → the fill layer carries its own dark label (5.91), revealed with it |
+| linkedin `#70b5f9` on bg / surface (icon and label) | 8.79 / 8.10 | PASS both: icon fills blue, the LinkedIn label turns blue |
+| **Adjusted (M9a):** linkedin `#0a66c2` over a 5% wash / wash + glow | 3.10 / 2.81 | FAIL → LinkedIn's dark-mode blue `#70b5f9` |
+| **Adjusted:** outline Resume, light label `#ffffe3` over its accent sweep | 2.04 | FAIL → the fill layer carries its own dark label (9.19), revealed with it |
 
 Tech logos (M6) keep their own colors (Devicon "original" SVGs), so they aren't tokens and can't be
 recolored. They're decorative, but each must still be visible on its `surface` chip: at build time
@@ -148,8 +144,8 @@ plate. Measured on Devicon: visible logos have at most 11% (PostgreSQL's dark ou
 the rest 0%); dark ones 83% and up (Astro 83%, Next.js 88%, Prisma and Three.js 100%). In the
 placeholder set only Astro gets the plate.
 
-GitHub calendar levels (violet over surface): L0 `#262622` 1.16, L1 `#3c3051` 1.45, L2 `#5e478b`
-2.31, L3 `#815dc5` 3.61, L4 `#a374ff` 5.45. Low levels sit under 3:1, as on GitHub itself, so the
+GitHub calendar levels (teal over surface, M9a): L0 `#262622` 1.16, L1 `#36433e` 1.70, L2 `#47635d`
+2.69, L3 `#598882` 4.42, L4 `#6fb7b0` (accent-2) 7.61. Low levels sit under 3:1, as on GitHub itself, so the
 information is also given as text (total + screen-reader summary, see section 5).
 
 ### 2.3 Typography
@@ -299,7 +295,6 @@ touches the tab order.
 | Email copied | check draws on after the fill | 200 ms standard, 300 ms delay |
 | Email copied | hold, then all of it in reverse (check, fill after 200 ms, text) | 1500 ms hold |
 | Icon fill (`ui/FillLink`: social links, card GitHub/Live demo) | colored copy of the icon revealed bottom→top, drains down | 300 ms standard |
-| LinkedIn label | blue underline grows from the left | 200 ms standard |
 | Press (all buttons and links styled as buttons) | `scale(.98)` | 150 ms standard |
 | Project card | lift 2 px, border brightens, link arrows 4 px right | 300 ms ease-out-soft |
 | Project card fill | `surface-hover` circle grows from the pointer's entry point, shrinks toward its exit | 500 ms in / 300 ms out, ease-out-soft |
@@ -315,13 +310,13 @@ touches the tab order.
 - **Resume** (`ui/ResumeButton`, M9): every Resume link, `filled` (cream, hero) or
   `outline` (header, Contact). Hover or keyboard focus sweeps an accent fill in from the left edge;
   leaving drains it back to the left. Filled: an accent layer under the label, `scaleX(0→1)` from
-  the left; its dark label is AA on cream (18.79) and violet (5.91) at every frame. Outline: light
-  text fails on violet (3.18), so the fill lives in a window that slides in from the left while its
+  the left; its dark label is AA on cream (18.79) and ember (9.19) at every frame. Outline: light
+  text fails on ember (2.04), so the fill lives in a window that slides in from the left while its
   content (fill + a dark copy of the label, `aria-hidden`) slides the other way by the same amount:
   the label stays put and flips light→dark exactly at the fill's edge. Measured on frozen frames:
   5.91 on the fill, 18.79 off it, never light text on the fill. Opens `/resume.pdf` in a new tab.
   (Replaces M1's blue sweep rising from below on the primary button.)
-- **Other buttons** (`ui/Button`): primary swaps to `--color-cta` with `--color-on-cta` text,
+- **Other buttons** (`ui/Button`): primary fills `--color-accent` with `--color-on-cta` text,
   secondary's border and text go accent, ghost text goes link-hover; 150 ms color.
 - **Copy-email pill** (`ui/CopyEmailButton`, small vanilla script): the site's one email control,
   in the hero, Contact and the mobile menu. No mailto anywhere.
@@ -348,15 +343,15 @@ touches the tab order.
   - Accessible name: "Copy email address <address>".
 - **Icon-fill links** (`ui/FillLink`, M9): hover or focus fills the icon with a color from the
   bottom up, like liquid rising (a colored copy of the icon revealed with `clip-path`), and drains
-  it back down; the base icon keeps the resting color. Labels follow the 4.5:1 rule: where the
-  color passes as text the label (and an outline variant's border) takes it, otherwise the label
-  gets an underline in that color growing from the left. Labels show always, or from 640 px only
-  (hero; a 44 px icon square below).
+  it back down; the base icon keeps the resting color. The label (and an outline variant's border)
+  takes the same color, so every fill color passes 4.5:1 as text (M9a dropped the underline variant
+  LinkedIn's old `#0a66c2` needed). Labels show always, or from 640 px only (hero; a 44 px icon
+  square below).
   - `ui/SocialLink` is its GitHub/LinkedIn preset: every profile link (hero, Contact, Activity's
-    "View profile"). GitHub labels turn GitHub green (5.94); LinkedIn blue fails as text
-    (3.36), so its label gets the underline.
+    "View profile"). GitHub labels turn GitHub green (5.94), LinkedIn labels LinkedIn's dark-mode
+    blue (8.79).
   - Project cards: "GitHub" fills green (label 4.96 on the hovered card), "Live demo" fills its
-    globe and label with `--color-link-hover` (5.67). "All repos on GitHub" is the outline variant
+    globe and label with `--color-link-hover`, teal until M9b (6.89 on the hovered card). "All repos on GitHub" is the outline variant
     in green: border, icon and label.
 - **Project card** (hover with a fine pointer, or keyboard focus inside via `:has(:focus-visible)`),
   everything on the soft-out curve:
@@ -401,7 +396,7 @@ straight under the hero; Aarush moved them after Experience & Education in M5. T
 page order.)
 
 **0. Scroll progress bar** (site 3, ADAPT). 3 px, fixed top, z above header, gradient
-`--color-accent → --color-highlight-cyan → --color-highlight-yellow`. Hidden under reduced motion.
+`--color-accent-2 → --color-accent` (teal to ember, M9a). Hidden under reduced motion.
 
 **1. Header** (site 1 height + site 3 treatment)
 - Purpose: orientation, and one-click Resume from anywhere.
@@ -488,7 +483,8 @@ page order.)
 - Education tile (Aarush, M5): `--color-surface`, `radius-md`, card padding (16 → 20), full column
   width, 24 px below the last role (32 at ≥768); same inner layout as a role. With no roles it
   follows the heading at 16 px.
-  - Border: 1 px, `--color-uva-blue` on the left, `--color-uva-orange` on the right. The split is
+  - Border: 1 px, `--color-accent-2` (teal) on the left, `--color-accent` (ember) on the right (M9a; UVA
+    blue and orange before). The split is
     offset by 10% of the tile's width: blue runs to 60% along the top, orange from 40% along the
     bottom. Built as two copies of one real 1 px border (pseudo-elements over the tile's transparent
     border), each clipped to its side, so both colors are always the same thickness.
@@ -598,8 +594,7 @@ page order.)
 - `/robots.txt` (endpoint): allow all, sitemap URL from `site`. `@astrojs/sitemap` lists `/` only;
   /styleguide and /preview/ are filtered out and the 404 is left out by the integration.
 - Icons: an "AP" monogram drawn as paths on a 64 px grid (cap height 28, stems 6.5), `text` on a
-  `bg` tile with radius 14, over a 4.5 px bar in the scroll-progress gradient (accent → cyan →
-  yellow). `src/lib/favicon.ts` builds it from the tokens and build-time endpoints emit
+  `bg` tile with radius 14, over a 4.5 px bar in the scroll-progress gradient (teal → ember). `src/lib/favicon.ts` builds it from the tokens and build-time endpoints emit
   `/favicon.svg`, `/favicon.ico` (16/32/48 PNG entries) and a full-bleed 180 px
   `/apple-touch-icon.png`.
 - OG image: `public/og.png`, 1200 × 630, a screenshot of `/preview/og` (dev and preview builds
@@ -817,7 +812,7 @@ total line, a Less/More legend and per-day hover tooltips. No pinned repos, no s
   `GITHUB_TOKEN= npm run build` forces the fallback.
 - Freshness (M10): a daily scheduled GitHub Action calls a Vercel deploy hook (URL kept in Actions
   secrets).
-- Differences from site 1, on purpose: no third-party API, no client-side fetch, violet levels
+- Differences from site 1, on purpose: no third-party API, no client-side fetch, teal levels
   instead of gray, a 26-week view on phones (22 below 368 px) instead of a clipped full year, and
   tooltips that work from the keyboard and on touch.
 

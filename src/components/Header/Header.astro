@@ -141,7 +141,7 @@ const initials = site.name
 </script>
 
 <style>
-  /* 3 px across the top, accent to cyan to yellow, scaled from the left as the page scrolls. Only
+  /* 3 px across the top, teal to ember (DESIGN.md 8.1), scaled from the left as the page scrolls. Only
      where scroll-driven animations exist, and never under reduced motion; it starts at 0, so a page
      too short to scroll shows nothing. */
   .scroll-progress {
@@ -151,12 +151,7 @@ const initials = site.name
     top: 0;
     z-index: 50;
     height: calc(var(--spacing) * 0.75);
-    background-image: linear-gradient(
-      to right,
-      var(--color-accent),
-      var(--color-highlight-cyan),
-      var(--color-highlight-yellow)
-    );
+    background-image: linear-gradient(to right, var(--color-accent-2), var(--color-accent));
     transform: scaleX(0);
     transform-origin: left;
     pointer-events: none;
