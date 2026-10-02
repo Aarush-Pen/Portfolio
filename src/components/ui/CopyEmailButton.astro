@@ -8,6 +8,12 @@
  * it. On leave it all plays back. The button's box always holds the grown pill, so nothing around
  * it moves. Without a hover-capable fine pointer (touch) the pill starts grown, icon showing.
  *
+ * Press: copies the address. The envelope fills with accent from the bottom up and a check draws on
+ * over it, while the address slides up and out and "Copied!" slides up into its place (announced).
+ * It holds 1.5 s, then plays back in reverse. Pressing again only restarts the hold. If the
+ * Clipboard API fails, the address is selected and "Press Ctrl/Cmd+C" slides in above the pill;
+ * copying that way plays the confirmation.
+ *
  * Without JS nothing can copy, so it's the address as plain text in the same pill.
  */
 import Icon from './Icon.astro';
@@ -22,7 +28,7 @@ interface Props {
 const { fill = false, class: className } = Astro.props;
 ---
 
-<span class:list={['flex', className]}>
+<span class:list={['relative flex', className]}>
   <span
     class:list={[
       'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border-strong px-5',
@@ -30,7 +36,7 @@ const { fill = false, class: className } = Astro.props;
       fill && 'max-sm:grow',
     ]}
   >
-    <Icon name="mail" />
+    <Icon name="mail" class="size-4.5" />
     <span class="select-all">{site.email}</span>
   </span>
 
@@ -52,8 +58,12 @@ const { fill = false, class: className } = Astro.props;
     </svg>
 
     <span class="content">
+      <!-- The mail icon, plus an accent copy of its body that rises over it and a check drawn on
+           top. -->
       <svg class="envelope" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path class="envelope-line" d="M4 6h16v12H4zM4 7l8 6 8-6"></path>
+        <path class="envelope-fill" d="M4 6h16v12H4z"></path>
+        <path class="envelope-check" d="m8 12.25 2.75 2.75 5.25-5.5" pathLength="1"></path>
       </svg>
       <!-- All labels share one cell, so the pill keeps the address's width whatever it says. -->
       <span class="labels">
@@ -63,6 +73,8 @@ const { fill = false, class: className } = Astro.props;
       <Icon name="copy" class="copy-icon" />
     </span>
   </button>
+  <!-- Shown only if the Clipboard API fails. The live region says it in words. -->
+  <span class="hint" aria-hidden="true">Press Ctrl/Cmd+C</span>
   <span class="sr-only" aria-live="polite" data-copy-status></span>
 </span>
 
@@ -83,7 +95,10 @@ const { fill = false, class: className } = Astro.props;
     color: var(--color-text);
   }
 
-  .email:focus-visible {
+  /* Copied stays grown and outlined until it plays back, even if the pointer leaves (and on
+     touch, where nothing else draws the outline). */
+  .email:focus-visible,
+  .email[data-state='copied'] {
     --grow: 1;
     --trace: 1;
   }
@@ -159,10 +174,11 @@ const { fill = false, class: className } = Astro.props;
     gap: calc(var(--spacing) * 2);
   }
 
+  /* 18 px, a step up from the 16 px icons, so the check reads. */
   .envelope {
     flex-shrink: 0;
-    width: calc(var(--spacing) * 4);
-    height: calc(var(--spacing) * 4);
+    width: calc(var(--spacing) * 4.5);
+    height: calc(var(--spacing) * 4.5);
     fill: none;
     stroke-width: 1.75;
     stroke-linecap: round;
@@ -173,27 +189,104 @@ const { fill = false, class: className } = Astro.props;
     stroke: currentColor;
   }
 
+  /* Copied, in: the fill rises and the labels roll (--dur-slow), then the check draws
+     (--dur-base). Back, the exact reverse: the check un-draws, then the fill drains down and the
+     labels roll back. Each rule's delay belongs to the state it moves toward. */
+
+  /* Rises from the bottom edge (clip-path inset from the top, 100% to 0) and drains back down. */
+  .envelope-fill {
+    fill: var(--color-accent);
+    stroke: var(--color-accent);
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path var(--dur-slow) var(--ease-standard) var(--dur-base);
+  }
+
+  [data-state='copied'] .envelope-fill {
+    clip-path: inset(0);
+    transition-delay: 0s;
+  }
+
+  /* Drawn on once the fill is in. At rest the dash sits a quarter of its length before the path's
+     start, so its round cap can't show as a dot. */
+  .envelope-check {
+    stroke: var(--color-on-cta);
+    stroke-width: 2.25;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.25;
+    transition: stroke-dashoffset var(--dur-base) var(--ease-standard);
+  }
+
+  [data-state='copied'] .envelope-check {
+    stroke-dashoffset: 0;
+    transition-delay: var(--dur-slow);
+  }
+
   .labels {
     display: grid;
     overflow: hidden;
     text-align: left;
   }
 
+  /* The labels roll through the cell, never fade: the address up and out while "Copied!" comes up
+     from below, then back down. */
   .label {
     grid-area: 1 / 1;
+    transition: transform var(--dur-slow) var(--ease-standard) var(--dur-base);
+  }
+
+  [data-state='copied'] .label {
+    transition-delay: 0s;
+  }
+
+  /* Selectable, for the Ctrl/Cmd+C fallback. */
+  .label-address {
+    user-select: text;
   }
 
   .label-copied {
     color: var(--color-accent);
-    visibility: hidden;
+    transform: translateY(100%);
   }
 
   [data-state='copied'] .label-address {
-    visibility: hidden;
+    transform: translateY(-100%);
   }
 
   [data-state='copied'] .label-copied {
+    transform: none;
+  }
+
+  /* The fallback's instruction, a tag above the pill. It slides up into place over the page
+     (positioned, so nothing moves) and back down when it goes. */
+  .hint {
+    position: absolute;
+    bottom: calc(100% + var(--spacing) * 2);
+    left: 50%;
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--type-caption-family);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-leading);
+    font-weight: var(--type-caption-weight);
+    white-space: nowrap;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    transform: translate(-50%, calc(var(--spacing) * 2));
+    transition:
+      opacity var(--dur-fast) var(--ease-standard),
+      transform var(--dur-fast) var(--ease-standard),
+      visibility 0s linear var(--dur-fast);
+  }
+
+  [data-state='hint'] + .hint {
     visibility: visible;
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: 0s;
   }
 
   /* After the address, out of the flow (the button's end padding holds its slot). It grows from
@@ -231,10 +324,22 @@ const { fill = false, class: className } = Astro.props;
 
 <script>
   const HOLD_MS = 1500;
+  const HINT_MS = 5000;
+
+  // How long "Copied!" takes to come in: the fill (--dur-slow), then the check (--dur-base). The
+  // hold starts after it. Read from the tokens, so reduced motion (0.01 ms) skips it. The build
+  // minifies "300ms" to ".3s", so both units are handled.
+  const token = (name: string) => {
+    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const n = parseFloat(value) || 0;
+    return value.endsWith('ms') ? n : n * 1000;
+  };
 
   for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-copy-email]')) {
     const status = button.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
+    const address = button.querySelector<HTMLElement>('[data-address]');
     let timer: number | undefined;
+    let copiedAt = 0;
 
     const announce = (text: string) => {
       if (!status) return;
@@ -243,19 +348,47 @@ const { fill = false, class: className } = Astro.props;
       window.setTimeout(() => (status.textContent = text), 50);
     };
 
+    const reset = () => {
+      delete button.dataset.state;
+      if (status) status.textContent = '';
+      const selection = window.getSelection();
+      if (address && selection?.containsNode(address, true)) selection.removeAllRanges();
+    };
+
+    // Setting the state it already has changes nothing on screen, so a second press only restarts
+    // the hold; a press while it plays back turns the transitions around where they are. Nothing
+    // stacks.
+    const copied = () => {
+      const now = performance.now();
+      const inMs = token('--dur-slow') + token('--dur-base');
+      if (button.dataset.state !== 'copied') copiedAt = now;
+      const stillComingIn = Math.max(0, inMs - (now - copiedAt));
+      button.dataset.state = 'copied';
+      announce('Copied!');
+      window.clearTimeout(timer);
+      timer = window.setTimeout(reset, stillComingIn + HOLD_MS);
+    };
+
     button.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(button.dataset.copyEmail ?? '');
       } catch {
+        // No Clipboard API (insecure context, old browser) or permission denied: select the address
+        // so the keyboard shortcut copies it.
+        if (address) window.getSelection()?.selectAllChildren(address);
+        button.dataset.state = 'hint';
+        announce('Press Ctrl+C or Cmd+C to copy the selected address');
+        window.clearTimeout(timer);
+        timer = window.setTimeout(reset, HINT_MS);
         return;
       }
-      button.dataset.state = 'copied';
-      announce('Copied!');
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        delete button.dataset.state;
-        if (status) status.textContent = '';
-      }, HOLD_MS);
+      copied();
+    });
+
+    // The fallback worked: the address was copied with the keyboard.
+    document.addEventListener('copy', () => {
+      const selection = window.getSelection();
+      if (button.dataset.state === 'hint' && address && selection?.containsNode(address, true)) copied();
     });
   }
 </script>
