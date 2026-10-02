@@ -8,7 +8,7 @@ import EmailButton from '../ui/EmailButton.astro';
 import { roleLine, site } from '../../data/site';
 ---
 
-<section id="hero" aria-labelledby="hero-title" class="hero relative isolate pt-section pb-8 md:pb-10">
+<section id="hero" aria-labelledby="hero-title" class="grid-backdrop pt-section pb-8 md:pb-10">
   <div class="flex flex-wrap items-center gap-3">
     <img
       src={site.avatar.src}
@@ -42,21 +42,3 @@ import { roleLine, site } from '../../data/site';
     <EmailButton fullBelowSm class="col-span-2 sm:max-md:basis-full" />
   </div>
 </section>
-
-<style>
-  /* Faint static 64 px grid (site 3's hero cells, without the hover), fading out from the text.
-     Bounded by the 768 px column, so it can never cause horizontal scroll. */
-  .hero::before {
-    content: '';
-    position: absolute;
-    inset-block: 0;
-    inset-inline: calc(var(--gutter) * -1);
-    z-index: -1;
-    pointer-events: none;
-    background-image:
-      linear-gradient(to right, var(--color-border) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
-    background-size: calc(var(--spacing) * 16) calc(var(--spacing) * 16);
-    mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black, transparent);
-  }
-</style>
