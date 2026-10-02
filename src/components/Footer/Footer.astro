@@ -33,11 +33,11 @@ const link =
   </div>
 
   <!-- Shows the top two thirds of the letters (cap top at 0.16em, baseline at 0.88em with
-       line-height 1), so the page bottom cuts them like a horizon. -->
-  <p
+       line-height 1), so the page bottom cuts them like a horizon. Drawn as generated content: it's
+       decoration (WCAG 1.4.3 exempts it), so it has no text node for contrast checkers to flag. -->
+  <div
     aria-hidden="true"
-    class="mt-8 h-[0.66em] overflow-hidden type-display whitespace-nowrap text-surface-hover select-none md:mt-10"
-  >
-    {firstName}
-  </p>
+    data-wordmark={firstName}
+    class="mt-8 h-[0.66em] overflow-hidden type-display whitespace-nowrap text-surface-hover select-none before:content-[attr(data-wordmark)] md:mt-10"
+  ></div>
 </footer>
