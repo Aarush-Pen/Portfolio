@@ -1,6 +1,6 @@
 /**
  * One requestAnimationFrame loop for every pointer-driven effect (DESIGN.md 8.7): the background
- * spotlight now, card tilt and magnetic links in M9b.
+ * spotlight now, card tilt and magnetic links in M9c.
  *
  * - Passive listeners only: pointer moves (mouse and pen), the pointer leaving the window, scroll
  *   and size changes. Each one wakes the loop; it sleeps again once every subscriber's frame()
