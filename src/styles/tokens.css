@@ -45,6 +45,20 @@
   --color-status: #0ae448;
   /* --color-live is reserved for M10a's green users dot. */
 
+  /* Project accents (DESIGN.md 8.15): the `accent` field of a project. A card's accent tints only its
+     glare, ring and tags, never its links. Each is >= 3:1 on the card. No greens (GitHub, the M10a
+     live dot), no blues (Live demo, LinkedIn), no yellow (numbers). Orange is site 3's --borange; rose
+     sits between pink and orange in OKLCH (L .70, C .19, h 20). */
+  --color-project-violet: var(--color-accent);
+  --color-project-pink: var(--color-accent-4);
+  --color-project-aqua: var(--color-accent-3);
+  --color-project-orange: #ff8709;
+  --color-project-rose: #fe626c;
+
+  /* Live demo fills (FillLink, 8.15): a light sky blue (OKLCH L .80, C .10, h 250), at least .12 apart
+     (OKLab) from every accent (.136 from accent-2) and 9.50:1 on surface, so its label can take it. */
+  --color-demo: #8cc3fc;
+
   /* Brand fills for the GitHub and LinkedIn icons (SocialLink, 3.3). Both clear 3:1 on bg (5.94 and
      3.36), where every SocialLink sits, so the lighter variants (#3fb950, #70b5f9) aren't needed. */
   --color-github: #2da44e;
@@ -130,6 +144,16 @@
   --frost-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.03), transparent 40%);
   --frost-highlight: rgb(255 255 255 / 0.07);
   --frost-grain-opacity: 0.2;
+
+  /* Each project accent's glare (8.15): the spotlight's peak alpha over the card's frost. Solved so the
+     darkest text that can sit on it (the purple and pink title shimmer, the GitHub label, L ~.275)
+     keeps 4.5:1 at the peak; these are ~85% of that limit (violet 11.7, pink 13.3, aqua 7.5, orange
+     10.1, rose 11.8%). */
+  --glare-violet: color-mix(in srgb, var(--color-project-violet) 10%, transparent);
+  --glare-pink: color-mix(in srgb, var(--color-project-pink) 11.5%, transparent);
+  --glare-aqua: color-mix(in srgb, var(--color-project-aqua) 6.5%, transparent);
+  --glare-orange: color-mix(in srgb, var(--color-project-orange) 8.5%, transparent);
+  --glare-rose: color-mix(in srgb, var(--color-project-rose) 10%, transparent);
 
   /* The nav color wave's hover and focus preview (DESIGN.md 8.9): a paler purple, 8.47:1 on bg. */
   --wave-preview: color-mix(in oklab, var(--color-accent) 55%, var(--color-text-muted));
