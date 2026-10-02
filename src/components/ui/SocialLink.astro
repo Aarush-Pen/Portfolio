@@ -60,7 +60,7 @@ const iconSize = { always: 'size-4', sm: 'size-4 max-sm:size-5', never: 'size-5'
     labels !== 'never' && (
       <>
         <span class:list={['label relative', labels === 'sm' && 'max-sm:hidden']}>{label}</span>
-        <Icon name="arrow-up-right" class:list={['size-3.5', labels === 'sm' && 'max-sm:hidden']} />
+        <Icon name="arrow-up-right" class:list={['link-arrow size-3.5', labels === 'sm' && 'max-sm:hidden']} />
       </>
     )
   }

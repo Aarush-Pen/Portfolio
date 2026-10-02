@@ -61,7 +61,7 @@ const variants = {
   {
     newTab && (
       <>
-        <Icon name="arrow-up-right" data-arrow class:list={['size-3.5', iconOnlyBelowSm && 'max-sm:hidden']} />
+        <Icon name="arrow-up-right" class:list={['link-arrow size-3.5', iconOnlyBelowSm && 'max-sm:hidden']} />
         {!ariaLabel && <span class="sr-only">{newTabNote}</span>}
       </>
     )

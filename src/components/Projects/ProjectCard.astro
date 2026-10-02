@@ -28,8 +28,8 @@ const responsive =
 ---
 
 <!-- Hover, or keyboard focus on one of its links, highlights the card (DESIGN.md 3.3): border, fill
-     and title color, a 2 px lift and a 4 px nudge on its links' arrows (no lift or nudge under
-     reduced motion). A transparent strip reaches 4 px below the card, so a pointer resting on its
+     and title color and a 2 px lift (no lift under reduced motion). Each link's arrow nudges on its
+     own (DESIGN.md 8.10). A transparent strip reaches 4 px below the card, so a pointer resting on its
      bottom edge stays on it after the lift instead of flickering in and out. -->
 <article
   aria-labelledby={titleId}
@@ -78,21 +78,3 @@ const responsive =
     </div>
   </div>
 </article>
-
-<style>
-  .card :global([data-arrow]) {
-    transition: translate var(--dur-base) var(--ease-out);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .card:has(:focus-visible) :global([data-arrow]) {
-      translate: calc(var(--spacing) * 1) 0;
-    }
-
-    @media (hover: hover) {
-      .card:hover :global([data-arrow]) {
-        translate: calc(var(--spacing) * 1) 0;
-      }
-    }
-  }
-</style>
