@@ -29,11 +29,8 @@ const responsive =
 
 <!-- Hover, or keyboard focus on one of its links, highlights the card (DESIGN.md 3.3): it lifts
      2 px, its border and fill brighten, the title turns accent and the link arrows nudge 4 px
-     right. 200 ms; transform for the movement, so nothing around it shifts. -->
-<article
-  aria-labelledby={titleId}
-  class="card group flex h-full flex-col rounded-md border border-border bg-surface transition-[color,background-color,border-color,translate] duration-base ease-standard hover:-translate-y-0.5 hover:border-border-strong hover:bg-surface-hover has-focus-visible:-translate-y-0.5 has-focus-visible:border-border-strong has-focus-visible:bg-surface-hover"
->
+     right. Movement is transform only, so nothing around the card shifts. -->
+<article aria-labelledby={titleId} class="card relative isolate flex h-full flex-col rounded-md border border-border bg-surface">
   <!-- width/height reserve the 16:10 box before the image loads, so nothing shifts. The image
        rounds its own top corners (card radius minus the border) instead of the card clipping its
        content, so focus rings near the card edge are never cut off. -->
@@ -48,12 +45,7 @@ const responsive =
   />
 
   <div class="flex flex-1 flex-col p-card">
-    <h3
-      id={titleId}
-      class="type-h3 transition-colors duration-base ease-standard group-hover:text-accent group-has-focus-visible:text-accent"
-    >
-      {title}
-    </h3>
+    <h3 id={titleId} class="card-title type-h3">{title}</h3>
     {role && <p class="type-small text-text-subtle">{role}</p>}
     <p class="mt-2 text-text-muted">{summary}</p>
     {
@@ -81,16 +73,57 @@ const responsive =
 </article>
 
 <style>
-  .card :global([data-arrow]) {
-    transition: translate var(--dur-base) var(--ease-standard);
+  /* Smooth, decelerating motion for the whole card: 300 ms soft-out. */
+  .card {
+    transition:
+      translate var(--dur-slow) var(--ease-out-soft),
+      border-color var(--dur-slow) var(--ease-out-soft),
+      background-color var(--dur-slow) var(--ease-out-soft);
   }
 
-  /* Same triggers as the card's own hover and focus classes. */
+  /* Reaches 4 px below the card, so a pointer on its bottom edge stays on it after the 2 px lift
+     instead of flickering in and out. */
+  .card::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 calc(var(--spacing) * -1);
+    z-index: -1;
+  }
+
+  .card-title {
+    transition: color var(--dur-slow) var(--ease-out-soft);
+  }
+
+  .card :global([data-arrow]) {
+    transition: translate var(--dur-slow) var(--ease-out-soft);
+  }
+
+  /* Hovered (fine pointer) or a link inside focused (keyboard). */
+  .card:has(:focus-visible) {
+    translate: 0 calc(var(--spacing) * -0.5);
+    border-color: var(--color-border-strong);
+    background-color: var(--color-surface-hover);
+  }
+
+  .card:has(:focus-visible) .card-title {
+    color: var(--color-accent);
+  }
+
   .card:has(:focus-visible) :global([data-arrow]) {
     translate: var(--spacing) 0;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover {
+      translate: 0 calc(var(--spacing) * -0.5);
+      border-color: var(--color-border-strong);
+      background-color: var(--color-surface-hover);
+    }
+
+    .card:hover .card-title {
+      color: var(--color-accent);
+    }
+
     .card:hover :global([data-arrow]) {
       translate: var(--spacing) 0;
     }
