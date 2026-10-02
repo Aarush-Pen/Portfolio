@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Background from '../components/Background/Background.astro';
 import { color } from '../lib/tokens';
+import { iconVersion } from '../lib/favicon';
 import { roleLine, site } from '../data/site';
 
 interface Props {
@@ -56,10 +57,10 @@ const ogImageAlt = `${site.name}, ${roleLine}. ${site.oneLiner}`;
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <!-- Drawn from the color tokens at build time (src/lib/favicon.ts). -->
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Drawn from the color tokens at build time (src/lib/favicon.ts); ?v= changes with them. -->
+    <link rel="icon" href={`/favicon.ico?v=${iconVersion}`} sizes="48x48" />
+    <link rel="icon" href={`/favicon.svg?v=${iconVersion}`} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={`/apple-touch-icon.png?v=${iconVersion}`} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="generator" content={Astro.generator} />
     <slot name="head" />

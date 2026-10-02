@@ -25,7 +25,7 @@ import {
 const ratio = (fg: string, bg: string) => contrast(color(fg), color(bg));
 const grade = (r: number) => (r >= 4.5 ? 'AA' : r >= 3 ? 'UI' : '–');
 
-/** Pairs the components actually use, beyond "token on bg / surface" (DESIGN.md 2.2). */
+/** Pairs the components actually use, beyond "token on bg / surface-1" (DESIGN.md 2.2). */
 const pairs: { fg: string; bg: string; use: string; min: number }[] = [
   { fg: 'text', bg: 'surface-2', use: 'Card text on hover', min: 4.5 },
   { fg: 'text-muted', bg: 'surface-2', use: 'Description on hover', min: 4.5 },
@@ -112,7 +112,7 @@ const unitPx = Number(px(spacingUnit));
   <section id="color" aria-labelledby="color-title" class="pt-section">
     <h2 id="color-title" class="type-h2">Color</h2>
     <p class="mt-2 type-small text-text-subtle">
-      Contrast vs <span class="token">bg</span> and <span class="token">surface</span>. AA: text,
+      Contrast vs <span class="token">bg</span> and <span class="token">surface-1</span>. AA: text,
       4.5:1 or more. UI: borders, focus and large text, 3:1 or more. –: decorative only.
     </p>
     <ul class="mt-4 grid gap-3 sm:grid-cols-2">
@@ -130,7 +130,7 @@ const unitPx = Number(px(spacingUnit));
                 <span class="token block text-text">--color-{c.name}</span>
                 <span class="token block text-text-subtle">{c.value}</span>
                 <span class="mt-1 block type-caption text-text-muted">
-                  bg {onBg.toFixed(2)} {grade(onBg)} · surface {onSurface.toFixed(2)}{' '}
+                  bg {onBg.toFixed(2)} {grade(onBg)} · surface-1 {onSurface.toFixed(2)}{' '}
                   {grade(onSurface)}
                 </span>
               </span>

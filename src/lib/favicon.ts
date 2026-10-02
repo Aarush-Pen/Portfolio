@@ -58,3 +58,9 @@ export async function iconIco(sizes: number[]): Promise<Uint8Array<ArrayBuffer>>
   });
   return ico;
 }
+
+/** A short hash of the icon for its URLs (?v=), so browsers that keep favicons for a long time
+    (Safari) fetch the new one whenever the palette changes it. */
+export const iconVersion = [...iconSvg()]
+  .reduce((hash, char) => (Math.imul(hash, 33) ^ char.charCodeAt(0)) >>> 0, 5381)
+  .toString(36);
