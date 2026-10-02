@@ -1,0 +1,122 @@
+---
+/**
+ * A link to my GitHub or LinkedIn profile (DESIGN.md 3.3), the same component everywhere: hero,
+ * Contact, footer and the activity section. On hover or keyboard focus the icon fills with the
+ * brand color from the bottom up, like liquid rising, and drains back down on leave: a brand copy
+ * of the icon revealed with clip-path.
+ *
+ * The label follows the contrast rule: GitHub green passes 4.5:1 as text, so the GitHub label
+ * turns green; LinkedIn blue doesn't (3.36:1), so the LinkedIn label gets a blue underline that
+ * grows in from the left instead.
+ */
+import Icon from './Icon.astro';
+import { site } from '../../data/site';
+
+interface Props {
+  network: 'github' | 'linkedin';
+  /** Visible text. Defaults to the network's name. */
+  label?: string;
+  /** Accessible name when the label needs context, e.g. "View profile on GitHub". Start it with
+      `label` (WCAG 2.5.3). */
+  ariaLabel?: string;
+  /** 'always' shows the label; 'sm' hides it below 640 px (a 44 px icon square, as in the hero);
+      'never' is icon-only at every width. */
+  labels?: 'always' | 'sm' | 'never';
+  class?: string;
+}
+
+const networks = {
+  github: { name: 'GitHub', href: site.github.url },
+  linkedin: { name: 'LinkedIn', href: site.linkedin.url },
+} as const;
+
+const { network, label = networks[network].name, ariaLabel, labels = 'always', class: className } = Astro.props;
+const name = `${ariaLabel ?? label} (opens in a new tab)`;
+const iconSize = { always: 'size-4', sm: 'size-4 max-sm:size-5', never: 'size-5' }[labels];
+---
+
+<a
+  href={networks[network].href}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label={name}
+  class:list={[
+    `social social-${network}`,
+    'inline-flex min-h-11 items-center justify-center gap-2 rounded-full type-small whitespace-nowrap text-text-muted',
+    'transition-colors duration-fast ease-standard',
+    labels === 'never' ? 'size-11' : 'px-3',
+    labels === 'sm' && 'max-sm:size-11 max-sm:px-0',
+    className,
+  ]}
+>
+  <!-- The base icon keeps the resting color even when the label turns green, so only the rising
+       brand copy colors it. -->
+  <span class:list={['relative grid shrink-0', iconSize]}>
+    <Icon name={network} class="size-full text-text-muted [grid-area:1/1]" />
+    <Icon name={network} class="social-fill size-full [grid-area:1/1]" />
+  </span>
+  {
+    labels !== 'never' && (
+      <>
+        <span class:list={['social-label relative', labels === 'sm' && 'max-sm:sr-only']}>{label}</span>
+        <Icon name="arrow-up-right" class:list={['size-3.5', labels === 'sm' && 'max-sm:hidden']} />
+      </>
+    )
+  }
+</a>
+
+<style>
+  .social {
+    /* 1 while hovered or focused. */
+    --fill: 0;
+  }
+
+  .social-github {
+    --brand: var(--color-github);
+  }
+
+  .social-linkedin {
+    --brand: var(--color-linkedin);
+  }
+
+  .social:focus-visible {
+    --fill: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .social:hover {
+      --fill: 1;
+    }
+  }
+
+  /* The brand copy, cut off from the top: 100% hides it, 0 shows it all. */
+  .social :global(.social-fill) {
+    color: var(--brand);
+    clip-path: inset(calc((1 - var(--fill)) * 100%) 0 0 0);
+    transition: clip-path var(--dur-slow) var(--ease-standard);
+  }
+
+  /* GitHub green passes 4.5:1 as text (5.94:1 on bg), so the label turns green. */
+  .social-github:focus-visible {
+    color: var(--color-github);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .social-github:hover {
+      color: var(--color-github);
+    }
+  }
+
+  /* LinkedIn blue doesn't (3.36:1), so its label gets a blue underline, grown from the left. */
+  .social-linkedin .social-label::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(var(--spacing) * -0.75);
+    height: 1px;
+    background-color: var(--brand);
+    transform: scaleX(var(--fill));
+    transform-origin: left;
+    transition: transform var(--dur-base) var(--ease-standard);
+  }
+</style>

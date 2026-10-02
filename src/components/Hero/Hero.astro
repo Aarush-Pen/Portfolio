@@ -3,9 +3,9 @@
  * Hero (DESIGN.md 4.2): who, what, and the actions, readable in 5 seconds. No entrance animation
  * on the name or one-liner, so they paint as the LCP right away.
  */
-import Button from '../ui/Button.astro';
 import CopyEmailButton from '../ui/CopyEmailButton.astro';
 import ResumeButton from '../ui/ResumeButton.astro';
+import SocialLink from '../ui/SocialLink.astro';
 import { roleLine, site } from '../../data/site';
 ---
 
@@ -37,8 +37,8 @@ import { roleLine, site } from '../../data/site';
   >
     <ResumeButton />
     <div class="flex items-center">
-      <Button href={site.github.url} label="GitHub" icon="github" variant="ghost" newTab iconOnlyBelowSm />
-      <Button href={site.linkedin.url} label="LinkedIn" icon="linkedin" variant="ghost" newTab iconOnlyBelowSm />
+      <SocialLink network="github" labels="sm" />
+      <SocialLink network="linkedin" labels="sm" />
     </div>
     <CopyEmailButton fill class="col-span-2 sm:max-md:basis-full" />
   </div>
