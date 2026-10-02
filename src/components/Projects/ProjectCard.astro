@@ -28,8 +28,8 @@ const responsive =
 ---
 
 <!-- Hover, or keyboard focus on one of its links, highlights the card (DESIGN.md 3.3): it lifts
-     2 px, its border and fill brighten, the title turns accent and the link arrows nudge 4 px
-     right. Movement is transform only, so nothing around the card shifts. -->
+     2 px, its border and fill brighten, the title grows a little and turns accent, and the link
+     arrows nudge 4 px right. Movement is transform only, so nothing around the card shifts. -->
 <article aria-labelledby={titleId} class="card relative isolate flex h-full flex-col rounded-md border border-border bg-surface">
   <!-- width/height reserve the 16:10 box before the image loads, so nothing shifts. The image
        rounds its own top corners (card radius minus the border) instead of the card clipping its
@@ -90,8 +90,12 @@ const responsive =
     z-index: -1;
   }
 
+  /* Grows 4% from its left edge, so it stays aligned with the text below. */
   .card-title {
-    transition: color var(--dur-slow) var(--ease-out-soft);
+    transform-origin: left bottom;
+    transition:
+      color var(--dur-slow) var(--ease-out-soft),
+      scale var(--dur-slow) var(--ease-out-soft);
   }
 
   .card :global([data-arrow]) {
@@ -107,6 +111,7 @@ const responsive =
 
   .card:has(:focus-visible) .card-title {
     color: var(--color-accent);
+    scale: 1.04;
   }
 
   .card:has(:focus-visible) :global([data-arrow]) {
@@ -122,6 +127,7 @@ const responsive =
 
     .card:hover .card-title {
       color: var(--color-accent);
+      scale: 1.04;
     }
 
     .card:hover :global([data-arrow]) {
