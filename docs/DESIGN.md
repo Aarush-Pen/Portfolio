@@ -82,7 +82,8 @@ Tokens live only in `src/styles/tokens.css` and the Tailwind theme. No raw hex i
 
 ### 2.1 Color (dark only)
 Site 3 is dark only (no light variables, no `prefers-color-scheme` rule). We ship dark only in v1;
-a light theme is an open question in PROGRESS.md.
+a light theme is an open question in PROGRESS.md. M9a reorganized the accents (section 8.3 is the
+full palette); the rows below are kept current.
 
 | Token | Value | Source | Use |
 |---|---|---|---|
@@ -95,16 +96,17 @@ a light theme is an open question in PROGRESS.md.
 | `--color-text-muted` | `#d1d1d1` | site 3 `--sectext` | Lead, descriptions |
 | `--color-text-subtle` | `#9a9a8b` | derived; replaces site 3 `--placeholder #454533` (fails) | Dates, meta, chips |
 | `--color-accent` | `#a374ff` | site 3 `--accentv` | Eyebrows, active nav/menu item, project title hover, focus ring, GitHub levels |
-| `--color-link-hover` | `#18a0fb` | site 3 `--accentb` | Nav/text/footer link hover (site 3 `hover:text-accentb`) |
-| `--color-cta` | `#18a0fb` | site 3 CTA circle fill | Primary button sweep |
+| `--color-accent-2` | `#18a0fb` | site 3 `--accentb` | Supporting accent (M9a, 8.3) |
+| `--color-accent-3` | `#17f1d1` | site 3 `--accentc` | Supporting accent (M9a, 8.3) |
+| `--color-accent-4` | `#ee46d3` | site 3 `--accentp` | Supporting accent (M9a, 8.3) |
+| `--color-link-hover` | `var(--color-accent-2)` | site 3 `--accentb` | Nav/text/footer link hover (site 3 `hover:text-accentb`) |
+| `--color-cta` | `var(--color-accent-2)` | site 3 CTA circle fill | Primary button hover fill |
 | `--color-on-cta` | `#0e100f` | derived (see fail below) | Text on CTA/accent fills |
-| `--color-highlight-cyan` | `#17f1d1` | site 3 `--accentc` | Progress bar, rare highlight |
-| `--color-highlight-yellow` | `#ffd074` | site 3 `--accenty` | Impact numbers on project cards |
-| `--color-highlight-pink` | `#ee46d3` | site 3 `--accentp` | Reserved |
+| `--color-metric` | `#ffd074` | site 3 `--accenty` | Impact numbers on project cards (was `highlight-yellow`; M9a renamed it and replaced `highlight-cyan`/`-pink` with accent-3/-4) |
 | `--color-status` | `#0ae448` | site 3 `--bgreen` | "Open to internships" dot |
 | `--color-github` | `#2da44e` | GitHub green (M9) | SocialLink icon fill and GitHub label hover |
 | `--color-linkedin` | `#0a66c2` | LinkedIn blue (M9) | SocialLink icon fill and LinkedIn label underline |
-| `--color-uva-blue` | `#009fdf` | UVA Cyan (secondary palette); stands in for UVA Jefferson Blue `#232d4b` (1.41:1 on bg, disappears) | Education tile border, blue part |
+| `--color-uva-blue-light` | `#6c7eb1` | Jefferson Blue `#232d4b` (1.41:1 on bg, disappears) lightened in OKLCH, M9a; was UVA Cyan `#009fdf` | Education tile border, blue end |
 | `--color-uva-orange` | `#e57200` | UVA Rotunda Orange | Education tile border, orange part |
 | `--color-logo-light` | `#ffffff` | derived (M5a) | White plate behind experience logos with transparency and behind tech logos too dark for their chip; light backdrop on /preview/logos |
 
@@ -123,7 +125,8 @@ boundaries and focus indicators need 3:1.
 | accent `#a374ff` on bg / surface / surface-hover | 5.91 / 5.45 / 4.94 | PASS |
 | link-hover `#18a0fb` on bg / surface | 6.78 / 6.25 | PASS |
 | cyan / yellow / pink / green on bg | 13.22 / 13.21 / 5.87 / 11.10 | PASS |
-| uva-blue / uva-orange vs bg (decorative border) | 6.39 / 6.13 | PASS (3:1 not required) |
+| uva-blue-light / uva-orange vs bg (decorative border) | 4.78 / 6.13 | PASS (3:1 not required) |
+| every color over the M9a background at its brightest | see 8.7 | PASS (text 4.5:1, UI 3:1) |
 | logo ring `border #323228` vs logo-light / surface (decorative) | 12.94 / 1.36 | Edge for white plates; logos are decorative |
 | on-cta `#0e100f` on cta `#18a0fb` | 6.78 | PASS |
 | on-cta `#0e100f` on accent `#a374ff` | 5.91 | PASS |
@@ -218,20 +221,23 @@ dark. Elevation comes from surface color and borders instead. One token:
 `--shadow-overlay: 0 8px 24px rgb(0 0 0 / .4)` for the header after scroll and the menu panel.
 
 ### 2.8 Motion
-| Token | Value | Source (measured) |
+M9a replaced the motion tokens; section 8.5 is the current set. The M1-M9 values, for the record:
+
+| Token (until M9a) | Value | Source (measured) |
 |---|---|---|
-| `--dur-fast` | 150 ms | site 3 nav/footer link color (`.15s`) |
-| `--dur-base` | 200 ms | site 2 card bg/border (`.2s`) |
-| `--dur-slow` | 300 ms | site 3 row meta shift (`.3s`); CTA sweep measured ~380 ms, shortened |
-| `--dur-reveal` | 500 ms | site 3 reveal ~650-800 ms, shortened |
-| `--ease-standard` | `cubic-bezier(0.4, 0, 0.2, 1)` | sites 2 and 3 transitions |
-| `--ease-out-soft` | `cubic-bezier(0.21, 0.47, 0.32, 0.98)` | site 3 blur-fade (WAAPI timing) |
-| `--stagger` | 40 ms | site 3 menu stagger ~65 ms, hero 100-150 ms steps, shortened |
+| `--dur-fast` | 150 ms (unchanged) | site 3 nav/footer link color (`.15s`) |
+| `--dur-base` | 200 ms (240 in M9a) | site 2 card bg/border (`.2s`) |
+| `--dur-slow` | 300 ms (420 in M9a) | site 3 row meta shift (`.3s`); CTA sweep measured ~380 ms, shortened |
+| `--dur-reveal` | 500 ms (retired) | site 3 reveal ~650-800 ms, shortened |
+| `--ease-standard` | `cubic-bezier(0.4, 0, 0.2, 1)` (retired, `--ease-out` / `--ease-in-out`) | sites 2 and 3 transitions |
+| `--ease-out-soft` | `cubic-bezier(0.21, 0.47, 0.32, 0.98)` (retired) | site 3 blur-fade (WAAPI timing) |
+| `--stagger` | 40 ms (unchanged) | site 3 menu stagger ~65 ms, hero 100-150 ms steps, shortened |
 
 Reduced motion (`prefers-reduced-motion: reduce`): durations become 0.01 ms (delays 0), reveals
 don't run (sections render in place), the progress bar and the header shadow are hidden,
 `scroll-behavior` is `auto`, there's no lift, nudge or press scale, and every sweep, fill, trace and
-label roll becomes an instant swap (M9: state changes stay, motion goes).
+label roll becomes an instant swap (M9: state changes stay, motion goes). M9a adds: no cursor glow,
+no wash drift or breathing, no hero intro, no arrow nudge, and the nav wave swaps instantly.
 
 ---
 
@@ -275,16 +281,19 @@ label roll becomes an instant swap (M9: state changes stay, motion goes).
 | Sound toggle, audio clip | audio | DROP | Distraction |
 | Focus style | browser default | ADAPT | Same custom ring as above |
 
-### 3.3 What we build (M9, as built)
+### 3.3 What we build (M9, as built; retimed in M9a)
+M9a moved every effect below onto the 8.5 tokens (in timing on the way in, 1.3x slower out timing
+on the way back); the current durations are in 8.13. The descriptions below still hold.
+
 All CSS unless noted. Only `transform` and `opacity` animate, plus the listed exceptions: text color
 on links, `clip-path` and `stroke-dashoffset` on the email button's icon and
 border, and `clip-path` on the GitHub and LinkedIn icons. Nothing changes layout, so nothing shifts.
 Hover rules need a hover-capable fine pointer (`(hover: hover) and (pointer: fine)`) for the M9
 components and `(hover: hover)` for the older ones; keyboard focus (`:focus-visible`) plays the
 same effect plus the focus ring, so focus is always at least as visible as hover. There are no
-cursor effects (site 3 has none worth porting; the real cursor is never hidden). Timings are the
-2.8 tokens: fast 150, base 200, slow 300, reveal 500 ms, stagger 40 ms; `standard` =
-`cubic-bezier(0.4, 0, 0.2, 1)`, `soft-out` = `cubic-bezier(0.21, 0.47, 0.32, 0.98)`.
+cursor effects in M9 (the real cursor is never hidden; M9a's background glow follows it, 8.6). The
+M9 timings were the 2.8 tokens: fast 150, base 200, slow 300, reveal 500 ms, stagger 40 ms;
+`standard` = `cubic-bezier(0.4, 0, 0.2, 1)`, `soft-out` = `cubic-bezier(0.21, 0.47, 0.32, 0.98)`.
 
 | Interaction | Where | What moves | Duration / easing | Site 3 source |
 |---|---|---|---|---|
@@ -358,7 +367,8 @@ straight under the hero; Aarush moved them after Experience & Education in M5. T
 page order.)
 
 **0. Scroll progress bar** (site 3, ADAPT). 3 px, fixed top, z above header, gradient
-`--color-accent → --color-highlight-cyan → --color-highlight-yellow`. Hidden under reduced motion.
+`--gradient-brand` (accent → accent-2 → accent-3, M9a; it was accent → cyan → yellow). Hidden under
+reduced motion.
 
 **1. Header** (site 1 height + site 3 treatment)
 - Purpose: orientation, and one-click Resume from anywhere.
@@ -369,8 +379,10 @@ page order.)
   the preview); the GitHub activity section keeps its id (`#activity`), and nothing else linked to
   it. Links keep their even spacing: each is `px-2.5` with no gap, so the space between labels is
   20 px.
-- Layout: sticky, 64 px, aligned to the 768 column, `bg/80% + blur(12px)`, 1 px bottom border.
-  - 1440/768: all links inline, `small` size, muted → link-hover.
+- Layout: sticky, 64 px, aligned to the 768 column, frosted glass (M9a, 8.8; it was `bg/80% +
+  blur(12px)`), 1 px bottom border.
+  - 1440/768: all links inline, `small` size, muted; the active item and the hover preview are the
+    color wave's (M9a, 8.9).
   - 390: name + Resume (compact) + Menu button. Resume stays visible outside the menu.
   - <360: the name shows as initials ("AP"); name + Resume + Menu need 331 px. The full name stays
     as the link's accessible text.
@@ -388,15 +400,15 @@ page order.)
   CopyEmailButton (3.3). M8 replaced M3's Email (mailto) button + icon-only copy button with the
   pill (BRIEF #5, Aarush's call); M9 made it the shared CopyEmailButton.
 - Layout: 1440/768: left-aligned in the column, padding 64 px top / 40 px bottom, faint static
-  64 px grid background (the shared `grid-backdrop` utility), bounded by the column and radially
-  masked. ≥768: one row, Resume · GitHub · LinkedIn · email pill (672 px in a 720 column; since M9 the
+  64 px grid, which since M9a is the page-wide grid of the background (8.6), with the breathing glow
+  behind the name. ≥768: one row, Resume · GitHub · LinkedIn · email pill (672 px in a 720 column; since M9 the
   pill's box always holds its grown size, and it comes last so that room never sits between two
   controls). 640-767: the same, with the pill on its own row. 390 (everything below 640): same
   stack, padding 40/32. Row 1: Resume filling the row, then GitHub and LinkedIn as icons (44 × 44
   tap targets). Row 2: the email pill, full width. Visual order is DOM order at every width (Resume,
   GitHub, LinkedIn, email), so the tab order never changes.
-- Interactions: no entrance on h1/lead (protects LCP); avatar + status pill fade in (opacity,
-  500 ms soft-out, 40 ms apart, CSS); the Resume sweep, icon fills and email trace (3.3).
+- Interactions: on the first load in a tab, the hero intro (M9a, 8.11; it replaced M9's avatar and
+  status fade); the Resume sweep, icon fills and email trace (3.3). The status pill is faux frost.
 - One-liner options (option 1 chosen 2026-10-01):
   1. "Computer science student at UVA who builds full-stack web apps and ML projects end to end."
   2. "I build fast, reliable software at UVA, from full-stack web apps to the ML features inside them."
@@ -450,13 +462,13 @@ page order.)
   light (`logo-light`) panels, plus the resolved fit and plate. Built for dev, local and Vercel preview
   builds only (an inline integration in astro.config.mjs skips it when `VERCEL_ENV=production`),
   `noindex`.
-- Education tile (Aarush, M5): `--color-surface`, `radius-md`, card padding (16 → 20), full column
+- Education tile (Aarush, M5): faux frost since M9a (8.8; it was `--color-surface`), `radius-md`, card padding (16 → 20), full column
   width, 24 px below the last role (32 at ≥768); same inner layout as a role. With no roles it
   follows the heading at 16 px.
-  - Border: 1 px, `--color-uva-blue` on the left, `--color-uva-orange` on the right. The split is
-    offset by 10% of the tile's width: blue runs to 60% along the top, orange from 40% along the
-    bottom. Built as two copies of one real 1 px border (pseudo-elements over the tile's transparent
-    border), each clipped to its side, so both colors are always the same thickness.
+  - Border (M9a, 8.4): one 1 px ring, a gradient from `--color-uva-blue-light` on the left to
+    `--color-uva-orange` on the right (mixed in OKLab), drawn by a masked pseudo-element over the
+    tile's transparent border. Until M9a it was a split border (UVA Cyan on the left, orange on the
+    right, offset 10%), two clipped copies of one real border.
   - The school name is bold (`small`, 700, muted). Coursework is `small` 14/20 at 400 instead of
     `body`, so the degree reads first.
 - Interactions: none (entries and the tile aren't links; the section has no controls). Logos get no
@@ -469,7 +481,7 @@ page order.)
   a centered "All repos on GitHub ↗" outline button at the end (site 1's "show all" position).
 - Card: image (16:10, explicit 720 × 450 box, Astro `<Image>`, top corners rounded to the card),
   `h3` title, role (`small`, subtle), one-line what-and-why (`body`, muted), impact line (number
-  in `--color-highlight-yellow`, semibold), tech tags (`caption` chips, 1 px decorative border),
+  in `--color-metric`, semibold), tech tags (`caption` chips, 1 px decorative border),
   then "GitHub ↗" and "Live demo ↗" as ghost buttons with icons, pinned to the card bottom, or a
   short reason (`small`, subtle) when one is missing.
 - Images all load lazily: the section starts below the first screen at 390, 768 and 1440, so the
@@ -477,16 +489,18 @@ page order.)
 - Layout: 1440/768: 2 × 2 grid, gap 16 px, cards 352 px wide. 640-767: 2 columns. 390: 1 column.
   Cards in a row share a height.
 - Interactions: on hover or keyboard focus inside: border → `border-strong`, background →
-  `surface-hover`, title → accent (M4), card lift `translateY(−2px)` and the links' arrows nudge
-  4 px right (M9), all 200 ms standard. A transparent 4 px strip under the card keeps a pointer on
-  its bottom edge hovering after the lift. No lift or nudge under reduced motion.
+  `surface-hover`, title → accent (M4) and card lift `translateY(−2px)`, at `--dur-base` (M9a). Each
+  link's arrow nudges up and right on its own (M9a, 8.10; M9 nudged every arrow 4 px right on card
+  hover). A transparent 4 px strip under the card keeps a pointer on its bottom edge hovering after
+  the lift. No lift or nudge under reduced motion.
 
 **5. Tech stack** (site 2's static idea, compact chips; Aarush's call after the M6 preview)
 - Purpose: skills at a glance, grouped Languages / Frameworks / Tools, as one compact block.
 - Content: eyebrow "Tools I use" + `h2` · per group, a small `h3` (`small`, subtle) and a wrapping
   list of chips. Data in `src/data/tech.ts` (name, category, icon file), chips in file order, groups
   in category order, empty groups left out. No descriptors.
-- Chip: `surface` fill, 1 px `--color-border` border, `radius-md`, padding 6 × 10, gap 8, 34 px tall:
+- Chip: faux frost (M9a, 8.8; it was a `surface` fill), 1 px `--color-border` border, `radius-md`,
+  padding 6 × 10, gap 8, 34 px tall:
   logo 20 × 20, then the name (`small`, muted).
 - Logos: Devicon 2.17.0 "original" SVGs in their own colors (MIT; files and license in
   `src/assets/tech/`), inlined at build time with gradient ids prefixed per logo (Python's and
@@ -569,8 +583,8 @@ page order.)
 - `/robots.txt` (endpoint): allow all, sitemap URL from `site`. `@astrojs/sitemap` lists `/` only;
   /styleguide and /preview/ are filtered out and the 404 is left out by the integration.
 - Icons: an "AP" monogram drawn as paths on a 64 px grid (cap height 28, stems 6.5), `text` on a
-  `bg` tile with radius 14, over a 4.5 px bar in the scroll-progress gradient (accent → cyan →
-  yellow). `src/lib/favicon.ts` builds it from the tokens and build-time endpoints emit
+  `bg` tile with radius 14, over a 4.5 px bar in the brand gradient (accent → accent-2 → accent-3
+  since M9a). The icon links carry `?v=<hash>` so a cached icon is replaced. `src/lib/favicon.ts` builds it from the tokens and build-time endpoints emit
   `/favicon.svg`, `/favicon.ico` (16/32/48 PNG entries) and a full-bleed 180 px
   `/apple-touch-icon.png`.
 - OG image: `public/og.png`, 1200 × 630, a screenshot of `/preview/og` (dev and preview builds
@@ -580,7 +594,7 @@ page order.)
   `src/previews/og.astro`).
 
 **10. 404** (M8)
-- Header, then the hero's type and grid backdrop, centered in the space above the footer: eyebrow
+- Header, then the hero's type over the page grid (8.6), centered in the space above the footer: eyebrow
   "Error 404", `h1` "Page not found", one `lead` line, [Back to home] (primary) and [See projects]
   (secondary, `/#projects`), then the footer. `noindex`; Vercel serves it with a 404 status.
 
@@ -868,7 +882,7 @@ through `getComputedStyle`; output and stitched captures in `reference/thegr8bin
 | `theme-color` | `bg` via `color('bg')` | Unchanged |
 | Favicon, OG image | Built from tokens; gradient bar in accent → cyan → yellow | Brand gradient; og.png regenerated |
 | Loading / progress bar | The 3 px scroll-progress bar (there is no loading bar) | Brand gradient |
-| Effects duplicated between link components | "Hover or focus" state blocks repeated in ResumeButton, SocialLink and CopyEmailButton; `motion-safe:active:scale-98` ×4; `transition-colors duration-fast ease-standard hover:text-link-hover` repeated in Header, MobileMenu and Footer; the arrow nudge lives only in ProjectCard (card-level, 4 px right); hover gating mixes `(hover:hover) and (pointer:fine)` and plain `hover:` | One `interact:` variant, one `press` utility, one arrow rule (8.9) |
+| Effects duplicated between link components | "Hover or focus" state blocks repeated in ResumeButton, SocialLink and CopyEmailButton; `motion-safe:active:scale-98` ×4; `transition-colors duration-fast ease-standard hover:text-link-hover` repeated in Header, MobileMenu and Footer; the arrow nudge lives only in ProjectCard (card-level, 4 px right); hover gating mixes `(hover:hover) and (pointer:fine)` and plain `hover:` | One `interact:` variant; `ui-timing`, `ui-link` and `press` utilities; shared `--io-*` in/out timing on every link and button; one arrow rule (8.10) |
 | Reduced motion | The global rule covers every CSS effect; ScrollReveal skips itself; nothing bypasses it | Same, plus every 9a effect has its own fallback (8.5) |
 | `will-change` | ResumeButton keeps `will-change: transform` permanently (the M9 pill-shape fix) | Kept as the one exception to "only while interacting" (Aarush, M9a) |
 
@@ -963,7 +977,7 @@ isolated body, `pointer-events: none`, so it can never cause horizontal scroll. 
    They drift on 66/78/88 s `--ease-in-out` loops, transform only (≤ 70 px).
 3. **Breathing glow**: purple into blue (a 620 px radial, 5% at its core) behind the hero's name.
    8 s cycle, opacity .55 → 1 and scale .94 → 1.06, `--ease-in-out`.
-4. **Grain**: a 160 px SVG fractal-noise tile, `mix-blend-mode: overlay` at 16%, fixed to the
+4. **Grain**: a 160 px SVG fractal-noise tile, `mix-blend-mode: overlay` at 22%, fixed to the
    screen. Mean-neutral (light and dark specks), so it doesn't move the measured background; it
    stops gradient banding.
 5. **Cursor glow** (fine pointers only, `(hover: hover) and (pointer: fine)`):
@@ -983,7 +997,8 @@ isolated body, `pointer-events: none`, so it can never cause horizontal scroll. 
    - Lit-line intensity **bold** (Aarush), alphas purple / blue / pink / cyan: balanced 6.6 / 6.2 / 7.9 /
      4.2%; bold 14.5 / 13.9 / 16.8 / 9.3%; vivid 26.6 / 24.6 / 28.6 / 16.4%. Soft fill: 2.5 / 2.4 /
      2.8 / 1.6%. See 8.7 for what each level costs in contrast.
-   - `will-change: transform` only while it's showing.
+   - `will-change: transform` only while it's moving: set while the window eases toward the pointer,
+     cleared 400 ms after it settles or when the pointer leaves.
 - Hidden tab: `html[data-hidden]` pauses the washes and the glow (`animation-play-state`), and the
   pointer loop stops. The full-screen menu pauses them too.
 - Touch: the faint grid, washes and breathing glow; no cursor glow.
@@ -1045,6 +1060,9 @@ At most three elements use `backdrop-filter`. Glass: the header (title bar) and 
     `data-scrolled`), a tint layer fades in over `--dur-base` (out `--dur-base-out`), so the tint
     goes from 55% to 70%, along with `--shadow-overlay`. This replaces M9's scroll-timeline shadow.
   - No `backdrop-filter` support (`@supports not`): a 94% tint.
+- Measured on the real page (`qa/m9a/glass-contrast.mjs`: header text hidden, the background behind
+  each label sampled at every 16 px of scroll, brightest 2%): nav labels at least 4.59:1 as accent
+  and 9.71:1 at rest, the name 9.13:1 (390), the Resume label 9.41:1.
 - **Mobile menu panel**: the same glass at 82%. Its small text (Resume, email) sits over a blurred
   page.
 - **Faux frost** (`@utility frost`, no `backdrop-filter`): `surface` at 86%, a top sheen (white 3% →
@@ -1124,7 +1142,7 @@ hover or keyboard focus of its own link:
 | Resume sweep | ResumeButton | strip/window `transform` | slow, ease-out | slow-out, ease-in-out |
 | Brand icon fill | SocialLink | `clip-path` | slow, ease-out | slow-out, ease-in-out |
 | Brand label | SocialLink | `color` (GitHub) / underline `scaleX` (LinkedIn) | fast / base, ease-out | fast-out / base-out |
-| Email hover | CopyEmailButton | stroke `stroke-dashoffset` (one stagger late), right end `transform`, copy icon `scale` | slow / fast / fast, ease-out | slow-out / fast-out (after the stroke clears it, re-measured) / at once |
+| Email hover | CopyEmailButton | stroke `stroke-dashoffset` (one stagger late), right end `transform`, copy icon `scale` | slow / fast / fast, ease-out | slow-out / fast-out, after 55% of slow-out (~300 ms, when the stroke has cleared it; measured on its path) / at once |
 | Email press | CopyEmailButton | fill `clip-path`, labels `transform`, then the check `stroke-dashoffset` | slow, then base; holds 1.5 s | reverse: base, then slow |
 | Press | Button, ResumeButton, SocialLink, CopyEmailButton | `scale(.98)` | fast | fast-out |
 | Project card | ProjectCard (unchanged in 9a) | lift, border, fill, title color | base (token rename only) | base |
@@ -1137,3 +1155,33 @@ hover or keyboard focus of its own link:
 | Wash drift | background | `transform` | 66/78/88 s loops, ease-in-out | — |
 | Progress bar | page top | `scaleX` on the scroll timeline | follows scroll | — |
 | Focus ring | every control | outline | instant | — |
+
+### 8.14 Measured (M9a)
+- Stress test (`qa/m9a/stress.mjs`): headed Chrome 1440 × 900 at 2x, CDP CPU throttling 4x (a fixed
+  busy loop measured 3.4-4.3x slower), rAF frame times and long tasks over a cursor sweep across every
+  screen of the page, a wheel scroll top to bottom and back, and every nav item clicked twice, 90 ms
+  apart.
+
+  | Build | Display | p95 frame | max | frames > 20 ms | long tasks > 50 ms |
+  |---|---|---|---|---|---|
+  | main (pre-9a) | 120 Hz | 9.2 ms | 9.4 ms | 0 | 0 |
+  | 9a, background only | 120 Hz | 10.0 ms | 17.2 ms | 0 | 0 |
+  | main (pre-9a) | 60 Hz | 17.6 ms | 17.8 ms | 0 | 0 |
+  | 9a, final (three runs) | 60 Hz | 17.5-17.6 ms | 17.7-17.8 ms | 0 | 0 |
+
+  The display switched from 120 to 60 Hz between runs; at 60 Hz every frame of both builds lands on
+  the next vsync.
+- Break tests (`qa/m9a/break.mjs`), all passing: ten nav clicks 12 ms apart (only the last is current,
+  every letter on its final color, no wave flag, transition or `will-change` left), fast wheel
+  scrolling down and up at 1440 and 390 (the current item matches the reading-line rule every time),
+  resizing to 700 mid-wave and back, an odd width (the lit grid stays on the page grid), reduced
+  motion (no glow, loops or intro; the wave and preview swap instantly), JavaScript off (no current
+  item, everything visible, the grid shows, no glow).
+- New JS: 1.3 KB gzipped (pointer loop, background, color wave, header observers). The home page is
+  44.0 KB gzipped (was 39.9).
+- Lighthouse mobile (local production build, three runs each): before 100 / 100 / 100 / 100 (FCP
+  1.1 s, LCP 1.7 s, TBT 0, CLS 0); after 99 / 100 / 100 / 100 (FCP 1.2 s, LCP 1.8-1.9 s, TBT 0, CLS 0).
+  The HTML crossed into a third simulated round trip and style/layout grew (55 to ~90 ms
+  unthrottled). Shipping the component scripts as separate files was tried and made FCP worse
+  (1.7 s), so they stay inline.
+
