@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
+import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 /** Node's process.env, typed by hand: the project has no @types/node. */
@@ -24,10 +25,17 @@ const previewPages = {
 
 // https://astro.build/config
 export default defineConfig({
-  // TODO(M8): replace with the production domain once it exists.
-  site: 'https://example.com',
+  // Production domain: canonical URLs, Open Graph, robots.txt and the sitemap. The apex
+  // aarushpenmetsa.com redirects here (Vercel project domains).
+  site: 'https://www.aarushpenmetsa.com',
   output: 'static',
-  integrations: [previewPages],
+  integrations: [
+    previewPages,
+    // Check pages stay out: /styleguide (deleted in M11) and /preview/ (never built in production).
+    sitemap({
+      filter: (page) => !/^\/(styleguide|preview)\//.test(new URL(page).pathname),
+    }),
+  ],
   // Astro's sharp service, plus the experience logo transform (src/lib/logo.ts).
   image: {
     service: { entrypoint: './src/lib/logo-image-service.ts' },
