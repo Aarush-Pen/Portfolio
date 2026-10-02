@@ -11,6 +11,7 @@
 - [x] 7 GitHub activity (feat/github)
 - [x] 8 Contact, footer, SEO (feat/contact-seo)
 - [x] 9 Interactions and motion (feat/interactions)
+- [x] 9a Color and motion system (feat/motion-system)
 - [ ] 10 GitHub data refresh (chore/github-refresh)
 - [ ] 11 QA loop and launch (chore/qa)
 
@@ -412,10 +413,76 @@
   the row used.
 - 2026-10-01 - M9: fixed favicon.ts return types (Uint8Array<ArrayBuffer>) - `astro check` failed on
   main under TypeScript 6 (2 errors in the favicon endpoints).
+- 2026-10-02 - M9a: one color and motion system, spec in DESIGN.md section 8 (it wins over 2.1, 2.8
+  and 3.3's timings). Aarush OK'd the audit and all 11 recommended decisions before any code.
+- 2026-10-02 - M9a: violet is gone. Ember `#f0a35e` is the accent, teal `#6fb7b0` the second accent,
+  both exactly as briefed: they already pass (9.19 / 8.25 on bg, 7.68 / 6.89 on surface-hover; dark
+  text on ember 9.19). Gradients run teal to ember (progress bar, favicon bar, OG rule; public/og.png
+  regenerated). Only token values changed for the accent; components kept their token names.
+- 2026-10-02 - M9a: `--color-link-hover` is an alias of teal; tokens.ts resolves `var(--color-x)`
+  aliases so /styleguide still computes contrast. `--color-cta` (404 primary now fills ember),
+  `--color-highlight-cyan` and the UVA border colors are removed; the education border keeps its
+  offset split, teal left, ember right (recommended over a smooth gradient; Aarush OK'd). The GitHub calendar
+  is a teal ramp (1.70 / 2.69 / 4.42 / 7.61 on surface).
+- 2026-10-02 - M9a: LinkedIn is its dark-mode blue `#70b5f9` (8.79 on bg) and its label now turns
+  blue like GitHub's turns green - `#0a66c2` falls to 3.10 over one 5% wash and 2.81 with the glow.
+  FillLink's underline variant had no users left and is gone.
+- 2026-10-02 - M9a: `--color-border-strong` is `#777764` (was `#6b6b5a`): outline-control edges fell
+  to 2.95 at the brightest wash point; now 4.19 on bg, 3.54 at the measured brightest point.
+- 2026-10-02 - M9a: motion tokens fast 150 / base 240 / slow 420 ms with literal -out partners
+  (195 / 312 / 546, so scripts can read them), `--ease-out` cubic-bezier(0.16, 1, 0.3, 1) and
+  `--ease-in-out` cubic-bezier(0.65, 0, 0.35, 1) (my pick; the brief named it without a value).
+  `--dur-reveal`, `--ease-standard` and `--ease-out-soft` are retired; every M9 effect moved over.
+- 2026-10-02 - M9a: links and buttons share a `ui-transition` utility and an `interact:` variant (fine-
+  pointer hover or keyboard focus) in global.css, replacing six copies of the color transition and
+  four of the press. Keyboard focus now plays the same color change as hover on nav, footer and
+  ghost links. Header and menu section links share a `section-link` utility: Tailwind emits custom
+  variants after `aria-*`, so with classes the current menu item turned teal on hover.
+- 2026-10-02 - M9a: the email pill's border trace runs on ease-in-out (ease-out would overtake the
+  sliding end): it reaches the end at ~186 ms, after the 150 ms slide; on leave the end waits
+  base-out (312 ms) and starts once the stroke has un-drawn past it (~310 ms). Measured frame by
+  frame.
+- 2026-10-02 - M9a: the background is src/components/Background (in Base, so the 404 has it);
+  `<body>` is relative + isolated so z-index -1 layers paint above its color. Washes and the glow
+  live in one clipped document layer (no horizontal scroll), radial gradients only. The projects
+  wash is highlight-yellow until M9b's project accents.
+- 2026-10-02 - M9a: the spotlight reveals the grid page-wide (recommended over hero-only; Aarush OK'd), lined up with the
+  hero grid by reading `.grid-backdrop::before`'s position, and moves by transform only (a window
+  plus a counter-shifted grid, snapped to device pixels) instead of animating mask-position, so it
+  never repaints. Hero grid lines are border-strong at 33% (`--grid-line`), the same color on bg,
+  tinted over a wash.
+- 2026-10-02 - M9a: the background loops (8 s breath, 66-84 s drifts) are infinite, against M1's
+  WCAG 2.2.2 reasoning; recommended and OK'd as decoration: at most 5%, still under reduced motion,
+  paused while the tab is hidden or the menu is open. A pause toggle remains an option.
+- 2026-10-02 - M9a: glass on the header only (blur 20 + saturate 170%, 62% tint, highlight, grain,
+  92% fallback): 1 backdrop-filter on the page. The menu panel stays opaque (full-screen blur over
+  moving washes is the costliest case on phones). Faux frost on the education tile, tech chips and
+  hero status pill; project cards get it in M9b.
+- 2026-10-02 - M9a: ui/SlidingIndicator is an opaque ember pill (recommended over an underline; Aarush OK'd) in
+  three pieces, driven only by aria-current / aria-pressed / aria-selected through a
+  MutationObserver, so M9b's filter chips can reuse it. No will-change: a flag that set it stuck
+  after interrupted glides in the break tests.
+- 2026-10-02 - M9a: every link arrow moves 2 px up-right with its own link (one `[data-arrow]` rule);
+  the project card's 4 px sideways nudge on card hover is gone (recommended, Aarush OK'd; the only non-color
+  change to the cards).
+- 2026-10-02 - M9a: `@source not inline('filter backdrop-filter blur transform resize')` in
+  global.css - Tailwind made unused utilities from those words in comments and style blocks. The
+  458 bytes it saves keep the HTML (43.5 KB on the wire) inside two round trips in Lighthouse's
+  slow-4G simulation; at 43.9 KB FCP and LCP each rose 150 ms and Performance read 99.
+- 2026-10-02 - M9a QA tooling: Lighthouse via npx as in M9; Playwright 1.63 installed in the session
+  scratchpad (not a project dependency; OK'd with the plan) for WebKit. Playwright's screenshot fires a
+  pointerout with no related target, so captures swallow it in a test-only init script; its Chrome
+  never hides a tab, so the hidden-tab test fakes `document.hidden`.
 
 ## Open questions for Aarush
 - Safari (M11): check the outline Resume sweep's rounded clipping, the email trace, the menu's
-  close fade (allow-discrete) and the scroll timelines (hidden where unsupported).
+  close fade (allow-discrete) and the scroll timelines (hidden where unsupported). M9a adds the
+  header glass: Playwright's WebKit draws no backdrop blur (on main either), so only real Safari
+  can confirm it.
+- M9b: near-white project screenshots under the 62% glass header could put muted nav text near
+  3.5:1; measure with the real screenshots and raise the tint if needed. The HTML has 296 bytes of
+  headroom before Lighthouse's simulated slow 4G adds a round trip (DESIGN.md 8.9).
+- Background loops: keep them as they are, or add a small pause toggle (WCAG 2.2.2 belt and braces)?
 - GITHUB_TOKEN: there was no .env in the repo, and the Vercel project has no environment variables,
   so preview and production builds show the 2026-10-01 seed. Create a classic token with no scopes
   (or fine-grained, public read-only), put it in .env, and add it in Vercel for Production and

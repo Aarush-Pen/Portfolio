@@ -4,8 +4,8 @@
  * new tab. Hover or keyboard focus sweeps an accent fill in from the left edge; on leave it drains
  * back to the left.
  *
- * Filled (cream) pills keep their dark label: AA on cream (18.79:1) and on violet (5.91:1), so the
- * text never needs to change. Outline pills have light text, which fails on violet (3.18:1), so the
+ * Filled (cream) pills keep their dark label: AA on cream (18.79:1) and on ember (9.19:1), so the
+ * text never needs to change. Outline pills have light text, which fails on ember (2.04:1), so the
  * fill layer carries its own dark copy of the label, revealed with the fill. The text is light over
  * the page and dark over the fill at every frame.
  */
@@ -27,14 +27,14 @@ const label = 'Resume';
   rel="noopener noreferrer"
   class:list={[
     'resume relative isolate inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 type-small whitespace-nowrap',
-    'transition-[scale] duration-fast ease-standard active:scale-98',
+    'ui-transition active:scale-98',
     variant === 'filled' ? 'overflow-hidden bg-text text-bg' : 'border border-border-strong text-text',
     className,
   ]}
 >
   {variant === 'filled' && <span class="resume-fill" aria-hidden="true"></span>}
   {label}
-  <Icon name="arrow-up-right" class="size-3.5" />
+  <Icon name="arrow-up-right" data-arrow class="size-3.5" />
   <span class="sr-only">(opens in a new tab)</span>
   {
     variant === 'outline' && (
@@ -42,7 +42,7 @@ const label = 'Resume';
         <span class="resume-window">
           <span class="resume-inner">
             {label}
-            <Icon name="arrow-up-right" class="size-3.5" />
+            <Icon name="arrow-up-right" data-arrow class="size-3.5" />
           </span>
         </span>
       </span>
@@ -52,17 +52,23 @@ const label = 'Resume';
 
 <style>
   .resume {
-    /* 1 while hovered or focused. */
+    /* 1 while hovered or focused. It drains 1.3x slower than it sweeps in (DESIGN.md 8.2). */
     --sweep: 0;
+    --sweep-dur: var(--dur-slow-out);
+    --sweep-ease: var(--ease-in-out);
   }
 
   .resume:focus-visible {
     --sweep: 1;
+    --sweep-dur: var(--dur-slow);
+    --sweep-ease: var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .resume:hover {
       --sweep: 1;
+      --sweep-dur: var(--dur-slow);
+      --sweep-ease: var(--ease-out);
     }
   }
 
@@ -74,7 +80,7 @@ const label = 'Resume';
     background-color: var(--color-accent);
     transform: scaleX(var(--sweep));
     transform-origin: left;
-    transition: transform var(--dur-slow) var(--ease-standard);
+    transition: transform var(--sweep-dur) var(--sweep-ease);
   }
 
   /* Outline: the pill's shape, border included. Inside it a window slides in from the left while
@@ -93,7 +99,7 @@ const label = 'Resume';
   .resume-inner {
     position: absolute;
     inset: 0;
-    transition: transform var(--dur-slow) var(--ease-standard);
+    transition: transform var(--sweep-dur) var(--sweep-ease);
   }
 
   .resume-window {

@@ -23,7 +23,7 @@ import { site } from '../../data/site';
         type="button"
         data-menu-close
         aria-label="Close menu"
-        class="inline-flex size-11 items-center justify-center rounded-full border border-border-strong transition-colors duration-fast ease-standard hover:border-accent hover:text-accent"
+        class="inline-flex size-11 items-center justify-center rounded-full border border-border-strong ui-transition interact:border-accent interact:text-accent"
       >
         <Icon name="close" class="size-5" />
       </button>
@@ -38,7 +38,7 @@ import { site } from '../../data/site';
             <a
               href={`/#${link.id}`}
               data-nav={link.id}
-              class="flex items-baseline gap-4 type-menu transition-colors duration-fast ease-standard hover:text-link-hover aria-[current=true]:text-accent"
+              class="section-link flex items-baseline gap-4 type-menu"
             >
               <span class="w-5 shrink-0 type-caption text-text-subtle" aria-hidden="true">
                 {String(i + 1).padStart(2, '0')}
@@ -57,9 +57,9 @@ import { site } from '../../data/site';
         href={site.resume}
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex min-h-11 items-center gap-2 type-small transition-colors duration-fast ease-standard hover:text-link-hover"
+        class="inline-flex min-h-11 items-center gap-2 type-small ui-transition interact:text-link-hover"
       >
-        Resume <Icon name="arrow-up-right" class="size-3.5" />
+        Resume <Icon name="arrow-up-right" data-arrow class="size-3.5" />
         <span class="sr-only">(opens in a new tab)</span>
       </a>
       <!-- The site's one email control; below 640 px it takes its own row. -->
@@ -69,19 +69,21 @@ import { site } from '../../data/site';
 </dialog>
 
 <style>
-  /* Open: the panel fades in (200 ms) while the links rise 16 px and fade in, 40 ms apart (300 ms
-     soft-out). Close: the panel fades out (200 ms) with the links as they are, no drift. The
-     panel stays displayed and in the top layer until its fade ends (allow-discrete). */
+  /* Open: the panel fades in (base, ease-out) while the links rise 16 px and fade in, 40 ms apart
+     (slow, ease-out). Close: the panel fades out (base-out, ease-in-out) with the links as they are,
+     no drift. The panel stays displayed and in the top layer until its fade ends (allow-discrete). */
   dialog {
     opacity: 0;
     transition:
-      opacity var(--dur-base) var(--ease-standard),
-      display var(--dur-base) allow-discrete,
-      overlay var(--dur-base) allow-discrete;
+      opacity var(--dur-base-out) var(--ease-in-out),
+      display var(--dur-base-out) allow-discrete,
+      overlay var(--dur-base-out) allow-discrete;
   }
 
   dialog[open] {
     opacity: 1;
+    transition-duration: var(--dur-base);
+    transition-timing-function: var(--ease-out);
   }
 
   @starting-style {
@@ -91,7 +93,7 @@ import { site } from '../../data/site';
   }
 
   dialog[open] li {
-    animation: menu-link-in var(--dur-slow) var(--ease-out-soft) both;
+    animation: menu-link-in var(--dur-slow) var(--ease-out) both;
     animation-delay: calc(var(--i) * var(--stagger));
   }
 

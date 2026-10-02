@@ -45,7 +45,7 @@ const { fill = false, class: className } = Astro.props;
     aria-label={`Copy email address ${site.email}`}
     class:list={[
       'email hidden type-small whitespace-nowrap text-text js:inline-flex',
-      'transition-[scale] duration-fast ease-standard active:scale-98',
+      'ui-transition active:scale-98',
       fill && 'email-fill max-sm:grow',
     ]}
   >
@@ -86,6 +86,15 @@ const { fill = false, class: className } = Astro.props;
     /* 1 while hovered or focused: grown, icon out, outline drawn. */
     --grow: 0;
     --trace: 0;
+    /* Timing (DESIGN.md 8.8). Leaving: 1.3x slower, ease-in-out, and the right end waits until the
+       outline has un-drawn past it (~300 ms into the 546 ms un-draw). */
+    --end-dur: var(--dur-fast-out);
+    --end-ease: var(--ease-in-out);
+    --end-delay: var(--dur-base-out);
+    --trace-dur: var(--dur-slow-out);
+    /* "Copied!" and back: in with --dur-slow and ease-out, back 1.3x slower with ease-in-out. */
+    --copy-dur: var(--dur-slow-out);
+    --copy-ease: var(--ease-in-out);
     position: relative;
     min-height: calc(var(--spacing) * 11);
     align-items: center;
@@ -96,13 +105,26 @@ const { fill = false, class: className } = Astro.props;
   .email:focus-visible {
     --grow: 1;
     --trace: 1;
+    --end-dur: var(--dur-fast);
+    --end-ease: var(--ease-out);
+    --end-delay: 0s;
+    --trace-dur: var(--dur-slow);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .email:hover {
       --grow: 1;
       --trace: 1;
+      --end-dur: var(--dur-fast);
+      --end-ease: var(--ease-out);
+      --end-delay: 0s;
+      --trace-dur: var(--dur-slow);
     }
+  }
+
+  .email[data-state] {
+    --copy-dur: var(--dur-slow);
+    --copy-ease: var(--ease-out);
   }
 
   /* Touch (or a coarse pointer): there's no hover to reveal the icon, so it's always out. */
@@ -135,7 +157,7 @@ const { fill = false, class: className } = Astro.props;
     border-left: 0;
     border-radius: 0 var(--radius-full) var(--radius-full) 0;
     translate: calc(var(--slot) * (var(--grow) - 1)) 0;
-    transition: translate var(--dur-fast) var(--ease-standard) calc((1 - var(--grow)) * var(--dur-base));
+    transition: translate var(--end-dur) var(--end-ease) var(--end-delay);
   }
 
   .trace {
@@ -152,14 +174,15 @@ const { fill = false, class: className } = Astro.props;
 
   /* Square caps overlap where the stroke closes on itself, so no gap shows at the start point. At
      rest the dash sits 1% before the path's start (the gap of 2 keeps the next dash off it), so the
-     caps can't peek out either. */
+     caps can't peek out either. Ease-in-out both ways: drawn with ease-out the stroke would reach the
+     sliding end before it lands; this way it gets there at ~186 ms, after the 150 ms slide. */
   .trace rect {
     width: calc(100% - 1px);
     height: calc(100% - 1px);
     stroke-linecap: square;
     stroke-dasharray: 1 2;
     stroke-dashoffset: calc(1.01 * (1 - var(--trace)));
-    transition: stroke-dashoffset var(--dur-reveal) var(--ease-standard);
+    transition: stroke-dashoffset var(--trace-dur) var(--ease-in-out);
   }
 
   .content {
@@ -178,7 +201,7 @@ const { fill = false, class: className } = Astro.props;
   /* The labels slide through the cell, never fade: up and out, up and in, and back down. */
   .label {
     grid-area: 1 / 1;
-    transition: transform var(--dur-slow) var(--ease-standard);
+    transition: transform var(--copy-dur) var(--copy-ease);
   }
 
   .label-copied {
@@ -217,12 +240,12 @@ const { fill = false, class: className } = Astro.props;
     fill: var(--color-accent);
     stroke: var(--color-accent);
     clip-path: inset(100% 0 0 0);
-    transition: clip-path var(--dur-slow) var(--ease-standard) var(--dur-base);
+    transition: clip-path var(--dur-slow-out) var(--ease-in-out) var(--dur-base-out);
   }
 
   [data-state='copied'] .envelope-fill {
     clip-path: inset(0);
-    transition-delay: 0s;
+    transition: clip-path var(--dur-slow) var(--ease-out) 0s;
   }
 
   /* Drawn once the fill is in, un-drawn first on the way back. At rest the dash sits a quarter of
@@ -232,12 +255,12 @@ const { fill = false, class: className } = Astro.props;
     stroke-width: 2.25;
     stroke-dasharray: 1 2;
     stroke-dashoffset: 1.25;
-    transition: stroke-dashoffset var(--dur-base) var(--ease-standard);
+    transition: stroke-dashoffset var(--dur-base-out) var(--ease-in-out);
   }
 
   [data-state='copied'] .envelope-check {
     stroke-dashoffset: 0;
-    transition-delay: var(--dur-slow);
+    transition: stroke-dashoffset var(--dur-base) var(--ease-out) var(--dur-slow);
   }
 
   /* Out of the flow, just after the address, so the address stays centered in a full-width pill.
@@ -248,7 +271,7 @@ const { fill = false, class: className } = Astro.props;
     left: calc(100% + var(--spacing) * 2);
     margin-top: calc(var(--spacing) * -2);
     transform: translateX(calc(var(--slot) / -2 * (1 - var(--grow)))) scale(var(--grow));
-    transition: transform var(--dur-fast) var(--ease-standard) calc((1 - var(--grow)) * var(--dur-base));
+    transition: transform var(--end-dur) var(--end-ease) var(--end-delay);
   }
 
   /* Filling the row below 640 px, the pill is already as wide as it gets: centered content, both
@@ -266,7 +289,7 @@ const { fill = false, class: className } = Astro.props;
 
     .email-fill .content {
       translate: calc(var(--slot) / -2 * var(--grow)) 0;
-      transition: translate var(--dur-fast) var(--ease-standard) calc((1 - var(--grow)) * var(--dur-base));
+      transition: translate var(--end-dur) var(--end-ease) var(--end-delay);
     }
   }
 </style>

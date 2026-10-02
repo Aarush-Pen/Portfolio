@@ -52,7 +52,7 @@ const rolesHaveLogos = roles.some((e) => logos.get(e.id));
         {education.map((entry) => {
           const logo = logos.get(entry.id);
           return (
-            <div class="edu-tile relative rounded-md border border-transparent bg-surface p-card">
+            <div class="edu-tile faux-frost relative rounded-md border border-transparent p-card">
               {logo ? (
                 <div class="tile-with-logo">
                   <span class="tile-logo">
@@ -149,10 +149,10 @@ const rolesHaveLogos = roles.some((e) => logos.get(e.id));
     margin-top: var(--type-h3-cap-top);
   }
 
-  /* Education tile border: 1 px, blue on the left, orange on the right (UVA). Two copies of the same
-     real border over the tile's transparent one, each clipped to its side, so both colors are always
-     the same thickness. The split is offset: blue runs past the middle along the top, orange along
-     the bottom, each by 10% of the tile's width. */
+  /* Education tile border: 1 px, teal on the left, ember on the right (DESIGN.md 8.1: gradients run
+     teal to ember). Two copies of the same real border over the tile's transparent one, each clipped
+     to its side, so both colors are always the same thickness. The split is offset: teal runs past
+     the middle along the top, ember along the bottom, each by 10% of the tile's width. */
   .edu-tile {
     --split-offset: 10%;
     --split-top: calc(50% + var(--split-offset));
@@ -164,7 +164,7 @@ const rolesHaveLogos = roles.some((e) => logos.get(e.id));
     content: '';
     position: absolute;
     inset: -1px;
-    border: 1px solid var(--color-uva-blue);
+    border: 1px solid var(--color-accent-2);
     border-radius: inherit;
     pointer-events: none;
     clip-path: polygon(
@@ -178,7 +178,7 @@ const rolesHaveLogos = roles.some((e) => logos.get(e.id));
   }
 
   .edu-tile::after {
-    border-color: var(--color-uva-orange);
+    border-color: var(--color-accent);
     clip-path: polygon(
       var(--split-top) 0,
       100% 0,

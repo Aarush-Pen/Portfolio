@@ -1,0 +1,357 @@
+---
+/**
+ * The page background (DESIGN.md 8.3), behind everything in <body>, all decorative:
+ *
+ * 1. Washes: three huge, heavily feathered radial color fields (teal top left, ember lower right,
+ *    a hint of yellow behind the projects) at 4-5% at their centers. Radial gradients, no blur.
+ *    They drift by transform on long, different loops.
+ * 2. Breathing glow behind the hero: teal into ember, scale and opacity on an 8 s loop.
+ * 3. Grain: a fixed noise tile at 2%, so the faint gradients don't band.
+ * 4. Spotlight (fine pointers, JS): a 360 px window that trails the pointer and draws the hero's
+ *    64 px grid in ember inside it, lined up with the hero's lines. Window and grid move by
+ *    transform only, through the shared pointer loop.
+ *
+ * Touch screens get 1-3. Reduced motion: 1-3 stand still, no spotlight. A hidden tab pauses the
+ * loops (and the pointer loop stops). Without JS: 1-3, the projects wash at a fixed height.
+ */
+---
+
+<div class="bg-washes" aria-hidden="true">
+  <div class="bg-wash bg-wash-teal"></div>
+  <div class="bg-wash bg-wash-projects" data-wash-projects></div>
+  <div class="bg-wash bg-wash-ember"></div>
+  <div class="bg-glow"><div class="bg-glow-breath"></div></div>
+</div>
+<div class="bg-spot" aria-hidden="true" data-spot hidden>
+  <div class="bg-spot-grid" data-spot-grid></div>
+</div>
+<div class="bg-grain" aria-hidden="true"></div>
+
+<style>
+  /* Over the whole page, clipped, so nothing in it can add horizontal scroll. <body> is isolated,
+     so z-index -1 still paints above its background. */
+  .bg-washes {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    contain: strict;
+    pointer-events: none;
+  }
+
+  /* A field --size across, centered on --x / --y. The stops ease the color out like a long falloff
+     (100, 92, 70, 40, 14, 0% of the peak), so there's never an edge. */
+  .bg-wash {
+    --size: max(56rem, 90vw);
+    position: absolute;
+    left: calc(var(--x) - var(--size) / 2);
+    top: calc(var(--y) - var(--size) / 2);
+    width: var(--size);
+    height: var(--size);
+    background-image: radial-gradient(
+      closest-side,
+      var(--wash) 0%,
+      color-mix(in srgb, var(--wash) 92%, transparent) 20%,
+      color-mix(in srgb, var(--wash) 70%, transparent) 40%,
+      color-mix(in srgb, var(--wash) 40%, transparent) 60%,
+      color-mix(in srgb, var(--wash) 14%, transparent) 80%,
+      transparent 100%
+    );
+    opacity: var(--wash-peak);
+    animation-timing-function: var(--ease-in-out);
+    animation-iteration-count: infinite;
+  }
+
+  .bg-wash-teal {
+    --wash: var(--wash-teal);
+    --x: 12%;
+    --y: calc(var(--header-height) + 18rem);
+    animation-name: bg-drift-1;
+    animation-duration: var(--dur-drift-1);
+  }
+
+  /* Centered on the projects section; the script measures it (--wash-y). */
+  .bg-wash-projects {
+    --wash: var(--wash-projects);
+    --x: 70%;
+    --y: var(--wash-y, 42%);
+    opacity: var(--wash-projects-peak);
+    animation-name: bg-drift-3;
+    animation-duration: var(--dur-drift-3);
+  }
+
+  .bg-wash-ember {
+    --wash: var(--wash-ember);
+    --x: 88%;
+    --y: 80%;
+    animation-name: bg-drift-2;
+    animation-duration: var(--dur-drift-2);
+  }
+
+  @keyframes bg-drift-1 {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    33% {
+      transform: translate3d(5vw, 4rem, 0);
+    }
+    66% {
+      transform: translate3d(-3vw, 6rem, 0);
+    }
+  }
+
+  @keyframes bg-drift-2 {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    33% {
+      transform: translate3d(-6vw, -5rem, 0);
+    }
+    66% {
+      transform: translate3d(2vw, -2rem, 0);
+    }
+  }
+
+  @keyframes bg-drift-3 {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    33% {
+      transform: translate3d(-4vw, 3rem, 0);
+    }
+    66% {
+      transform: translate3d(4vw, -4rem, 0);
+    }
+  }
+
+  /* Behind the hero's name block: about a third of the way into the column, just under the header. */
+  .bg-glow {
+    --size: 26rem;
+    position: absolute;
+    left: calc(max(0px, (100% - var(--container-page)) / 2) + min(14rem, 36%) - var(--size) / 2);
+    top: calc(var(--header-height) + 10rem - var(--size) / 2);
+    width: var(--size);
+    height: var(--size);
+    opacity: var(--glow-peak);
+  }
+
+  @media (width >= 48rem) {
+    .bg-glow {
+      --size: 40rem;
+    }
+  }
+
+  .bg-glow-breath {
+    width: 100%;
+    height: 100%;
+    background-image: radial-gradient(
+      closest-side,
+      var(--color-accent-2) 0%,
+      color-mix(in oklab, var(--color-accent-2), var(--color-accent)) 30%,
+      color-mix(in srgb, var(--color-accent) 75%, transparent) 55%,
+      color-mix(in srgb, var(--color-accent) 25%, transparent) 80%,
+      transparent 100%
+    );
+    animation: bg-breathe var(--dur-breathe) var(--ease-in-out) infinite;
+  }
+
+  @keyframes bg-breathe {
+    0%,
+    100% {
+      opacity: 0.6;
+      transform: scale(0.94);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+  }
+
+  /* Stop the loops while the tab is hidden (the script sets the flag), while the full-screen menu
+     covers the page, and for reduced motion (standing at their starting point). */
+  :global(html[data-bg-paused]) .bg-wash,
+  :global(html[data-bg-paused]) .bg-glow-breath,
+  :global(html:has(#site-menu[open])) .bg-wash,
+  :global(html:has(#site-menu[open])) .bg-glow-breath {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bg-wash,
+    .bg-glow-breath {
+      animation: none;
+    }
+  }
+
+  /* Fixed to the screen, over the washes: grain needs no scrolling. */
+  .bg-grain {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image: var(--grain-image);
+    background-size: 10rem 10rem;
+    opacity: var(--grain-opacity);
+    pointer-events: none;
+  }
+
+  /* A --spot-size window, moved to the pointer by the script (transform). The mask feathers it to
+     nothing at its edge; inside, a faint ember fill and the ember grid. */
+  .bg-spot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: var(--spot-size);
+    height: var(--spot-size);
+    overflow: hidden;
+    background-image: radial-gradient(closest-side, var(--spot-fill), transparent);
+    mask-image: radial-gradient(closest-side, black 0%, 35%, transparent 100%);
+    opacity: 0;
+    transition: opacity var(--dur-base-out) var(--ease-in-out);
+    pointer-events: none;
+  }
+
+  .bg-spot[hidden] {
+    display: none;
+  }
+
+  .bg-spot[data-on] {
+    opacity: 1;
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+
+  /* One cell larger than the window, shifted by the script so its lines sit on the hero grid's. */
+  .bg-spot-grid {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(var(--spot-size) + var(--spacing) * 16);
+    height: calc(var(--spot-size) + var(--spacing) * 16);
+    background-image:
+      linear-gradient(to right, var(--spot-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--spot-line) 1px, transparent 1px);
+    background-size: calc(var(--spacing) * 16) calc(var(--spacing) * 16);
+  }
+
+  /* Own layers only while it's showing (will-change only while interacting). */
+  .bg-spot[data-on],
+  .bg-spot[data-on] .bg-spot-grid {
+    will-change: transform;
+  }
+</style>
+
+<script>
+  import { subscribe, type PointerState } from '../../scripts/pointer-loop';
+
+  const root = document.documentElement;
+
+  // Pause the washes and the glow while the tab is hidden.
+  const syncPaused = () => root.toggleAttribute('data-bg-paused', document.hidden);
+  document.addEventListener('visibilitychange', syncPaused);
+  syncPaused();
+
+  // The projects wash sits on the projects section's center, wherever the page puts it.
+  const projectsWash = document.querySelector<HTMLElement>('[data-wash-projects]');
+  const projects = document.getElementById('projects');
+  if (projectsWash && projects) {
+    new ResizeObserver(() => {
+      const box = projects.getBoundingClientRect();
+      projectsWash.style.setProperty('--wash-y', `${Math.round(box.top + window.scrollY + box.height / 2)}px`);
+    }).observe(document.documentElement);
+  }
+
+  // The spotlight: fine pointers only, never under reduced motion.
+  const spot = document.querySelector<HTMLElement>('[data-spot]');
+  const grid = spot?.querySelector<HTMLElement>('[data-spot-grid]');
+
+  if (spot && grid) {
+    const CELL = 64;
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const mod = (a: number, n: number) => ((a % n) + n) % n;
+
+    // Measured (pointer loop: on subscribe, on entering the page, on resize).
+    let size = 0;
+    let lag = 70;
+    let dpr = 1;
+    // The hero grid's origin on the page: where its 64 px cells start.
+    let originX = 0;
+    let originY = 0;
+
+    // Where the window is (it trails the pointer) and whether it's showing.
+    let x = 0;
+    let y = 0;
+    let placed = false;
+    let shown = false;
+    let unsubscribe: (() => void) | undefined;
+
+    const measure = () => {
+      size = spot.offsetWidth;
+      dpr = window.devicePixelRatio || 1;
+      // "70ms", or ".07s" once minified.
+      const value = getComputedStyle(root).getPropertyValue('--spot-lag').trim();
+      lag = (parseFloat(value) || 70) * (value.endsWith('ms') ? 1 : 1000);
+      // The grid is the ::before of .grid-backdrop (global.css), offset into the gutters.
+      const backdrop = document.querySelector('.grid-backdrop');
+      if (backdrop) {
+        const box = backdrop.getBoundingClientRect();
+        const before = getComputedStyle(backdrop, '::before');
+        originX = box.left + window.scrollX + (parseFloat(before.left) || 0);
+        originY = box.top + window.scrollY + (parseFloat(before.top) || 0);
+      }
+    };
+
+    // Whole device pixels, so the grid inside never lands between pixels and blurs.
+    const snap = (value: number) => Math.round(value * dpr) / dpr;
+
+    const frame = (pointer: Readonly<PointerState>, dt: number) => {
+      if (pointer.inside !== shown) {
+        shown = pointer.inside;
+        spot.toggleAttribute('data-on', shown);
+        // Coming back in: start where the pointer is, not where it left.
+        if (shown) placed = false;
+      }
+      if (!placed) {
+        if (!shown) return false;
+        x = pointer.x;
+        y = pointer.y;
+        placed = true;
+      }
+      // Trail the pointer: close the gap by a share that depends on the frame's length.
+      const k = 1 - Math.exp(-dt / lag);
+      x += (pointer.x - x) * k;
+      y += (pointer.y - y) * k;
+
+      const left = snap(x - size / 2);
+      const top = snap(y - size / 2);
+      spot.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+      const gridX = mod(snap(originX - pointer.scrollX) - left, CELL) - CELL;
+      const gridY = mod(snap(originY - pointer.scrollY) - top, CELL) - CELL;
+      grid.style.transform = `translate3d(${gridX}px, ${gridY}px, 0)`;
+
+      return Math.abs(pointer.x - x) > 0.2 || Math.abs(pointer.y - y) > 0.2;
+    };
+
+    const sync = () => {
+      const on = fine.matches && !reduce.matches;
+      if (on && !unsubscribe) {
+        spot.hidden = false;
+        unsubscribe = subscribe({ element: root, measure, frame });
+      } else if (!on && unsubscribe) {
+        unsubscribe();
+        unsubscribe = undefined;
+        spot.hidden = true;
+        spot.removeAttribute('data-on');
+        shown = false;
+        placed = false;
+      }
+    };
+
+    sync();
+    fine.addEventListener('change', sync);
+    reduce.addEventListener('change', sync);
+  }
+</script>

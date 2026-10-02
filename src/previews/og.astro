@@ -54,12 +54,7 @@ const domain = Astro.site?.hostname.replace(/^www\./, '') ?? '';
     position: absolute;
     inset: 0 0 auto;
     height: 6px;
-    background: linear-gradient(
-      to right,
-      var(--color-accent),
-      var(--color-highlight-cyan),
-      var(--color-highlight-yellow)
-    );
+    background: linear-gradient(to right, var(--color-accent-2), var(--color-accent));
   }
 
   .og::after {

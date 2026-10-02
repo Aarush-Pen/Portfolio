@@ -2,8 +2,8 @@
 /**
  * A link to my GitHub or LinkedIn profile (DESIGN.md 3.3), the same everywhere: hero, Contact and
  * the activity section. A FillLink preset: the icon fills with the brand color from the
- * bottom up on hover or keyboard focus. GitHub green passes 4.5:1 as text, so the GitHub label turns
- * green; LinkedIn blue doesn't (3.36:1), so the LinkedIn label gets a blue underline instead.
+ * bottom up on hover or keyboard focus, and the label turns that color (GitHub green, LinkedIn's
+ * dark-mode blue; both pass 4.5:1 as text).
  */
 import FillLink from './FillLink.astro';
 import { site } from '../../data/site';
@@ -21,8 +21,8 @@ interface Props {
 }
 
 const networks = {
-  github: { name: 'GitHub', href: site.github.url, labelHover: 'color' },
-  linkedin: { name: 'LinkedIn', href: site.linkedin.url, labelHover: 'underline' },
+  github: { name: 'GitHub', href: site.github.url },
+  linkedin: { name: 'LinkedIn', href: site.linkedin.url },
 } as const;
 
 const { network, label = networks[network].name, ariaLabel, labels = 'always', class: className } = Astro.props;
@@ -34,7 +34,6 @@ const { network, label = networks[network].name, ariaLabel, labels = 'always', c
   ariaLabel={ariaLabel}
   icon={network}
   color={network}
-  labelHover={networks[network].labelHover}
   labels={labels}
   class={className}
 />
