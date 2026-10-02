@@ -4,6 +4,7 @@
  * 768 px column. Links are "/#id" so they also work from other pages (404). Below 768 px the links
  * move into MobileMenu; Resume stays visible.
  */
+import ColorWaveLabel from '../ui/ColorWaveLabel.astro';
 import Icon from '../ui/Icon.astro';
 import MobileMenu from './MobileMenu.astro';
 import ResumeButton from '../ui/ResumeButton.astro';
@@ -42,12 +43,8 @@ const initials = site.name
           {
             site.nav.map((link) => (
               <li>
-                <a
-                  href={`/#${link.id}`}
-                  data-nav
-                  class="ui-link inline-flex min-h-11 items-center px-2.5 type-small text-text-muted aria-[current=true]:text-accent"
-                >
-                  {link.label}
+                <a href={`/#${link.id}`} data-nav class="inline-flex min-h-11 items-center px-2.5 type-small">
+                  <ColorWaveLabel text={link.label} />
                 </a>
               </li>
             ))
@@ -145,6 +142,8 @@ const initials = site.name
 </style>
 
 <script>
+  import { wave } from '../../scripts/color-wave';
+
   // The page is under the header once the top marker leaves the screen (DESIGN.md 8.8).
   const header = document.querySelector<HTMLElement>('.site-header');
   const pageTop = document.querySelector('[data-page-top]');
@@ -152,39 +151,52 @@ const initials = site.name
     new IntersectionObserver(([entry]) => header.toggleAttribute('data-scrolled', !entry.isIntersecting)).observe(pageTop);
   }
 
-  // Active section (DESIGN.md 3.3): the nav link (header and menu) for the section being read gets
-  // aria-current and the accent color. A section is being read while it crosses a thin band 30% of
-  // the way down the screen, high enough that the shortest linked section (Tech stack, ~350 px)
-  // covers it once a nav link has scrolled it under the header. At the very bottom of the page the
+  // Active section (DESIGN.md 3.3, 8.9): the nav item (header and menu) for the section being read
+  // gets aria-current; in the header the purple then travels letter by letter from the old item to
+  // the new one (color-wave.ts). A section is being read while it crosses a thin band 30% of the way
+  // down the screen. Sections without a nav item (Activity) keep the nearest linked section above
+  // them current, in both scroll directions; the hero has none. At the very bottom of the page the
   // last linked section is current: Contact is too short to reach the band on tall screens. A
   // followed nav link stays current until the visitor scrolls on their own, because on tall screens
-  // the page can end before its section reaches the band. Sections without a link (hero, Activity)
-  // leave every link plain.
+  // the page can end before its section reaches the band.
   const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-nav]')];
-  const sections = [...new Set(links.map((link) => link.hash.slice(1)))]
-    .map((id) => document.getElementById(id))
-    .filter((section) => section !== null);
+  const headerLinks = links.filter((link) => link.closest('header'));
+  const linked = new Set(links.map((link) => link.hash.slice(1)));
+  const sections = [...document.querySelectorAll<HTMLElement>('main > section[id]')];
   const end = document.querySelector('[data-page-end]');
 
-  if (sections.length > 0) {
+  // Each section's nav target: itself if it has a link, else the nearest linked section before it.
+  const target = new Map<string, string | null>();
+  let previous: string | null = null;
+  for (const section of sections) {
+    if (linked.has(section.id)) previous = section.id;
+    target.set(section.id, previous);
+  }
+  const lastLinked = previous;
+
+  if (lastLinked !== null) {
     let inBand: string | null = null;
     let atEnd = false;
     let followed: string | null = null;
+    let current: string | null = null;
 
     const update = () => {
-      const current = followed ?? (atEnd ? sections[sections.length - 1].id : inBand);
+      const next = followed ?? (atEnd ? lastLinked : inBand && (target.get(inBand) ?? null));
+      if (next === current) return;
+      const linkFor = (id: string | null) => headerLinks.find((link) => link.hash.slice(1) === id) ?? null;
+      wave(headerLinks, linkFor(current), linkFor(next));
+      current = next;
       for (const link of links) {
         if (link.hash.slice(1) === current) link.setAttribute('aria-current', 'true');
         else link.removeAttribute('aria-current');
       }
     };
 
+    // Only entries coming in move the band, so the gap below the last section (the footer) keeps the
+    // last one.
     const band = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) inBand = entry.target.id;
-          else if (inBand === entry.target.id) inBand = null;
-        }
+        for (const entry of entries) if (entry.isIntersecting) inBand = entry.target.id;
         update();
       },
       { rootMargin: '-30% 0px -69% 0px' },
