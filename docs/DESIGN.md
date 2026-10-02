@@ -104,7 +104,9 @@ full palette); the rows below are kept current.
 | `--color-on-cta` | `#0e100f` | derived (see fail below) | Text on CTA/accent fills |
 | `--color-metric` | `#ffd074` | site 3 `--accenty` | Impact numbers on project cards (was `highlight-yellow`; M9a renamed it and replaced `highlight-cyan`/`-pink` with accent-3/-4) |
 | `--color-status` | `#0ae448` | site 3 `--bgreen` | "Open to internships" dot |
-| `--color-github` | `#2da44e` | GitHub green (M9) | SocialLink icon fill and GitHub label hover |
+| `--color-github` | `#2da44e` | GitHub green (M9) | FillLink icon fill and GitHub label hover (SocialLink, project cards) |
+| `--color-demo` | `#8cc3fc` | derived (M9b, 8.15): OKLCH .80/.10/250 | Live demo icon fill and label hover on project cards |
+| `--color-project-*` | violet `= accent`, pink `= accent-4`, aqua `= accent-3`, orange `#ff8709`, rose `#fe626c` | M9b, 8.15 (orange is site 3 `--borange`) | A project card's accent: glare, ring, tags |
 | `--color-linkedin` | `#0a66c2` | LinkedIn blue (M9) | SocialLink icon fill and LinkedIn label underline |
 | `--color-uva-blue-light` | `#6c7eb1` | Jefferson Blue `#232d4b` (1.41:1 on bg, disappears) lightened in OKLCH, M9a; was UVA Cyan `#009fdf` | Education tile border, blue end |
 | `--color-uva-orange` | `#e57200` | UVA Rotunda Orange | Education tile border, orange part |
@@ -306,7 +308,7 @@ M9 timings were the 2.8 tokens: fast 150, base 200, slow 300, reveal 500 ms, sta
 | Brand icon fill | SocialLink | brand copy of the icon revealed bottom → top (`clip-path: inset(100% → 0 0 0 0)`) | 300 standard | replaces #7 (dock) |
 | Brand label | SocialLink | GitHub: `color` → green; LinkedIn: underline `scaleX(0 → 1)` from the left | 150 standard / 200 standard | #1 |
 | Press | Button, ResumeButton, SocialLink, CopyEmailButton | `scale(.98)` on `:active` | 150 standard (spec said 100; `--dur-fast` is the nearest token) | site 1 |
-| Project card | ProjectCard | `translateY(-2px)`, arrows `translateX(4px)`, plus M4's border, fill and title color | 200 standard | #3 shrunk; site 1 row lift |
+| Project card | ProjectCard | `translateY(-2px)`, arrows `translateX(4px)`, plus M4's border, fill and title color (replaced in M9b, 8.15) | 200 standard | #3 shrunk; site 1 row lift |
 | Scroll reveal | sections after the hero (small script, IntersectionObserver, once) | `opacity 0 → 1`, `translateY(16px → 0)` when the top passes 85% of the screen | 500 soft-out | #9 without blur, once |
 | Hero entrance | avatar, status pill | `opacity 0 → 1` | 500 soft-out, 40 ms apart | #8 without blur or rise |
 | Progress bar | page top | `scaleX(progress)` on a CSS scroll timeline | follows scroll, linear | #10 without smoothing |
@@ -480,20 +482,27 @@ reduced motion.
 - Purpose: proof of ability, one click from the nav, right after Experience & Education.
 - Content: eyebrow "Featured" + `h2` · 4 equal cards (no featured card), sorted by `order` ·
   a centered "All repos on GitHub ↗" outline button at the end (site 1's "show all" position).
-- Card: image (16:10, explicit 720 × 450 box, Astro `<Image>`, top corners rounded to the card),
-  `h3` title, role (`small`, subtle), one-line what-and-why (`body`, muted), impact line (number
-  in `--color-metric`, semibold), tech tags (`caption` chips, 1 px decorative border),
-  then "GitHub ↗" and "Live demo ↗" as ghost buttons with icons, pinned to the card bottom, or a
-  short reason (`small`, subtle) when one is missing.
+- Card: image (16:10, explicit 720 × 450 box, Astro `<Image>`, in a frame that clips it to the card's
+  top corners), `h3` title, role (`small`, subtle), one-line what-and-why (`body`, muted), impact
+  line (number in `--color-metric`, semibold), tech tags (`caption` chips, 1 px decorative border in
+  the card's accent), then "GitHub ↗" and "Live demo ↗" as FillLinks (GitHub green and
+  `--color-demo` liquid fills, 8.15), pinned to the card bottom, or a short reason (`small`, subtle)
+  when one is missing.
+- At rest (M9b): no fill, a 1 px `--color-border` ring around the content (site 3's card look). The
+  frosted surface only appears on hover or focus.
+- Accent (M9b): the `accent` field (`violet` default, `pink`, `aqua`, `orange`, `rose`) tints the glare,
+  the hover ring and the tags; never the links (8.15).
 - Images all load lazily: the section starts below the first screen at 390, 768 and 1440, so the
   LCP is the hero one-liner (M5).
 - Layout: 1440/768: 2 × 2 grid, gap 16 px, cards 352 px wide. 640-767: 2 columns. 390: 1 column.
   Cards in a row share a height.
-- Interactions: on hover or keyboard focus inside: border → `border-strong`, background →
-  `surface-hover`, title → accent (M4) and card lift `translateY(−2px)`, at `--dur-base` (M9a). Each
-  link's arrow nudges up and right on its own (M9a, 8.10; M9 nudged every arrow 4 px right on card
-  hover). A transparent 4 px strip under the card keeps a pointer on its bottom edge hovering after
-  the lift. No lift or nudge under reduced motion.
+- Interactions (M9b, 8.15): hover or keyboard focus inside plays a sequence within ~300 ms: lift,
+  frost, accent ring and glare at 0; the title grows 4% and shimmers at 60 ms; the image zooms 4% at
+  120 ms; the tags lift 40 ms apart from 160 ms. A fine pointer also tilts the card (6° at most) and
+  pulls the links a few px. Each link fills with its brand color and nudges its arrow on its own
+  hover or focus. Touch: a .98 press. The article itself never moves (the surface inside does), so
+  the hover target is steady and the M4/M9 4 px strip under the card is gone. Until M9b: border →
+  `border-strong`, `surface` → `surface-hover`, title → accent and a 2 px lift.
 
 **5. Tech stack** (site 2's static idea, compact chips; Aarush's call after the M6 preview)
 - Purpose: skills at a glance, grouped Languages / Frameworks / Tools, as one compact block.
@@ -910,8 +919,11 @@ through `getComputedStyle`; output and stitched captures in `reference/thegr8bin
 | `--color-uva-orange` | `#e57200` | Rotunda Orange, exact | Education border, right end (unchanged) |
 | `--color-logo-light` | `#ffffff` | derived | Logo plates (unchanged) |
 | `--color-live` | (reserved) | M10a | The green "users" dot. Not defined until M10a |
+| `--color-demo` | `#8cc3fc` | derived (M9b), OKLCH .80/.10/250 | Live demo fills on project cards (8.15) |
+| `--color-project-violet/-pink/-aqua/-orange/-rose` | accent, accent-4, accent-3, `#ff8709`, `#fe626c` | M9b (orange: site 3 `--borange`; rose: between pink and orange in OKLCH) | Project card accents (8.15) |
 
-Site 3 colors left out: orange `#ff8709` (sits next to UVA orange and the yellow), `#9d95ff` (a second
+Site 3 colors left out (M9a): orange `#ff8709` (sits next to UVA orange and the yellow; M9b brought it
+back as one of the project accents only), `#9d95ff` (a second
 purple), `#00bad5` (between blue and cyan), light pink `#fec5fb` (too light to be an accent on our
 surfaces), the greens (status dot, GitHub and `--color-live` already mean "green").
 
@@ -931,8 +943,9 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 - **Education tile**: one 1 px ring, `linear-gradient(in oklab to right, uva-blue-light,
   uva-orange)`, drawn as a masked pseudo-element (`mask-composite: exclude`) so the faux frost can
   sit inside it. Replaces M5's clip-path split. Straight, left to right (Aarush; the preview also showed 100°).
-- **Project cards**: colors only move onto the renamed tokens (`text-metric`); no visual change in
-  9a. Their frost, accents and motion come in 9b.
+- **Project cards** (M9b, 8.15): each card's `accent` tints its glare, hover ring and tag borders;
+  the links keep GitHub green and `--color-demo`; the metric stays `--color-metric`. (9a only moved
+  them onto the renamed tokens.)
 - **`theme-color`**: `bg`, unchanged. **Favicon and OG image**: rebuilt from tokens; og.png
   regenerated; icon links carry `?v=<hash>` so a cached icon is replaced.
 
@@ -962,8 +975,9 @@ Rules:
   nudge, rise or drift), the washes and grid stand still, the cursor glow is **off**, and every state
   change is an instant swap.
 - Only `transform` and `opacity` animate, plus: the grid glow's mask and color custom properties,
-  the nav letters' `color`, and the existing link fills (`clip-path`, `stroke-dashoffset`, link
-  `color`). `will-change` only while interacting (exception in 8.2). No layout shift.
+  the nav letters' `color`, the existing link fills (`clip-path`, `stroke-dashoffset`, link
+  `color`) and the project title's shimmer (`background-position`, M9b). `will-change` only while
+  interacting (exception in 8.2). No layout shift.
 
 ### 8.6 Background (illuminated grid)
 `src/components/Background/Background.astro`, rendered by `Base.astro` on every page. One layer
@@ -1085,7 +1099,8 @@ At most three elements use `backdrop-filter`. Glass: the header (title bar) and 
   page.
 - **Faux frost** (`@utility frost`, no `backdrop-filter`): `surface` at 86%, a top sheen (white 3% →
   0 over the top 40%), a 1 px inner top highlight (white 7%), `0 8px 24px` black 25%, grain at 20%.
-  Used by the education tile, the hero status pill and the tech chips. Project cards get it in 9b.
+  Used by the education tile, the hero status pill and the tech chips, and (M9b) by project cards on
+  hover and focus only, as a layer that fades in.
 
 ### 8.9 Nav color wave (`ui/ColorWaveLabel`)
 - Markup, at build time: each label's letters are spans (`aria-hidden`, `--i` = index, `--n` =
@@ -1141,8 +1156,13 @@ hover or keyboard focus of its own link:
   (the one-liner) is checked in Lighthouse.
 
 ### 8.12 Pointer loop (`src/scripts/pointer-loop.ts`)
-- One `requestAnimationFrame` loop for every pointer-driven effect: the grid glow now; card tilt and
-  magnetic links in 9b.
+- One `requestAnimationFrame` loop for every pointer-driven effect: the grid glow, and since M9b the
+  project cards' tilt, glare and magnetic links.
+- M9b: the background's script is its only importer and publishes it as `window.pointerLoop`; the
+  card script uses that. A script with imports can't be inlined, and two importers made Vite split
+  the loop into a shared chunk, so both scripts became external files and Lighthouse's FCP went from
+  1.2 to 1.6 s (9a saw the same). Module scripts run in document order and the background comes
+  first in `<body>`; the card script also waits for DOMContentLoaded if the loop isn't there yet.
 - Passive listeners only (pointermove for mouse and pen, pointer leaving the window, scroll).
 - It sleeps when every subscriber reports it has settled, and while the tab is hidden.
 - Subscribers measure layout only on subscribe, on pointerenter and on resize (ResizeObserver).
@@ -1163,7 +1183,7 @@ hover or keyboard focus of its own link:
 | Email hover | CopyEmailButton | stroke `stroke-dashoffset` (one stagger late), right end `transform`, copy icon `scale` | slow / fast / fast, ease-out | slow-out / fast-out, after 55% of slow-out (~300 ms, when the stroke has cleared it; measured on its path) / at once |
 | Email press | CopyEmailButton | fill `clip-path`, labels `transform`, then the check `stroke-dashoffset` | slow, then base; holds 1.5 s | reverse: base, then slow |
 | Press | Button, ResumeButton, SocialLink, CopyEmailButton | `scale(.98)` | fast | fast-out |
-| Project card | ProjectCard (unchanged in 9a) | lift, border, fill, title color | base (token rename only) | base |
+| Project card | ProjectCard (M9b, 8.15) | lift, frost, ring, glare, title grow and shimmer, image zoom, tag lift, tilt, magnet | 0 / 60 / 120 / 160 + 40·i ms, base, slow, fast | -out partners, all at once |
 | Scroll reveal | sections after the hero | `opacity`, `translateY(16px → 0)` | slow, ease-out, once | — |
 | Hero intro | hero (8.11) | `opacity`, `translateY(12px → 0)` | base, 60 ms apart | — |
 | Glass tint | header | tint layer `opacity` | base, ease-out | base-out, ease-in-out |
@@ -1249,15 +1269,15 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
 | C1 | Lift | card hover (fine pointer) or keyboard focus inside | surface `translate: 0 -4px` | 0 | base | base-out |
 | C2 | Frost | same | frost layer `opacity 0 → 1` | 0 | base | base-out |
 | C3 | Accent ring | same | ring `opacity 0 → 1` | 0 | base | base-out |
-| C4 | Glare | same | the card-accent spotlight inside the frost; follows the pointer by `transform` (lerp .12) | 0 | with the frost | with the frost |
-| C5 | Tilt | fine pointer over the card | surface `perspective() rotateX() rotateY()`, at most 6° per axis | continuous | lerp .12 per 60 Hz frame | settles within slow-out |
+| C4 | Glare | same | the card-accent spotlight over the card (screen-blended, so it only lightens); `opacity`, and it follows the pointer by `transform` (lerp .12) | 0 | base | base-out |
+| C5 | Tilt | fine pointer over the card | surface `perspective(1000px) rotateX() rotateY()`, at most 6° per axis; the side under the pointer rises toward the viewer | continuous | lerp .12 per 60 Hz frame (dt-corrected) | 99% back within slow-out |
 | C6 | Title grow | hover or focus | `h3` `scale 1 → 1.04`, origin left | 60 ms | base | base-out |
 | C7 | Title shimmer | hover or focus | a purple → pink band sweeps through the letters (`background-position`, `background-clip: text`), then the title is plain text color | 60 ms | slow, once | removed at once |
 | C8 | Image zoom | hover or focus | `img` `scale 1 → 1.04` inside its frame | 120 ms | slow | slow-out |
 | C9 | Tags lift | hover or focus | each tag `translateY(-2px)` | 160 ms + 40 ms per tag | fast | fast-out, together |
 | C10 | Link fill | the link's own hover or focus | the icon's brand copy rises (`clip-path`): GitHub green, Live demo `--color-demo`; the label takes the color | 0 | slow | slow-out |
 | C11 | Arrow nudge | same | 2 px up and right (8.10) | 0 | fast | fast-out |
-| C12 | Magnet | fine pointer on or near a link | the link `translate`s toward the pointer, a few px | continuous | eased | eases back |
+| C12 | Magnet | fine pointer within 8 px of a link | the link `translate`s toward the pointer by a quarter of the offset, at most 4 px across and 3 px down | continuous | lerp .2 per 60 Hz frame | eases back the same way |
 | C13 | Press | tap on a card (touch) | surface `scale .98` | 0 | fast | fast-out |
 
 - Keyboard focus plays C1-C4 and C6-C9 (the glare at its resting spot), no tilt or magnet. Touch gets C13 and
@@ -1266,6 +1286,42 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
 - Reduced motion: no grid reveal, tilt, magnet, shimmer, stagger, lift, grow or zoom; frost, ring, glare (at
   rest) and link fills swap instantly.
 - Without JS: the whole CSS sequence still plays; no tilt, magnet or glare tracking.
+
+**How it's built** (`src/components/Projects/ProjectCard.astro`):
+- The `<article data-card>` never moves: it's the steady hover target, so a tilting edge never
+  slips out from under the pointer. Inside it `.card-surface` (isolated) takes the lift (`translate`,
+  CSS) and the tilt (`transform`, JS) and holds, bottom to top: the frost layer (the `frost` utility,
+  `z-index: -1`), the image frame (`overflow: clip`, so only the image is clipped), the body, the glare
+  clip and the ring (`::after`).
+- State: `--on` is 1 on fine-pointer `:hover` or `:has(:focus-visible)` (a mouse click on a link
+  doesn't count, M4). Every effect reads it (`opacity: var(--on)`, `translate`, `scale` and the
+  delays multiply it), and card-level `--card-fast/-base/-slow/-ease` switch between the in and out
+  timing, so hover-out uses the -out partners with no delays.
+- Glare: a 140%-wide square radial gradient in `--glare-<accent>`, resting 30% across and 15% down
+  the card, moved under the pointer by `transform` (lerp .12). It sits over the content with
+  `mix-blend-mode: screen`, so it only lightens (the screenshot too, like a reflection). Its alpha
+  per accent (violet 6, pink 7, aqua 4.5, orange 5, rose 6%) is solved on rendered pixels so every
+  text color keeps 4.5:1 at its peak (8.16).
+- Title: the `h3` scales from its left edge; the text inside is an inline box carrying the shimmer:
+  `--gradient-shimmer` (solid text color, then a purple → pink band in OKLab, then text color again)
+  at 250% width, `background-clip: text`, its position animated from 100% to 0 once. Each band color
+  is ≥ 4.5:1 at the glare's peak (purple 4.56-4.65, pink 4.53-4.61), and OKLab keeps the band's middle
+  from dipping.
+- Script (1.3 KB gzipped): one pointer-loop subscriber per card. `measure()` caches the card's and
+  links' boxes in page coordinates (on entering the card and on resize); `frame()` lerps and writes
+  only `transform`/`translate`. `data-active` (set on `pointerenter`) gives the surface, glare and links
+  `will-change` while the pointer is on the card and until a slow-out after everything settles; then
+  the inline transforms are removed. Off for coarse pointers and under reduced motion.
+- Text on the tilted surface is resampled by the compositor, so it's slightly softer while tilted
+  (crisp at rest, on keyboard focus and in WebKit); readable at 1x at the full 6°.
+- Touch: `:active` (iOS needs a touch listener: one passive `touchstart` on the list) scales the
+  surface to .98; the links' own press is skipped inside cards so it doesn't double.
+- Fields planned for M10a/b: nothing assumes four cards, a card size, two links, one metric line or a
+  tag count. A featured card spanning two columns tilts the same (angles come from its own box, the
+  glare is sized from its width); 0-2 links work (the magnet loops over what's there); the tag
+  stagger caps at the sixth tag; the zoom's origin reads `--image-focus` (image focus); hidden or
+  filtered cards are re-measured when the pointer enters them (9c); `visible` and `order` only change
+  what's rendered.
 
 **Planned for 9c (not built in M9b):**
 - Scroll reveal of the heading and the cards: `opacity 0 → 1` and `translateY(16px) → 0`, `--dur-slow`
@@ -1287,3 +1343,33 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
   One frame over 20 ms per run at most, during the wheel scroll, in both builds; no long tasks.
 - Leave fade measured in Chrome and WebKit: opacity 1 → 0 within ~550 ms (0.36 at 300 ms in Chrome).
 - The window's lines land on the hero grid's lines (offset 0 mod 64 px in x and y) in both engines.
+- Project cards (steps 3-5), `qa/m9b/stress.mjs`: 9a's test plus a serpentine over 5 rows of every
+  card, along its links, twice; headed Chrome 1440 × 900 at 2x, 4x CPU (calibrated 3.4-3.6x), a 60 Hz
+  display this time.
+
+  | Build | p95 frame | max | frames > 20 ms | long tasks > 50 ms |
+  |---|---|---|---|---|
+  | main (9a) | 17.6 ms | 17.8 ms | 0 | 0 |
+  | M9b, two runs | 17.6 ms | 17.7-17.8 ms | 0 | 0 |
+
+  At 60 Hz every frame of both builds lands on the next vsync.
+- Sequence timing (`qa/m9b/cards.mjs`, every frame from `pointerenter`, Chrome 1440): lift, frost and
+  glare start at the first frame (15 ms), the title and shimmer 51 ms later, the image 116 ms later, the
+  tags 151, 201 and 234 ms later; the shimmer is done at ~480 ms and the image at ~500 ms. WebKit the
+  same within a frame.
+- Contrast on rendered pixels (`qa/m9b/contrast.mjs`: the glare's peak over each text group, text
+  hidden, brightest 2% of the pixels behind it, frost and grain included), lowest per text color over
+  the four placeholder accents and rose, Chrome and WebKit: text 14.50, muted 9.49, subtle 5.09,
+  metric 10.29, shimmer purple 4.56, shimmer pink 4.53, GitHub label 4.51, Live demo label 7.82. The
+  first glare alphas (6.5-11.5%) measured 4.12-4.41 for GitHub and the shimmer, so they were lowered.
+- Break tests (`qa/m9b/break.mjs`, Chrome and WebKit, 8/8 each; `qa/m9b/touch.mjs`): 20 hover in/outs
+  15 ms apart, resizing 1440 → 700 → 1440 while hovered (the tilt stays finite), reduced motion
+  (frost, ring and glare on at once; no tilt, magnet, shimmer, stagger or movement), JavaScript off
+  (the CSS sequence plays, no inline styles), keyboard focus (sequence without tilt or magnet), and a
+  touch press (.98, no hover sequence). After each, 2 s later: no inline transform, no `data-active`
+  or `will-change`, no running animation, every property back at rest.
+- New JS: the card script, 1.3 KB gzipped (the pointer loop was already there). All scripts stay
+  inline; the home page is 46.7 KB gzipped (44.4 before M9b).
+- Lighthouse mobile (local production build, three runs each): before 100 / 99 / 99 performance
+  (FCP 1.2 s, LCP 1.7-1.9 s, TBT 0, CLS 0); after 99 / 99 / 99 (FCP 1.2 s, LCP 1.9 s, TBT 0, CLS 0).
+  Accessibility, best practices and SEO 100 before and after.
