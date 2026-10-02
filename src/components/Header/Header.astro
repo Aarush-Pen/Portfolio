@@ -142,10 +142,13 @@ const initials = site.name
 
 <script>
   // Active section (DESIGN.md 3.3): the nav link (header and menu) for the section being read gets
-  // aria-current and the accent color. A section is being read while it crosses a thin band 40% of
-  // the way down the screen. At the very bottom of the page the last linked section is current:
-  // Contact is too short to reach the band on tall screens. Sections without a link (Tech stack,
-  // Activity) leave every link plain.
+  // aria-current and the accent color. A section is being read while it crosses a thin band 30% of
+  // the way down the screen, high enough that the shortest linked section (Tech stack, ~350 px)
+  // covers it once a nav link has scrolled it under the header. At the very bottom of the page the
+  // last linked section is current: Contact is too short to reach the band on tall screens. A
+  // followed nav link stays current until the visitor scrolls on their own, because on tall screens
+  // the page can end before its section reaches the band. Sections without a link (hero, Activity)
+  // leave every link plain.
   const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-nav]')];
   const sections = [...new Set(links.map((link) => link.hash.slice(1)))]
     .map((id) => document.getElementById(id))
@@ -155,9 +158,10 @@ const initials = site.name
   if (sections.length > 0) {
     let inBand: string | null = null;
     let atEnd = false;
+    let followed: string | null = null;
 
     const update = () => {
-      const current = atEnd ? sections[sections.length - 1].id : inBand;
+      const current = followed ?? (atEnd ? sections[sections.length - 1].id : inBand);
       for (const link of links) {
         if (link.hash.slice(1) === current) link.setAttribute('aria-current', 'true');
         else link.removeAttribute('aria-current');
@@ -172,9 +176,30 @@ const initials = site.name
         }
         update();
       },
-      { rootMargin: '-40% 0px -59% 0px' },
+      { rootMargin: '-30% 0px -69% 0px' },
     );
     for (const section of sections) band.observe(section);
+
+    for (const link of links) {
+      link.addEventListener('click', () => {
+        followed = link.hash.slice(1);
+        update();
+      });
+    }
+
+    // Scrolling by wheel, touch or keys hands control back to the band. The smooth scroll a nav
+    // link starts fires none of these.
+    const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+    const release = () => {
+      if (followed === null) return;
+      followed = null;
+      update();
+    };
+    window.addEventListener('wheel', release, { passive: true });
+    window.addEventListener('touchmove', release, { passive: true });
+    window.addEventListener('keydown', (event) => {
+      if (SCROLL_KEYS.has(event.key)) release();
+    });
 
     // The page's height can end in a fraction of a pixel that scrolling never reaches, so the
     // marker counts as seen from 2 px below the screen.

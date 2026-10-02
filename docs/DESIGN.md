@@ -166,7 +166,7 @@ so on a Mac it renders as system-ui. We self-host Inter so it looks the same eve
 | `small` | 14/20 | 14/20 | Inter 500 | meta, dates 14/20 | Dates, descriptors, buttons |
 | `eyebrow` | 14/20 | 14/20 | Inter 400 | Inter 300 14/20 olive | Section kicker above h2 (300 → 400: thin strokes break up on dark bg) |
 | `caption` | 12/16 | 12/16 | Inter 500 | org names, chips 12/16 | Tags, legend |
-| `menu` | 40/44 | — | Manrope 400 | site 3 menu 48/48 w300 | Mobile menu links (smaller than site 3 so the list fits 390×664; 3 items since M9) |
+| `menu` | 40/44 | — | Manrope 400 | site 3 menu 48/48 w300 | Mobile menu links (smaller than site 3 so the list fits 390×664; 4 items since M9) |
 
 Letter spacing: normal everywhere (site 1 measured normal, except one decorative line at 1 px).
 Measure: body copy max 65ch.
@@ -289,7 +289,7 @@ cursor effects (site 3 has none worth porting; the real cursor is never hidden).
 | Interaction | Where | What moves | Duration / easing | Site 3 source |
 |---|---|---|---|---|
 | Link color | nav, menu, footer, text links | `color` → `link-hover` | 150 standard | #1, #2 |
-| Active section | header nav, menu (small script, IntersectionObserver) | `aria-current="true"` + `color` → accent | 150 standard | #17 menu's active item |
+| Active section | header nav, menu (small script, IntersectionObserver) | `aria-current="true"` + `color` → accent for the section crossing a band 30% down the screen; the last linked section at the page's end; a clicked nav link stays current until the visitor scrolls by wheel, touch or keys | 150 standard | #17 menu's active item |
 | Copy-email hover/focus | CopyEmailButton | accent stroke drawn clockwise from the top left (`stroke-dashoffset` 1 → 0); right end slides out 24 px; copy icon `scale(0 → 1)` + 12 px outward | stroke 300 standard, 40 ms after the grow; end and icon 150 standard. Leave: icon shrinks at once, stroke un-draws 300, end returns after 150 | #5 (CTA), shortened |
 | Copy-email press | CopyEmailButton (small script) | envelope fill rises bottom → top (`clip-path`); check draws (`stroke-dashoffset`); address rolls up and out, "Copied!" rolls up in (`translateY`) | fill + roll 300 standard, then check 200 standard; holds 1500; back in reverse (check 200, then fill drain + roll 300) | #5 |
 | Copy-email fallback | CopyEmailButton | "Press Ctrl/Cmd+C" tag slides up 8 px and fades in above the pill; address selected | 150 standard; 5 s or until copied | n/a |
@@ -353,12 +353,13 @@ page order.)
 
 **1. Header** (site 1 height + site 3 treatment)
 - Purpose: orientation, and one-click Resume from anywhere.
-- Content: "Aarush Penmetsa" home link · Experience · Projects · Contact · **Resume** (outline
-  pill, opens `/resume.pdf` in a new tab).
-- Nav (M9): Experience, Projects, Contact, in page order, from `site.nav`. Stack and Activity were
-  dropped from the header and the menu (Aarush's call); the Tech stack (`#stack`) and GitHub
-  activity (`#activity`) sections keep their ids, and nothing else linked to them. Links keep their
-  even spacing: each is `px-2.5` with no gap, so the space between labels is 20 px.
+- Content: "Aarush Penmetsa" home link · Experience · Projects · Stack · Contact · **Resume**
+  (outline pill, opens `/resume.pdf` in a new tab).
+- Nav (M9): Experience, Projects, Stack, Contact, in page order, from `site.nav`. Activity was
+  dropped from the header and the menu (Aarush's call; Stack was dropped too, then put back after
+  the preview); the GitHub activity section keeps its id (`#activity`), and nothing else linked to
+  it. Links keep their even spacing: each is `px-2.5` with no gap, so the space between labels is
+  20 px.
 - Layout: sticky, 64 px, aligned to the 768 column, `bg/80% + blur(12px)`, 1 px bottom border.
   - 1440/768: all links inline, `small` size, muted → link-hover.
   - 390: name + Resume (compact) + Menu button. Resume stays visible outside the menu.
@@ -582,7 +583,7 @@ page order.)
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 3px progress      │
-│ Aarush Penmetsa                    Experience  Projects  Contact  (Resume ↗) │ 64 sticky
+│ Aarush Penmetsa             Experience  Projects  Stack  Contact  (Resume ↗) │ 64 sticky
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  (◯) ● Open to Summer 2027 internships                                       │
 │  Aarush Penmetsa                                         (h1 36/40)          │
@@ -720,7 +721,8 @@ Menu open (<dialog>, full screen):
 │                                  │
 │ 01  Experience      (menu 40/44) │
 │ 02  Projects                     │
-│ 03  Contact                      │
+│ 03  Stack                        │
+│ 04  Contact                      │
 │ ──────────────────────────────── │
 │ Resume ↗                         │
 │ [ ✉ penmetsa.aarush@gmail.com ]  │ CopyEmailButton (M9)

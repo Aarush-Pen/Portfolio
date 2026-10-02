@@ -342,8 +342,9 @@
 
 - 2026-10-02 - M9: `npx astro check` failed on main (TypeScript 6 rejects Uint8Array<ArrayBufferLike>
   as a Response body in the favicon endpoints); the helpers now return Uint8Array<ArrayBuffer>.
-- 2026-10-02 - M9: the nav is Experience, Projects, Contact (Aarush's call). Stack and Activity are
-  gone from the header and the menu; #stack and #activity stay; nothing else linked to them.
+- 2026-10-02 - M9: the nav is Experience, Projects, Stack, Contact (Aarush's call). Activity is gone
+  from the header and the menu; #activity stays and nothing else linked to it. (Stack was removed
+  too at first, then put back after the preview.)
 - 2026-10-02 - M9: timings are DESIGN.md 2.8's tokens, which are site 3's measured values or shortened
   from them (CTA sweep ~380 to 300 ms, reveal ~650-800 to 500 ms, stagger ~65 to 40 ms). Every
   interaction with its duration and easing is in DESIGN.md 3.3.
@@ -385,9 +386,12 @@
   wouldn't fit with icons.
 - 2026-10-02 - M9: the M9 components' hover needs `(hover: hover) and (pointer: fine)`; keyboard focus
   plays the same effect plus the ring. Touch shows the copy icon at rest. No cursor effects.
-- 2026-10-02 - M9: active section via IntersectionObserver on a band 40% down the screen; at the page
-  end (a zero-size marker after the footer, seen from 2 px below the screen because the page height
-  can end in a fraction of a pixel) the last linked section is current.
+- 2026-10-02 - M9: active section via IntersectionObserver on a band 30% down the screen (40% missed
+  the ~350 px Tech stack section at 768x1024 once it was scrolled under the header); at the page end
+  (a zero-size marker after the footer, seen from 2 px below the screen because the page height can
+  end in a fraction of a pixel) the last linked section is current. A clicked nav link stays current
+  until the visitor scrolls by wheel, touch or keys: on tall screens (1440x1400) the page ends before
+  Stack reaches the band, and Contact lit up instead.
 - 2026-10-02 - M9: scroll reveal hides only sections below the first screen when the script runs, never
   a /#link target or what's before it; focus reveals at once; print shows all.
 - 2026-10-02 - M9: progress bar and header shadow are CSS scroll timelines written as longhands (the
