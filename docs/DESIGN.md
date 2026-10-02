@@ -215,7 +215,12 @@ dark. Elevation comes from surface color and borders instead. One token:
 `--shadow-overlay: 0 8px 24px rgb(0 0 0 / .4)` for the header after scroll and the menu panel.
 
 ### 2.8 Motion
-| Token | Value | Source (measured) |
+M9a replaced these tokens with the system in section 8.2: fast 150 / base 240 / slow 420 ms, `-out`
+partners 1.3x slower (195 / 312 / 546), `--ease-out` for the way in and `--ease-in-out` for the way
+back. `--dur-reveal`, `--ease-standard` and `--ease-out-soft` are gone. M1's measured sources, for
+the record:
+
+| Token (M1) | Value | Source (measured) |
 |---|---|---|
 | `--dur-fast` | 150 ms | site 3 nav/footer link color (`.15s`) |
 | `--dur-base` | 200 ms | site 2 card bg/border (`.2s`) |
@@ -276,6 +281,10 @@ Scripts read durations from these tokens (`getComputedStyle`), never a copy: the
 | Focus style | browser default | ADAPT | Same custom ring as above |
 
 ### 3.3 What we build (M9; all CSS unless noted)
+M9a retimed everything below to section 8.2's tokens; 8.8 lists the current timing of each effect
+(the durations in this table are M9's). Links and buttons share one `ui-transition` utility and an
+`interact:` variant (hover with a fine pointer, or keyboard focus) in global.css.
+
 Rules for every effect: movement is `transform`/`translate`/`scale` and fades are `opacity`; the
 other properties animated are color (links, the GitHub label), `clip-path` (email envelope fill,
 social icon fill) and `stroke-dashoffset` (email border trace and check). Nothing changes layout.

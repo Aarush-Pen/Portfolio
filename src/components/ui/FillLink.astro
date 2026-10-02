@@ -49,7 +49,7 @@ const restColor = variant === 'outline' ? 'text-text' : 'text-text-muted';
   style={`--brand: var(--color-${color})`}
   class:list={[
     'fill-link inline-flex min-h-11 items-center justify-center gap-2 rounded-full type-small whitespace-nowrap',
-    'transition-[color,border-color,scale] duration-fast ease-standard active:scale-98',
+    'ui-transition active:scale-98',
     variant === 'outline' && 'border border-border-strong px-5',
     restColor,
     variant === 'ghost' && 'px-3',
@@ -69,17 +69,29 @@ const restColor = variant === 'outline' ? 'text-text' : 'text-text-muted';
 
 <style>
   .fill-link {
-    /* 1 while hovered or focused. */
+    /* 1 while hovered or focused. It drains 1.3x slower than it fills (DESIGN.md 8.2). */
     --fill: 0;
+    --fill-dur: var(--dur-slow-out);
+    --fill-ease: var(--ease-in-out);
   }
 
+  /* Hovered with a fine pointer, or keyboard-focused: the icon fills, and the label and the outline
+     take the color. */
   .fill-link:focus-visible {
     --fill: 1;
+    --fill-dur: var(--dur-slow);
+    --fill-ease: var(--ease-out);
+    border-color: var(--brand);
+    color: var(--brand);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .fill-link:hover {
       --fill: 1;
+      --fill-dur: var(--dur-slow);
+      --fill-ease: var(--ease-out);
+      border-color: var(--brand);
+      color: var(--brand);
     }
   }
 
@@ -87,19 +99,6 @@ const restColor = variant === 'outline' ? 'text-text' : 'text-text-muted';
   .fill-link :global(.fill-copy) {
     color: var(--brand);
     clip-path: inset(calc((1 - var(--fill)) * 100%) 0 0 0);
-    transition: clip-path var(--dur-slow) var(--ease-standard);
-  }
-
-  /* The label and the outline take the color too. */
-  .fill-link:focus-visible {
-    border-color: var(--brand);
-    color: var(--brand);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .fill-link:hover {
-      border-color: var(--brand);
-      color: var(--brand);
-    }
+    transition: clip-path var(--fill-dur) var(--fill-ease);
   }
 </style>

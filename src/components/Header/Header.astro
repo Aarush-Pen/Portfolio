@@ -24,7 +24,7 @@ const initials = site.name
          name as the link's accessible text. -->
     <a
       href="/#top"
-      class="inline-flex min-h-11 min-w-11 items-center type-h3 whitespace-nowrap text-text transition-colors duration-fast ease-standard hover:text-link-hover"
+      class="inline-flex min-h-11 min-w-11 items-center type-h3 whitespace-nowrap text-text ui-transition interact:text-link-hover"
     >
       <span class="max-[22.5rem]:sr-only">{site.name}</span>
       <span class="hidden max-[22.5rem]:inline" aria-hidden="true">{initials}</span>
@@ -39,7 +39,7 @@ const initials = site.name
                 <a
                   href={`/#${link.id}`}
                   data-nav={link.id}
-                  class="inline-flex min-h-11 items-center px-2.5 type-small text-text-muted transition-colors duration-fast ease-standard hover:text-link-hover aria-[current=true]:text-accent"
+                  class="inline-flex min-h-11 items-center px-2.5 type-small text-text-muted ui-transition interact:text-link-hover aria-[current=true]:text-accent"
                 >
                   {link.label}
                 </a>
@@ -58,7 +58,7 @@ const initials = site.name
         aria-haspopup="dialog"
         aria-expanded="false"
         aria-controls="site-menu"
-        class="hidden size-11 items-center justify-center rounded-full border border-border-strong text-text transition-colors duration-fast ease-standard hover:border-accent hover:text-accent js:max-md:inline-flex"
+        class="hidden size-11 items-center justify-center rounded-full border border-border-strong text-text ui-transition interact:border-accent interact:text-accent js:max-md:inline-flex"
       >
         <Icon name="menu" class="size-5" />
       </button>

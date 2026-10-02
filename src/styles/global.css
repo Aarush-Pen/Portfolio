@@ -6,6 +6,19 @@
 /* js:… applies only when JS runs (Base.astro adds .js to <html>), for controls that need a script. */
 @custom-variant js (&:where(.js *));
 
+/* interact:… hover with a mouse or trackpad, or keyboard focus: every link and button plays the same
+   effect for both (DESIGN.md 3.3). Tailwind's own hover: also fires on touch screens that emulate it. */
+@custom-variant interact {
+  &:focus-visible {
+    @slot;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
 @layer base {
   html {
     color-scheme: dark;
@@ -72,8 +85,8 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-reveal] {
     transition:
-      opacity var(--dur-reveal) var(--ease-out-soft),
-      translate var(--dur-reveal) var(--ease-out-soft);
+      opacity var(--dur-slow) var(--ease-out),
+      translate var(--dur-slow) var(--ease-out);
   }
 
   [data-reveal='hidden'] {
@@ -116,5 +129,27 @@
       linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
     background-size: calc(var(--spacing) * 16) calc(var(--spacing) * 16);
     mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black, transparent);
+  }
+}
+
+/* The color, border and press transitions every link and button shares (DESIGN.md 8.2): in with
+   --dur-fast and --ease-out while hovered, focused or pressed; back 1.3x slower with --ease-in-out.
+   Pair with interact:… for the colors and active:scale-98 for the press. */
+@utility ui-transition {
+  transition-property: color, background-color, border-color, text-decoration-color, scale;
+  transition-duration: var(--dur-fast-out);
+  transition-timing-function: var(--ease-in-out);
+
+  &:focus-visible,
+  &:active {
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transition-duration: var(--dur-fast);
+      transition-timing-function: var(--ease-out);
+    }
   }
 }

@@ -85,11 +85,15 @@ const responsive =
 </article>
 
 <style>
-  /* Smooth, decelerating motion for the whole card (300 ms soft-out); the fill takes 500 ms in. */
+  /* One timing for the whole card (DESIGN.md 8.2): in with --dur-slow and ease-out, out 1.3x slower
+     with ease-in-out. The hovered rules below switch the variables. */
   .card {
+    --card-dur: var(--dur-slow-out);
+    --card-ease: var(--ease-in-out);
+    --letter-dur: var(--dur-base-out);
     transition:
-      translate var(--dur-slow) var(--ease-out-soft),
-      border-color var(--dur-slow) var(--ease-out-soft);
+      translate var(--card-dur) var(--card-ease),
+      border-color var(--card-dur) var(--card-ease);
   }
 
   /* Reaches 4 px below the card, so a pointer on its bottom edge stays on it after the 2 px lift
@@ -111,29 +115,32 @@ const responsive =
     border-radius: calc(var(--radius-md) - 1px);
     background-color: var(--color-surface-hover);
     clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
-    transition: clip-path var(--dur-slow) var(--ease-out-soft);
+    transition: clip-path var(--card-dur) var(--card-ease);
     pointer-events: none;
   }
 
   .card-title {
     transform-origin: left bottom;
-    transition: scale var(--dur-slow) var(--ease-out-soft);
+    transition: scale var(--card-dur) var(--card-ease);
   }
 
-  /* The color runs through the title from the first letter to the last, 200 ms each, spread over
-     300 ms whatever its length; leaving, it drains back from the last letter to the first. */
+  /* The color runs through the title from the first letter to the last, --dur-base each, spread over
+     --dur-slow whatever its length; leaving, it drains back from the last letter to the first. */
   .card-letter {
-    transition: color var(--dur-base) var(--ease-standard);
+    transition: color var(--letter-dur) var(--card-ease);
     transition-delay: calc((var(--n) - 1 - var(--i)) / var(--n) * var(--dur-slow));
   }
 
   .card :global([data-arrow]) {
-    transition: translate var(--dur-slow) var(--ease-out-soft);
+    transition: translate var(--card-dur) var(--card-ease);
   }
 
   /* Hovered (pointer) or a link inside focused (keyboard). */
   .card:has(:focus-visible),
   .card[data-hovered] {
+    --card-dur: var(--dur-slow);
+    --card-ease: var(--ease-out);
+    --letter-dur: var(--dur-base);
     translate: 0 calc(var(--spacing) * -0.5);
     border-color: var(--color-border-strong);
   }
@@ -141,7 +148,6 @@ const responsive =
   .card:has(:focus-visible) .card-wash,
   .card[data-hovered] .card-wash {
     clip-path: circle(150% at var(--x, 50%) var(--y, 50%));
-    transition-duration: var(--dur-reveal);
   }
 
   .card:has(:focus-visible) .card-title,
@@ -163,13 +169,15 @@ const responsive =
   /* Without the script, plain :hover does the same, the fill growing from the center. */
   @media (hover: hover) and (pointer: fine) {
     .card:not([data-card-js]):hover {
+      --card-dur: var(--dur-slow);
+      --card-ease: var(--ease-out);
+      --letter-dur: var(--dur-base);
       translate: 0 calc(var(--spacing) * -0.5);
       border-color: var(--color-border-strong);
     }
 
     .card:not([data-card-js]):hover .card-wash {
       clip-path: circle(150% at 50% 50%);
-      transition-duration: var(--dur-reveal);
     }
 
     .card:not([data-card-js]):hover .card-title {
