@@ -67,6 +67,28 @@
   }
 }
 
+/* Scroll reveal (DESIGN.md 3.3, src/components/ui/RevealOnScroll.astro): only sections the script
+   has hidden are ever invisible, and print always shows everything. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    transition:
+      opacity var(--dur-reveal) var(--ease-out-soft),
+      translate var(--dur-reveal) var(--ease-out-soft);
+  }
+
+  [data-reveal='hidden'] {
+    opacity: 0;
+    translate: 0 calc(var(--spacing) * 4);
+  }
+}
+
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    translate: none !important;
+  }
+}
+
 /* The single centered column (DESIGN.md 2.6): 768 px including gutters. */
 @utility page-column {
   margin-inline: auto;
