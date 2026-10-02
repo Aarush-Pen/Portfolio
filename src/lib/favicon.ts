@@ -1,7 +1,7 @@
 /**
  * The site icon (DESIGN.md 4.9): "AP" in `text` on a `bg` tile, over a bar in the scroll-progress
- * gradient (accent-2 -> accent: teal to ember). Colors come from tokens.css, so the
- * favicon endpoints in src/pages/ rebuild it with the palette. Letters are drawn for this site
+ * gradient (accent-2 -> accent). Colors come from tokens.css, so the favicon
+ * endpoints in src/pages/ rebuild it with the palette. Letters are drawn for this site
  * on a 64 px grid (cap height 28, stems 6.5), not set in a font, so it renders the same everywhere.
  */
 import sharp from 'sharp';
@@ -58,3 +58,9 @@ export async function iconIco(sizes: number[]): Promise<Uint8Array<ArrayBuffer>>
   });
   return ico;
 }
+
+/** A short hash of the icon for its URLs (?v=), so browsers that keep favicons for a long time
+    (Safari) fetch the new one whenever the palette changes it. */
+export const iconVersion = [...iconSvg()]
+  .reduce((hash, char) => (Math.imul(hash, 33) ^ char.charCodeAt(0)) >>> 0, 5381)
+  .toString(36);

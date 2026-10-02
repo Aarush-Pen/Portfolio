@@ -6,7 +6,8 @@
  * cards' Live demo links.
  *
  * The label (and the outline variant's border) turns the same color, so every fill color must pass
- * 4.5:1 as text: GitHub green 5.94, LinkedIn blue 8.79, link teal 8.25 on bg (DESIGN.md 8.1).
+ * 4.5:1 as text: GitHub green 6.09, LinkedIn blue 9.02 on bg, Live demo blue 6.76 on a hovered card
+ * (DESIGN.md 8.1).
  */
 import Icon, { type IconName } from './Icon.astro';
 
@@ -15,7 +16,7 @@ interface Props {
   label: string;
   icon: IconName;
   /** Color token the icon and the label take. */
-  color: 'github' | 'linkedin' | 'link-hover';
+  color: 'github' | 'linkedin' | 'demo';
   /** Accessible name when the label needs context, e.g. "GitHub repo for Project One". Start it
       with `label` (WCAG 2.5.3). */
   ariaLabel?: string;

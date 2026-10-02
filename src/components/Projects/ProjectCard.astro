@@ -37,7 +37,7 @@ const responsive =
      and the title grows a little while its color runs through it letter by letter. The link arrows
      move with their own link (global.css, DESIGN.md 8.6). Movement is transform only, so nothing
      around the card shifts. -->
-<article aria-labelledby={titleId} data-card class="card relative isolate flex h-full flex-col rounded-md border border-border bg-surface">
+<article aria-labelledby={titleId} data-card class="card relative isolate flex h-full flex-col rounded-md border border-border bg-surface-1">
   <span class="card-wash" aria-hidden="true" data-wash></span>
 
   <!-- width/height reserve the 16:10 box before the image loads, so nothing shifts. The image
@@ -64,7 +64,7 @@ const responsive =
     {
       impact && (
         <p class="mt-2 text-text-muted">
-          {impact.metric && <strong class="font-semibold text-highlight-yellow">{impact.metric}</strong>}{' '}
+          {impact.metric && <strong class="font-semibold text-highlight">{impact.metric}</strong>}{' '}
           {impact.text}
         </p>
       )
@@ -76,9 +76,9 @@ const responsive =
     <div class="mt-auto pt-4">
       <div class="-mx-3 flex flex-wrap items-center">
         <!-- On hover the GitHub icon fills green and the label turns green, like every GitHub link;
-             the Live demo globe and label turn link teal. -->
+             the Live demo globe and label turn the demo blue. -->
         {github && <FillLink href={github} label="GitHub" ariaLabel={`GitHub repo for ${title}`} icon="github" color="github" />}
-        {demo && <FillLink href={demo} label="Live demo" ariaLabel={`Live demo of ${title}`} icon="globe" color="link-hover" />}
+        {demo && <FillLink href={demo} label="Live demo" ariaLabel={`Live demo of ${title}`} icon="globe" color="demo" />}
       </div>
       {linkNote && <p class="type-small text-text-subtle">{linkNote}</p>}
     </div>
@@ -114,7 +114,7 @@ const responsive =
     inset: 0;
     z-index: -1;
     border-radius: calc(var(--radius-md) - 1px);
-    background-color: var(--color-surface-hover);
+    background-color: var(--color-surface-2);
     clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
     transition: clip-path var(--card-dur) var(--card-ease);
     pointer-events: none;

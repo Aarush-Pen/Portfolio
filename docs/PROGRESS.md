@@ -12,6 +12,7 @@
 - [x] 8 Contact, footer, SEO (feat/contact-seo)
 - [x] 9 Interactions and motion (feat/interactions)
 - [x] 9a Color and motion system (feat/motion-system)
+- [x] 9b Cool palette (feat/cool-palette)
 - [ ] 10 GitHub data refresh (chore/github-refresh)
 - [ ] 11 QA loop and launch (chore/qa)
 
@@ -473,15 +474,55 @@
   scratchpad (not a project dependency; OK'd with the plan) for WebKit. Playwright's screenshot fires a
   pointerout with no related target, so captures swallow it in a test-only init script; its Chrome
   never hides a tab, so the hidden-tab test fakes `document.hidden`.
+- 2026-10-02 - M9b: cool palette, colors only (motion, layout and copy unchanged). Aarush OK'd the
+  side-by-side preview (qa/palette-preview.html, not committed) and its decisions, and asked that
+  the title bar not stay ember. Spec and contrast table in DESIGN.md 8.1.
+- 2026-10-02 - M9b: neutrals bg #0c0b12, surface-1 #14131c, surface-2 #1b1a26, border #2a2838,
+  border-strong #77748c, text #eceaf6, muted #a9a6bd, subtle #918ea7. The brief's "muted #A9A6BD"
+  is text-muted (leads drop from 12.51 to 8.28:1); subtle sits below it so the site keeps three text
+  levels. on-cta is now an alias of bg.
+- 2026-10-02 - M9b: accent violet #a78bfa, accent-2 ice cyan #7dd3e8 (decoration only: gradients,
+  glow, a wash, the education border's start; never a link color or fill). Link hover is lavender
+  #c4b5fd (was teal), so the cyan never meets the new Live demo sky blue #60a5fa (--color-demo).
+- 2026-10-02 - M9b: color-named tokens are gone so a palette change touches only tokens.css:
+  surface -> surface-1, surface-hover -> surface-2, highlight-yellow -> highlight (an alias of the
+  accent; M9c's project colors plug in here), --wash-teal/--wash-ember -> --wash-top/--wash-bottom
+  with their own peaks. highlight-pink (unused) is removed. Comments name roles, not hues.
+- 2026-10-02 - M9b: GitHub levels are a violet ramp over bg (1.18 / 1.74 / 2.82 / 4.58 / 7.20); the
+  sliding pill ring moves from 55% to 60% accent (3.25:1; 55% would be 2.89).
+- 2026-10-02 - M9b: washes violet top left 7%, ice cyan lower right 6%, periwinkle (OKLab mix of the
+  two, no new hex) behind projects 5%, glow 5% cyan into violet; timings unchanged. Worst-case budget
+  #232535; measured brightest point #1f2130 (subtle 5.03, GitHub green 4.95, border-strong 3.54).
+- 2026-10-02 - M9b: GitHub green, LinkedIn's dark-mode blue and the status green stay (all pass on the
+  new bg and its brightest point, so no lighter variants). --color-live doesn't exist yet (M10a).
+- 2026-10-02 - M9b: scrollbar-color (border-strong on bg) and caret-color (accent) on <html>; with
+  macOS overlay scrollbars the page width doesn't change (1440 -> 1440) and the thumb still fades.
+- 2026-10-02 - M9b, title bar: nothing at the top of the window is ember. theme-color is #0c0b12,
+  the top edge Safari samples is the cool glass line at rest and the cyan -> violet bar when
+  scrolled, and the favicon bar is cyan -> violet. Icon links carry ?v=<hash of the icon> (from
+  favicon.ts), so Safari's long-lived favicon cache refetches whenever the palette changes. Real
+  Safari's toolbar couldn't be photographed from the session (screen capture isn't permitted), so
+  confirm it on the Vercel preview.
+- 2026-10-02 - M9b: placeholder SVGs (project images, avatar) recolored to the new neutrals;
+  public/og.png regenerated from /preview/og. The placeholder org logos (src/assets/logos) keep their
+  teal / navy / orange: they stand in for other organizations' brand colors, like the Devicon logos.
+- 2026-10-02 - M9b: the plans DESIGN.md had filed under the old M9b (project accent colors, frost on
+  project cards, card tilt, magnetic links, filter chips) now point at M9c.
+- 2026-10-02 - M9b: Lighthouse mobile (13.5 via npx, 3 runs each) before and after 100/100/100/100,
+  FCP 1.1 s, LCP 1.7 s, TBT 0, CLS 0. HTML 43,504 -> 43,553 bytes on the wire (about 250 bytes of
+  headroom before the slow-4G round trip). Screenshots in qa/m9b/before and qa/m9b/after.
 
 ## Open questions for Aarush
 - Safari (M11): check the outline Resume sweep's rounded clipping, the email trace, the menu's
   close fade (allow-discrete) and the scroll timelines (hidden where unsupported). M9a adds the
   header glass: Playwright's WebKit draws no backdrop blur (on main either), so only real Safari
   can confirm it.
-- M9b: near-white project screenshots under the 62% glass header could put muted nav text near
-  3.5:1; measure with the real screenshots and raise the tint if needed. The HTML has 296 bytes of
-  headroom before Lighthouse's simulated slow 4G adds a round trip (DESIGN.md 8.9).
+- M9c: light project screenshots under the 62% glass header would put muted nav text at 2.34:1 over
+  pure white (M9b's darker muted; it was 3.50). If the real screenshots are light, raise
+  --glass-tint to 80% (4.62). The HTML has about 250 bytes of headroom before Lighthouse's simulated
+  slow 4G adds a round trip (DESIGN.md 8.10).
+- Safari: on the Vercel preview, confirm the title/tab bar isn't ember (theme-color and the page's
+  top edge are cool; the favicon URL changed, so a cached ember icon is refetched).
 - Background loops: keep them as they are, or add a small pause toggle (WCAG 2.2.2 belt and braces)?
 - GITHUB_TOKEN: there was no .env in the repo, and the Vercel project has no environment variables,
   so preview and production builds show the 2026-10-01 seed. Create a classic token with no scopes

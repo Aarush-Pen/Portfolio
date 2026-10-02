@@ -1,6 +1,6 @@
 /*
  * Design tokens: the only place raw design values live. Source: docs/DESIGN.md section 2.
- * Components use the Tailwind utilities (bg-surface, text-text-muted, rounded-lg, type-h2,
+ * Components use the Tailwind utilities (bg-surface-1, text-text-muted, rounded-lg, type-h2,
  * px-gutter, duration-fast, ease-out...) or var(--token) in <style>. No raw hex anywhere else.
  *
  * File shape (src/lib/tokens.ts and /styleguide parse it, keep it):
@@ -25,41 +25,50 @@
 
   /* Color (2.1, 8.1). Dark only. A value is a hex or an alias, var(--color-<name>), of a token
      above it (src/lib/tokens.ts resolves aliases). */
-  --color-bg: #0e100f;
-  --color-surface: #191917;
-  --color-surface-hover: #22221f;
-  --color-border: #323228;
+  /* Cool neutrals with a faint violet-blue tint (8.1). */
+  --color-bg: #0c0b12;
+  --color-surface-1: #14131c;
+  --color-surface-2: #1b1a26;
+  --color-border: #2a2838;
   /* Control boundaries: 3:1 or more even at the brightest point of the background washes (8.1). */
-  --color-border-strong: #777764;
-  --color-text: #ffffe3;
-  --color-text-muted: #d1d1d1;
-  --color-text-subtle: #9a9a8b;
-  /* Ember: the accent (8.1). Dark text on it, never cream (2.04:1). */
-  --color-accent: #f0a35e;
-  /* Teal: the second accent. Link hover, the GitHub calendar, the start of every gradient. */
-  --color-accent-2: #6fb7b0;
-  --color-link-hover: var(--color-accent-2);
-  --color-on-cta: #0e100f;
-  --color-highlight-yellow: #ffd074;
-  --color-highlight-pink: #ee46d3;
+  --color-border-strong: #77748c;
+  --color-text: #eceaf6;
+  --color-text-muted: #a9a6bd;
+  --color-text-subtle: #918ea7;
+  /* The accent, soft violet (8.1): eyebrows, current items, focus, sweeps, selection. Dark text on
+     it, never light (2.29:1). */
+  --color-accent: #a78bfa;
+  /* The second accent, ice cyan: decoration only (the start of every gradient, the glow, a wash),
+     never a link or a fill, so it can't be mistaken for the Live demo blue. */
+  --color-accent-2: #7dd3e8;
+  /* Lavender: nav, footer and ghost link hover. Lighter than the accent, so a hovered link and the
+     current one stay apart. */
+  --color-link-hover: #c4b5fd;
+  /* Dark text on accent and off-white fills: the page color. */
+  --color-on-cta: var(--color-bg);
+  /* Impact numbers on project cards. The accent until M9c's project colors. */
+  --color-highlight: var(--color-accent);
   --color-status: #0ae448;
 
-  /* Brand colors that fill the GitHub and LinkedIn icons on hover (3.3), and color their labels.
-     Both pass 4.5:1 as text on bg (5.94 / 8.79) and surface (5.48 / 8.10). LinkedIn is its
-     dark-mode blue: #0a66c2 (3.36 on bg) falls under 3:1 over a 5% wash (8.1). */
+  /* Fixed brand colors that fill the GitHub and LinkedIn icons on hover (3.3), and color their
+     labels. Both pass 4.5:1 as text on bg (6.09 / 9.02), surface-1 (5.73 / 8.48) and the brightest
+     background point (4.95 / 7.33). LinkedIn is its dark-mode blue: #0a66c2 is 3.45 on bg. */
   --color-github: #2da44e;
   --color-linkedin: #70b5f9;
+  /* Live demo links: a clear sky blue, well apart from the ice-cyan accent-2 (7.25 on surface-1,
+     6.76 on a hovered card). */
+  --color-demo: #60a5fa;
 
   /* White plate behind experience logos with transparency (4.3); the light backdrop on
-     /preview/logos. The dark plate is --color-surface. */
+     /preview/logos. The dark plate is --color-surface-1. */
   --color-logo-light: #ffffff;
 
-  /* GitHub calendar levels 0-4, teal over surface (8.1): OKLab steps from level 0 to accent-2. */
-  --color-gh-0: #262622;
-  --color-gh-1: #36433e;
-  --color-gh-2: #47635d;
-  --color-gh-3: #598882;
-  --color-gh-4: var(--color-accent-2);
+  /* GitHub calendar levels 0-4, violet over bg (8.1): OKLab steps from level 0 to the accent. */
+  --color-gh-0: #1f1d2b;
+  --color-gh-1: #3d3659;
+  --color-gh-2: #5e518b;
+  --color-gh-3: #826dc1;
+  --color-gh-4: var(--color-accent);
 
   /* Font families (2.4). Faces and metric-matched fallbacks live in fonts.css. */
   --font-display: 'Manrope', 'Manrope Fallback', ui-sans-serif, system-ui, sans-serif;
@@ -188,17 +197,19 @@
     --spot-lag: 70ms;
 
     /* Background colors (8.1), mixed from the palette. Peaks are opacities at a field's center,
-       capped so the brightest stacked point stays at or under #25251f (AA for every text color,
-       3:1 for control borders). */
+       capped so the brightest stacked point stays at or under #232535 (AA for every text color,
+       3:1 for control borders). Cool colors read dimmer on dark, so the peaks sit higher than
+       M9a's. */
     --grid-line: color-mix(in srgb, var(--color-border-strong) 33%, transparent);
     --spot-line: color-mix(in srgb, var(--color-accent) 22%, transparent);
     --spot-fill: color-mix(in srgb, var(--color-accent) 2.5%, transparent);
-    --wash-teal: var(--color-accent-2);
-    --wash-ember: var(--color-accent);
-    /* M9b points this at the project accent. */
-    --wash-projects: var(--color-highlight-yellow);
-    --wash-peak: 0.05;
-    --wash-projects-peak: 0.04;
+    --wash-top: var(--color-accent);
+    --wash-bottom: var(--color-accent-2);
+    /* Periwinkle: two thirds of the way from accent-2 to the accent. */
+    --wash-projects: color-mix(in oklab, var(--color-accent-2) 35%, var(--color-accent));
+    --wash-top-peak: 0.07;
+    --wash-bottom-peak: 0.06;
+    --wash-projects-peak: 0.05;
     --glow-peak: 0.05;
     /* Film grain: a 160 px grayscale noise tile, white with alpha, laid over the washes at 2% so
        their gradients don't band. */
@@ -212,13 +223,13 @@
     --glass-filter: blur(20px) saturate(170%);
     --glass-highlight: rgb(255 255 255 / 0.09);
     --glass-grain-opacity: 0.03;
-    /* Sliding indicator (8.5): an opaque ember-tinted pill (#2e251a; ember text on it 7.28:1 over
-       anything) with a ring that clears 3:1 against bg (#8a613a, 3.50). */
+    /* Sliding indicator (8.5): an opaque accent-tinted pill (#221d32; accent text on it 5.98:1 over
+       anything) with a ring that clears 3:1 against bg (#69589d, 3.25). */
     --indicator-fill: color-mix(in srgb, var(--color-accent) 14%, var(--color-bg));
-    --indicator-ring: color-mix(in srgb, var(--color-accent) 55%, var(--color-bg));
+    --indicator-ring: color-mix(in srgb, var(--color-accent) 60%, var(--color-bg));
     /* Faux frost (8.4): cards and chips. Semi-opaque, no backdrop-filter. */
-    --frost-top: color-mix(in srgb, var(--color-surface) 90%, transparent);
-    --frost-bottom: color-mix(in srgb, var(--color-surface) 80%, transparent);
+    --frost-top: color-mix(in srgb, var(--color-surface-1) 90%, transparent);
+    --frost-bottom: color-mix(in srgb, var(--color-surface-1) 80%, transparent);
     --frost-highlight: rgb(255 255 255 / 0.06);
   }
 

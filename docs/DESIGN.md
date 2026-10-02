@@ -81,35 +81,39 @@ footer + wordmark 3909-4250.
 Tokens live only in `src/styles/tokens.css` and the Tailwind theme. No raw hex in components.
 
 ### 2.1 Color (dark only)
-M9a replaced violet with ember and teal (section 8.1); the rows below show the current values.
+M9b replaced M9a's ember, teal and warm neutrals with a cool palette (section 8.1); the rows below show
+the current values, with the source of each role.
 Site 3 is dark only (no light variables, no `prefers-color-scheme` rule). We ship dark only in v1;
 a light theme is an open question in PROGRESS.md.
 
 | Token | Value | Source | Use |
 |---|---|---|---|
-| `--color-bg` | `#0e100f` | site 3 `--background` | Page |
-| `--color-surface` | `#191917` | site 3 `--bgcard` | Cards, menu panel |
-| `--color-surface-hover` | `#22221f` | derived (site 2 hover lifts bg ~+12/channel) | Card hover |
-| `--color-border` | `#323228` | site 3 `--bline` | Dividers, card borders (decorative) |
-| `--color-border-strong` | `#777764` | derived; ≥3:1 for UI boundaries, even over the background washes (M9a; was `#6b6b5a`) | Outline buttons, card hover border, timeline rule |
-| `--color-text` | `#ffffe3` | site 3 `--primarytext` | Headings, body |
-| `--color-text-muted` | `#d1d1d1` | site 3 `--sectext` | Lead, descriptions |
-| `--color-text-subtle` | `#9a9a8b` | derived; replaces site 3 `--placeholder #454533` (fails) | Dates, meta, chips |
-| `--color-accent` | `#f0a35e` | ember (M9a; site 3's violet `#a374ff` before) | Eyebrows, active nav/menu item, project title hover, focus ring, Resume sweep, email trace |
-| `--color-accent-2` | `#6fb7b0` | teal (M9a) | Link hover, GitHub levels, gradient start, washes |
-| `--color-link-hover` | = `--color-accent-2` | M9a (site 3's `--accentb #18a0fb` before) | Nav/text/footer link hover, Live demo (until M9b) |
-| `--color-on-cta` | `#0e100f` | derived (see fail below) | Text on accent fills |
-| `--color-highlight-yellow` | `#ffd074` | site 3 `--accenty` | Impact numbers on project cards |
-| `--color-highlight-pink` | `#ee46d3` | site 3 `--accentp` | Reserved |
+| `--color-bg` | `#0c0b12` | M9b cool near-black (site 3 `--background` `#0e100f` before) | Page, theme-color |
+| `--color-surface-1` | `#14131c` | M9b (was `--color-surface`, site 3 `--bgcard`) | Cards, chips, tooltip, dark logo plate |
+| `--color-surface-2` | `#1b1a26` | M9b (was `--color-surface-hover`) | Card hover, footer wordmark |
+| `--color-border` | `#2a2838` | M9b (site 3 `--bline` before) | Dividers, card borders (decorative) |
+| `--color-border-strong` | `#77748c` | derived; ≥3:1 for UI boundaries, even over the background washes | Outline buttons, card hover border, timeline rule, scrollbar thumb |
+| `--color-text` | `#eceaf6` | M9b lavender-tinted off-white (site 3 `--primarytext` before) | Headings, body, off-white fills |
+| `--color-text-muted` | `#a9a6bd` | M9b (site 3 `--sectext` before) | Lead, descriptions, chip names |
+| `--color-text-subtle` | `#918ea7` | derived; ≥4.5:1 at the brightest background point | Dates, meta, tags, footer |
+| `--color-accent` | `#a78bfa` | M9b soft violet (ember in M9a, site 3's violet before) | Eyebrows, current nav/menu item, project title hover, focus ring, selection, caret, Resume sweep, email trace, timeline nodes |
+| `--color-accent-2` | `#7dd3e8` | M9b ice cyan (teal in M9a) | Decoration only: gradient start, glow, a wash, education border start |
+| `--color-link-hover` | `#c4b5fd` | M9b lavender (teal in M9a, site 3's `--accentb #18a0fb` before) | Nav, footer and ghost link hover |
+| `--color-on-cta` | = `--color-bg` | derived (see fail below) | Dark text on accent and off-white fills |
+| `--color-highlight` | = `--color-accent` | M9b (was `--color-highlight-yellow`, site 3 `--accenty`) | Impact numbers on project cards; M9c's project colors |
 | `--color-status` | `#0ae448` | site 3 `--bgreen` | "Open to internships" dot |
 | `--color-github` | `#2da44e` | GitHub's brand green (M9) | GitHub icon fill on hover; GitHub link labels on hover |
 | `--color-linkedin` | `#70b5f9` | LinkedIn's dark-mode blue (M9a; `#0a66c2` before) | LinkedIn icon fill and label on hover |
+| `--color-demo` | `#60a5fa` | M9b sky blue | Live demo icon fill and label on hover |
 | `--color-logo-light` | `#ffffff` | derived (M5a) | White plate behind experience logos with transparency and behind tech logos too dark for their chip; light backdrop on /preview/logos |
 
 Also measured on site 3 and not used: `--bblue #00bad5`, `--bviolet #9d95ff`, `--bpink #fec5fb`,
 `--borange #ff8709`, `--green #37c713`, `--accentl #ffffe3` (same as text).
 
 ### 2.2 Contrast (WCAG 2.2 AA)
+M9b: the current contrast table is in 8.1. The table below is the warm palette's record (M1-M9a),
+kept for the adjustments it explains.
+
 Computed with a dependency-free script (relative luminance, WCAG formula). Text needs 4.5:1; UI
 boundaries and focus indicators need 3:1.
 
@@ -144,8 +148,8 @@ plate. Measured on Devicon: visible logos have at most 11% (PostgreSQL's dark ou
 the rest 0%); dark ones 83% and up (Astro 83%, Next.js 88%, Prisma and Three.js 100%). In the
 placeholder set only Astro gets the plate.
 
-GitHub calendar levels (teal over surface, M9a): L0 `#262622` 1.16, L1 `#36433e` 1.70, L2 `#47635d`
-2.69, L3 `#598882` 4.42, L4 `#6fb7b0` (accent-2) 7.61. Low levels sit under 3:1, as on GitHub itself, so the
+GitHub calendar levels (violet over bg, M9b): L0 `#1f1d2b` 1.18, L1 `#3d3659` 1.74, L2 `#5e518b`
+2.82, L3 `#826dc1` 4.58, L4 `#a78bfa` (the accent) 7.20. Low levels sit under 3:1, as on GitHub itself, so the
 information is also given as text (total + screen-reader summary, see section 5).
 
 ### 2.3 Typography
@@ -317,14 +321,14 @@ touches the tab order.
 | Menu open | panel opacity; links rise 16 px, 40 ms apart | 200 ms standard; links 300 ms ease-out-soft |
 | Menu close | panel fades, links as they are | 200 ms standard |
 
-- **Resume** (`ui/ResumeButton`, M9): every Resume link, `filled` (cream, hero) or
+- **Resume** (`ui/ResumeButton`, M9): every Resume link, `filled` (off-white, hero) or
   `outline` (header, Contact). Hover or keyboard focus sweeps an accent fill in from the left edge;
   leaving drains it back to the left. Filled: an accent layer under the label, `scaleX(0→1)` from
-  the left; its dark label is AA on cream (18.79) and ember (9.19) at every frame. Outline: light
-  text fails on ember (2.04), so the fill lives in a window that slides in from the left while its
+  the left; its dark label is AA on off-white (16.48) and the accent (7.20) at every frame. Outline:
+  light text fails on the accent (2.29), so the fill lives in a window that slides in from the left while its
   content (fill + a dark copy of the label, `aria-hidden`) slides the other way by the same amount:
   the label stays put and flips light→dark exactly at the fill's edge. Measured on frozen frames:
-  9.19 on the fill (ember, M9a; 5.91 on M9's violet), 18.79 off it, never light text on the fill. Opens `/resume.pdf` in a new tab.
+  7.20 on the fill (violet, M9b; 9.19 on M9a's ember), 16.48 off it, never light text on the fill. Opens `/resume.pdf` in a new tab.
   (Replaces M1's blue sweep rising from below on the primary button.)
 - **Other buttons** (`ui/Button`): primary fills `--color-accent` with `--color-on-cta` text,
   secondary's border and text go accent, ghost text goes link-hover; 150 ms color.
@@ -358,10 +362,10 @@ touches the tab order.
   LinkedIn's old `#0a66c2` needed). Labels show always, or from 640 px only (hero; a 44 px icon
   square below).
   - `ui/SocialLink` is its GitHub/LinkedIn preset: every profile link (hero, Contact, Activity's
-    "View profile"). GitHub labels turn GitHub green (5.94), LinkedIn labels LinkedIn's dark-mode
-    blue (8.79).
-  - Project cards: "GitHub" fills green (label 4.96 on the hovered card), "Live demo" fills its
-    globe and label with `--color-link-hover`, teal until M9b (6.89 on the hovered card). "All repos on GitHub" is the outline variant
+    "View profile"). GitHub labels turn GitHub green (6.09), LinkedIn labels LinkedIn's dark-mode
+    blue (9.02).
+  - Project cards: "GitHub" fills green (label 5.34 on the hovered card), "Live demo" fills its
+    globe and label with `--color-demo`, sky blue (M9b, 6.76 on the hovered card). "All repos on GitHub" is the outline variant
     in green: border, icon and label.
 - **Project card** (hover with a fine pointer, or keyboard focus inside via `:has(:focus-visible)`),
   everything on the soft-out curve:
@@ -407,7 +411,7 @@ straight under the hero; Aarush moved them after Experience & Education in M5. T
 page order.)
 
 **0. Scroll progress bar** (site 3, ADAPT). 3 px, fixed top, z above header, gradient
-`--color-accent-2 → --color-accent` (teal to ember, M9a). Hidden under reduced motion.
+`--color-accent-2 → --color-accent` (ice cyan to violet, M9b). Hidden under reduced motion.
 
 **1. Header** (site 1 height + site 3 treatment)
 - Purpose: orientation, and one-click Resume from anywhere.
@@ -491,13 +495,12 @@ page order.)
   light (`logo-light`) panels, plus the resolved fit and plate. Built for dev, local and Vercel preview
   builds only (an inline integration in astro.config.mjs skips it when `VERCEL_ENV=production`),
   `noindex`.
-- Education tile (Aarush, M5): `--color-surface`, `radius-md`, card padding (16 → 20), full column
+- Education tile (Aarush, M5): `--color-surface-1`, `radius-md`, card padding (16 → 20), full column
   width, 24 px below the last role (32 at ≥768); same inner layout as a role. With no roles it
   follows the heading at 16 px.
-  - Border: 1 px, `--color-accent-2` (teal) on the left, `--color-accent` (ember) on the right (M9a; UVA
-    blue and orange before). The split is
-    offset by 10% of the tile's width: blue runs to 60% along the top, orange from 40% along the
-    bottom. Built as two copies of one real 1 px border (pseudo-elements over the tile's transparent
+  - Border: 1 px, `--color-accent-2` (ice cyan) on the left, `--color-accent` (violet) on the right
+    (M9b; teal and ember in M9a, UVA blue and orange before). The split is offset by 10% of the
+    tile's width: accent-2 runs to 60% along the top, the accent from 40% along the bottom. Built as two copies of one real 1 px border (pseudo-elements over the tile's transparent
     border), each clipped to its side, so both colors are always the same thickness.
   - The school name is bold (`small`, 700, muted). Coursework is `small` 14/20 at 400 instead of
     `body`, so the degree reads first.
@@ -511,7 +514,7 @@ page order.)
   a centered "All repos on GitHub ↗" outline button at the end (site 1's "show all" position).
 - Card: image (16:10, explicit 720 × 450 box, Astro `<Image>`, top corners rounded to the card),
   `h3` title, role (`small`, subtle), one-line what-and-why (`body`, muted), impact line (number
-  in `--color-highlight-yellow`, semibold), tech tags (`caption` chips, 1 px decorative border),
+  in `--color-highlight`, semibold), tech tags (`caption` chips, 1 px decorative border),
   then "GitHub ↗" and "Live demo ↗" as ghost buttons with icons, pinned to the card bottom, or a
   short reason (`small`, subtle) when one is missing.
 - Images all load lazily: the section starts below the first screen at 390, 768 and 1440, so the
@@ -519,9 +522,9 @@ page order.)
 - Layout: 1440/768: 2 × 2 grid, gap 16 px, cards 352 px wide. 640-767: 2 columns. 390: 1 column.
   Cards in a row share a height.
 - Interactions (3.3): on hover or keyboard focus inside: lift 2 px, border → `border-strong`, a
-  `surface-hover` fill spreading from the pointer, the title growing 4% while accent runs through
+  `surface-2` fill spreading from the pointer, the title growing 4% while accent runs through
   it letter by letter. Each link's arrow moves 2 px up-right with that link (8.6). GitHub links fill
-  green, Live demo links teal until M9b.
+  green, Live demo links sky blue (`--color-demo`).
 
 **5. Tech stack** (site 2's static idea, compact chips; Aarush's call after the M6 preview)
 - Purpose: skills at a glance, grouped Languages / Frameworks / Tools, as one compact block.
@@ -606,7 +609,7 @@ page order.)
 - `/robots.txt` (endpoint): allow all, sitemap URL from `site`. `@astrojs/sitemap` lists `/` only;
   /styleguide and /preview/ are filtered out and the 404 is left out by the integration.
 - Icons: an "AP" monogram drawn as paths on a 64 px grid (cap height 28, stems 6.5), `text` on a
-  `bg` tile with radius 14, over a 4.5 px bar in the scroll-progress gradient (teal → ember). `src/lib/favicon.ts` builds it from the tokens and build-time endpoints emit
+  `bg` tile with radius 14, over a 4.5 px bar in the scroll-progress gradient (accent-2 → accent). `src/lib/favicon.ts` builds it from the tokens and build-time endpoints emit
   `/favicon.svg`, `/favicon.ico` (16/32/48 PNG entries) and a full-bleed 180 px
   `/apple-touch-icon.png`.
 - OG image: `public/og.png`, 1200 × 630, a screenshot of `/preview/og` (dev and preview builds
@@ -659,7 +662,7 @@ page order.)
 │  │ [ image 16:10  352×220 ]     │  │ [ image 16:10 ]              │          │
 │  │ Title (h3 20/28)             │  │ Title                        │          │
 │  │ What it is and why.          │  │ What it is and why.          │          │
-│  │ ▲ 40% faster (yellow)        │  │ ▲ impact                     │          │
+│  │ ▲ 40% faster (highlight)     │  │ ▲ impact                     │          │
 │  │ [ts] [react] [postgres]      │  │ [py] [fastapi]               │          │
 │  │ GitHub ↗   Live demo ↗       │  │ GitHub ↗   Live demo ↗       │          │
 │  └──────────────────────────────┘  └──────────────────────────────┘          │
@@ -824,7 +827,7 @@ total line, a Less/More legend and per-day hover tooltips. No pinned repos, no s
   `GITHUB_TOKEN= npm run build` forces the fallback.
 - Freshness (M10): a daily scheduled GitHub Action calls a Vercel deploy hook (URL kept in Actions
   secrets).
-- Differences from site 1, on purpose: no third-party API, no client-side fetch, teal levels
+- Differences from site 1, on purpose: no third-party API, no client-side fetch, violet levels
   instead of gray, a 26-week view on phones (22 below 368 px) instead of a clipped full year, and
   tooltips that work from the keyboard and on touch.
 
@@ -864,52 +867,102 @@ total line, a Less/More legend and per-day hover tooltips. No pinned repos, no s
 
 ---
 
-## 8. Color and motion system (M9a)
+## 8. Color and motion system (M9a, M9b)
 
-One palette and one set of motion rules for the whole site, shared by M9a and M9b. This section
-wins over 2.1's accent, 2.8 and the timings in 3.3 (those get pointers here as each step lands).
-Contrast is computed with the WCAG formula, as in 2.2.
+One palette and one set of motion rules for the whole site. M9a built the system (motion, background,
+glass, indicator); M9b replaced its colors with the cool palette below. This section wins over 2.1's
+accent, 2.2, 2.8 and the timings in 3.3. Contrast is computed with the WCAG formula, as in 2.2.
 
-### 8.1 Palette
-Cream text and the warm near-black background stay. Violet is gone: the accent is ember, the second
-accent teal. Only token values change; components keep their token names.
+### 8.1 Palette (M9b)
+Cool neutrals with a faint violet-blue tint, a soft violet accent and an ice-cyan second accent,
+applied to every color on the site. Tokens are named by role, never by hue, so a future palette
+change touches only tokens.css (M9b renamed `surface` → `surface-1`, `surface-hover` → `surface-2`,
+`highlight-yellow` → `highlight`, `--wash-teal` / `--wash-ember` → `--wash-top` / `--wash-bottom`).
+Milestone 9c builds the project accent colors from this palette (`--color-highlight` and
+`--wash-projects` are where they plug in).
 
-| Token | Value | On bg / surface / surface-hover | Use |
+| Token | Value | On bg / surface-1 / surface-2 | Use |
 |---|---|---|---|
-| `--color-accent` (ember) | `#f0a35e` | 9.19 / 8.47 / 7.68 | Eyebrows, active nav item, focus ring, selection, Resume sweep, email trace and fill, timeline nodes, card title hover |
-| `--color-accent-2` (teal) | `#6fb7b0` | 8.25 / 7.61 / 6.89 | Link hover, GitHub calendar, gradient start, washes |
-| `--color-link-hover` | = accent-2 | 8.25 / 7.61 / 6.89 | Nav, footer and ghost link hover (was site 3 blue `#18a0fb`) |
-| `--color-on-cta` | `#0e100f` (unchanged) | 9.19 on ember | Dark text on ember fills; cream on ember is 2.04, never used |
-| `--color-border-strong` | `#777764` (was `#6b6b5a`) | 4.19 / 3.86 / 3.50 | Control boundaries; 3.38 at the brightest background point (8.3) |
-| `--color-linkedin` | `#70b5f9` (was `#0a66c2`) | 8.79 / 8.10 | LinkedIn's dark-mode blue. `#0a66c2` drops to 3.10 over a 5% wash; the label now turns blue like GitHub's turns green |
-| `--color-gh-0` … `4` | `#262622` `#36433e` `#47635d` `#598882` `#6fb7b0` | 1.16 / 1.70 / 2.69 / 4.42 / 7.61 on surface | Calendar levels, teal (OKLab steps from L0 to accent-2) |
+| `--color-bg` | `#0c0b12` | | Page, theme-color, dark text on fills (`on-cta` aliases it) |
+| `--color-surface-1` | `#14131c` | 1.06 vs bg | Cards, chips, tooltip, dark logo plate |
+| `--color-surface-2` | `#1b1a26` | 1.14 vs bg | Card hover, footer wordmark |
+| `--color-border` | `#2a2838` | 1.36 / 1.28 / 1.19 | Decorative hairlines, never the only edge of a control |
+| `--color-border-strong` | `#77748c` | 4.35 / 4.09 / 3.81 | Control edges, timeline rule, grid lines (33%), scrollbar thumb |
+| `--color-text` | `#eceaf6` | 16.48 / 15.50 / 14.45 | Headings, body, the Resume and 404 fills |
+| `--color-text-muted` | `#a9a6bd` | 8.28 / 7.79 / 7.26 | Lead, descriptions, chip names |
+| `--color-text-subtle` | `#918ea7` | 6.18 / 5.82 / 5.42 | Dates, meta, tags, footer |
+| `--color-accent` (violet) | `#a78bfa` | 7.20 / 6.77 / 6.31 | Eyebrows, current nav and menu item, focus ring, selection, caret, Resume sweep, email trace and fill, timeline nodes, card title hover, spotlight |
+| `--color-accent-2` (ice cyan) | `#7dd3e8` | 11.52 / 10.84 / 10.11 | Decoration only: gradient start, glow center, lower-right wash, education border start. Never a link color or a fill, so it can't be confused with the demo blue |
+| `--color-link-hover` (lavender) | `#c4b5fd` | 10.61 / 9.98 / 9.31 | Nav, footer and ghost link hover; lighter than the accent, so hovered and current links stay apart |
+| `--color-highlight` | = accent | 6.77 / 6.31 on the cards | Impact numbers (M9c: project colors) |
+| `--color-status` | `#0ae448` | 11.38 / 10.71 | "Open to internships" dot (unchanged) |
+| `--color-github` | `#2da44e` | 6.09 / 5.73 / 5.34 | GitHub icon fill and label (fixed brand color, unchanged) |
+| `--color-linkedin` | `#70b5f9` | 9.02 / 8.48 | LinkedIn icon fill and label (fixed, dark-mode blue; `#0a66c2` is 3.45 on bg) |
+| `--color-demo` | `#60a5fa` | 7.70 / 7.25 / 6.76 | Live demo globe and label (new in M9b; was link-hover teal) |
+| `--color-gh-0` … `4` | `#1f1d2b` `#3d3659` `#5e518b` `#826dc1` `#a78bfa` | 1.18 / 1.74 / 2.82 / 4.58 / 7.20 on bg | Calendar levels, violet (OKLab steps from L0 to the accent) |
 
-Removed: `--color-cta` (the primary button fills ember instead), `--color-highlight-cyan` (only used
-in gradients), `--color-uva-blue` and `--color-uva-orange` (the education border is teal and ember).
-Reserved, not to be reused: `--color-live` (M10a's live users dot); `--color-demo` (M9b's Live demo
-blue); project accents (M9b).
+Removed: `--color-highlight-pink` (unused), and M9a's `--color-highlight-yellow` (now `highlight`).
+Not yet built: `--color-live` (M10a's live users dot); it should be a green that clears 3:1 on
+surface-1 (`--color-status` measures 10.71). The placeholder org logos in src/assets/logos/ (teal
+square, navy and orange wide mark) stand in for other organizations' brand colors and keep them, like
+the Devicon tech logos.
 
-Gradients run teal → ember, left to right: the scroll progress bar, the favicon bar, the OG image's
-top rule (public/og.png is regenerated) and the education tile's border, which keeps its offset
-split (teal along the left and the top to 60%, ember along the right and the bottom from 40%).
+Gradients run ice cyan → violet (accent-2 → accent), left to right: the scroll progress bar, the
+favicon bar, the OG image's top rule (public/og.png regenerated) and the education tile's border,
+which keeps its offset split (accent-2 along the left and the top to 60%, the accent along the right
+and the bottom from 40%). The icon links carry `?v=<hash of the icon>`, so a cached favicon (Safari
+keeps them a long time) is refetched when the palette changes it.
+
+Also set in M9b: `scrollbar-color` (border-strong thumb on bg; color only, measured: no width change
+with macOS overlay scrollbars) and `caret-color` (accent) on `<html>`.
 
 Derived values live in tokens.css `:root`, mixed from the tokens above (no new hex):
 
 | Name | Recipe | Result | Use |
 |---|---|---|---|
-| `--grid-line` | border-strong at 33% | `#31322b` on bg (the old `#323228`) | Hero grid lines; translucent, so a wash tints them |
-| `--spot-line` | accent at 22% | | Grid lines inside the spotlight |
-| `--indicator-fill` | accent 14% over bg, opaque | `#2e251a`: ember text 7.28, teal 6.53, cream 14.88 | Sliding pill |
-| `--indicator-ring` | accent 55% over bg | `#8a613a`, 3.50 vs bg | Pill edge (non-text 3:1) |
-| `--glass-tint` | bg at 62% | | Header glass |
+| `--grid-line` | border-strong at 33% | `#2f2e3a` on bg | Hero grid lines; translucent, so a wash tints them |
+| `--spot-line` / `--spot-fill` | accent at 22% / 2.5% | | Spotlight grid lines and fill |
+| `--wash-top` / `--wash-bottom` | accent / accent-2 | | Top-left and lower-right washes |
+| `--wash-projects` | accent-2 35% + accent 65%, OKLab | periwinkle `#9da6f5` | Wash behind the projects (M9c: project colors) |
+| `--indicator-fill` | accent 14% over bg, opaque | `#221d32`: accent text 5.98, link-hover 8.82, text 13.70 | Sliding pill |
+| `--indicator-ring` | accent 60% over bg (was 55%) | `#69589d`, 3.25 vs bg | Pill edge (non-text 3:1; 55% would be 2.89) |
+| `--glass-tint` | bg at 62% | | Header glass (blur and saturation unchanged) |
 | `--glass-highlight` | white at 9% | | 1 px inner top line on glass |
-| `--frost-top` / `--frost-bottom` | surface at 90% / 80% | | Faux frost gradient |
+| `--frost-top` / `--frost-bottom` | surface-1 at 90% / 80% | | Faux frost gradient |
 
-**Background budget.** Washes, the breathing glow, the spotlight fill and the grain stack. The
-brightest point they can make together stays at or under `#25251f` (luminance 0.018). Measured there:
-subtle text 5.41, GitHub green 4.80, border-strong 3.38, LinkedIn 7.10, ember 7.42, teal 6.67, cream
-11+. Caps: teal and ember washes 5% at their center, projects wash 4%, breathing glow 5% at its peak,
-spotlight fill 2.5%, grain ±1%. Grid lines are 1 px hairlines, not text backgrounds.
+Contrast, every text and UI pair (WCAG 2.2: text 4.5:1, UI parts and focus 3:1). "Worst case" is
+the budget point below; the real brightest point is dimmer (8.9).
+
+| Pair | bg / surface-1 / surface-2 / worst case | Needs | M9a |
+|---|---|---|---|
+| Text | 16.48 / 15.50 / 14.45 / 12.73 | 4.5 | 18.79 on bg |
+| Muted | 8.28 / 7.79 / 7.26 / 6.40 | 4.5 | 12.51 |
+| Subtle | 6.18 / 5.82 / 5.42 / 4.78 | 4.5 | 6.70 |
+| Accent as text (eyebrows, current item, title hover, copy icon) | 7.20 / 6.77 / 6.31 / 5.56 | 4.5 | 9.19 |
+| Link hover | 10.61 / 9.98 / 9.31 / 8.20 | 4.5 | 8.25 |
+| Highlight (impact numbers), on surface-1 / surface-2 | 6.77 / 6.31 | 4.5 | 12.18 |
+| Demo blue (label and globe), on surface-1 / surface-2 | 7.25 / 6.76 | 4.5 | 7.61 (teal) |
+| GitHub green (label and icon) | 6.09 / 5.73 / 5.34 / 4.71 | 4.5 | 5.94 |
+| LinkedIn blue (label and icon), bg / surface-1 / worst case | 9.02 / 8.48 / 6.97 | 4.5 | 8.79 |
+| Dark label on the accent (Resume sweep, selection, 404 hover, email check) | 7.20 | 4.5 | 9.19 |
+| Dark label on off-white (Resume filled, skip link, 404 primary) | 16.48 | 4.5 | 18.79 |
+| Accent text on the indicator pill | 5.98 | 4.5 | 7.24 |
+| Border-strong (outline buttons, email pill, card hover, timeline rule) | 4.35 / 4.09 / 3.81 / 3.36 | 3 | 4.19 |
+| Focus ring (accent) | 7.20 / 6.77 / 6.31 | 3 | 9.19 |
+| Indicator ring | 3.25 vs bg | 3 | 3.50 |
+| Timeline node ring (accent) | 7.20 vs bg | 3 | 9.19 |
+| Education border, accent-2 / accent side (decorative) | 11.52 / 7.20 vs bg | 3 | 8.25 / 9.19 |
+| Status dot on the frosted pill | 10.71 vs surface-1 | 3 | 10.23 |
+| Light text on the accent (never used) | 2.29 | | why fills carry a dark label |
+| Border hairline (decorative only) | 1.36 / 1.28 | | never the only edge of a control |
+
+**Background budget.** Washes, the breathing glow, the spotlight fill and the grain stack. Worst
+case (the top wash and the glow at their peaks on the same spot, plus the spotlight fill and the
+grain's brightest pixel): `#232535` (luminance 0.019); every pair above passes on it. Caps: the
+violet top-left wash 7% at its center, the cyan lower-right wash 6%, the periwinkle projects wash 5%,
+the breathing glow 5% at its peak, spotlight fill 2.5%, grain ±1%. Cool colors read dimmer than
+M9a's ember on the same background, so the wash peaks are higher than M9a's 5 / 5 / 4%. Grid lines
+are 1 px hairlines, not text backgrounds.
 
 ### 8.2 Motion tokens
 | Token | Value | Use |
@@ -945,18 +998,20 @@ below all content. All `aria-hidden`, no pointer events. Bottom to top:
 
 1. **Washes.** One layer over the whole document (absolute, `overflow: hidden`, `contain: strict`,
    so it can never add horizontal scroll). Three radial gradients `max(56rem, 90vw)` across with
-   long feathered stops (100, 92, 70, 40, 14, 0% of the color), no `filter: blur`: teal centered at
-   12% across and just below the hero (`--wash-peak` 5%), the projects wash at 70% across on the
-   middle of `#projects` (`--wash-projects`, highlight-yellow in M9a, the project accent in M9b; 4%;
-   measured on load and resize, 42% of the page without JS), and ember at 88% / 80% (5%). Each
+   long feathered stops (100, 92, 70, 40, 14, 0% of the color), no `filter: blur`: the violet
+   `--wash-top` centered at 12% across and just below the hero (`--wash-top-peak` 7%), the
+   periwinkle `--wash-projects` at 70% across on the middle of `#projects` (5%; measured on load and
+   resize, 42% of the page without JS; M9c points it at the project colors), and the ice-cyan
+   `--wash-bottom` at 88% / 80% (`--wash-bottom-peak` 6%). M9a had teal, yellow and ember at 5, 4
+   and 5%. Each
    drifts by `transform` along three waypoints (about 2-6vw and 2-6rem) on its own ease-in-out loop
    (`--dur-drift-1/2/3`: 72 / 84 / 66 s).
 2. **Breathing glow.** In the same layer, behind the hero's name block (a third of the way into
-   the column, 10rem below the header), 40rem across (26rem below 768): teal at the center into
-   ember, then transparent, at `--glow-peak` 5%. An inner layer breathes: scale 0.94 → 1.06 and
+   the column, 10rem below the header), 40rem across (26rem below 768): ice cyan at the center into
+   violet, then transparent, at `--glow-peak` 5%. An inner layer breathes: scale 0.94 → 1.06 and
    opacity 0.6 → 1 and back over `--dur-breathe` (8 s), ease-in-out.
 3. **Spotlight** (fine pointers, JS). A viewport-fixed `--spot-size` (360 px) window with a static
-   feathered radial mask, holding a 2.5% ember fill and the hero's 64 px grid drawn in
+   feathered radial mask, holding a 2.5% violet (accent) fill and the hero's 64 px grid drawn in
    `--spot-line`. The script reads the hero grid's position (`.grid-backdrop::before`) and shifts the
    grid inside the window so its lines land exactly on the hero's, and snaps both to whole device
    pixels so the lines stay sharp. Under the hero's translucent lines it brightens them; elsewhere it
@@ -984,15 +1039,17 @@ at their starting point, no spotlight. No JS: washes, glow and grain as in CSS, 
   on a phone, over moving washes.
 - **Faux frost** (no backdrop-filter, since blurring over a moving background lags): a
   `--frost-top` → `--frost-bottom` gradient, a 1 px white 6% inner top highlight and the existing
-  border. M9a: the education tile, tech chips and the hero status pill. M9b: project cards. Subtle
-  text on frost at the brightest wash point: 5.29.
-- Risk for M9b: at 62% tint a near-white screenshot under the header would put muted nav text at
-  about 3.5:1 (cream holds at 5.28). Measure with the real screenshots; raise the tint if needed.
+  border. M9a: the education tile, tech chips and the hero status pill. M9c: project cards. Subtle
+  text on frost at the worst-case wash point: 5.62 (M9b).
+- Risk for M9c (real project screenshots): over a pure-white area under the header, the 62% tint
+  puts muted nav text at 2.34:1 with M9b's muted (3.50 with M9a's) and text at 4.67. A 75% tint gives
+  3.83, 80% gives 4.62. Today's placeholders are dark, so nothing fails; if the real screenshots are
+  light, raise `--glass-tint` to 80%.
 
 ### 8.5 Sliding indicator (`ui/SlidingIndicator`)
 - Wraps any row of links or buttons. The active item is the one with `aria-current` (not "false"),
   `aria-pressed="true"` or `aria-selected="true"`; a MutationObserver watches those attributes, so
-  the scroll-spy, a click or M9b's filter chips only set ARIA and the indicator follows.
+  the scroll-spy, a click or project filter chips only set ARIA and the indicator follows.
 - Pill: 32 px tall, the item's width, `--indicator-fill` with a 1 px `--indicator-ring`. Built from
   three pieces (two end caps that translate, a middle that scales on x), so the round ends and the
   ring never stretch. FLIP: measure the old box, set the new one, invert with transforms, play.
@@ -1001,9 +1058,9 @@ at their starting point, no spotlight. No JS: washes, glow and grain as in CSS, 
 - Glide: base, ease-out. A new target mid-glide retargets from where the pill is (rapid clicks).
   Appearing (no active item → one, e.g. leaving the hero): fades in where it lands, base, ease-out.
   Disappearing (back to the hero): fades out in place, base-out, ease-in-out.
-- Text: the arriving item turns ember (base, ease-out, a quarter of base in, 60 ms, so it lands with
+- Text: the arriving item takes the accent (base, ease-out, a quarter of base in, 60 ms, so it lands with
   the pill); the item it left goes back to muted (fast-out, ease-in-out). Hover or keyboard focus on
-  other items: teal; the current item stays ember. One `section-link` utility (global.css) styles
+  other items: link-hover (lavender); the current item keeps the accent. One `section-link` utility (global.css) styles
   the header nav and the menu links alike.
 - Geometry is measured when the active item changes and on resize (ResizeObserver on the row and its
   items: font swap, breakpoints). A resize mid-glide snaps to the new box without a transition.
@@ -1025,7 +1082,7 @@ at their starting point, no spotlight. No JS: washes, glow and grain as in CSS, 
 
 ### 8.7 Pointer loop (`src/scripts/pointer-loop.ts`)
 - One `requestAnimationFrame` loop for every pointer-driven effect: the spotlight now, the card tilt
-  and magnetic links in M9b.
+  and magnetic links in M9c.
 - `subscribe({ element, measure, frame })` returns an unsubscribe function. `frame(state, dt)` gets
   the pointer (client x/y, inside the window or not) and the page scroll (kept from scroll events,
   so a frame never reads layout), and returns true while it still needs frames (for example while
@@ -1049,9 +1106,9 @@ at their starting point, no spotlight. No JS: washes, glow and grain as in CSS, 
 | Wash drift | 72 / 84 / 66 s loops, ease-in-out, transform | — |
 | Nav indicator glide | base, ease-out (retargets) | — |
 | Nav indicator appear / disappear | opacity, base, ease-out | base-out, ease-in-out |
-| Active nav text → ember | base, ease-out, 60 ms delay | fast-out, ease-in-out |
+| Active nav text → accent | base, ease-out, 60 ms delay | fast-out, ease-in-out |
 | Link arrows | 2 px up-right, fast, ease-out | fast-out, ease-in-out |
-| Link color → teal (nav, footer, ghost) | fast, ease-out | fast-out, ease-in-out |
+| Link color → link-hover (nav, footer, ghost) | fast, ease-out | fast-out, ease-in-out |
 | Resume sweep (M9) | slow, ease-out | slow-out, ease-in-out |
 | Icon fill, FillLink (M9) | slow, ease-out | slow-out, ease-in-out |
 | Email: end slides out, copy icon grows (M9) | fast, ease-out | fast-out, ease-in-out, after base-out (the trace un-draws past the end first) |
@@ -1061,7 +1118,7 @@ at their starting point, no spotlight. No JS: washes, glow and grain as in CSS, 
 | Section reveal (M9) | slow, ease-out (was 500 ms soft-out) | — |
 | Hero avatar and status fade (M9) | slow, ease-out, stagger | — |
 | Menu open / close (M9) | panel base, ease-out; links slow, ease-out, 40 ms apart | panel base-out, ease-in-out |
-| Project card hover (M9; rebuilt in M9b) | token swap only: slow, ease-out | slow-out, ease-in-out |
+| Project card hover (M9; rebuilt in M9c) | token swap only: slow, ease-out | slow-out, ease-in-out |
 
 ### 8.9 Verification (M9a, 2026-10-02)
 - Stress test, Chromium (Playwright MCP, Chrome), 1440 × 900 at 2x, CDP CPU throttling rate 4
@@ -1084,6 +1141,24 @@ at their starting point, no spotlight. No JS: washes, glow and grain as in CSS, 
 - Lighthouse mobile (13.5 via npx, local production build, 3 runs each): pre-9a 100/100/100/100,
   FCP 1.1 s, LCP 1.7 s, TBT 0, CLS 0; M9a the same. The HTML is 43.5 KB on the wire, 296 bytes
   under the size where Lighthouse's simulated slow 4G needs a third round trip (+150 ms FCP and
-  LCP, Performance 99): watch it in M9b.
+  LCP, Performance 99): watch it in later milestones.
 - WebKit (Playwright 1.63 WebKit, headless and headed): same behavior and geometry as Chromium. It
   draws no backdrop blur at all, on main too, so the glass is checked in real Safari in M11.
+
+### 8.10 Verification (M9b, 2026-10-02)
+- Colors only: no motion, layout or copy changed. Every token rename is in tokens.css and its users;
+  a search of src/, public/, scripts/, astro.config.mjs and dist/ finds no M9a or earlier palette
+  hex, no old token name and no ember/teal/cream/yellow wording. The only hex outside tokens.css is
+  in the five placeholder SVGs (project images, avatar), all in the new neutrals.
+- Brightest real background point (glow at its peak, spotlight on it, six phases of every wash
+  loop, content hidden, 3x3 averaged so single grain pixels don't count): `#1e202a` at 1440,
+  `#1f2130` at 390, under the `#232535` budget. On it: subtle 5.03, GitHub green 4.95, border-strong
+  3.54, accent 5.85, link-hover 8.63, LinkedIn 7.33, muted 6.73.
+- Screenshots before and after (qa/m9b/before, qa/m9b/after; git-ignored): every section, the nav
+  highlight and a hovered nav link, link hovers (card GitHub and Live demo, hero LinkedIn, Resume,
+  email, footer), the scroll progress bar with the header glass, the mobile menu and the 404, at
+  1440 and 390. The page's top edge (where Safari samples its tab bar tint): `#262630` glass line
+  at rest, the cyan → violet bar once scrolled; theme-color `#0c0b12`.
+- Lighthouse mobile (13.5 via npx, local production build, 3 runs each): before 100/100/100/100,
+  FCP 1.1 s, LCP 1.7 s, TBT 0, CLS 0; after the same. HTML 43,504 → 43,553 bytes on the wire, about
+  250 bytes under the slow-4G round-trip threshold.

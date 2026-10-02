@@ -2,13 +2,13 @@
 /**
  * The page background (DESIGN.md 8.3), behind everything in <body>, all decorative:
  *
- * 1. Washes: three huge, heavily feathered radial color fields (teal top left, ember lower right,
- *    a hint of yellow behind the projects) at 4-5% at their centers. Radial gradients, no blur.
- *    They drift by transform on long, different loops.
- * 2. Breathing glow behind the hero: teal into ember, scale and opacity on an 8 s loop.
+ * 1. Washes: three huge, heavily feathered radial color fields (the accent top left, accent-2
+ *    lower right, periwinkle between them behind the projects) at 5-7% at their centers. Radial
+ *    gradients, no blur. They drift by transform on long, different loops.
+ * 2. Breathing glow behind the hero: accent-2 into the accent, scale and opacity on an 8 s loop.
  * 3. Grain: a fixed noise tile at 2%, so the faint gradients don't band.
  * 4. Spotlight (fine pointers, JS): a 360 px window that trails the pointer and draws the hero's
- *    64 px grid in ember inside it, lined up with the hero's lines. Window and grid move by
+ *    64 px grid in the accent inside it, lined up with the hero's lines. Window and grid move by
  *    transform only, through the shared pointer loop.
  *
  * Touch screens get 1-3. Reduced motion: 1-3 stand still, no spotlight. A hidden tab pauses the
@@ -17,9 +17,9 @@
 ---
 
 <div class="bg-washes" aria-hidden="true">
-  <div class="bg-wash bg-wash-teal"></div>
+  <div class="bg-wash bg-wash-top"></div>
   <div class="bg-wash bg-wash-projects" data-wash-projects></div>
-  <div class="bg-wash bg-wash-ember"></div>
+  <div class="bg-wash bg-wash-bottom"></div>
   <div class="bg-glow"><div class="bg-glow-breath"></div></div>
 </div>
 <div class="bg-spot" aria-hidden="true" data-spot hidden>
@@ -57,15 +57,15 @@
       color-mix(in srgb, var(--wash) 14%, transparent) 80%,
       transparent 100%
     );
-    opacity: var(--wash-peak);
     animation-timing-function: var(--ease-in-out);
     animation-iteration-count: infinite;
   }
 
-  .bg-wash-teal {
-    --wash: var(--wash-teal);
+  .bg-wash-top {
+    --wash: var(--wash-top);
     --x: 12%;
     --y: calc(var(--header-height) + 18rem);
+    opacity: var(--wash-top-peak);
     animation-name: bg-drift-1;
     animation-duration: var(--dur-drift-1);
   }
@@ -80,10 +80,11 @@
     animation-duration: var(--dur-drift-3);
   }
 
-  .bg-wash-ember {
-    --wash: var(--wash-ember);
+  .bg-wash-bottom {
+    --wash: var(--wash-bottom);
     --x: 88%;
     --y: 80%;
+    opacity: var(--wash-bottom-peak);
     animation-name: bg-drift-2;
     animation-duration: var(--dur-drift-2);
   }
@@ -198,7 +199,7 @@
   }
 
   /* A --spot-size window, moved to the pointer by the script (transform). The mask feathers it to
-     nothing at its edge; inside, a faint ember fill and the ember grid. */
+     nothing at its edge; inside, a faint accent fill and the accent grid. */
   .bg-spot {
     position: fixed;
     top: 0;
