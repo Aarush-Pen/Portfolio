@@ -373,6 +373,12 @@
   116). The cream is now a layer that slides out right as the violet scales in; edge pixels never
   exceed violet. The moving seam darkens at most one pixel column by ~15% for a frame (R 139 vs 163
   at 1x), no visible gap.
+- 2026-10-02 - M9 (after the preview, Aarush saw the Resume pill change shape while it animated and
+  snap back after): Chrome promoted the moving layers to GPU layers only during the transition and
+  clipped them to the rounded ends differently then. Live frames in GPU Chrome at 1x showed edge
+  pixels up to 139 levels off the rest/settled shape. The layers now have `will-change: transform`,
+  so rest, sweep and settled render the same way: max 1 level (filled) and ~6 (outline, AA noise)
+  in GPU Chrome, headless Chrome and WebKit at 1x, 1.5x and 2x.
 - 2026-10-02 - M9: SocialLink for GitHub and LinkedIn in the hero, Contact, footer and the activity
   link. Both brand colors clear 3:1 on bg (5.94, 3.36), so the lighter variants aren't used. The
   label rule from the brief applies to every SocialLink: GitHub labels turn green (5.94:1), LinkedIn

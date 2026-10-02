@@ -86,12 +86,16 @@ const label = 'Resume';
     z-index: -1;
   }
 
+  /* Always on their own compositor layers. Otherwise the browser promotes them only while they
+     animate and clips them to the rounded ends differently then, so the pill's outline shifted
+     during the sweep and snapped back when it ended. */
   .cream,
   .fill,
   .window,
   .dark-label {
     position: absolute;
     inset: 0;
+    will-change: transform;
     transition: transform var(--dur-slow) var(--ease-standard);
   }
 

@@ -324,7 +324,9 @@ Component notes:
   Contact). Filled: the dark label passes AA on cream (18.79) and violet (5.91) throughout. The
   cream is a layer inside the same rounded clip as the fill, sliding out to the right
   (`translateX(0 → 100%)`) exactly as the fill scales in, so the two never overlap: with the cream as
-  the link's own background, it showed through the fill's anti-aliased edge as a light fringe. Outline:
+  the link's own background, it showed through the fill's anti-aliased edge as a light fringe. The
+  moving layers keep `will-change: transform`, so they're clipped the same way at rest, mid-sweep
+  and after (promoted only while animating, the rounded ends rendered differently until it ended). Outline:
   the light label would fail on violet (3.18), so a dark copy of the label sits in a window that
   slides in from the left while its content slides back by the same amount; every glyph is light
   over the page or dark over the fill at every frame.
