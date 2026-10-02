@@ -39,15 +39,29 @@ function prefixed(map: Map<string, string>, prefix: string) {
 export interface ColorToken {
   /** Name without the --color- prefix, e.g. "text-muted". */
   name: string;
-  /** Hex value as written in tokens.css, lowercase. */
+  /** Hex value, lowercase. An alias (`var(--color-accent-2)`) resolves to its target's hex. */
   value: string;
+  /** The token an alias points to, e.g. "accent-2" for --color-link-hover. */
+  aliasOf?: string;
+}
+
+const rawColors = new Map(prefixed(theme, 'color-').map((c) => [c.name, c.value.toLowerCase()]));
+
+/** Follows `var(--color-x)` aliases to a hex value. */
+function resolveColor(name: string, seen: string[] = []): string {
+  const value = rawColors.get(name);
+  if (value === undefined) throw new Error(`Unknown color token --color-${name} (src/styles/tokens.css)`);
+  const alias = /^var\(--color-([\w-]+)\)$/.exec(value);
+  if (!alias) return value;
+  if (seen.includes(name)) throw new Error(`tokens.css: color alias loop at --color-${name}`);
+  return resolveColor(alias[1], [...seen, name]);
 }
 
 /** Every --color-* token, in file order. */
-export const colors: ColorToken[] = prefixed(theme, 'color-').map((c) => ({
-  ...c,
-  value: c.value.toLowerCase(),
-}));
+export const colors: ColorToken[] = [...rawColors].map(([name, value]) => {
+  const alias = /^var\(--color-([\w-]+)\)$/.exec(value);
+  return { name, value: resolveColor(name), ...(alias && { aliasOf: alias[1] }) };
+});
 
 /** Hex value of a color token. Throws at build time if the token doesn't exist. */
 export function color(name: string): string {

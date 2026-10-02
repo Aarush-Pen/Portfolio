@@ -38,8 +38,12 @@ const pairs: { fg: string; bg: string; use: string; min: number }[] = [
   { fg: 'border-strong', bg: 'surface', use: 'Control boundary on card', min: 3 },
   { fg: 'accent', bg: 'bg', use: 'Focus ring', min: 3 },
   { fg: 'gh-4', bg: 'surface', use: 'GitHub top level', min: 3 },
-  { fg: 'uva-blue', bg: 'bg', use: 'Education tile border, blue side (decorative)', min: 3 },
-  { fg: 'uva-orange', bg: 'bg', use: 'Education tile border, orange side (decorative)', min: 3 },
+  { fg: 'uva-blue-light', bg: 'bg', use: 'Education tile border, blue end (decorative)', min: 3 },
+  { fg: 'uva-orange', bg: 'bg', use: 'Education tile border, orange end (decorative)', min: 3 },
+  { fg: 'accent-2', bg: 'surface-hover', use: 'Link hover, Projects eyebrow (DESIGN.md 8.3)', min: 4.5 },
+  { fg: 'accent-3', bg: 'surface-hover', use: 'Stack eyebrow', min: 4.5 },
+  { fg: 'accent-4', bg: 'surface-hover', use: 'Activity and Contact eyebrows', min: 4.5 },
+  { fg: 'metric', bg: 'surface-hover', use: 'Impact number on a hovered card', min: 4.5 },
 ];
 
 // Literal class names so Tailwind finds them when scanning this file.
@@ -120,7 +124,9 @@ const unitPx = Number(px(spacingUnit));
               />
               <span class="min-w-0">
                 <span class="token block text-text">--color-{c.name}</span>
-                <span class="token block text-text-subtle">{c.value}</span>
+                <span class="token block text-text-subtle">
+                  {c.value}{c.aliasOf && ` (= --color-${c.aliasOf})`}
+                </span>
                 <span class="mt-1 block type-caption text-text-muted">
                   bg {onBg.toFixed(2)} {grade(onBg)} · surface {onSurface.toFixed(2)}{' '}
                   {grade(onSurface)}
@@ -154,7 +160,7 @@ const unitPx = Number(px(spacingUnit));
                   {p.use} ·{' '}
                   <span class="whitespace-nowrap">
                     {r.toFixed(2)} (needs {p.min}){' '}
-                    <span class={pass ? 'text-status' : 'text-highlight-pink'}>
+                    <span class={pass ? 'text-status' : 'text-accent-4'}>
                       {pass ? 'pass' : 'fail'}
                     </span>
                   </span>

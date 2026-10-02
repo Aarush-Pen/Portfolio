@@ -4,8 +4,9 @@
  * /preview/og outside production (astro.config.mjs), noindex, not linked.
  *
  * To regenerate after the name, status or one-liner changes: run `npm run dev`, open /preview/og in
- * Chrome at a 1200 x 630 viewport, device scale 1, and save a screenshot of the page as
- * public/og.png (any headless Chrome works; the M8 PR used Playwright).
+ * Chrome at a 1200 x 630 viewport, device scale 1, hide the Astro dev toolbar
+ * (`astro-dev-toolbar { display: none }`), and save a screenshot of the page as public/og.png (any
+ * headless Chrome works; M8 and M9a used Playwright).
  */
 import '../styles/global.css';
 import { iconSvg } from '../lib/favicon';
@@ -47,19 +48,14 @@ const domain = Astro.site?.hostname.replace(/^www\./, '') ?? '';
     margin: 0;
   }
 
-  /* The scroll-progress gradient as a top rule, and the hero's faint 64 px grid fading in from the
+  /* The brand gradient (the scroll-progress bar's) as a top rule, and the hero's faint 64 px grid fading in from the
      right, so the card reads as the site. */
   .og::before {
     content: '';
     position: absolute;
     inset: 0 0 auto;
     height: 6px;
-    background: linear-gradient(
-      to right,
-      var(--color-accent),
-      var(--color-highlight-cyan),
-      var(--color-highlight-yellow)
-    );
+    background: var(--gradient-brand);
   }
 
   .og::after {

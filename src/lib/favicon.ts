@@ -1,7 +1,7 @@
 /**
- * The site icon (DESIGN.md 4.9): "AP" in `text` on a `bg` tile, over a bar in the scroll-progress
- * gradient (accent -> highlight-cyan -> highlight-yellow). Colors come from tokens.css, so the
- * favicon endpoints in src/pages/ rebuild it with the palette. Letters are drawn for this site
+ * The site icon (DESIGN.md 4.9): "AP" in `text` on a `bg` tile, over a bar in the brand gradient
+ * (accent -> accent-2 -> accent-3, DESIGN.md 8.4). Colors come from tokens.css, so the favicon
+ * endpoints in src/pages/ rebuild it with the palette. Letters are drawn for this site
  * on a 64 px grid (cap height 28, stems 6.5), not set in a font, so it renders the same everywhere.
  */
 import sharp from 'sharp';
@@ -17,8 +17,8 @@ export function iconSvg({ rounded = true } = {}): string {
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">',
     '<defs><linearGradient id="bar" x1="0" x2="1">',
     `<stop offset="0" stop-color="${color('accent')}"/>`,
-    `<stop offset=".5" stop-color="${color('highlight-cyan')}"/>`,
-    `<stop offset="1" stop-color="${color('highlight-yellow')}"/>`,
+    `<stop offset=".5" stop-color="${color('accent-2')}"/>`,
+    `<stop offset="1" stop-color="${color('accent-3')}"/>`,
     '</linearGradient></defs>',
     `<rect width="64" height="64"${rounded ? ' rx="14"' : ''} fill="${color('bg')}"/>`,
     `<path fill="${color('text')}" fill-rule="evenodd" d="${LETTERS}"/>`,
@@ -26,6 +26,14 @@ export function iconSvg({ rounded = true } = {}): string {
     '</svg>',
   ].join('');
 }
+
+/** A short hash of the icon (FNV-1a), added to the icon links as ?v= so browsers drop a cached icon
+    when the palette changes. */
+export const iconVersion = (() => {
+  let hash = 0x811c9dc5;
+  for (const ch of iconSvg()) hash = Math.imul(hash ^ ch.charCodeAt(0), 0x01000193);
+  return (hash >>> 0).toString(36);
+})();
 
 /** The icon as a size x size PNG, drawn at 4x and scaled down for even edges at 16 px. */
 export async function iconPng(size: number, options?: { rounded?: boolean }): Promise<Uint8Array<ArrayBuffer>> {

@@ -15,8 +15,8 @@ const initials = site.name
   .join('');
 ---
 
-<!-- Reading progress (DESIGN.md 4.0): shown only where CSS scroll timelines work, never under reduced
-     motion. -->
+<!-- Reading progress (DESIGN.md 4.0), in the brand gradient (8.4): shown only where CSS scroll
+     timelines work, never under reduced motion. -->
 <div class="scroll-progress" aria-hidden="true"></div>
 
 <header class="site-header sticky top-0 z-40 h-header border-b border-border bg-bg/80 backdrop-blur-md">
@@ -87,12 +87,7 @@ const initials = site.name
         z-index: 50;
         height: 3px;
         pointer-events: none;
-        background-image: linear-gradient(
-          to right,
-          var(--color-accent),
-          var(--color-highlight-cyan),
-          var(--color-highlight-yellow)
-        );
+        background-image: var(--gradient-brand);
         transform: scaleX(0);
         transform-origin: left;
         animation-name: scroll-progress;
