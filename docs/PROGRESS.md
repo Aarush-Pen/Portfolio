@@ -366,6 +366,12 @@
   (filled). Outline pills carry a dark copy of the label revealed by a counter-translated window in
   step with the scaled fill: a text-color transition would leave half-swept letters at 3.18:1. The
   mobile menu keeps its plain "Resume" text link.
+- 2026-10-02 - M9 (after the preview, Aarush saw cream in the filled Resume's border mid-sweep): the
+  cream was the link's own rounded background under the clipped violet layer, so the two
+  anti-aliased edges stacked and cream bled through the rim (edge pixels up to G 136 where violet is
+  116). The cream is now a layer that slides out right as the violet scales in; edge pixels never
+  exceed violet. The moving seam darkens at most one pixel column by ~15% for a frame (R 139 vs 163
+  at 1x), no visible gap.
 - 2026-10-02 - M9: SocialLink for GitHub and LinkedIn in the hero, Contact, footer and the activity
   link. Both brand colors clear 3:1 on bg (5.94, 3.36), so the lighter variants aren't used. The
   label rule from the brief applies to every SocialLink: GitHub labels turn green (5.94:1), LinkedIn

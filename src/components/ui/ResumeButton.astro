@@ -5,7 +5,9 @@
  * scaled on x from the left); on leave it drains back from right to left.
  *
  * Filled (cream) pills keep their dark label: AA on cream (18.79:1) and on violet (5.91:1), so the
- * text never changes. Outline pills have a light label, which fails on violet (3.18:1), so a dark
+ * text never changes. The cream is a layer too, sliding out to the right as the fill comes in: a
+ * cream background under the fill would show through the anti-aliased rounded edge as a light
+ * fringe. Outline pills have a light label, which fails on violet (3.18:1), so a dark
  * copy of the label is revealed with the fill by a window that slides in from the left while its
  * content slides back by the same amount (transform only). Every letter is light over the page or
  * dark over the fill at every frame.
@@ -29,7 +31,7 @@ const label = 'Resume';
   class:list={[
     'resume relative isolate inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5',
     'type-small whitespace-nowrap transition-[scale] duration-fast ease-standard motion-safe:active:scale-98',
-    variant === 'filled' ? 'bg-text text-bg' : 'border border-border-strong text-text',
+    variant === 'filled' ? 'text-bg' : 'border border-border-strong text-text',
     className,
   ]}
 >
@@ -38,6 +40,7 @@ const label = 'Resume';
   <span class="sr-only">(opens in a new tab)</span>
   <!-- Over the pill's border box, so on outline pills the fill covers the outline too. -->
   <span class:list={['sweep', variant === 'filled' && 'sweep-under']} aria-hidden="true">
+    {variant === 'filled' && <span class="cream" />}
     <span class="fill"></span>
     {
       variant === 'outline' && (
@@ -83,6 +86,7 @@ const label = 'Resume';
     z-index: -1;
   }
 
+  .cream,
   .fill,
   .window,
   .dark-label {
@@ -95,6 +99,13 @@ const label = 'Resume';
     background-color: var(--color-accent);
     transform: scaleX(var(--sweep));
     transform-origin: left;
+  }
+
+  /* Filled: the cream gives way exactly where the fill arrives (same duration and curve), so the two
+     never overlap. At rest it covers the pill; fully swept, it's out past the right end. */
+  .cream {
+    background-color: var(--color-text);
+    transform: translateX(calc(var(--sweep) * 100%));
   }
 
   /* Outline: a window as wide as the pill slides in from the left, its content slides the other way

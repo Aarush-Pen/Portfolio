@@ -321,7 +321,10 @@ Component notes:
   content shifts left by half the icon slot to stay centered. Without JS it's the address as plain
   text in the same pill (`select-all`). Accessible name "Copy email address <address>".
 - **ResumeButton** (`ui/ResumeButton.astro`): filled (cream, hero and footer) or outline (header,
-  Contact). Filled: the dark label passes AA on cream (18.79) and violet (5.91) throughout. Outline:
+  Contact). Filled: the dark label passes AA on cream (18.79) and violet (5.91) throughout. The
+  cream is a layer inside the same rounded clip as the fill, sliding out to the right
+  (`translateX(0 → 100%)`) exactly as the fill scales in, so the two never overlap: with the cream as
+  the link's own background, it showed through the fill's anti-aliased edge as a light fringe. Outline:
   the light label would fail on violet (3.18), so a dark copy of the label sits in a window that
   slides in from the left while its content slides back by the same amount; every glyph is light
   over the page or dark over the fill at every frame.
