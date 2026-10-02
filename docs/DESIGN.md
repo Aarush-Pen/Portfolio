@@ -827,3 +827,313 @@ total line, a Less/More legend and per-day hover tooltips. No pinned repos, no s
 - Arc.dev (Simon Barker), "12 Common Mistakes Keeping You From Landing Your First Developer Job"
   (Apr 2024): show working, complete demos as evidence you can build.
   https://arc.dev/talent-blog/mistakes-applying-first-developer-job/
+
+---
+
+## 8. Color and motion system (M9a)
+
+One palette and one motion vocabulary for the whole site, in the spirit of site 3. 9b's interactive
+projects section builds on it (filter chips reuse the color wave, card tilt and magnetic links reuse
+the pointer loop). Everything here is a token in `src/styles/tokens.css`. Proposed 2026-10-02 with a
+throwaway preview (`qa/palette-preview.html`); Aarush OK'd the defaults the same day.
+
+### 8.1 Site 3, re-measured (WebKit 26.6, Playwright, 2026-10-02)
+`qa/m9a/site3-palette.mjs` and `site3-gradients.mjs`, 1440 and 390, every element and pseudo-element
+through `getComputedStyle`; output and stitched captures in `reference/thegr8binil/` (git-ignored).
+- Custom colors (`:root`), unchanged since 2026-10-01: `--background #0e100f`, `--bgcard #191917`,
+  `--bline #323228`, `--primarytext #ffffe3`, `--sectext #d1d1d1`, `--placeholder #454533`,
+  `--accentv #a374ff`, `--accentb #18a0fb`, `--accentc #17f1d1`, `--accenty #ffd074`,
+  `--accentp #ee46d3`, `--bgreen #0ae448`, `--bblue #00bad5`, `--bviolet #9d95ff`, `--bpink #fec5fb`,
+  `--borange #ff8709`, `--green #37c713`. The rest is Tailwind's default palette, unused.
+- Text colors by count (1440): cream 112, violet 48, muted 23, yellow 14, cyan 13, `#00bad5` 5,
+  orange 4, light pink 3, blue 2, pink 2. Section headings each take a different accent (green,
+  yellow, orange, violet): site 3 spreads its accents across the page.
+- Borders: one color, `#323228` (1448 elements). Surfaces: `#191917`; header `#0e100f` at 80% +
+  `blur(12px)`.
+- Hero grid: 64 px cells, 0.5 px `#323228` edges at 40% opacity with a 40 px inset `#0e100f` shadow,
+  masked by `radial-gradient(at 50% 0%, black 20%, transparent 75%)`.
+- Glows: `0 25px 50px -12px #a374ff` under its timeline dots; no gradient text, no styled
+  `::selection`, scrollbar or `theme-color`.
+
+### 8.2 Inventory of our colors before 9a (audit)
+| Where | Before | 9a |
+|---|---|---|
+| Tokens (`tokens.css`) | 22 colors, 3 of them unused or one-off (`highlight-pink` only on /styleguide) | Section 8.3; names now say the role |
+| Raw hex outside tokens.css | Only the placeholder images `src/assets/projects/project-1..4.svg` and `public/placeholders/avatar.svg` (neutral `#191917 #22221f #6b6b5a #9a9a8b`) | Documented exception: an `<img>` can't read CSS variables; real images replace them. Devicon logos keep their own colors (2.2) |
+| Gradients | Progress bar, favicon bar, OG rule: accent → cyan → yellow. Resume strip: accent \| cream (hard stop). Hero grid | Brand gradient accent → accent-2 → accent-3 (8.4); hero grid replaced by the page grid (8.6) |
+| SVG fills | `currentColor` everywhere (ui/Icon); favicon from tokens | Unchanged |
+| Focus ring | 2 px accent, 2 px offset | Unchanged (5.32:1 on the brightest background) |
+| `::selection` | accent bg, `on-cta` text | Unchanged |
+| Scrollbar, caret | Browser default (dark) | Palette (8.4) |
+| `theme-color` | `bg` via `color('bg')` | Unchanged |
+| Favicon, OG image | Built from tokens; gradient bar in accent → cyan → yellow | Brand gradient; og.png regenerated |
+| Loading / progress bar | The 3 px scroll-progress bar (there is no loading bar) | Brand gradient |
+| Effects duplicated between link components | "Hover or focus" state blocks repeated in ResumeButton, SocialLink and CopyEmailButton; `motion-safe:active:scale-98` ×4; `transition-colors duration-fast ease-standard hover:text-link-hover` repeated in Header, MobileMenu and Footer; the arrow nudge lives only in ProjectCard (card-level, 4 px right); hover gating mixes `(hover:hover) and (pointer:fine)` and plain `hover:` | One `interact:` variant, one `press` utility, one arrow rule (8.9) |
+| Reduced motion | The global rule covers every CSS effect; ScrollReveal skips itself; nothing bypasses it | Same, plus every 9a effect has its own fallback (8.5) |
+| `will-change` | ResumeButton keeps `will-change: transform` permanently (the M9 pill-shape fix) | Kept as the one exception to "only while interacting" (Aarush, M9a) |
+
+### 8.3 Palette
+| Token | Value | Source | Use |
+|---|---|---|---|
+| `--color-bg` | `#0e100f` | site 3 `--background` | Page (unchanged) |
+| `--color-surface` | `#191917` | site 3 `--bgcard` | Cards, menu (unchanged) |
+| `--color-surface-hover` | `#22221f` | derived | Card hover (unchanged) |
+| `--color-border` | `#323228` | site 3 `--bline` | Dividers, the page grid (unchanged) |
+| `--color-border-strong` | `#6b6b5a` | derived, ≥3:1 | Control outlines (unchanged) |
+| `--color-text` | `#ffffe3` | site 3 `--primarytext` | Unchanged |
+| `--color-text-muted` | `#d1d1d1` | site 3 `--sectext` | Unchanged |
+| `--color-text-subtle` | `#9a9a8b` | derived (site 3's `#454533` fails) | Unchanged |
+| `--color-accent` | `#a374ff` | site 3 `--accentv` | The main accent: active nav, focus ring, sweeps, strokes, GitHub levels, glow top left, Experience eyebrow (unchanged) |
+| `--color-accent-2` | `#18a0fb` | site 3 `--accentb` | Link hover, CTA fill (`--color-link-hover` and `--color-cta` become aliases of it), glow top right, Projects eyebrow, a wash |
+| `--color-accent-3` | `#17f1d1` | site 3 `--accentc` | Glow bottom right, Stack eyebrow, the brand gradient's end (was `highlight-cyan`) |
+| `--color-accent-4` | `#ee46d3` | site 3 `--accentp` | Glow bottom left, Activity and Contact eyebrows, a wash (was `highlight-pink`, unused) |
+| `--color-metric` | `#ffd074` | site 3 `--accenty` | Impact numbers only (was `highlight-yellow`, value unchanged) |
+| `--color-on-cta` | `#0e100f` | derived | Text on accent fills (unchanged) |
+| `--color-status` | `#0ae448` | site 3 `--bgreen` | Status dot (unchanged) |
+| `--color-github` / `--color-linkedin` | `#2da44e` / `#0a66c2` | brands | SocialLink (unchanged) |
+| `--color-uva-blue-light` | `#6c7eb1` | Jefferson Blue `#232d4b` lightened in OKLCH (L .60, C .08, h 269) | Education border, left end. Candidates: L .55 `#5e6fa1` (3.88:1), L .60 `#6c7eb1` (4.78:1), L .65 `#7b8dc1` (5.84:1). Replaces `--color-uva-blue` (UVA Cyan `#009fdf`) |
+| `--color-uva-orange` | `#e57200` | Rotunda Orange, exact | Education border, right end (unchanged) |
+| `--color-logo-light` | `#ffffff` | derived | Logo plates (unchanged) |
+| `--color-live` | (reserved) | M10a | The green "users" dot. Not defined until M10a |
+
+Site 3 colors left out: orange `#ff8709` (sits next to UVA orange and the yellow), `#9d95ff` (a second
+purple), `#00bad5` (between blue and cyan), light pink `#fec5fb` (too light to be an accent on our
+surfaces), the greens (status dot, GitHub and `--color-live` already mean "green").
+
+### 8.4 Where the colors go
+- **Brand gradient** `--gradient-brand`: accent → accent-2 → accent-3, interpolated in OKLCH. Used by
+  the scroll-progress bar, the favicon bar and the OG image's top rule. Yellow leaves the gradient
+  so it only ever means "a number".
+- **Section eyebrows** follow the same journey down the page (each section sets `--section-accent`):
+  Experience accent, Projects accent-2, Stack accent-3, Activity and Contact accent-4, 404 accent.
+  Every one is ≥5.28:1 on the brightest background.
+- **Tags** (`ui/TagList`, experience and projects): border `color-mix(section accent 35%, border)`,
+  text stays `text-subtle`. Decorative border.
+- **Active states**: nav and menu active item, GitHub calendar, project title hover: accent.
+- **Focus ring**: accent, unchanged. **`::selection`**: accent with `on-cta` text, unchanged.
+- **Scrollbar**: `scrollbar-color: color-mix(accent 40%, border-strong) transparent` (Chrome,
+  Firefox; Safari keeps its own). **Caret**: accent (no inputs today; future-proof).
+- **Education tile**: one 1 px ring, `linear-gradient(in oklab to right, uva-blue-light,
+  uva-orange)`, drawn as a masked pseudo-element (`mask-composite: exclude`) so the faux frost can
+  sit inside it. Replaces M5's clip-path split. Straight, left to right (Aarush; the preview also showed 100°).
+- **Project cards**: colors only move onto the renamed tokens (`text-metric`); no visual change in
+  9a. Their frost, accents and motion come in 9b.
+- **`theme-color`**: `bg`, unchanged. **Favicon and OG image**: rebuilt from tokens; og.png
+  regenerated; icon links carry `?v=<hash>` so a cached icon is replaced.
+
+### 8.5 Motion tokens
+| Token | Value | Use |
+|---|---|---|
+| `--ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | Entrances, hover-in, every state moving toward "on" |
+| `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Reversals (hover-out), background loops |
+| `--dur-fast` / `--dur-fast-out` | 150 / 195 ms | Colors, arrows, icon pops, press, nav letters |
+| `--dur-base` / `--dur-base-out` | 240 / 312 ms | Fades, the glass tint, the hero intro, the menu panel |
+| `--dur-slow` / `--dur-slow-out` | 420 / 546 ms | Sweeps, fills, strokes, scroll reveal, menu links |
+| `--stagger` | 40 ms | Menu links, email stroke start |
+| `--stagger-intro` | 60 ms | Hero intro |
+| `--wave-step` | 20 ms | Nav color wave, per letter |
+| `--dur-breathe` | 8 s | Breathing glow (one cycle) |
+| `--dur-drift-1/2/3` | 66 / 78 / 88 s | The three washes |
+
+Rules:
+- The "-out" partner is 1.3× the "in" duration. A component declares the out timing on its resting
+  state and the in timing on its hovered/focused state, so the browser uses the in timing on the way
+  in and the out timing on the way back. Components share it through `--t`/`--e` variables and an
+  `interact:` variant (fine-pointer hover, or `:focus-visible`).
+- `--dur-reveal`, `--ease-standard` and `--ease-out-soft` are retired.
+- Only the background (breathing glow, wash drift) and the M10a live dot animate on their own.
+  Everything else moves because the visitor did something.
+- Reduced motion: every duration and delay is 0.01 ms (global rule), no transform moves (no lift,
+  nudge, rise or drift), the washes and grid stand still, the cursor glow is **off**, and every state
+  change is an instant swap.
+- Only `transform` and `opacity` animate, plus: the grid glow's mask and color custom properties,
+  the nav letters' `color`, and the existing link fills (`clip-path`, `stroke-dashoffset`, link
+  `color`). `will-change` only while interacting (exception in 8.2). No layout shift.
+
+### 8.6 Background (illuminated grid)
+`src/components/Background/Background.astro`, rendered by `Base.astro` on every page. One layer
+behind `<main>`: absolute, `inset: 0` over the whole body, `overflow: clip`, `z-index: -1` inside an
+isolated body, `pointer-events: none`, so it can never cause horizontal scroll. Bottom to top:
+1. **Faint page grid**: 64 px lines in `--color-border` at 22% (1.06:1 against bg, faint at rest;
+   site 3's cells are as faint; main's hero lines were 1.48:1). Lines sit at x = 50% + n·64, so the
+   768 column's edges fall on lines, and y = n·64 from the page top. It scrolls with the page and
+   replaces the hero's and the 404's `grid-backdrop` (one grid, so nothing misaligns).
+2. **Washes**: three feathered radial fields (900 px, stops at 100/55/15/0% of the peak), off the
+   column: purple top left (5%), blue mid-right by Projects (4.5%), pink lower left by Activity (5%).
+   They drift on 66/78/88 s `--ease-in-out` loops, transform only (≤ 70 px).
+3. **Breathing glow**: purple into blue (a 620 px radial, 5% at its core) behind the hero's name.
+   8 s cycle, opacity .55 → 1 and scale .94 → 1.06, `--ease-in-out`.
+4. **Grain**: a 160 px SVG fractal-noise tile, `mix-blend-mode: overlay` at 16%, fixed to the
+   screen. Mean-neutral (light and dark specks), so it doesn't move the measured background; it
+   stops gradient banding.
+5. **Cursor glow** (fine pointers only, `(hover: hover) and (pointer: fine)`):
+   - A 700 px window (350 px radius) in page coordinates, placed by `--mx`/`--my` through
+     `transform`. Inside it: a soft fill and the grid lines in the glow color, under a radial mask
+     with a bold core (black to 22%, 55% at 52%, 18% at 78%, 0 at the edge) that fades into the faint
+     grid.
+   - The inner grid is counter-shifted, so its lines sit exactly on the page grid's at any scroll
+     position (both live in page coordinates; nothing jitters during smooth scroll).
+   - The window trails the pointer with a ~70 ms time constant (eased through the pointer loop),
+     so position and color glide.
+   - Color: `--px` = pointer x across the viewport, `--py` = page y across the page height (0-1).
+     The four corner tokens mix bilinearly in OKLCH: purple top left, blue top right, pink bottom
+     left, cyan bottom right. The page starts purple and shifts toward blue on the right and pink,
+     then cyan, further down. Each corner has its own alpha so all four reach the same luminance
+     (cyan is far brighter, so it gets less).
+   - Lit-line intensity **bold** (Aarush), alphas purple / blue / pink / cyan: balanced 6.6 / 6.2 / 7.9 /
+     4.2%; bold 14.5 / 13.9 / 16.8 / 9.3%; vivid 26.6 / 24.6 / 28.6 / 16.4%. Soft fill: 2.5 / 2.4 /
+     2.8 / 1.6%. See 8.7 for what each level costs in contrast.
+   - `will-change: transform` only while it's showing.
+- Hidden tab: `html[data-hidden]` pauses the washes and the glow (`animation-play-state`), and the
+  pointer loop stops. The full-screen menu pauses them too.
+- Touch: the faint grid, washes and breathing glow; no cursor glow.
+- Reduced motion: static grid, washes and glow (no drift, no breathing); the cursor glow is off. Off
+  is the calmer choice: a large light field chasing the pointer is motion triggered by interaction
+  (WCAG 2.3.3), and following without easing would still sweep color across the page.
+- Without JS: grid, washes, glow and grain; no cursor glow.
+
+### 8.7 Contrast over the background (measured)
+Method: `qa/m9a/palette.mjs` composites every layer the way browsers do (sRGB "over") and finds the
+brightest pixel each color can sit on. `qa/m9a/measure-preview.mjs` checks it against rendered pixels
+at five cursor positions (line maxima match within 0.1).
+- **Brightest area** `#171b26`: a wash at its peak with the breathing glow's tail (or the glow at
+  its peak with a wash's tail), plus the cursor's soft fill. Washes and the glow peak in different
+  places, so their peaks never stack.
+- **Rest line pixel** `#1d2026`: a faint grid line over the brightest area.
+- **Lit line pixel**: the brightest 1 px line inside the cursor glow, over the brightest area.
+
+| Color | bg | surface | surface-hover | brightest area | frost card | rest line | lit: balanced | lit: bold | lit: vivid |
+|---|---|---|---|---|---|---|---|---|---|
+| text `#ffffe3` | 18.79 | 17.33 | 15.70 | 16.92 | 17.30 | 16.06 | 14.42 | 12.65 | 10.33 |
+| text-muted `#d1d1d1` | 12.51 | 11.53 | 10.44 | 11.26 | 11.51 | 10.69 | 9.60 | 8.42 | 6.88 |
+| text-subtle `#9a9a8b` | 6.70 | 6.18 | 5.60 | 6.03 | 6.17 | 5.73 | 5.14 | 4.51 | 3.68 |
+| accent `#a374ff` | 5.91 | 5.45 | 4.94 | 5.32 | 5.44 | 5.05 | 4.54 | 3.98 | 3.25 |
+| accent-2 `#18a0fb` | 6.78 | 6.25 | 5.67 | 6.11 | 6.25 | 5.80 | 5.21 | 4.57 | 3.73 |
+| accent-3 `#17f1d1` | 13.22 | 12.19 | 11.04 | 11.91 | 12.17 | 11.30 | 10.15 | 8.90 | 7.27 |
+| accent-4 `#ee46d3` | 5.87 | 5.41 | 4.90 | 5.28 | 5.40 | 5.01 | 4.50 | 3.95 | 3.23 |
+| metric `#ffd074` | 13.21 | 12.18 | 11.03 | 11.90 | 12.16 | 11.29 | 10.14 | 8.89 | 7.26 |
+| github `#2da44e` | 5.94 | 5.48 | 4.96 | 5.35 | 5.47 | 5.08 | 4.56 | 4.00 | 3.27 |
+| UI: border-strong `#6b6b5a` | 3.52 | 3.25 | 2.94 | 3.17 | 3.24 | 3.01 | 2.70 | 2.37 | 1.94 |
+| UI: linkedin `#0a66c2` | 3.36 | 3.10 | 2.80 | 3.02 | 3.09 | 2.87 | 2.58 | 2.26 | 1.85 |
+| UI: uva-blue-light `#6c7eb1` | 4.78 | 4.41 | 3.99 | 4.30 | 4.40 | 4.09 | 3.67 | 3.22 | 2.63 |
+| UI: uva-orange `#e57200` | 6.13 | 5.65 | 5.12 | 5.52 | 5.64 | 5.24 | 4.70 | 4.13 | 3.37 |
+
+- The area holds at every level: every text color ≥ 4.5:1 and every UI color ≥ 3:1. That's where
+  the budget comes from: LinkedIn's blue (3:1) caps the brightest area at luminance .0115.
+- The levels differ only on the 1 px lit-line pixels:
+  - **balanced**: every text color stays AA even on those pixels. Lit lines are 1.15:1 against bg.
+  - **bold**: body text (text, muted, subtle) stays AA on them and accent-colored text is ~4:1.
+    Lit lines are 1.29:1.
+  - **vivid**: AA is measured on the area only. Lit lines are 1.57:1.
+  - **bold** is the one shipped (Aarush's pick from the preview).
+- The 1 px hairlines cross glyphs; they don't sit behind whole words. Main already worked this way:
+  its hero lines (`#323228`) put GitHub green at 4.0:1 on the line pixel.
+- Header glass over the brightest area: muted 11.99, accent 5.67 (55% tint). Over the hero's cream
+  Resume button blurred 22 px, the worst content today: muted 6.78, accent 3.20 at the 70% scrolled
+  tint. That button never passes under the nav links at ≥768 (it's at the column's left, the nav at
+  its right); below 768 only the name, Resume label and menu icon are there (text 10.19). Step 5
+  samples the real header at every 16 px of scroll to confirm.
+- Nav hover preview `color-mix(in oklab, accent 55%, text-muted)` = `#b6a1ed`: 8.47 on bg, 7.62 on
+  the brightest area.
+
+### 8.8 Glass and faux frost
+At most three elements use `backdrop-filter`. Glass: the header (title bar) and the mobile menu panel.
+- **Header**: `backdrop-filter: blur(22px) saturate(180%)` (with `-webkit-`), `bg` tint at 55%, a
+  1 px inner top highlight (white 11%), a soft shadow (`0 6px 20px` black 25%), grain at 22%, the 1 px
+  bottom border.
+  - Once the page scrolls under it (an IntersectionObserver on a 1 px sentinel at the page top sets
+    `data-scrolled`), a tint layer fades in over `--dur-base` (out `--dur-base-out`), so the tint
+    goes from 55% to 70%, along with `--shadow-overlay`. This replaces M9's scroll-timeline shadow.
+  - No `backdrop-filter` support (`@supports not`): a 94% tint.
+- **Mobile menu panel**: the same glass at 82%. Its small text (Resume, email) sits over a blurred
+  page.
+- **Faux frost** (`@utility frost`, no `backdrop-filter`): `surface` at 86%, a top sheen (white 3% →
+  0 over the top 40%), a 1 px inner top highlight (white 7%), `0 8px 24px` black 25%, grain at 20%.
+  Used by the education tile, the hero status pill and the tech chips. Project cards get it in 9b.
+
+### 8.9 Nav color wave (`ui/ColorWaveLabel`)
+- Markup, at build time: each label's letters are spans (`aria-hidden`, `--i` = index, `--n` =
+  length) next to a visually hidden copy of the whole label, so screen readers and voice control get
+  the word. `aria-current="true"` marks the active item. The letters themselves change color: no
+  pill, underline or overlay.
+- Colors: rest `text-muted`, active `accent`, hover/focus preview `#b6a1ed` (8.7).
+- Activation (click, or the scroll-spy):
+  - `src/scripts/color-wave.ts` sets two custom properties on the old and new items, `--rtl`
+    (direction) and `--wave-start` (delay).
+  - Each letter transitions its own `color` over `--dur-fast` (`--ease-out`), delayed
+    `--wave-start + k × --wave-step`, where k counts from the item's starting side.
+  - The old item drains starting from its side nearest the new item (as the brief words it; the
+    preview also showed "tail first", like a block sliding, and Aarush kept the brief's).
+  - The new item fills from its side nearest the old one, starting once half the old label has
+    drained.
+  - The longest wave (Experience → Projects) ends at ~380 ms.
+- Hover and keyboard focus on a non-active item: the preview color fills left to right
+  (`--dur-fast`, 20 ms apart) and drains back right to left on leave (`--dur-fast-out`,
+  `--ease-in-out`). Fine-pointer hover only.
+- Interruptions: a click mid-wave retargets every letter from its current color (CSS transitions),
+  so nothing sticks half-colored. The end state is always "only the active item is purple".
+- Scroll-spy (Header script, IntersectionObserver on a band 30% down the screen):
+  - The active item is the nearest linked section at or above the band. Activity (no nav item)
+    keeps Stack active in both scroll directions; the hero has nothing active.
+  - At the page's end, the last linked section is active.
+  - A clicked item holds until the visitor scrolls by wheel, touch or keys (M9).
+- Reduced motion: an instant swap. No JS: plain muted links, no current item.
+- The mobile menu keeps its own `aria-current` accent color (vertical list, no wave). 9b's filter
+  chips use the same component with `aria-pressed`.
+
+### 8.10 Link arrows
+Every arrow icon next to a link moves 2 px right and 2 px up (it points up-right), on fine-pointer
+hover or keyboard focus of its own link:
+- In: `--dur-fast`, `--ease-out`. Out: `--dur-fast-out`, `--ease-in-out`.
+- It plays together with the link's own fill (Resume sweep, brand fill, ghost color).
+- One rule in `global.css` on `.link-arrow`, used by Button, ResumeButton (both arrows, so the dark
+  copy stays aligned), SocialLink and the menu's Resume link. The footer's arrows are its Resume; its
+  icons and text links have none.
+- ProjectCard's card-level 4 px nudge is removed.
+- Reduced motion: no movement.
+
+### 8.11 Hero intro
+- On the first load of the home page in a tab (sessionStorage, read and set by the inline head
+  script; never with a `#hash`), `html` gets `.intro`.
+- The hero's five groups rise 12 px and fade in, `--dur-base` `--ease-out`, `--stagger-intro` (60 ms)
+  apart, done at 480 ms. The groups are: the avatar and status row, the name, the role line, the
+  one-liner and the button row.
+- The hero has no location line. The avatar/status row stands in for "location" (Aarush).
+- CSS only. Everything is in the HTML from the start: without JS there's no `.intro` and nothing is
+  hidden. Under reduced motion, no animation.
+- Replaces M9's avatar/status fade. This reverses the M1 decision "no entrance on the h1/lead"; LCP
+  (the one-liner) is checked in Lighthouse.
+
+### 8.12 Pointer loop (`src/scripts/pointer-loop.ts`)
+- One `requestAnimationFrame` loop for every pointer-driven effect: the grid glow now; card tilt and
+  magnetic links in 9b.
+- Passive listeners only (pointermove for mouse and pen, pointer leaving the window, scroll).
+- It sleeps when every subscriber reports it has settled, and while the tab is hidden.
+- Subscribers measure layout only on subscribe, on pointerenter and on resize (ResizeObserver).
+  Per frame they only write custom properties and transforms.
+- Budget: new 9a JS under ~6 KB gzipped. Stress test (Chromium, 4× CPU via CDP): p95 frame under
+  20 ms, no long task over 50 ms.
+
+### 8.13 Every interaction, retimed
+| Interaction | Where | What moves | In | Out |
+|---|---|---|---|---|
+| Link color | text links, footer, header name, menu | `color` → accent-2 | fast, ease-out | fast-out, ease-in-out |
+| Nav wave | header nav (8.9) | letter `color` | fast per letter, 20 ms apart, ≤ 400 ms in all | same |
+| Nav hover preview | header nav | letter `color` → `#b6a1ed` | fast, 20 ms apart, left to right | fast-out, right to left |
+| Arrow nudge | every link arrow (8.10) | `translate: 2px -2px` | fast, ease-out | fast-out, ease-in-out |
+| Resume sweep | ResumeButton | strip/window `transform` | slow, ease-out | slow-out, ease-in-out |
+| Brand icon fill | SocialLink | `clip-path` | slow, ease-out | slow-out, ease-in-out |
+| Brand label | SocialLink | `color` (GitHub) / underline `scaleX` (LinkedIn) | fast / base, ease-out | fast-out / base-out |
+| Email hover | CopyEmailButton | stroke `stroke-dashoffset` (one stagger late), right end `transform`, copy icon `scale` | slow / fast / fast, ease-out | slow-out / fast-out (after the stroke clears it, re-measured) / at once |
+| Email press | CopyEmailButton | fill `clip-path`, labels `transform`, then the check `stroke-dashoffset` | slow, then base; holds 1.5 s | reverse: base, then slow |
+| Press | Button, ResumeButton, SocialLink, CopyEmailButton | `scale(.98)` | fast | fast-out |
+| Project card | ProjectCard (unchanged in 9a) | lift, border, fill, title color | base (token rename only) | base |
+| Scroll reveal | sections after the hero | `opacity`, `translateY(16px → 0)` | slow, ease-out, once | — |
+| Hero intro | hero (8.11) | `opacity`, `translateY(12px → 0)` | base, 60 ms apart | — |
+| Glass tint | header | tint layer `opacity` | base, ease-out | base-out, ease-in-out |
+| Menu open / close | `<dialog>` | panel `opacity`; links `opacity` + `translateY(16px)` | panel base; links slow, 40 ms apart | panel base-out |
+| Cursor glow | background (8.6) | window `transform`, `--px`/`--py` | ~70 ms trailing, follows the pointer | fades out over base-out when the pointer leaves |
+| Breathing glow | background | `opacity`, `scale` | 8 s loop, ease-in-out | — |
+| Wash drift | background | `transform` | 66/78/88 s loops, ease-in-out | — |
+| Progress bar | page top | `scaleX` on the scroll timeline | follows scroll | — |
+| Focus ring | every control | outline | instant | — |
