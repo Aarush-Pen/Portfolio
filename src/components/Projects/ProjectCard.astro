@@ -16,6 +16,11 @@ const { project } = Astro.props;
 const { title, role, summary, impact, tags, github, demo, linkNote, image } = project.data;
 const titleId = `project-${project.id}`;
 
+// The title's letters, numbered, for the color that runs through them on hover. Words stay apart
+// so the title wraps as usual.
+let letterCount = 0;
+const titleWords = title.split(' ').map((word) => [...word].map((char) => ({ char, i: letterCount++ })));
+
 // Screenshots get a srcset. Rendered width: 352 px from 768 up, half the column at 640-767, the
 // full column below 640. SVG placeholders scale on their own, so one file is enough.
 const responsive =
@@ -28,8 +33,8 @@ const responsive =
 ---
 
 <!-- Hover, or keyboard focus on one of its links, highlights the card (DESIGN.md 3.3): it lifts
-     2 px, its border and fill brighten, the title grows a little and turns accent, and the link
-     arrows nudge 4 px right. Movement is transform only, so nothing around the card shifts. -->
+     2 px, its border and fill brighten, the title grows a little while its color runs through it
+     letter by letter, and the link arrows nudge 4 px right. Movement is transform only, so nothing around the card shifts. -->
 <article aria-labelledby={titleId} class="card relative isolate flex h-full flex-col rounded-md border border-border bg-surface">
   <!-- width/height reserve the 16:10 box before the image loads, so nothing shifts. The image
        rounds its own top corners (card radius minus the border) instead of the card clipping its
@@ -45,7 +50,11 @@ const responsive =
   />
 
   <div class="flex flex-1 flex-col p-card">
-    <h3 id={titleId} class="card-title type-h3">{title}</h3>
+    <!-- Screen readers (and copy) get the plain title; the split letters are only for the eye. -->
+    <h3 id={titleId} class="card-title type-h3" style={`--n: ${letterCount}`}>
+      <span class="sr-only select-none">{title}</span>
+      <span aria-hidden="true">{titleWords.map((word, w) => <>{w > 0 && ' '}{word.map(({ char, i }) => <span class="card-letter" style={`--i: ${i}`}>{char}</span>)}</>)}</span>
+    </h3>
     {role && <p class="type-small text-text-subtle">{role}</p>}
     <p class="mt-2 text-text-muted">{summary}</p>
     {
@@ -93,9 +102,14 @@ const responsive =
   /* Grows 4% from its left edge, so it stays aligned with the text below. */
   .card-title {
     transform-origin: left bottom;
-    transition:
-      color var(--dur-slow) var(--ease-out-soft),
-      scale var(--dur-slow) var(--ease-out-soft);
+    transition: scale var(--dur-slow) var(--ease-out-soft);
+  }
+
+  /* The color runs through the title from the first letter to the last, 200 ms each, spread over
+     300 ms whatever its length; leaving, it drains back from the last letter to the first. */
+  .card-letter {
+    transition: color var(--dur-base) var(--ease-standard);
+    transition-delay: calc((var(--n) - 1 - var(--i)) / var(--n) * var(--dur-slow));
   }
 
   .card :global([data-arrow]) {
@@ -110,8 +124,12 @@ const responsive =
   }
 
   .card:has(:focus-visible) .card-title {
-    color: var(--color-accent);
     scale: 1.04;
+  }
+
+  .card:has(:focus-visible) .card-letter {
+    color: var(--color-accent);
+    transition-delay: calc(var(--i) / var(--n) * var(--dur-slow));
   }
 
   .card:has(:focus-visible) :global([data-arrow]) {
@@ -126,8 +144,12 @@ const responsive =
     }
 
     .card:hover .card-title {
-      color: var(--color-accent);
       scale: 1.04;
+    }
+
+    .card:hover .card-letter {
+      color: var(--color-accent);
+      transition-delay: calc(var(--i) / var(--n) * var(--dur-slow));
     }
 
     .card:hover :global([data-arrow]) {
