@@ -41,6 +41,13 @@
   --color-highlight-pink: #ee46d3;
   --color-status: #0ae448;
 
+  /* Brand colors that fill the GitHub and LinkedIn icons on hover (3.3). Both clear 3:1 as icons
+     on bg (5.94 / 3.36) and surface (5.48 / 3.10), so the lighter variants (#3fb950 / #70b5f9)
+     aren't needed. GitHub green also passes 4.5:1 as text; LinkedIn blue doesn't, so the LinkedIn
+     label gets a blue underline instead of blue text. */
+  --color-github: #2da44e;
+  --color-linkedin: #0a66c2;
+
   /* Education tile border, half blue, half orange (4.3). Orange is UVA's Rotunda Orange. UVA's
      Jefferson Blue (#232d4b) measures 1.41:1 on bg and disappears, so the blue is UVA's secondary
      Cyan (6.39:1 on bg, close to the orange's 6.13). */

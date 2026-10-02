@@ -1,0 +1,45 @@
+---
+/**
+ * Scroll reveal (DESIGN.md 3.1 #9, 3.3): sections marked `data-reveal` fade in and rise 16 px the
+ * first time they come into view, once. Styles live in global.css.
+ *
+ * Safe by default: the script only hides sections that are still below the screen when it runs, so
+ * nothing on screen blinks out, nothing is hidden without JS, and under reduced motion it does
+ * nothing at all. Hidden sections stay in the tab order; focusing into one shows it at once.
+ */
+---
+
+<script>
+  const sections = document.querySelectorAll<HTMLElement>('[data-reveal]');
+
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) if (entry.isIntersecting) show(entry.target as HTMLElement);
+      },
+      // Reveals once the section's top passes 85% of the screen's height, so even a section
+      // taller than the screen starts as soon as it shows (a 15% threshold of a 2000 px section
+      // would leave 300 px blank first).
+      { rootMargin: '0px 0px -15% 0px' },
+    );
+
+    function show(section: HTMLElement) {
+      section.dataset.reveal = 'shown';
+      observer.unobserve(section);
+    }
+
+    // Arriving on a link like /#projects, the browser may not have jumped yet: the linked section
+    // and everything before it stay as they are.
+    const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    const upToTarget = (section: HTMLElement) =>
+      target !== null &&
+      (section.contains(target) || (section.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0);
+
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top < window.innerHeight || upToTarget(section)) continue;
+      section.dataset.reveal = 'hidden';
+      observer.observe(section);
+      section.addEventListener('focusin', () => show(section), { once: true });
+    }
+  }
+</script>

@@ -102,6 +102,8 @@ a light theme is an open question in PROGRESS.md.
 | `--color-highlight-yellow` | `#ffd074` | site 3 `--accenty` | Impact numbers on project cards |
 | `--color-highlight-pink` | `#ee46d3` | site 3 `--accentp` | Reserved |
 | `--color-status` | `#0ae448` | site 3 `--bgreen` | "Open to internships" dot |
+| `--color-github` | `#2da44e` | GitHub's brand green (M9) | GitHub icon fill on hover; GitHub link labels on hover |
+| `--color-linkedin` | `#0a66c2` | LinkedIn's brand blue (M9) | LinkedIn icon fill and label underline on hover |
 | `--color-uva-blue` | `#009fdf` | UVA Cyan (secondary palette); stands in for UVA Jefferson Blue `#232d4b` (1.41:1 on bg, disappears) | Education tile border, blue part |
 | `--color-uva-orange` | `#e57200` | UVA Rotunda Orange | Education tile border, orange part |
 | `--color-logo-light` | `#ffffff` | derived (M5a) | White plate behind experience logos with transparency and behind tech logos too dark for their chip; light backdrop on /preview/logos |
@@ -133,6 +135,10 @@ boundaries and focus indicators need 3:1.
 | **Adjusted:** `#ffffe3` on violet fill | 3.18 | FAIL → never put light text on accent fills |
 | **Adjusted:** candidate border `#5a5a4a` vs bg | 2.72 | FAIL → `#6b6b5a` (3.52) |
 | `--color-border #323228` vs bg | 1.48 | Decorative only, never the sole boundary of a control |
+| github `#2da44e` on bg / surface (icon 3:1, label text 4.5:1) | 5.94 / 5.48 | PASS both: icon fills green, GitHub labels turn green |
+| linkedin `#0a66c2` on bg / surface (icon 3:1) | 3.36 / 3.10 | PASS as an icon; the lighter `#70b5f9` isn't needed |
+| **Adjusted:** linkedin `#0a66c2` as label text on bg | 3.36 | FAIL → the label gets a LinkedIn-blue underline instead (non-text, 3:1) |
+| **Adjusted:** outline Resume, light label `#ffffe3` over its accent sweep | 3.18 | FAIL → the fill layer carries its own dark label (5.91), revealed with it |
 
 Tech logos (M6) keep their own colors (Devicon "original" SVGs), so they aren't tokens and can't be
 recolored. They're decorative, but each must still be visible on its `surface` chip: at build time
@@ -223,9 +229,13 @@ dark. Elevation comes from surface color and borders instead. One token:
 | `--ease-out-soft` | `cubic-bezier(0.21, 0.47, 0.32, 0.98)` | site 3 blur-fade (WAAPI timing) |
 | `--stagger` | 40 ms | site 3 menu stagger ~65 ms, hero 100-150 ms steps, shortened |
 
-Reduced motion (`prefers-reduced-motion: reduce`): durations become 0.01 ms, reveals render in
-place with no transform, the progress bar is hidden, `scroll-behavior` is `auto`, and there's no
-sweep or lift on hover (color changes only).
+Reduced motion (`prefers-reduced-motion: reduce`): durations become 0.01 ms, so every hover, press
+and copy state swaps instantly (the copy confirmation still reverts after 1.5 s); reveals don't
+happen (nothing is hidden), the progress bar and header shadow are off, and `scroll-behavior` is
+`auto`.
+
+Scripts read durations from these tokens (`getComputedStyle`), never a copy: the build minifies
+`300ms` to `.3s`, so they parse both units.
 
 ---
 
@@ -238,11 +248,11 @@ sweep or lift on hover (color changes only).
 | 2 | Footer link color | hover (group) | `→ #18a0fb` | 150 ms, standard | KEEP | Same as 1 |
 | 3 | Case/project row title | hover (group) | `translateX(0 → 48px)` + color `→ #a374ff` / `#00bad5` | 500 ms, standard | ADAPT | Recolor to accent; slide shrunk to 4 px arrow nudge inside cards |
 | 4 | Row meta / metric | hover (group) | meta `+48px`, metric `−48px` | 300 ms, standard | DROP | Large text motion inside a card is distracting |
-| 5 | Rounded CTA fill sweep | hover | circle `#18a0fb`, 125% × 150% of button, rises from below to `top: −25%`, width grows to 150% | ~380 ms, accelerating (ease-in) | ADAPT | Pure CSS `::before` translateY, 300 ms standard; dark text on fill for contrast |
+| 5 | Rounded CTA fill sweep | hover | circle `#18a0fb`, 125% × 150% of button, rises from below to `top: −25%`, width grows to 150% | ~380 ms, accelerating (ease-in) | ADAPT | Resume only (M9): accent fill sweeps in from the left, 300 ms standard, transform only; dark text on the fill (3.3) |
 | 6 | Magnetic button | pointer move over CTA | `translate` toward pointer up to ~41 px x / −12 px y, spring overshoot, settles ~500 ms | spring | DROP | Per-mousemove JS; the target moves away from the pointer |
-| 7 | Social dock magnify | pointer proximity | icon 40 → 60 px by distance; neighbors 53/46 px | spring | DROP | JS on mousemove, layout shifts, no touch equivalent |
+| 7 | Social dock magnify | pointer proximity | icon 40 → 60 px by distance; neighbors 53/46 px | spring | DROP | JS on mousemove, layout shifts, no touch equivalent. M9's brand-color fill takes its place (3.3) |
 | 8 | Hero blur-fade entrance | load | opacity 0→1, `blur(6-10px)→0`, `translateY(12px)→0` | 800 ms, `cubic-bezier(.21,.47,.32,.98)`, delays 100-1300 ms | ADAPT | No entrance on h1/lead (LCP); only status pill and avatar fade, 500 ms, no blur |
-| 9 | Scroll reveal | element enters view | opacity 0→1, `blur(10px)→0`, `translateY(28px)→0`; resets and replays on every re-entry | ~650 ms, ease-out | ADAPT | Once only, opacity + 16 px, 500 ms soft-out, no blur (`filter` is expensive on big text) |
+| 9 | Scroll reveal | element enters view | opacity 0→1, `blur(10px)→0`, `translateY(28px)→0`; resets and replays on every re-entry | ~650 ms, ease-out | ADAPT | Once only, opacity + 16 px, 500 ms soft-out, no blur (`filter` is expensive on big text); starts when a section's top passes 85% of the screen |
 | 10 | Scroll progress bar | scroll | 3 px fixed top, `scaleX(progress)`, origin left, gradient violet→cyan→yellow, smoothed | follows scroll | ADAPT | CSS `animation-timeline: scroll()` only, no smoothing JS; hidden if unsupported or reduced motion |
 | 11 | Status ping | always | `animate-ping`: scale 1→2, opacity .75→0 | 1 s, `cubic-bezier(0,0,.2,1)`, infinite | ADAPT | Static dot; infinite motion distracts |
 | 12 | Fake animated cursors | always | translate loops | 1000 ms linear, infinite; labels 2 s ease-in-out | DROP | Distraction, infinite motion |
@@ -269,32 +279,117 @@ sweep or lift on hover (color changes only).
 | Sound toggle, audio clip | audio | DROP | Distraction |
 | Focus style | browser default | ADAPT | Same custom ring as above |
 
-### 3.3 What we build (all CSS unless noted; every one has a reduced-motion fallback)
-- Link color: `color` 150 ms standard → `--color-link-hover`.
-- Primary button (Resume): pill, `--color-text` fill and `--color-bg` text at rest; on hover a
-  `--color-cta` layer sweeps up from below via `translateY(100% → 0)`, 300 ms standard, text stays
-  `--color-on-cta`. `:active` scale .98 over 100 ms. Reduced motion: instant fill swap.
-- Secondary button (outline): border `--color-border-strong`; hover border + text →
-  `--color-accent`, 150 ms.
-- Copy-email pill (`ui/EmailButton`, small vanilla script; the site's one email control, in the hero
-  and Contact, M8): a secondary pill with an envelope and the address. Hover or keyboard focus
-  (`:focus-visible`) reveals a copy icon after the address, so the pill grows by 24 px. A click
-  copies the address; the label becomes "Copied!" (left-aligned, the pill keeps the address's
-  width) and the copy icon a check, in accent, for 2000 ms; an `aria-live="polite"` region says
-  "Email address copied". Its accessible name is "Copy email address <address>". Without JS it's a
-  mailto link with the same look; if the Clipboard API fails (insecure context, denied), the click
-  opens the mail app. The pill always comes last in its row or before links that still fit when
-  it grows, so hovering never wraps a row. M9: animate the grow and crossfade label and icons,
-  150 ms.
-- Project card: hover or keyboard focus inside (`:has(:focus-visible)`) → `translateY(−2px)`, border → `--color-border-strong`, title →
-  `--color-accent`, link arrow `translateX(4px)`; 200 ms standard.
-- Scroll reveal (small script, IntersectionObserver, threshold 0.15, once): section blocks only,
-  opacity 0→1 + `translateY(16px)→0`, 500 ms soft-out. Gated behind `html.js` so content shows
-  without JS.
-- Scroll progress bar: CSS scroll-driven animation, `@supports (animation-timeline: scroll())`.
-- Active nav item (small script, IntersectionObserver): `aria-current="true"` + accent color.
-- Mobile menu (`<dialog>` + small script): see #17-19.
-- Focus ring: `outline: 2px solid var(--color-accent); outline-offset: 2px` on `:focus-visible`.
+### 3.3 What we build (M9; all CSS unless noted)
+Rules for every effect: movement is `transform`/`translate`/`scale` and fades are `opacity`; the
+other properties animated are color (links, the GitHub label), `clip-path` (email envelope fill,
+social icon fill) and `stroke-dashoffset` (email border trace and check). Nothing changes layout.
+Hover rules sit in `@media (hover: hover) and (pointer: fine)` (Tailwind `hover:` classes use
+`(hover: hover)`), and `:focus-visible` plays the same effect plus the focus ring. No custom cursor
+(site 3 has none, #22). Every effect turns off or goes instant under reduced motion (2.8), and none
+touches the tab order.
+
+| Interaction | What moves | Duration / easing |
+|---|---|---|
+| Link color (nav, footer, text links) | `color` → `--color-link-hover` | 150 ms standard |
+| Active nav item (script) | `aria-current="true"` → accent, header nav and menu | 150 ms standard |
+| Resume sweep (`ui/ResumeButton`) | accent fill in from the left, out to the left | 300 ms standard |
+| Email hover (`ui/CopyEmailButton`) | right end slides out, copy icon grows from it | 150 ms standard (back after 200 ms) |
+| Email hover | accent border trace, top left, clockwise | 500 ms standard |
+| Email copied | envelope fill rises; address up and out, "Copied!" up and in | 300 ms standard |
+| Email copied | check draws on after the fill | 200 ms standard, 300 ms delay |
+| Email copied | hold, then all of it in reverse (check, fill after 200 ms, text) | 1500 ms hold |
+| Icon fill (`ui/FillLink`: social links, card GitHub/Live demo) | colored copy of the icon revealed bottom→top, drains down | 300 ms standard |
+| LinkedIn label | blue underline grows from the left | 200 ms standard |
+| Press (all buttons and links styled as buttons) | `scale(.98)` | 150 ms standard |
+| Project card | lift 2 px, border brightens, link arrows 4 px right | 300 ms ease-out-soft |
+| Project card fill | `surface-hover` circle grows from the pointer's entry point, shrinks toward its exit | 500 ms in / 300 ms out, ease-out-soft |
+| Project title | grows to 104% from its left edge | 300 ms ease-out-soft |
+| Project title color | accent runs through it letter by letter (back from the last letter on leave) | 200 ms standard per letter, spread over 300 ms |
+| Section reveal (script) | opacity 0→1, 16 px rise, once | 500 ms ease-out-soft |
+| Hero avatar + status | opacity 0→1 on load | 500 ms ease-out-soft, 40 ms apart |
+| Scroll progress bar | `scaleX` with page scroll | scroll-linked |
+| Header shadow | `--shadow-overlay` opacity 0→1 over the first 64 px of scroll | scroll-linked |
+| Menu open | panel opacity; links rise 16 px, 40 ms apart | 200 ms standard; links 300 ms ease-out-soft |
+| Menu close | panel fades, links as they are | 200 ms standard |
+
+- **Resume** (`ui/ResumeButton`, M9): every Resume link, `filled` (cream, hero) or
+  `outline` (header, Contact). Hover or keyboard focus sweeps an accent fill in from the left edge;
+  leaving drains it back to the left. Filled: an accent layer under the label, `scaleX(0→1)` from
+  the left; its dark label is AA on cream (18.79) and violet (5.91) at every frame. Outline: light
+  text fails on violet (3.18), so the fill lives in a window that slides in from the left while its
+  content (fill + a dark copy of the label, `aria-hidden`) slides the other way by the same amount:
+  the label stays put and flips light→dark exactly at the fill's edge. Measured on frozen frames:
+  5.91 on the fill, 18.79 off it, never light text on the fill. Opens `/resume.pdf` in a new tab.
+  (Replaces M1's blue sweep rising from below on the primary button.)
+- **Other buttons** (`ui/Button`): primary swaps to `--color-cta` with `--color-on-cta` text,
+  secondary's border and text go accent, ghost text goes link-hover; 150 ms color.
+- **Copy-email pill** (`ui/CopyEmailButton`, small vanilla script): the site's one email control,
+  in the hero, Contact and the mobile menu. No mailto anywhere.
+  - At rest: an outline pill with an envelope and the address. Its box is the grown pill's size
+    (287 px: the address plus a 24 px slot for the copy icon), so neighbors never move.
+  - Hover or keyboard focus: the outline is two pieces; the right end slides out by the slot
+    (transform) as the copy icon scales up from 0 and moves out with it. An accent stroke (an SVG
+    rounded rect, `pathLength="1"`) draws around the edge from the top left, clockwise, and reaches
+    the moving end just after it lands. Square caps close it without a seam. Leaving reverses it:
+    the stroke un-draws, then (after 200 ms, once the stroke has left it) the end slides back and
+    the icon shrinks in.
+  - Touch or a coarse pointer: no hover, so the pill starts grown with the icon out. Filling the row
+    below 640, the pill doesn't grow; the content shifts left by half the slot while the icon is
+    out, so address and icon are centered together.
+  - Press: copies with the Clipboard API. The envelope's accent fill rises from the bottom
+    (`clip-path`), then a dark check draws on (`stroke-dashoffset`); meanwhile the address slides
+    up and out of its cell and "Copied!" (accent) slides up in. No crossfade. It holds 1.5 s, then
+    plays back: the check un-draws, the fill drains down, the address slides back down. Another
+    press only restarts the hold; a press during the playback turns the transitions around where
+    they are. `aria-live="polite"` announces "Copied!". The width never changes.
+  - Clipboard fails: "Press Ctrl/Cmd+C" slides in instead, the address is selected and the hint is
+    announced, for 4 s; copying it that way plays the "Copied!" animation.
+  - No JS: a static pill with the address as text (`user-select: all`).
+  - Accessible name: "Copy email address <address>".
+- **Icon-fill links** (`ui/FillLink`, M9): hover or focus fills the icon with a color from the
+  bottom up, like liquid rising (a colored copy of the icon revealed with `clip-path`), and drains
+  it back down; the base icon keeps the resting color. Labels follow the 4.5:1 rule: where the
+  color passes as text the label (and an outline variant's border) takes it, otherwise the label
+  gets an underline in that color growing from the left. Labels show always, or from 640 px only
+  (hero; a 44 px icon square below).
+  - `ui/SocialLink` is its GitHub/LinkedIn preset: every profile link (hero, Contact, Activity's
+    "View profile"). GitHub labels turn GitHub green (5.94); LinkedIn blue fails as text
+    (3.36), so its label gets the underline.
+  - Project cards: "GitHub" fills green (label 4.96 on the hovered card), "Live demo" fills its
+    globe and label with `--color-link-hover` (5.67). "All repos on GitHub" is the outline variant
+    in green: border, icon and label.
+- **Project card** (hover with a fine pointer, or keyboard focus inside via `:has(:focus-visible)`),
+  everything on the soft-out curve:
+  - lift 2 px, border → `--color-border-strong`, link arrows 4 px right (300 ms). A transparent
+    strip reaches 4 px below the card so the lift can't pull it out from under a pointer resting on
+    its bottom edge (no hover flicker).
+  - The `surface-hover` fill spreads as a circle (`clip-path`) from where the pointer entered and
+    shrinks toward where it left (500 ms in, 300 ms out). A small script places the circle before
+    it grows and marks the card hovered; keyboard focus, and hover without JS, grow it from the
+    center. It sits under the image and text.
+  - The title grows to 104% from its left edge (300 ms) while its color runs through it letter by
+    letter: each letter 200 ms, staggered over 300 ms whatever the length, draining back from the
+    last letter on leave. The letters are split at build time in an `aria-hidden` span; screen
+    readers and copy get the plain title from a visually hidden copy. Rest-state renders match the
+    unsplit title (no kerning lost).
+- **Scroll reveal** (small script, IntersectionObserver, once): the five sections after the hero.
+  A section reveals when its top passes 85% of the screen (`rootMargin` -15%, not a 15% threshold:
+  15% of a 2000 px section would sit blank for 300 px). The script hides only sections still below
+  the screen when it runs, never the target of a `/#link` or anything before it, so nothing visible
+  blinks out and nothing is hidden without JS. Hidden sections stay in the tab order; focus inside
+  one shows it at once. Print shows everything.
+- **Scroll progress bar** and **header shadow**: CSS scroll timelines inside
+  `@supports (animation-timeline: scroll())`, written as longhands (the minifier folds
+  `animation-timeline` into the `animation` shorthand, which browsers drop). The bar starts at
+  `scaleX(0)`, so a page too short to scroll shows nothing.
+- **Active nav item** (small script): the section crossing a thin band a third of the way down the
+  screen is current; at the very bottom of the page (footer fully on screen) the last section is.
+  A followed nav link stays current until the visitor scrolls on their own (wheel, touch, scroll
+  keys): Activity and Contact land on the same scroll position at the bottom of the page.
+- **Mobile menu** (`<dialog>` + small script): `@starting-style` for the open fade,
+  `transition-behavior: allow-discrete` on `display` and `overlay` so the close fade plays; browsers
+  without it close instantly.
+- **Focus ring**: `outline: 2px solid var(--color-accent); outline-offset: 2px` on `:focus-visible`.
 
 ---
 
@@ -311,29 +406,32 @@ page order.)
 **1. Header** (site 1 height + site 3 treatment)
 - Purpose: orientation, and one-click Resume from anywhere.
 - Content: "Aarush Penmetsa" home link · Experience · Projects · Stack · Activity · Contact ·
-  **Resume** (outline pill, opens `/resume.pdf` in a new tab).
+  **Resume** (`ui/ResumeButton` outline, opens `/resume.pdf` in a new tab). A 3 px scroll progress
+  bar sits above it.
 - Layout: sticky, 64 px, aligned to the 768 column, `bg/80% + blur(12px)`, 1 px bottom border.
   - 1440/768: all links inline, `small` size, muted → link-hover.
   - 390: name + Resume (compact) + Menu button. Resume stays visible outside the menu.
   - <360: the name shows as initials ("AP"); name + Resume + Menu need 331 px. The full name stays
     as the link's accessible text.
-- Interactions: link color 150 ms; active section in accent; menu dialog at <768.
+- Interactions: link color 150 ms; active section in accent (`aria-current`); shadow fades in over
+  the first 64 px of scroll; menu dialog at <768 (3.3).
 
 **2. Hero** (site 1 structure, site 3 color)
 - Purpose: who, what, and the three actions, within 5 seconds.
 - Content: 72 px avatar (placeholder until a photo arrives) + status pill (green dot + "Open to
   Summer 2027 internships", TODO confirm wording) · `h1` Aarush Penmetsa · role line "Software
-  Engineer · UVA '28" · one-liner (`lead`, muted; option 1 below) · [Resume ↗] · GitHub and
-  LinkedIn icon links with visible labels at ≥640 · the copy-email pill (3.3). M8 replaced M3's
-  Email (mailto) button + icon-only copy button with the pill (BRIEF #5, Aarush's call).
+  Engineer · UVA '28" · one-liner (`lead`, muted; option 1 below) · [Resume ↗] (filled) · GitHub
+  and LinkedIn `ui/SocialLink`s with visible labels at ≥640 · the copy-email pill (3.3). M8
+  replaced M3's Email (mailto) button + icon-only copy button with the pill (BRIEF #5, Aarush's
+  call).
 - Layout: 1440/768: left-aligned in the column, padding 64 px top / 40 px bottom, faint static
   64 px grid background (the shared `grid-backdrop` utility), bounded by the column and radially
-  masked. ≥768: one row, Resume · GitHub · LinkedIn · email pill (629 px, 653 px with the pill grown,
-  in a 720 column). 640-767: the same, with the pill on its own row. 390 (everything below 640): same
+  masked. ≥768: one row, Resume · GitHub · LinkedIn · email pill (670 px in a 720 column; the pill's
+  box is always its grown size, so hovering moves nothing). 640-767: the same, with the pill on its own row. 390 (everything below 640): same
   stack, padding 40/32. Row 1: Resume filling the row, then GitHub and LinkedIn as icons (44 × 44
   tap targets). Row 2: the email pill, full width. Visual order is DOM order at every width (Resume,
   GitHub, LinkedIn, email), so the tab order never changes.
-- Interactions: no entrance on h1/lead (protects LCP); status pill + avatar fade 500 ms.
+- Interactions: no entrance on h1/lead (protects LCP); status pill + avatar fade 500 ms (M9).
 - One-liner options (option 1 chosen 2026-10-01):
   1. "Computer science student at UVA who builds full-stack web apps and ML projects end to end."
   2. "I build fast, reliable software at UVA, from full-stack web apps to the ML features inside them."
@@ -413,9 +511,9 @@ page order.)
   LCP is the hero one-liner (M5).
 - Layout: 1440/768: 2 × 2 grid, gap 16 px, cards 352 px wide. 640-767: 2 columns. 390: 1 column.
   Cards in a row share a height.
-- Interactions: on hover or keyboard focus inside: border → `border-strong`, background →
-  `surface-hover`, title → accent, 200 ms (M4). Card lift `translateY(−2px)` and link arrow nudge
-  4 px come with the motion pass (M9).
+- Interactions (3.3): on hover or keyboard focus inside: lift 2 px, border → `border-strong`, a
+  `surface-hover` fill spreading from the pointer, the title growing 4% while accent runs through
+  it letter by letter, link arrows 4 px right. GitHub links fill green, Live demo links blue.
 
 **5. Tech stack** (site 2's static idea, compact chips; Aarush's call after the M6 preview)
 - Purpose: skills at a glance, grouped Languages / Frameworks / Tools, as one compact block.
@@ -440,8 +538,8 @@ page order.)
 - Purpose: evidence of steady work.
 - Content: eyebrow "On GitHub" + `h2` "Activity" · contribution calendar · "N contributions in the
   last year" (`small`, muted; a visually hidden ", most active in <Month YYYY>" follows) · Less→More
-  legend (`caption` subtle, the five level colors, `aria-hidden`) · "View profile ↗" ghost button
-  with the GitHub icon.
+  legend (`caption` subtle, the five level colors, `aria-hidden`) · "View profile ↗"
+  (`ui/SocialLink`: GitHub icon fills green, label turns green, name "View profile on GitHub").
 - Layout: cells 10 px + 3 px gap, radius 2 (`radius-xs`), one column per week, Sunday on top, colored
   `--color-gh-0` … `--color-gh-4`. ≥768: the whole year, 53 weeks (686 px; 54 if GitHub sends 54).
   <768: the latest 26 weeks (335 px). <368: the latest 22 (283 px), because 26 weeks need a 367 px
@@ -465,19 +563,21 @@ page order.)
 **7. Contact** (site 1 footer CTA, ADAPT; M8)
 - Purpose: make reaching out effortless.
 - Content: eyebrow "Contact" + `h2` "Let's talk" · one short line (`body`, muted, `text-wrap:
-  pretty`; `site.contact`, wording TODO) · the copy-email pill (3.3) · LinkedIn ↗ · GitHub ↗ ·
-  Resume ↗ as ghost buttons (text + arrow, no leading icon, so the row fits at 640).
-- Layout: left-aligned. ≥640: one row, pill then links (557 px, 581 px with the pill grown: fits the
-  592 px column at 640, so hovering never wraps it). <640: the pill fills the row; the three links
-  share the next row in equal thirds (44 px tall).
-- Interactions: the pill's (3.3); links muted → link-hover, 150 ms.
+  pretty`; `site.contact`, wording TODO) · the copy-email pill (3.3) · LinkedIn ↗ · GitHub ↗
+  (`ui/SocialLink`, icon + label) · Resume ↗ (`ui/ResumeButton` outline).
+- Layout: left-aligned. ≥768: one row, pill then links (660 px). 640-767: one row won't fit (592 px
+  column at 640), so the links take the next row, pulled 12 px left to line the first icon up with
+  the pill. <640: the pill fills the row; the three links share the next row in equal thirds (44 px
+  tall).
+- Interactions: the pill's, the social links' and Resume's (3.3).
 
 **8. Footer** (M8)
 - Content: "© <build year> Aarush Penmetsa · Built with Astro" (`small`, subtle; "Astro" links to
   astro.build) · a design-credits line (`caption`, subtle; Aarush's call): "Design inspired by
   prasoon-mahawar.dev, andrijaweb.vercel.app and thegr8binil.me.", each linked (`site.credits`) ·
   decorative wordmark "Aarush" (`display`, Manrope 800, `--color-surface-hover`, `aria-hidden`).
-  No source link: the repo is private.
+  No source link: the repo is private. No contact links either: Contact ("Let's talk") is always the
+  last section, right above (M9 briefly repeated its four controls here; Aarush removed them).
 - Layout: a 1 px `border` rule at the top of the column, 24 px above the text; the section gap
   (40/64) above it. The wordmark sits 32 px (40 at ≥768) below and is cut at 0.66em, just above
   the baseline (caps start at 0.16em with line-height 1), so the top two thirds of the letters show
@@ -578,7 +678,7 @@ page order.)
 │  Contact                                                                      │
 │  Let's talk                                                                   │
 │  One short line.                                                              │
-│  [ ✉ penmetsa.aarush@gmail.com ]  LinkedIn ↗  GitHub ↗  Resume ↗              │
+│  [ ✉ penmetsa.aarush@gmail.com ]  ◯ LinkedIn ↗  ◯ GitHub ↗  ( Resume ↗ )       │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  © 2026 Aarush Penmetsa · Built with Astro                                    │
 │  Design inspired by prasoon-mahawar.dev, andrijaweb.vercel.app and …          │
@@ -643,7 +743,7 @@ page order.)
 │ Let's talk                       │
 │ One short line, wraps.           │
 │ [ ✉ penmetsa.aarush@gmail.com  ] │ full width
-│  LinkedIn ↗  GitHub ↗  Resume ↗  │ equal thirds
+│ ◯LinkedIn↗ ◯GitHub↗ (Resume ↗)   │ equal thirds
 ├──────────────────────────────────┤
 │ © 2026 Aarush Penmetsa · Built … │
 │ Design inspired by … (wraps)     │
@@ -660,7 +760,8 @@ Menu open (<dialog>, full screen):
 │ 04  Activity                     │
 │ 05  Contact                      │
 │ ──────────────────────────────── │
-│ Resume ↗   penmetsa.aarush@...   │
+│ Resume ↗                         │
+│ [ ✉ penmetsa.aarush@gmail.com  ] │ the copy pill, full width
 └──────────────────────────────────┘
 ```
 

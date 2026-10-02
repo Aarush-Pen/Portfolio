@@ -1,36 +1,38 @@
 ---
 /**
  * Contact (DESIGN.md 4.7): one line inviting contact, the shared copy-email button, then LinkedIn,
- * GitHub and Resume. Below 640 px the email pill fills the row and the three links share the next.
+ * GitHub and Resume. Below 768 px the links take their own row; below 640 the email pill fills its
+ * row and the three links share the next in equal thirds.
  */
-import Button from '../ui/Button.astro';
-import EmailButton from '../ui/EmailButton.astro';
+import CopyEmailButton from '../ui/CopyEmailButton.astro';
+import ResumeButton from '../ui/ResumeButton.astro';
+import SocialLink from '../ui/SocialLink.astro';
 import { site } from '../../data/site';
 
-const links = [
-  { href: site.linkedin.url, label: 'LinkedIn' },
-  { href: site.github.url, label: 'GitHub' },
-  { href: site.resume, label: 'Resume' },
-];
 ---
 
-<section id="contact" aria-labelledby="contact-title" class="pt-section">
+<section id="contact" aria-labelledby="contact-title" data-reveal class="pt-section">
   <p class="type-eyebrow text-accent">Contact</p>
   <h2 id="contact-title" class="type-h2">Let's talk</h2>
   <p class="mt-2 max-w-measure text-pretty text-text-muted">{site.contact}</p>
 
-  <!-- The email pill comes first and its links follow on the same row from 640 px. They fit at 640
-       even with the pill grown by its copy icon, so hovering it never wraps the row. -->
-  <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-    <EmailButton fullBelowSm />
-    <ul role="list" class="grid grid-cols-3 sm:flex sm:items-center">
-      {
-        links.map((link) => (
-          <li>
-            <Button href={link.href} label={link.label} variant="ghost" newTab class="max-sm:w-full max-sm:px-0" />
-          </li>
-        ))
-      }
+  <!-- The email pill comes first and its links follow on the same row from 768 px; at 640-767 they
+       don't fit next to it and take the next row. The pill's box always holds the grown pill, so
+       hovering it never moves or wraps anything. -->
+  <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+    <CopyEmailButton fill class="sm:max-md:basis-full" />
+    <!-- At 640-767 the row starts at the column edge, so it's pulled left by the first link's padding
+         to line its icon up with the pill above. -->
+    <ul role="list" class="grid grid-cols-3 sm:flex sm:items-center sm:max-md:-ml-3">
+      <li>
+        <SocialLink network="linkedin" class="max-sm:w-full max-sm:px-0" />
+      </li>
+      <li>
+        <SocialLink network="github" class="max-sm:w-full max-sm:px-0" />
+      </li>
+      <li>
+        <ResumeButton variant="outline" class="max-sm:w-full max-sm:px-0" />
+      </li>
     </ul>
   </div>
 </section>

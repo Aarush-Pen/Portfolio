@@ -4,8 +4,8 @@
  * 768 px column. Links are "/#id" so they also work from other pages (404). Below 768 px the links
  * move into MobileMenu; Resume stays visible.
  */
-import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
+import ResumeButton from '../ui/ResumeButton.astro';
 import MobileMenu from './MobileMenu.astro';
 import { site } from '../../data/site';
 
@@ -15,7 +15,10 @@ const initials = site.name
   .join('');
 ---
 
-<header class="sticky top-0 z-40 h-header border-b border-border bg-bg/80 backdrop-blur-md">
+<!-- Reading progress (DESIGN.md 3.1 #10): scaled by the page's scroll position in CSS alone. -->
+<div class="scroll-progress" aria-hidden="true"></div>
+
+<header class="site-header sticky top-0 z-40 h-header border-b border-border bg-bg/80 backdrop-blur-md">
   <div class="page-column flex h-full items-center justify-between gap-4">
     <!-- Below 360 px the full name doesn't fit next to Resume and Menu: show initials, keep the
          name as the link's accessible text. -->
@@ -35,7 +38,8 @@ const initials = site.name
               <li>
                 <a
                   href={`/#${link.id}`}
-                  class="inline-flex min-h-11 items-center px-2.5 type-small text-text-muted transition-colors duration-fast ease-standard hover:text-link-hover"
+                  data-nav={link.id}
+                  class="inline-flex min-h-11 items-center px-2.5 type-small text-text-muted transition-colors duration-fast ease-standard hover:text-link-hover aria-[current=true]:text-accent"
                 >
                   {link.label}
                 </a>
@@ -45,7 +49,7 @@ const initials = site.name
         </ul>
       </nav>
 
-      <Button href={site.resume} label="Resume" variant="secondary" newTab class="max-md:px-4" />
+      <ResumeButton variant="outline" class="max-md:px-4" />
 
       <!-- Needs the menu script, so it only shows when JS runs. -->
       <button
@@ -63,3 +67,145 @@ const initials = site.name
 </header>
 
 <MobileMenu />
+
+<script>
+  // The section being read gets aria-current and the accent color in the nav and the menu
+  // (DESIGN.md 3.3). Only on pages that have the sections.
+  const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-nav]')];
+  const sections = [...new Set(links.map((link) => link.dataset.nav))]
+    .map((id) => (id ? document.getElementById(id) : null))
+    .filter((section): section is HTMLElement => section !== null);
+  const last = sections.at(-1);
+  const footer = document.querySelector('footer');
+
+  if (last && 'IntersectionObserver' in window) {
+    const crossing = new Set<string>();
+    let atBottom = false;
+    // A followed link stays current until the visitor scrolls on their own: near the bottom two
+    // sections can land at the same scroll position, and the one they asked for should show.
+    let followed: string | undefined;
+
+    const update = () => {
+      const current =
+        followed ??
+        (atBottom ? last.id : sections.findLast((section) => crossing.has(section.id))?.id);
+      for (const link of links) {
+        if (link.dataset.nav === current) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      }
+    };
+
+    // A thin band a third of the way down the screen: the section crossing it is the one being read.
+    const band = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) crossing.add(entry.target.id);
+          else crossing.delete(entry.target.id);
+        }
+        update();
+      },
+      { rootMargin: '-33% 0px -66% 0px' },
+    );
+    for (const section of sections) band.observe(section);
+
+    // The last section can be too short to reach the band: at the very bottom of the page (the
+    // whole footer on screen) it's current. The root reaches 2 px past the screen, so a footer
+    // that's on screen to a fraction of a pixel still counts.
+    if (footer) {
+      new IntersectionObserver(
+        ([entry]) => {
+          atBottom = entry.isIntersecting;
+          update();
+        },
+        { threshold: 1, rootMargin: '0px 0px 2px 0px' },
+      ).observe(footer);
+    }
+
+    document.addEventListener('click', (event) => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>('a[href*="#"]');
+      if (!link) return;
+      followed = link.dataset.nav;
+      update();
+    });
+
+    const release = () => {
+      if (followed === undefined) return;
+      followed = undefined;
+      update();
+    };
+    addEventListener('wheel', release, { passive: true });
+    addEventListener('touchstart', release, { passive: true });
+    addEventListener('keydown', (event) => SCROLL_KEYS.has(event.key) && release());
+  }
+</script>
+
+<style>
+  /* 3 px across the top, accent to cyan to yellow, scaled from the left as the page scrolls. Only
+     where scroll-driven animations exist, and never under reduced motion; it starts at 0, so a page
+     too short to scroll shows nothing. */
+  .scroll-progress {
+    display: none;
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    z-index: 50;
+    height: calc(var(--spacing) * 0.75);
+    background-image: linear-gradient(
+      to right,
+      var(--color-accent),
+      var(--color-highlight-cyan),
+      var(--color-highlight-yellow)
+    );
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+  }
+
+  /* Once the page scrolls, the header lifts off it: an overlay shadow fades in over the first
+     64 px of scroll (opacity only, on its own layer under the header's content). Same support and
+     reduced-motion rules as the bar; without them the header keeps just its border. */
+  .site-header::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    box-shadow: var(--shadow-overlay);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @keyframes header-shadow {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes scroll-progress {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* Longhands: the build's minifier folds animation-timeline into an `animation` shorthand,
+         which browsers reject (the timeline is reset-only there). */
+      .scroll-progress {
+        display: block;
+        animation-name: scroll-progress;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root block);
+      }
+
+      .site-header::after {
+        animation-name: header-shadow;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 var(--header-height);
+      }
+    }
+  }
+</style>

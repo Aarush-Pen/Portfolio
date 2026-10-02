@@ -30,6 +30,12 @@ export default defineConfig({
   // aarushpenmetsa.com redirects here (Vercel project domains).
   site: 'https://www.aarushpenmetsa.com',
   output: 'static',
+  // All CSS goes into each page's <head>: no render-blocking stylesheet requests before the first
+  // paint. M9's shared component styles had become a third CSS file (+150 ms FCP in Lighthouse's
+  // mobile run); a one-page site gains nothing from caching CSS separately.
+  build: {
+    inlineStylesheets: 'always',
+  },
   integrations: [
     previewPages,
     // Check pages stay out: /styleguide (deleted in M11) and /preview/ (never built in production).

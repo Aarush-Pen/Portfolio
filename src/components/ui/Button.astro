@@ -50,7 +50,8 @@ const variants = {
   aria-label={ariaLabel}
   class:list={[
     'inline-flex min-h-11 items-center justify-center gap-2 rounded-full type-small whitespace-nowrap',
-    'transition-colors duration-fast ease-standard',
+    // Colors on hover; a slight press on click (DESIGN.md 3.3).
+    'transition-[color,background-color,border-color,scale] duration-fast ease-standard active:scale-98',
     variants[variant],
     iconOnlyBelowSm && 'max-sm:size-11 max-sm:px-0',
     className,
@@ -61,7 +62,7 @@ const variants = {
   {
     newTab && (
       <>
-        <Icon name="arrow-up-right" class:list={['size-3.5', iconOnlyBelowSm && 'max-sm:hidden']} />
+        <Icon name="arrow-up-right" data-arrow class:list={['size-3.5', iconOnlyBelowSm && 'max-sm:hidden']} />
         {!ariaLabel && <span class="sr-only">{newTabNote}</span>}
       </>
     )
