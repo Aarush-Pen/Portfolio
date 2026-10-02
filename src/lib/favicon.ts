@@ -1,7 +1,7 @@
 /**
  * The site icon (DESIGN.md 4.9): "AP" in `text` on a `bg` tile, over a bar in the scroll-progress
- * gradient (accent-2 -> accent: teal to ember). Colors come from tokens.css, so the
- * favicon endpoints in src/pages/ rebuild it with the palette. Letters are drawn for this site
+ * gradient (accent-2 -> accent). Colors come from tokens.css, so the favicon
+ * endpoints in src/pages/ rebuild it with the palette. Letters are drawn for this site
  * on a 64 px grid (cap height 28, stems 6.5), not set in a font, so it renders the same everywhere.
  */
 import sharp from 'sharp';

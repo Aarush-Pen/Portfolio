@@ -149,10 +149,11 @@ const rolesHaveLogos = roles.some((e) => logos.get(e.id));
     margin-top: var(--type-h3-cap-top);
   }
 
-  /* Education tile border: 1 px, teal on the left, ember on the right (DESIGN.md 8.1: gradients run
-     teal to ember). Two copies of the same real border over the tile's transparent one, each clipped
-     to its side, so both colors are always the same thickness. The split is offset: teal runs past
-     the middle along the top, ember along the bottom, each by 10% of the tile's width. */
+  /* Education tile border: 1 px, accent-2 on the left, the accent on the right (DESIGN.md 8.1:
+     gradients run accent-2 to accent). Two copies of the same real border over the tile's transparent
+     one, each clipped to its side, so both colors are always the same thickness. The split is offset:
+     accent-2 runs past the middle along the top, the accent along the bottom, each by 10% of the
+     tile's width. */
   .edu-tile {
     --split-offset: 10%;
     --split-top: calc(50% + var(--split-offset));

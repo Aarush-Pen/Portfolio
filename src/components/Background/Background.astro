@@ -17,9 +17,9 @@
 ---
 
 <div class="bg-washes" aria-hidden="true">
-  <div class="bg-wash bg-wash-teal"></div>
+  <div class="bg-wash bg-wash-top"></div>
   <div class="bg-wash bg-wash-projects" data-wash-projects></div>
-  <div class="bg-wash bg-wash-ember"></div>
+  <div class="bg-wash bg-wash-bottom"></div>
   <div class="bg-glow"><div class="bg-glow-breath"></div></div>
 </div>
 <div class="bg-spot" aria-hidden="true" data-spot hidden>
@@ -62,8 +62,8 @@
     animation-iteration-count: infinite;
   }
 
-  .bg-wash-teal {
-    --wash: var(--wash-teal);
+  .bg-wash-top {
+    --wash: var(--wash-top);
     --x: 12%;
     --y: calc(var(--header-height) + 18rem);
     animation-name: bg-drift-1;
@@ -80,8 +80,8 @@
     animation-duration: var(--dur-drift-3);
   }
 
-  .bg-wash-ember {
-    --wash: var(--wash-ember);
+  .bg-wash-bottom {
+    --wash: var(--wash-bottom);
     --x: 88%;
     --y: 80%;
     animation-name: bg-drift-2;

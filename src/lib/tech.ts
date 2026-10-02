@@ -48,7 +48,7 @@ const PLATE_SHARE = 0.5;
 
 /** Share of the logo's painted pixels under FAINT_RATIO against the chip (0 to 1). */
 async function faintShare(svg: string): Promise<number> {
-  const chip = color('surface');
+  const chip = color('surface-1');
   const bg = [1, 3, 5].map((i) => parseInt(chip.slice(i, i + 2), 16));
   const { data } = await sharp(new TextEncoder().encode(svg), { density: 300 })
     .resize(64, 64, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })

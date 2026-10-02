@@ -27,23 +27,25 @@ const grade = (r: number) => (r >= 4.5 ? 'AA' : r >= 3 ? 'UI' : '–');
 
 /** Pairs the components actually use, beyond "token on bg / surface" (DESIGN.md 2.2). */
 const pairs: { fg: string; bg: string; use: string; min: number }[] = [
-  { fg: 'text', bg: 'surface-hover', use: 'Card text on hover', min: 4.5 },
-  { fg: 'text-muted', bg: 'surface-hover', use: 'Description on hover', min: 4.5 },
-  { fg: 'text-subtle', bg: 'surface-hover', use: 'Meta on hover', min: 4.5 },
-  { fg: 'accent', bg: 'surface-hover', use: 'Title hover on card', min: 4.5 },
+  { fg: 'text', bg: 'surface-2', use: 'Card text on hover', min: 4.5 },
+  { fg: 'text-muted', bg: 'surface-2', use: 'Description on hover', min: 4.5 },
+  { fg: 'text-subtle', bg: 'surface-2', use: 'Meta on hover', min: 4.5 },
+  { fg: 'accent', bg: 'surface-2', use: 'Title hover on card', min: 4.5 },
   { fg: 'on-cta', bg: 'accent', use: 'Text on accent fill (Resume sweep, primary hover)', min: 4.5 },
-  { fg: 'accent-2', bg: 'surface-hover', use: 'Link teal on a hovered card', min: 4.5 },
+  { fg: 'highlight', bg: 'surface-2', use: 'Impact number on a hovered card', min: 4.5 },
+  { fg: 'link-hover', bg: 'bg', use: 'Nav, footer and ghost link hover', min: 4.5 },
+  { fg: 'accent', bg: 'bg', use: 'Eyebrows, current nav item', min: 4.5 },
   { fg: 'bg', bg: 'text', use: 'Primary button at rest', min: 4.5 },
   { fg: 'border-strong', bg: 'bg', use: 'Control boundary', min: 3 },
-  { fg: 'border-strong', bg: 'surface', use: 'Control boundary on card', min: 3 },
+  { fg: 'border-strong', bg: 'surface-1', use: 'Control boundary on card', min: 3 },
   { fg: 'accent', bg: 'bg', use: 'Focus ring', min: 3 },
-  { fg: 'gh-4', bg: 'surface', use: 'GitHub top level', min: 3 },
+  { fg: 'gh-4', bg: 'surface-1', use: 'GitHub top level', min: 3 },
   { fg: 'github', bg: 'bg', use: 'GitHub icon fill and label on hover', min: 4.5 },
-  { fg: 'github', bg: 'surface', use: 'GitHub icon fill on a card', min: 3 },
+  { fg: 'github', bg: 'surface-1', use: 'GitHub icon fill on a card', min: 3 },
   { fg: 'linkedin', bg: 'bg', use: 'LinkedIn icon fill and label on hover', min: 4.5 },
-  { fg: 'linkedin', bg: 'surface', use: 'LinkedIn icon fill on a card', min: 3 },
-  { fg: 'accent-2', bg: 'bg', use: 'Education tile border, teal side (decorative)', min: 3 },
-  { fg: 'accent', bg: 'bg', use: 'Education tile border, ember side (decorative)', min: 3 },
+  { fg: 'linkedin', bg: 'surface-1', use: 'LinkedIn icon fill on a card', min: 3 },
+  { fg: 'accent-2', bg: 'bg', use: 'Education tile border, cyan side (decorative)', min: 3 },
+  { fg: 'accent', bg: 'bg', use: 'Education tile border, violet side (decorative)', min: 3 },
 ];
 
 // Literal class names so Tailwind finds them when scanning this file.
@@ -115,7 +117,7 @@ const unitPx = Number(px(spacingUnit));
       {
         colors.map((c) => {
           const onBg = ratio(c.name, 'bg');
-          const onSurface = ratio(c.name, 'surface');
+          const onSurface = ratio(c.name, 'surface-1');
           return (
             <li class="flex gap-3 rounded-md border border-border p-3">
               <span
@@ -158,8 +160,8 @@ const unitPx = Number(px(spacingUnit));
                   {p.use} ·{' '}
                   <span class="whitespace-nowrap">
                     {r.toFixed(2)} (needs {p.min}){' '}
-                    <span class={pass ? 'text-status' : 'text-highlight-pink'}>
-                      {pass ? 'pass' : 'fail'}
+                    <span class={pass ? 'text-status' : 'font-bold text-text'}>
+                      {pass ? 'pass' : 'FAIL'}
                     </span>
                   </span>
                 </span>
@@ -233,7 +235,7 @@ const unitPx = Number(px(spacingUnit));
         radii.map((r) => (
           <li class="w-24">
             <span
-              class="block size-16 border border-border-strong bg-surface"
+              class="block size-16 border border-border-strong bg-surface-1"
               style={`border-radius: var(--radius-${r.name})`}
             />
             <span class="token mt-2 block text-text">{r.name}</span>
@@ -245,7 +247,7 @@ const unitPx = Number(px(spacingUnit));
         shadows.map((s) => (
           <li class="w-24">
             <span
-              class="block size-16 rounded-md bg-surface"
+              class="block size-16 rounded-md bg-surface-1"
               style={`box-shadow: var(--shadow-${s.name})`}
             />
             <span class="token mt-2 block text-text">shadow-{s.name}</span>

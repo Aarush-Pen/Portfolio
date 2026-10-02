@@ -32,7 +32,7 @@ const initials = site.name
     </a>
 
     <div class="flex items-center gap-2 md:gap-3">
-      <!-- The current section's link turns ember as the sliding pill arrives under it (DESIGN.md 8.5). -->
+      <!-- The current section's link takes the accent as the sliding pill arrives under it (DESIGN.md 8.5). -->
       <nav aria-label="Primary" class="hidden md:block">
         <SlidingIndicator>
           <ul class="flex items-center">
@@ -141,9 +141,9 @@ const initials = site.name
 </script>
 
 <style>
-  /* 3 px across the top, teal to ember (DESIGN.md 8.1), scaled from the left as the page scrolls. Only
-     where scroll-driven animations exist, and never under reduced motion; it starts at 0, so a page
-     too short to scroll shows nothing. */
+  /* 3 px across the top, accent-2 to accent (DESIGN.md 8.1), scaled from the left as the page
+     scrolls. Only where scroll-driven animations exist, and never under reduced motion; it starts at
+     0, so a page too short to scroll shows nothing. */
   .scroll-progress {
     display: none;
     position: fixed;
