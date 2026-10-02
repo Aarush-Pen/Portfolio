@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Background from '../components/Background/Background.astro';
 import { color } from '../lib/tokens';
 import { iconVersion } from '../lib/favicon';
 import { roleLine, site } from '../data/site';
@@ -67,7 +68,10 @@ const ogImageAlt = `${site.name}, ${roleLine}. ${site.oneLiner}`;
   </head>
   <!-- At least one screen tall, so a short page (404) still ends with the footer wordmark at the
        bottom edge. -->
-  <body class="flex min-h-dvh flex-col">
+  <!-- Isolated and positioned, so the page background (DESIGN.md 8.6) sits behind everything at
+       z-index -1 but above the body's color. -->
+  <body class="relative isolate flex min-h-dvh flex-col">
+    <Background />
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-gutter focus:z-50 focus:rounded-full focus:bg-text focus:px-4 focus:py-3 focus:type-small focus:text-bg"

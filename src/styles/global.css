@@ -165,25 +165,3 @@
   max-width: var(--container-page);
   padding-inline: var(--gutter);
 }
-
-/* Faint static 64 px grid behind a block (site 3's hero cells, without the hover), fading out from
-   its middle: the hero and the 404 page. It extends into the gutters but stays inside the 768 px
-   column, so it can never cause horizontal scroll. */
-@utility grid-backdrop {
-  position: relative;
-  isolation: isolate;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset-block: 0;
-    inset-inline: calc(var(--gutter) * -1);
-    z-index: -1;
-    pointer-events: none;
-    background-image:
-      linear-gradient(to right, var(--color-border) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
-    background-size: calc(var(--spacing) * 16) calc(var(--spacing) * 16);
-    mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black, transparent);
-  }
-}
