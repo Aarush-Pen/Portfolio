@@ -6,17 +6,18 @@
  *    projects, pink lower left) at 4.5-5% at their centers. They drift on long, different loops,
  *    transform only.
  * 2. Breathing glow: purple into blue behind the hero's name, opacity and scale on an 8 s loop.
- * 3. Faint grid: the hero's 64 px grid across the whole page, at 22% of --color-border. Lines sit at
- *    the page's center plus multiples of 64 px (so the 768 px column's edges fall on lines) and at
- *    multiples of 64 px from the top. It scrolls with the page.
- * 4. Cursor glow (fine pointers, JS): a 350 px radius window that follows the pointer and lights the
- *    grid lines inside it, under a radial mask with a bold core. --mx/--my place it (transform), the
- *    grid inside is shifted so its lines sit on the faint grid's, and --px/--py (pointer across the
- *    width, page position down the height) mix the line color from the four corner tokens.
- * 5. Grain: a fixed noise tile, blended with overlay, so the faint gradients don't band.
+ * 3. Cursor glow (fine pointers, JS): the page's grid shows only here (M9b). A 250 px radius window
+ *    follows the pointer and draws the 64 px grid inside it, under a radial mask that's solid to 35%
+ *    and fades to nothing at the edge. --mx/--my place it (transform); the grid inside is shifted so
+ *    its lines sit on the page's grid positions (the column's center plus multiples of 64 px, and
+ *    multiples of 64 px from the top), the same lines as the hero's own grid, which it lights from
+ *    above. --px/--py (pointer across the width, page position down the height) mix the line color
+ *    from the four corner tokens. It fades out when the pointer leaves the window.
+ * 4. Grain: a fixed noise tile, blended with overlay, so the faint gradients don't band.
  *
- * Touch: 1-3 and 5. Reduced motion: no drift, no breathing, no cursor glow. A hidden tab or the open
- * menu pauses the loops; the pointer loop sleeps. Without JS: 1-3 and 5.
+ * The hero's grid is the hero's own (grid-backdrop in global.css), under this layer. Touch: 1, 2 and 4.
+ * Reduced motion: no drift, no breathing, no cursor glow. A hidden tab or the open menu pauses the
+ * loops; the pointer loop sleeps. Without JS: 1, 2 and 4.
  */
 ---
 
@@ -25,7 +26,6 @@
   <div class="bg-wash bg-wash-2"></div>
   <div class="bg-wash bg-wash-3"></div>
   <div class="bg-breath"></div>
-  <div class="bg-grid"></div>
   <div class="bg-glow" data-glow hidden>
     <div class="bg-glow-fill"></div>
     <div class="bg-glow-grid"></div>
@@ -47,24 +47,6 @@
 
   .bg > * {
     position: absolute;
-  }
-
-  /* Grid lines in two gradients, one line per cell on the cell's left and top edges. The first
-     column of cells starts at the page's center (rounded to a pixel, so lines stay sharp); the
-     glow's script uses the same origin. */
-  .bg-grid,
-  .bg-glow-grid {
-    background-image:
-      linear-gradient(to right, var(--line) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--line) 1px, transparent 1px);
-    background-size: var(--grid-size) var(--grid-size);
-  }
-
-  .bg-grid {
-    --line: var(--grid-line);
-    inset: 0;
-    background-position: calc(50% + var(--grid-size) / 2) 0;
-    background-position: round(nearest, calc(50% + var(--grid-size) / 2), 1px) 0;
   }
 
   /* A field --size across, centered on --x / --y of the page. The stops ease the color out
@@ -218,7 +200,7 @@
     mask-image: var(--glow-mask);
     transform: translate3d(calc(var(--mx, 0px) - var(--glow-radius)), calc(var(--my, 0px) - var(--glow-radius)), 0);
     opacity: 0;
-    transition: opacity var(--dur-base-out) var(--ease-in-out);
+    transition: opacity var(--dur-slow-out) var(--ease-in-out);
   }
 
   .bg-glow[hidden] {
@@ -227,7 +209,7 @@
 
   .bg-glow[data-on] {
     opacity: 1;
-    transition: opacity var(--dur-base) var(--ease-out);
+    transition: opacity var(--dur-slow) var(--ease-out);
   }
 
   .bg-glow-fill {
@@ -236,10 +218,17 @@
     background-image: radial-gradient(closest-side, var(--glow-fill), transparent 75%);
   }
 
-  /* One cell larger than the window each way, shifted by the script (--grid-dx/--grid-dy, both
-     between -64 px and 0) so its lines sit on the faint grid's. */
+  /* Grid lines, one per cell on its left and top edges: each lit line is the corner color over the
+     faint line, so the lit lines match 8.7's "bold" pixels. One cell larger than the window each way,
+     shifted by the script (--grid-dx/--grid-dy, both between -64 px and 0) so its lines sit on the
+     page's grid positions. */
   .bg-glow-grid {
-    --line: var(--glow-line);
+    background-image:
+      linear-gradient(to right, var(--glow-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--glow-line) 1px, transparent 1px),
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: var(--grid-size) var(--grid-size);
     position: absolute;
     top: 0;
     left: 0;
@@ -300,6 +289,7 @@
     let width = 1;
     let height = 1;
     let originX = 0;
+    const column = document.querySelector<HTMLElement>('main') ?? layer;
     let dpr = 1;
 
     // Where the window's center is, in page pixels, and whether it's showing.
@@ -314,8 +304,10 @@
       cell = parseFloat(getComputedStyle(layer).getPropertyValue('--grid-size')) * 16 || 64;
       width = layer.clientWidth;
       height = layer.clientHeight;
-      // Same origin as the faint grid: the page's center, rounded to a pixel.
-      originX = Math.round(width / 2);
+      // Same origin as the hero's grid (grid-backdrop): the column's left edge plus half its width,
+      // rounded to a pixel, so the lit lines land on the hero's lines.
+      const box = column.getBoundingClientRect();
+      originX = box.left + window.scrollX + Math.round(box.width / 2);
       dpr = window.devicePixelRatio || 1;
     };
 
