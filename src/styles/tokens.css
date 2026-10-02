@@ -1,7 +1,7 @@
 /*
  * Design tokens: the only place raw design values live. Source: docs/DESIGN.md section 2.
  * Components use the Tailwind utilities (bg-surface, text-text-muted, rounded-lg, type-h2,
- * px-gutter, duration-fast, ease-out...) or var(--token) in <style>. No raw hex anywhere else.
+ * px-gutter, duration-fast, ease-standard...) or var(--token) in <style>. No raw hex anywhere else.
  *
  * File shape (src/lib/tokens.ts and /styleguide parse it, keep it):
  *   1. @theme static   fixed tokens. Tailwind builds utilities from them and always emits the vars.
@@ -23,43 +23,40 @@
   --container-*: initial;
   --font-serif: initial;
 
-  /* Color (2.1, 8.1). Dark only. A value is a hex or an alias, var(--color-<name>), of a token
-     above it (src/lib/tokens.ts resolves aliases). */
+  /* Color (2.1). Dark only. */
   --color-bg: #0e100f;
   --color-surface: #191917;
   --color-surface-hover: #22221f;
   --color-border: #323228;
-  /* Control boundaries: 3:1 or more even at the brightest point of the background washes (8.1). */
-  --color-border-strong: #777764;
+  --color-border-strong: #6b6b5a;
   --color-text: #ffffe3;
   --color-text-muted: #d1d1d1;
   --color-text-subtle: #9a9a8b;
-  /* Ember: the accent (8.1). Dark text on it, never cream (2.04:1). */
-  --color-accent: #f0a35e;
-  /* Teal: the second accent. Link hover, the GitHub calendar, the start of every gradient. */
-  --color-accent-2: #6fb7b0;
-  --color-link-hover: var(--color-accent-2);
+  --color-accent: #a374ff;
+  --color-link-hover: #18a0fb;
+  --color-cta: #18a0fb;
   --color-on-cta: #0e100f;
+  --color-highlight-cyan: #17f1d1;
   --color-highlight-yellow: #ffd074;
   --color-highlight-pink: #ee46d3;
   --color-status: #0ae448;
 
-  /* Brand colors that fill the GitHub and LinkedIn icons on hover (3.3), and color their labels.
-     Both pass 4.5:1 as text on bg (5.94 / 8.79) and surface (5.48 / 8.10). LinkedIn is its
-     dark-mode blue: #0a66c2 (3.36 on bg) falls under 3:1 over a 5% wash (8.1). */
-  --color-github: #2da44e;
-  --color-linkedin: #70b5f9;
+  /* Education tile border, half blue, half orange (4.3). Orange is UVA's Rotunda Orange. UVA's
+     Jefferson Blue (#232d4b) measures 1.41:1 on bg and disappears, so the blue is UVA's secondary
+     Cyan (6.39:1 on bg, close to the orange's 6.13). */
+  --color-uva-blue: #009fdf;
+  --color-uva-orange: #e57200;
 
   /* White plate behind experience logos with transparency (4.3); the light backdrop on
      /preview/logos. The dark plate is --color-surface. */
   --color-logo-light: #ffffff;
 
-  /* GitHub calendar levels 0-4, teal over surface (8.1): OKLab steps from level 0 to accent-2. */
+  /* GitHub calendar levels 0-4, violet over surface (2.2). */
   --color-gh-0: #262622;
-  --color-gh-1: #36433e;
-  --color-gh-2: #47635d;
-  --color-gh-3: #598882;
-  --color-gh-4: var(--color-accent-2);
+  --color-gh-1: #3c3051;
+  --color-gh-2: #5e478b;
+  --color-gh-3: #815dc5;
+  --color-gh-4: #a374ff;
 
   /* Font families (2.4). Faces and metric-matched fallbacks live in fonts.css. */
   --font-display: 'Manrope', 'Manrope Fallback', ui-sans-serif, system-ui, sans-serif;
@@ -89,14 +86,13 @@
   /* Shadow (2.7). Elevation is otherwise surface color + border. */
   --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.4);
 
-  /* Easing (8.2). ease-out: entrances and hover-in. ease-in-out: reversals, hover-out and loops.
-     Tailwind's own ease-* defaults are reset above, so ease-out / ease-in-out are these. */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Easing (2.8). */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out-soft: cubic-bezier(0.21, 0.47, 0.32, 0.98);
 
   /* Used by transition-* utilities when no duration-* / ease-* class is given. */
   --default-transition-duration: var(--dur-base);
-  --default-transition-timing-function: var(--ease-out);
+  --default-transition-timing-function: var(--ease-standard);
 }
 
 /* 2 ------------------------------------------------------------------------------------------ */
@@ -166,60 +162,12 @@
        baseline. */
     --logo-size: 2rem;
 
-    /* Motion (8.2). In with these and --ease-out; out (hover-out, reversals) 1.3x slower with
-       --ease-in-out. Literal values, not calc(), so scripts can read them. */
+    /* Motion (2.8). */
     --dur-fast: 150ms;
-    --dur-base: 240ms;
-    --dur-slow: 420ms;
-    --dur-fast-out: 195ms;
-    --dur-base-out: 312ms;
-    --dur-slow-out: 546ms;
+    --dur-base: 200ms;
+    --dur-slow: 300ms;
+    --dur-reveal: 500ms;
     --stagger: 40ms;
-
-    /* Background (8.3). Only these loops move on their own: one full breath of the hero glow, one
-       full drift of each wash (different lengths, so they never line up). */
-    --dur-breathe: 8s;
-    --dur-drift-1: 72s;
-    --dur-drift-2: 84s;
-    --dur-drift-3: 66s;
-    /* Spotlight: diameter, and the time constant of its trail behind the pointer (read by the
-       script). */
-    --spot-size: 22.5rem;
-    --spot-lag: 70ms;
-
-    /* Background colors (8.1), mixed from the palette. Peaks are opacities at a field's center,
-       capped so the brightest stacked point stays at or under #25251f (AA for every text color,
-       3:1 for control borders). */
-    --grid-line: color-mix(in srgb, var(--color-border-strong) 33%, transparent);
-    --spot-line: color-mix(in srgb, var(--color-accent) 22%, transparent);
-    --spot-fill: color-mix(in srgb, var(--color-accent) 2.5%, transparent);
-    --wash-teal: var(--color-accent-2);
-    --wash-ember: var(--color-accent);
-    /* M9b points this at the project accent. */
-    --wash-projects: var(--color-highlight-yellow);
-    --wash-peak: 0.05;
-    --wash-projects-peak: 0.04;
-    --glow-peak: 0.05;
-    /* Film grain: a 160 px grayscale noise tile, white with alpha, laid over the washes at 2% so
-       their gradients don't band. */
-    --grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.6 0 0 0 -.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
-    --grain-opacity: 0.02;
-
-    /* Glass (8.4): the header, and at most two more elements per page (backdrop-filter is
-       re-rendered every frame the background under it moves). */
-    --glass-tint: color-mix(in srgb, var(--color-bg) 62%, transparent);
-    --glass-fallback: color-mix(in srgb, var(--color-bg) 92%, transparent);
-    --glass-filter: blur(20px) saturate(170%);
-    --glass-highlight: rgb(255 255 255 / 0.09);
-    --glass-grain-opacity: 0.03;
-    /* Sliding indicator (8.5): an opaque ember-tinted pill (#2e251a; ember text on it 7.28:1 over
-       anything) with a ring that clears 3:1 against bg (#8a613a, 3.50). */
-    --indicator-fill: color-mix(in srgb, var(--color-accent) 14%, var(--color-bg));
-    --indicator-ring: color-mix(in srgb, var(--color-accent) 55%, var(--color-bg));
-    /* Faux frost (8.4): cards and chips. Semi-opaque, no backdrop-filter. */
-    --frost-top: color-mix(in srgb, var(--color-surface) 90%, transparent);
-    --frost-bottom: color-mix(in srgb, var(--color-surface) 80%, transparent);
-    --frost-highlight: rgb(255 255 255 / 0.06);
   }
 
   @media (width >= 40rem) {
@@ -252,9 +200,7 @@
       --dur-fast: 0.01ms;
       --dur-base: 0.01ms;
       --dur-slow: 0.01ms;
-      --dur-fast-out: 0.01ms;
-      --dur-base-out: 0.01ms;
-      --dur-slow-out: 0.01ms;
+      --dur-reveal: 0.01ms;
       --stagger: 0ms;
     }
   }
@@ -269,13 +215,11 @@
   --spacing-header: var(--header-height);
   --spacing-logo: var(--logo-size);
 
-  /* duration-fast, duration-base, duration-slow and their -out partners */
+  /* duration-fast, duration-base, duration-slow, duration-reveal */
   --transition-duration-fast: var(--dur-fast);
   --transition-duration-base: var(--dur-base);
   --transition-duration-slow: var(--dur-slow);
-  --transition-duration-fast-out: var(--dur-fast-out);
-  --transition-duration-base-out: var(--dur-base-out);
-  --transition-duration-slow-out: var(--dur-slow-out);
+  --transition-duration-reveal: var(--dur-reveal);
 }
 
 /* 4 ------------------------------------------------------------------------------------------ */

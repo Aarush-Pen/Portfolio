@@ -43,17 +43,11 @@ export interface ColorToken {
   value: string;
 }
 
-/** Every --color-* token, in file order. An alias, var(--color-<name>), resolves to that token's hex. */
-export const colors: ColorToken[] = prefixed(theme, 'color-').map((c, _, all) => {
-  let value = c.value;
-  for (let alias; (alias = /^var\(--color-([\w-]+)\)$/.exec(value)); ) {
-    const target = all.find((t) => t.name === alias[1]);
-    if (!target || target === c) throw new Error(`tokens.css: --color-${c.name} aliases unknown --color-${alias[1]}`);
-    value = target.value;
-  }
-  if (!/^#[0-9a-f]{6}$/i.test(value)) throw new Error(`tokens.css: --color-${c.name} must be #rrggbb or an alias`);
-  return { ...c, value: value.toLowerCase() };
-});
+/** Every --color-* token, in file order. */
+export const colors: ColorToken[] = prefixed(theme, 'color-').map((c) => ({
+  ...c,
+  value: c.value.toLowerCase(),
+}));
 
 /** Hex value of a color token. Throws at build time if the token doesn't exist. */
 export function color(name: string): string {
