@@ -145,15 +145,16 @@
   --frost-highlight: rgb(255 255 255 / 0.07);
   --frost-grain-opacity: 0.2;
 
-  /* Each project accent's glare (8.15): the spotlight's peak alpha over the card's frost. Solved so the
-     darkest text that can sit on it (the purple and pink title shimmer, the GitHub label, L ~.275)
-     keeps 4.5:1 at the peak; these are ~85% of that limit (violet 11.7, pink 13.3, aqua 7.5, orange
-     10.1, rose 11.8%). */
-  --glare-violet: color-mix(in srgb, var(--color-project-violet) 10%, transparent);
-  --glare-pink: color-mix(in srgb, var(--color-project-pink) 11.5%, transparent);
-  --glare-aqua: color-mix(in srgb, var(--color-project-aqua) 6.5%, transparent);
-  --glare-orange: color-mix(in srgb, var(--color-project-orange) 8.5%, transparent);
-  --glare-rose: color-mix(in srgb, var(--color-project-rose) 10%, transparent);
+  /* Each project accent's glare (8.15): the spotlight's peak alpha, screen-blended over the hovered
+     card. Measured on rendered pixels (qa/m9b/contrast.mjs: the brightest 2% behind each text, frost
+     and grain included) so the darkest text that can sit on it (the title shimmer's purple and pink,
+     the GitHub label, L ~.275) keeps 4.5:1 at the peak; 80-90% of each limit (violet 7.0, pink
+     7.9, aqua 5.3, orange 6.1%; rose taken as violet's). */
+  --glare-violet: color-mix(in srgb, var(--color-project-violet) 6%, transparent);
+  --glare-pink: color-mix(in srgb, var(--color-project-pink) 7%, transparent);
+  --glare-aqua: color-mix(in srgb, var(--color-project-aqua) 4.5%, transparent);
+  --glare-orange: color-mix(in srgb, var(--color-project-orange) 5%, transparent);
+  --glare-rose: color-mix(in srgb, var(--color-project-rose) 6%, transparent);
 
   /* Project cards (DESIGN.md 8.15): the hover lift, the tags' lift, the image zoom and title grow
      (transform only), the pointer tilt's limit and depth, and the title's one-time shimmer, a purple
