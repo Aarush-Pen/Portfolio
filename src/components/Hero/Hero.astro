@@ -4,7 +4,7 @@
  * on the name or one-liner, so they paint as the LCP right away.
  */
 import Button from '../ui/Button.astro';
-import EmailButton from '../ui/EmailButton.astro';
+import CopyEmailButton from '../ui/CopyEmailButton.astro';
 import { roleLine, site } from '../../data/site';
 ---
 
@@ -27,7 +27,7 @@ import { roleLine, site } from '../../data/site';
   <p class="mt-2 type-lead text-text">{roleLine}</p>
   <p class="mt-3 max-w-measure type-lead text-text-muted">{site.oneLiner}</p>
 
-  <!-- The email pill comes last, so growing on hover (copy icon) never pushes another control.
+  <!-- The email pill comes last. Its box already holds the grown pill, so hovering moves nothing.
        Phone: [Resume][GitHub][LinkedIn] (icons only), then the email pill across the row. 640-767:
        the same two rows, email at its own width. >=768: one row. Visual order is DOM order at every
        width. -->
@@ -39,6 +39,6 @@ import { roleLine, site } from '../../data/site';
       <Button href={site.github.url} label="GitHub" icon="github" variant="ghost" newTab iconOnlyBelowSm />
       <Button href={site.linkedin.url} label="LinkedIn" icon="linkedin" variant="ghost" newTab iconOnlyBelowSm />
     </div>
-    <EmailButton fullBelowSm class="col-span-2 sm:max-md:basis-full" />
+    <CopyEmailButton fill class="col-span-2 sm:max-md:basis-full" />
   </div>
 </section>

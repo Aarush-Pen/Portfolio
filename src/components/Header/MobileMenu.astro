@@ -4,6 +4,7 @@
  * closes on Esc; the script keeps the toggle's aria-expanded in sync and returns focus to it.
  * The open/close animation comes in Milestone 9.
  */
+import CopyEmailButton from '../ui/CopyEmailButton.astro';
 import Icon from '../ui/Icon.astro';
 import { site } from '../../data/site';
 ---
@@ -49,7 +50,7 @@ import { site } from '../../data/site';
   </nav>
 
   <div class="page-column shrink-0 pb-8">
-    <div class="flex flex-wrap items-center gap-x-6 border-t border-border pt-4">
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border pt-4">
       <a
         href={site.resume}
         target="_blank"
@@ -59,12 +60,8 @@ import { site } from '../../data/site';
         Resume <Icon name="arrow-up-right" class="size-3.5" />
         <span class="sr-only">(opens in a new tab)</span>
       </a>
-      <a
-        href={`mailto:${site.email}`}
-        class="inline-flex min-h-11 items-center type-small text-text-muted transition-colors duration-fast ease-standard hover:text-link-hover"
-      >
-        {site.email}
-      </a>
+      <!-- The site's one email control; below 640 px it takes its own row. -->
+      <CopyEmailButton fill class="max-sm:basis-full" />
     </div>
   </div>
 </dialog>
