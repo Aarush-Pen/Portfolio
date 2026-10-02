@@ -298,3 +298,164 @@ const responsive =
   }
 </style>
 
+<script>
+  /**
+   * Tilt, glare and magnetic links (DESIGN.md 8.15) on the shared pointer loop. Fine pointers only,
+   * never under reduced motion. Layout is read in measure() (on subscribe, entering the card and
+   * resizes); each frame only writes transforms. While the pointer is on a card, its surface tilts
+   * toward it, the side under the pointer rising (lerp .12 per 60 Hz frame), the glare follows it, and a link within 8 px of it leans
+   * toward it by a quarter of the offset (4 px across, 3 px down at most). After the pointer leaves,
+   * everything settles back over --dur-slow-out and the inline transforms and data-active are cleared.
+   */
+  import { subscribe, wake, type PointerState } from '../../scripts/pointer-loop';
+
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const FRAME = 1000 / 60;
+  const LERP = 0.12;
+  const MAGNET_LERP = 0.2;
+  const PULL = 0.25;
+  const MAX_X = 4;
+  const MAX_Y = 3;
+  const REACH = 8;
+
+  interface Box {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+  }
+
+  const box = (el: Element): Box => {
+    const r = el.getBoundingClientRect();
+    return { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height };
+  };
+  const clamp = (v: number, max: number) => Math.min(max, Math.max(-max, v));
+  const ms = (value: string) => parseFloat(value) * (value.trim().endsWith('ms') ? 1 : 1000) || 0;
+
+  function setUp(card: HTMLElement) {
+    const surface = card.querySelector<HTMLElement>('[data-card-surface]');
+    const glare = card.querySelector<HTMLElement>('[data-card-glare]');
+    if (!surface || !glare) return;
+    const links = [...card.querySelectorAll<HTMLElement>('[data-magnet]')];
+
+    let rect: Box = { x: 0, y: 0, w: 1, h: 1 };
+    let linkBoxes: Box[] = [];
+    let tilt = 6;
+    let perspective = '62.5rem';
+    let settleMs = 546;
+    let over = false;
+    let active = false;
+    let idle: number | undefined;
+    // Current values: tilt in -1..1 per axis, glare offset from its resting spot, link pulls (px).
+    let tx = 0;
+    let ty = 0;
+    let gx = 0;
+    let gy = 0;
+    const pulls = links.map(() => ({ x: 0, y: 0 }));
+
+    const measure = () => {
+      rect = box(card);
+      linkBoxes = links.map(box);
+      const style = getComputedStyle(card);
+      tilt = parseFloat(style.getPropertyValue('--card-tilt')) || 6;
+      perspective = style.getPropertyValue('--card-perspective').trim() || perspective;
+      settleMs = ms(style.getPropertyValue('--dur-slow-out')) || settleMs;
+    };
+
+    const clear = () => {
+      surface.style.transform = '';
+      glare.style.transform = '';
+      for (const link of links) link.style.translate = '';
+      tx = ty = gx = gy = 0;
+      for (const pull of pulls) pull.x = pull.y = 0;
+    };
+
+    const frame = (pointer: Readonly<PointerState>, dt: number) => {
+      if (!over && !active) return false;
+      const on = over && pointer.inside;
+      // Tracking at the lerp; settling so 99% is back within --dur-slow-out.
+      const k = on ? 1 - Math.pow(1 - LERP, dt / FRAME) : 1 - Math.pow(0.01, dt / settleMs);
+      const km = 1 - Math.pow(1 - MAGNET_LERP, dt / FRAME);
+      const px = pointer.x + pointer.scrollX - rect.x;
+      const py = pointer.y + pointer.scrollY - rect.y;
+
+      const ttx = on ? clamp((px / rect.w) * 2 - 1, 1) : 0;
+      const tty = on ? clamp((py / rect.h) * 2 - 1, 1) : 0;
+      tx += (ttx - tx) * k;
+      ty += (tty - ty) * k;
+      // The glare stays where it was while the card fades out.
+      if (on) {
+        gx += (px - rect.w * 0.3 - gx) * k;
+        gy += (py - rect.h * 0.15 - gy) * k;
+      }
+
+      let moving = Math.abs(ttx - tx) > 0.001 || Math.abs(tty - ty) > 0.001;
+      links.forEach((link, i) => {
+        const b = linkBoxes[i];
+        const cx = b.x - rect.x + b.w / 2;
+        const cy = b.y - rect.y + b.h / 2;
+        const near = on && Math.abs(px - cx) <= b.w / 2 + REACH && Math.abs(py - cy) <= b.h / 2 + REACH;
+        const target = { x: near ? clamp((px - cx) * PULL, MAX_X) : 0, y: near ? clamp((py - cy) * PULL, MAX_Y) : 0 };
+        const pull = pulls[i];
+        pull.x += (target.x - pull.x) * km;
+        pull.y += (target.y - pull.y) * km;
+        if (Math.abs(target.x - pull.x) > 0.01 || Math.abs(target.y - pull.y) > 0.01) moving = true;
+        link.style.translate = `${pull.x.toFixed(2)}px ${pull.y.toFixed(2)}px`;
+      });
+
+      // The side under the pointer rises toward the viewer (rotateY < 0 brings the right edge forward).
+      surface.style.transform = `perspective(${perspective}) rotateX(${(ty * tilt).toFixed(3)}deg) rotateY(${(-tx * tilt).toFixed(3)}deg)`;
+      glare.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0)`;
+
+      if (!on && !moving) {
+        // Settled: back to no inline transform, and drop the layers once the CSS fades are done too.
+        clear();
+        active = false;
+        window.clearTimeout(idle);
+        idle = window.setTimeout(() => card.removeAttribute('data-active'), settleMs);
+        return false;
+      }
+      return moving;
+    };
+
+    const enter = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
+      over = true;
+      active = true;
+      window.clearTimeout(idle);
+      card.toggleAttribute('data-active', true);
+    };
+    const leave = () => {
+      over = false;
+      wake();
+    };
+
+    let unsubscribe: (() => void) | undefined;
+    const sync = () => {
+      const on = fine.matches && !reduce.matches;
+      if (on && !unsubscribe) {
+        card.addEventListener('pointerenter', enter, { passive: true });
+        card.addEventListener('pointerleave', leave, { passive: true });
+        unsubscribe = subscribe({ element: card, measure, frame });
+      } else if (!on && unsubscribe) {
+        unsubscribe();
+        unsubscribe = undefined;
+        card.removeEventListener('pointerenter', enter);
+        card.removeEventListener('pointerleave', leave);
+        window.clearTimeout(idle);
+        clear();
+        over = active = false;
+        card.removeAttribute('data-active');
+      }
+    };
+    sync();
+    fine.addEventListener('change', sync);
+    reduce.addEventListener('change', sync);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-card]').forEach(setUp);
+
+  // iOS applies :active (the card's press) only where a touch listener exists.
+  document.querySelector('[data-cards]')?.addEventListener('touchstart', () => {}, { passive: true });
+</script>
