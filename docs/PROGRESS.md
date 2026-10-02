@@ -11,6 +11,7 @@
 - [x] 7 GitHub activity (feat/github)
 - [x] 8 Contact, footer, SEO (feat/contact-seo)
 - [x] 9 Interactions and motion (feat/interactions)
+- [x] 9a Color and motion system (feat/motion-system)
 - [ ] 10 GitHub data refresh (chore/github-refresh)
 - [ ] 11 QA loop and launch (chore/qa)
 
@@ -424,6 +425,60 @@
 - 2026-10-02 - M9: WebKit 26.6 (Playwright) draws the email stroke (rect pathLength) and the icon
   fills like Chrome; full Safari pass in M11.
 
+- 2026-10-02 - M9a: Aarush OK'd the proposal from the palette preview (qa/palette-preview.html):
+  purple #a374ff stays the main accent, site 3's blue #18a0fb, cyan #17f1d1 and pink #ee46d3 join as
+  accent-2/3/4 (link-hover and cta are aliases of accent-2), the yellow is --color-metric (value
+  unchanged), the neutrals stay (they're already site 3's). Site 3's orange, #9d95ff, #00bad5, light
+  pink and greens are left out (DESIGN.md 8.3).
+- 2026-10-02 - M9a: --color-uva-blue-light is #6c7eb1, Jefferson Blue lightened in OKLCH (L .60), 4.78:1
+  on bg, picked from three candidates; it replaces UVA Cyan #009fdf. The education border is one
+  gradient ring (blue-light to orange, straight, OKLab), replacing M5's offset split.
+- 2026-10-02 - M9a: section eyebrows and tag borders follow the page's color journey (Experience
+  purple, Projects blue, Stack cyan, Activity and Contact pink) through a section-* utility; the
+  progress bar, favicon bar and OG rule share one brand gradient (purple, blue, cyan). Yellow leaves
+  the gradients so it only means "a number". og.png regenerated; icon links carry ?v=<hash>.
+- 2026-10-02 - M9a: contrast is measured against the brightest background, from a compositing model
+  checked against rendered pixels (DESIGN.md 8.7). LinkedIn's blue at 3:1 caps the background, so
+  the washes are 4.5-5%, the breathing glow 5% and the cursor fill tiny. Aarush picked the "bold"
+  lit-grid level: body text stays AA even on the 1 px lit line pixels, accent text ~4:1 there; the
+  area between lines keeps every text color at 4.5:1 and every UI color at 3:1.
+- 2026-10-02 - M9a: the page grid scrolls with the page and replaces the hero's and 404's
+  grid-backdrop; its lines sit on the page's center (rounded to a pixel) plus multiples of 64, so
+  the 768 column's edges fall on lines. The cursor glow is a window in page coordinates moved by
+  transform (--mx/--my), its grid counter-shifted onto the page grid, its color mixed from four
+  corner tokens in OKLCH via --px/--py. No hex in JS.
+- 2026-10-02 - M9a: under reduced motion the cursor glow is off, not unsmoothed (the calmer option,
+  WCAG 2.3.3); the washes and breathing glow stand still.
+- 2026-10-02 - M9a: glass is the header and the mobile menu panel (the only two backdrop-filters);
+  faux frost is the education tile, status pill and tech chips. Project cards get theirs in M9b.
+  The header's scrolled state (tint 55% to 70% plus the overlay shadow) is time-based off a top
+  marker, replacing M9's scroll-timeline shadow.
+- 2026-10-02 - M9a: the nav wave drains the old item from the side nearest the new one (the brief's
+  wording; the preview also showed "tail first") and fills the new one from its near side once half
+  the old label has drained. 20 ms per letter; Experience to Contact ends at 360 ms.
+- 2026-10-02 - M9a: the scroll-spy's current item is the nearest linked section at or above the
+  reading band. The brief listed Tech stack as unlinked, but Stack is in the nav; Activity is the one
+  without an item, and it keeps Stack current in both directions. The hero has none.
+- 2026-10-02 - M9a: the hero has no location line; the intro animates the avatar and status row in
+  its place (Aarush's OK), with the name, role line, one-liner and button row. It plays on the first
+  load per tab, never with a #hash. This reverses the M1 "no entrance on the h1/lead" decision; LCP
+  went 1.7 to 1.8-1.9 s in Lighthouse.
+- 2026-10-02 - M9a: in/out timing is shared: every link and button switches --io-* variables on
+  fine-pointer hover, focus or press, so hover-out runs at the 1.3x out timing. New interact:,
+  ui-timing, ui-link and press utilities replace the copies in six components. The email pill's right
+  end waits 55% of --dur-slow-out (measured on its path) before sliding back.
+- 2026-10-02 - M9a: ResumeButton keeps its permanent will-change (the M9 pill-shape fix), the one
+  exception to "will-change only while interacting" (Aarush's OK). The glow sets it only while moving
+  (a break-test catch).
+- 2026-10-02 - M9a: arrows nudge per link (2 px up and right) from one global rule; ProjectCard's
+  card-level 4 px nudge is gone. That and the metric token rename are the only project card changes.
+- 2026-10-02 - M9a: the placeholder images (src/assets/projects/*.svg, avatar.svg) keep raw hex: an
+  <img> can't read CSS variables and real images replace them. Documented in DESIGN.md 8.2.
+- 2026-10-02 - M9a: Lighthouse mobile 99 / 100 / 100 / 100 after (100 before): FCP 1.1 to 1.2 s, LCP
+  1.7 to 1.8-1.9 s, CLS 0. The HTML is 44.0 KB gzipped (39.9 before). External component scripts were
+  tried and made FCP 1.7 s; reverted. Stress test at 4x CPU: p95 17.5 ms at 60 Hz (main 17.6), 0 long
+  tasks; at 120 Hz 10.0 ms vs main's 9.2.
+
 ## Open questions for Aarush
 - GITHUB_TOKEN: there was no .env in the repo, and the Vercel project has no environment variables,
   so preview and production builds show the 2026-10-01 seed. Create a classic token with no scopes
@@ -449,6 +504,12 @@
   removed that row as redundant; keep it this time, or drop it?
 - Activity link: it reads "View profile" (aria "View profile on GitHub"). Rename it to "View activity
   on GitHub", as the M9 brief called it?
+- PR #14 (feat/cool-palette) is still open from the reverted first 9a. Close it?
+- M9b headroom: the home page is 44.0 KB gzipped and Lighthouse mobile is 99; M9b's projects
+  section adds more. Real project screenshots will also scroll under the header glass (re-run
+  qa/m9a/glass-contrast.mjs; raise the scrolled tint if a light screenshot drops the nav under 4.5:1).
+- Safari: Playwright's WebKit showed the glass, glow, wave and arrows like Chrome; check the header's
+  backdrop blur in real Safari in M11.
 - Pages CMS (M10b): commit to a branch, not main, so each logo edit gets a Vercel preview build with
   /preview/logos (production builds don't have it)?
 

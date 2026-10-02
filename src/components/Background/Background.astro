@@ -1,0 +1,386 @@
+---
+/**
+ * The page background (DESIGN.md 8.6), behind everything in <body>, all decorative:
+ *
+ * 1. Washes: three huge, feathered radial color fields off the column (purple top left, blue by the
+ *    projects, pink lower left) at 4.5-5% at their centers. They drift on long, different loops,
+ *    transform only.
+ * 2. Breathing glow: purple into blue behind the hero's name, opacity and scale on an 8 s loop.
+ * 3. Faint grid: the hero's 64 px grid across the whole page, at 22% of --color-border. Lines sit at
+ *    the page's center plus multiples of 64 px (so the 768 px column's edges fall on lines) and at
+ *    multiples of 64 px from the top. It scrolls with the page.
+ * 4. Cursor glow (fine pointers, JS): a 350 px radius window that follows the pointer and lights the
+ *    grid lines inside it, under a radial mask with a bold core. --mx/--my place it (transform), the
+ *    grid inside is shifted so its lines sit on the faint grid's, and --px/--py (pointer across the
+ *    width, page position down the height) mix the line color from the four corner tokens.
+ * 5. Grain: a fixed noise tile, blended with overlay, so the faint gradients don't band.
+ *
+ * Touch: 1-3 and 5. Reduced motion: no drift, no breathing, no cursor glow. A hidden tab or the open
+ * menu pauses the loops; the pointer loop sleeps. Without JS: 1-3 and 5.
+ */
+---
+
+<div class="bg" aria-hidden="true" data-bg>
+  <div class="bg-wash bg-wash-1"></div>
+  <div class="bg-wash bg-wash-2"></div>
+  <div class="bg-wash bg-wash-3"></div>
+  <div class="bg-breath"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-glow" data-glow hidden>
+    <div class="bg-glow-fill"></div>
+    <div class="bg-glow-grid"></div>
+  </div>
+</div>
+<div class="bg-grain" aria-hidden="true"></div>
+
+<style>
+  /* Over the whole body, clipped, so nothing in it can add horizontal scroll. <body> is isolated, so
+     z-index -1 still paints above its background color. */
+  .bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    contain: strict;
+    pointer-events: none;
+  }
+
+  .bg > * {
+    position: absolute;
+  }
+
+  /* Grid lines in two gradients, one line per cell on the cell's left and top edges. The first
+     column of cells starts at the page's center (rounded to a pixel, so lines stay sharp); the
+     glow's script uses the same origin. */
+  .bg-grid,
+  .bg-glow-grid {
+    background-image:
+      linear-gradient(to right, var(--line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+    background-size: var(--grid-size) var(--grid-size);
+  }
+
+  .bg-grid {
+    --line: var(--grid-line);
+    inset: 0;
+    background-position: calc(50% + var(--grid-size) / 2) 0;
+    background-position: round(nearest, calc(50% + var(--grid-size) / 2), 1px) 0;
+  }
+
+  /* A field --size across, centered on --x / --y of the page. The stops ease the color out
+     (100, 55, 15, 0% of the peak), so there's never an edge. */
+  .bg-wash {
+    --size: clamp(36rem, 70vw, 60rem);
+    left: calc(var(--x) - var(--size) / 2);
+    top: calc(var(--y) - var(--size) / 2);
+    width: var(--size);
+    height: var(--size);
+    background-image: radial-gradient(
+      closest-side,
+      var(--wash),
+      color-mix(in srgb, var(--wash) 55%, transparent) 45%,
+      color-mix(in srgb, var(--wash) 15%, transparent) 75%,
+      transparent
+    );
+    animation-timing-function: var(--ease-in-out);
+    animation-iteration-count: infinite;
+  }
+
+  .bg-wash-1 {
+    --wash: var(--wash-1);
+    --x: 6%;
+    --y: calc(var(--header-height) + 18rem);
+    animation-name: bg-drift-1;
+    animation-duration: var(--dur-drift-1);
+  }
+
+  .bg-wash-2 {
+    --wash: var(--wash-2);
+    --x: 94%;
+    --y: 32%;
+    animation-name: bg-drift-2;
+    animation-duration: var(--dur-drift-2);
+  }
+
+  .bg-wash-3 {
+    --wash: var(--wash-3);
+    --x: 6%;
+    --y: 74%;
+    animation-name: bg-drift-3;
+    animation-duration: var(--dur-drift-3);
+  }
+
+  @keyframes bg-drift-1 {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    33% {
+      transform: translate3d(4rem, 2.5rem, 0);
+    }
+    66% {
+      transform: translate3d(-2.5rem, 4.5rem, 0);
+    }
+  }
+
+  @keyframes bg-drift-2 {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    33% {
+      transform: translate3d(-4.5rem, -3rem, 0);
+    }
+    66% {
+      transform: translate3d(1.5rem, -1.5rem, 0);
+    }
+  }
+
+  @keyframes bg-drift-3 {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    33% {
+      transform: translate3d(3rem, 2rem, 0);
+    }
+    66% {
+      transform: translate3d(3.5rem, -3.5rem, 0);
+    }
+  }
+
+  /* Behind the hero's name: about a third of the way into the column, just under the header. */
+  .bg-breath {
+    --size: 26rem;
+    left: calc(max(0px, (100% - var(--container-page)) / 2) + min(14rem, 36%) - var(--size) / 2);
+    top: calc(var(--header-height) + 9rem - var(--size) / 2);
+    width: var(--size);
+    height: var(--size);
+    background-image: radial-gradient(closest-side, var(--breath-core), var(--breath-edge) 55%, transparent);
+    animation: bg-breathe var(--dur-breathe) var(--ease-in-out) infinite;
+  }
+
+  @media (width >= 48rem) {
+    .bg-breath {
+      --size: 39rem;
+    }
+  }
+
+  @keyframes bg-breathe {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: scale(0.94);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+  }
+
+  /* Stop the loops while the tab is hidden (the script sets the flag) and while the full-screen menu
+     covers the page. Reduced motion: they stand still at their starting point. */
+  :global(html[data-hidden]) .bg-wash,
+  :global(html[data-hidden]) .bg-breath,
+  :global(html:has(#site-menu[open])) .bg-wash,
+  :global(html:has(#site-menu[open])) .bg-breath {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bg-wash,
+    .bg-breath {
+      animation: none;
+    }
+  }
+
+  /* The cursor glow: a window two radii across, placed by the script through --mx/--my (its center,
+     in page pixels). The mask feathers it to nothing at its edge. */
+  .bg-glow {
+    --px: 0;
+    --py: 0;
+    --glow-line: color-mix(
+      in oklch,
+      color-mix(in oklch, var(--glow-line-tl), var(--glow-line-tr) calc(var(--px) * 100%)),
+      color-mix(in oklch, var(--glow-line-bl), var(--glow-line-br) calc(var(--px) * 100%)) calc(var(--py) * 100%)
+    );
+    --glow-fill: color-mix(
+      in oklch,
+      color-mix(in oklch, var(--glow-fill-tl), var(--glow-fill-tr) calc(var(--px) * 100%)),
+      color-mix(in oklch, var(--glow-fill-bl), var(--glow-fill-br) calc(var(--px) * 100%)) calc(var(--py) * 100%)
+    );
+    top: 0;
+    left: 0;
+    width: calc(var(--glow-radius) * 2);
+    height: calc(var(--glow-radius) * 2);
+    overflow: hidden;
+    -webkit-mask-image: var(--glow-mask);
+    mask-image: var(--glow-mask);
+    transform: translate3d(calc(var(--mx, 0px) - var(--glow-radius)), calc(var(--my, 0px) - var(--glow-radius)), 0);
+    opacity: 0;
+    transition: opacity var(--dur-base-out) var(--ease-in-out);
+  }
+
+  .bg-glow[hidden] {
+    display: none;
+  }
+
+  .bg-glow[data-on] {
+    opacity: 1;
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+
+  .bg-glow-fill {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(closest-side, var(--glow-fill), transparent 75%);
+  }
+
+  /* One cell larger than the window each way, shifted by the script (--grid-dx/--grid-dy, both
+     between -64 px and 0) so its lines sit on the faint grid's. */
+  .bg-glow-grid {
+    --line: var(--glow-line);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(var(--glow-radius) * 2 + var(--grid-size));
+    height: calc(var(--glow-radius) * 2 + var(--grid-size));
+    transform: translate3d(var(--grid-dx, 0px), var(--grid-dy, 0px), 0);
+  }
+
+  /* Own layers only while it's moving (will-change only while interacting); the script clears the
+     flag once the glow has settled. */
+  .bg-glow[data-moving],
+  .bg-glow[data-moving] .bg-glow-grid {
+    will-change: transform;
+  }
+
+  /* Fixed to the screen, over the background layers but under the content: grain needs no
+     scrolling. */
+  .bg-grain {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image: var(--grain-image);
+    background-size: var(--grain-size) var(--grain-size);
+    mix-blend-mode: overlay;
+    opacity: var(--grain-opacity);
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  import { subscribe, type PointerState } from '../../scripts/pointer-loop';
+
+  const root = document.documentElement;
+
+  // Pause the washes and the glow while the tab is hidden.
+  const syncHidden = () => root.toggleAttribute('data-hidden', document.hidden);
+  document.addEventListener('visibilitychange', syncHidden);
+  syncHidden();
+
+  // The cursor glow: fine pointers only, never under reduced motion.
+  const layer = document.querySelector<HTMLElement>('[data-bg]');
+  const glow = layer?.querySelector<HTMLElement>('[data-glow]');
+
+  if (layer && glow) {
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    // The window trails the pointer, closing the gap with this time constant.
+    const LAG_MS = 70;
+    // How long after it settles the glow keeps its own layer (so short pauses don't re-raster it).
+    const IDLE_MS = 400;
+    let idle: number | undefined;
+    const mod = (a: number, n: number) => ((a % n) + n) % n;
+    const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+    // Measured (pointer loop: on subscribe, on entering the page, on resize).
+    let radius = 0;
+    let cell = 64;
+    let width = 1;
+    let height = 1;
+    let originX = 0;
+    let dpr = 1;
+
+    // Where the window's center is, in page pixels, and whether it's showing.
+    let x = 0;
+    let y = 0;
+    let placed = false;
+    let shown = false;
+    let unsubscribe: (() => void) | undefined;
+
+    const measure = () => {
+      radius = glow.offsetWidth / 2;
+      cell = parseFloat(getComputedStyle(layer).getPropertyValue('--grid-size')) * 16 || 64;
+      width = layer.clientWidth;
+      height = layer.clientHeight;
+      // Same origin as the faint grid: the page's center, rounded to a pixel.
+      originX = Math.round(width / 2);
+      dpr = window.devicePixelRatio || 1;
+    };
+
+    // Whole device pixels, so the lines inside never land between pixels and blur.
+    const snap = (value: number) => Math.round(value * dpr) / dpr;
+
+    const frame = (pointer: Readonly<PointerState>, dt: number) => {
+      if (pointer.inside !== shown) {
+        shown = pointer.inside;
+        glow.toggleAttribute('data-on', shown);
+        // Coming back in: start where the pointer is, not where it left.
+        if (shown) placed = false;
+      }
+      if (!shown) {
+        window.clearTimeout(idle);
+        glow.removeAttribute('data-moving');
+        return false;
+      }
+
+      const tx = pointer.x + pointer.scrollX;
+      const ty = pointer.y + pointer.scrollY;
+      if (!placed) {
+        x = tx;
+        y = ty;
+        placed = true;
+      }
+      const k = 1 - Math.exp(-dt / LAG_MS);
+      x += (tx - x) * k;
+      y += (ty - y) * k;
+
+      const cx = snap(x);
+      const cy = snap(y);
+      const style = glow.style;
+      style.setProperty('--mx', `${cx}px`);
+      style.setProperty('--my', `${cy}px`);
+      style.setProperty('--grid-dx', `${mod(originX - (cx - radius), cell) - cell}px`);
+      style.setProperty('--grid-dy', `${mod(-(cy - radius), cell) - cell}px`);
+      style.setProperty('--px', clamp01(x / width).toFixed(3));
+      style.setProperty('--py', clamp01(y / height).toFixed(3));
+
+      const moving = Math.abs(tx - x) > 0.2 || Math.abs(ty - y) > 0.2;
+      window.clearTimeout(idle);
+      if (moving) glow.toggleAttribute('data-moving', true);
+      else idle = window.setTimeout(() => glow.removeAttribute('data-moving'), IDLE_MS);
+      return moving;
+    };
+
+    const sync = () => {
+      const on = fine.matches && !reduce.matches;
+      if (on && !unsubscribe) {
+        glow.hidden = false;
+        unsubscribe = subscribe({ element: root, measure, frame });
+      } else if (!on && unsubscribe) {
+        unsubscribe();
+        unsubscribe = undefined;
+        glow.hidden = true;
+        glow.removeAttribute('data-on');
+        glow.removeAttribute('data-moving');
+        shown = false;
+        placed = false;
+      }
+    };
+
+    sync();
+    fine.addEventListener('change', sync);
+    reduce.addEventListener('change', sync);
+  }
+</script>

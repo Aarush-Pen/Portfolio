@@ -1,7 +1,8 @@
 ---
 /**
- * 404 (DESIGN.md 4.10): the hero's type and grid, one line, and two ways back. The header's links
- * are "/#id", so they work from here too. noindex; Vercel serves it for any unknown path.
+ * 404 (DESIGN.md 4.10): the hero's type over the page grid (Background), one line, and two ways
+ * back. The header's links are "/#id", so they work from here too. noindex; Vercel serves it for any
+ * unknown path.
  */
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header/Header.astro';
@@ -19,9 +20,9 @@ import { site } from '../data/site';
 
   <section
     aria-labelledby="not-found-title"
-    class="grid-backdrop flex flex-1 flex-col justify-center py-section"
+    class="flex flex-1 flex-col justify-center py-section"
   >
-    <p class="type-eyebrow text-accent">Error 404</p>
+    <p class="type-eyebrow text-(--section-accent)">Error 404</p>
     <h1 id="not-found-title" class="type-h1">Page not found</h1>
     <p class="mt-3 max-w-measure type-lead text-pretty text-text-muted">
       The link is broken or the page has moved. Everything on this site lives on the home page.

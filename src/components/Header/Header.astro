@@ -4,6 +4,7 @@
  * 768 px column. Links are "/#id" so they also work from other pages (404). Below 768 px the links
  * move into MobileMenu; Resume stays visible.
  */
+import ColorWaveLabel from '../ui/ColorWaveLabel.astro';
 import Icon from '../ui/Icon.astro';
 import MobileMenu from './MobileMenu.astro';
 import ResumeButton from '../ui/ResumeButton.astro';
@@ -15,17 +16,22 @@ const initials = site.name
   .join('');
 ---
 
-<!-- Reading progress (DESIGN.md 4.0): shown only where CSS scroll timelines work, never under reduced
-     motion. -->
+<!-- Reading progress (DESIGN.md 4.0), in the brand gradient (8.4): shown only where CSS scroll
+     timelines work, never under reduced motion. -->
 <div class="scroll-progress" aria-hidden="true"></div>
 
-<header class="site-header sticky top-0 z-40 h-header border-b border-border bg-bg/80 backdrop-blur-md">
+<!-- At the page's very top: once it scrolls out of view, the page is under the header (data-scrolled). -->
+<div data-page-top aria-hidden="true" class="pointer-events-none absolute top-0 left-0 h-px w-px"></div>
+
+<!-- Frosted glass (DESIGN.md 8.8): the grid, glow and content blur through a 55% tint, which
+     strengthens to 70% once the page scrolls under it. -->
+<header class="site-header glass sticky top-0 z-40 h-header border-b border-border">
   <div class="page-column flex h-full items-center justify-between gap-4">
     <!-- Below 360 px the full name doesn't fit next to Resume and Menu: show initials, keep the
          name as the link's accessible text. -->
     <a
       href="/#top"
-      class="inline-flex min-h-11 min-w-11 items-center type-h3 whitespace-nowrap text-text transition-colors duration-fast ease-standard hover:text-link-hover"
+      class="ui-link inline-flex min-h-11 min-w-11 items-center type-h3 whitespace-nowrap text-text"
     >
       <span class="max-[22.5rem]:sr-only">{site.name}</span>
       <span class="hidden max-[22.5rem]:inline" aria-hidden="true">{initials}</span>
@@ -37,12 +43,8 @@ const initials = site.name
           {
             site.nav.map((link) => (
               <li>
-                <a
-                  href={`/#${link.id}`}
-                  data-nav
-                  class="inline-flex min-h-11 items-center px-2.5 type-small text-text-muted transition-colors duration-fast ease-standard hover:text-link-hover aria-[current=true]:text-accent"
-                >
-                  {link.label}
+                <a href={`/#${link.id}`} data-nav class="inline-flex min-h-11 items-center px-2.5 type-small">
+                  <ColorWaveLabel text={link.label} />
                 </a>
               </li>
             ))
@@ -59,7 +61,7 @@ const initials = site.name
         aria-haspopup="dialog"
         aria-expanded="false"
         aria-controls="site-menu"
-        class="hidden size-11 items-center justify-center rounded-full border border-border-strong text-text transition-colors duration-fast ease-standard hover:border-accent hover:text-accent js:max-md:inline-flex"
+        class="hidden size-11 items-center justify-center rounded-full border border-border-strong text-text transition-colors ui-timing interact:border-accent interact:text-accent js:max-md:inline-flex"
       >
         <Icon name="menu" class="size-5" />
       </button>
@@ -87,12 +89,7 @@ const initials = site.name
         z-index: 50;
         height: 3px;
         pointer-events: none;
-        background-image: linear-gradient(
-          to right,
-          var(--color-accent),
-          var(--color-highlight-cyan),
-          var(--color-highlight-yellow)
-        );
+        background-image: var(--gradient-brand);
         transform: scaleX(0);
         transform-origin: left;
         animation-name: scroll-progress;
@@ -110,70 +107,96 @@ const initials = site.name
     }
   }
 
-  /* Once the page scrolls, the header lifts off it: the overlay shadow (DESIGN.md 2.7) fades in over
-     the first 64 px of scroll. Same support and reduced-motion rules as the bar; without them the
-     header keeps its border only. */
-  @supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .site-header::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        pointer-events: none;
-        box-shadow: var(--shadow-overlay);
-        opacity: 0;
-        animation-name: header-shadow;
-        animation-duration: auto;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: scroll(root block);
-        animation-range: 0 var(--header-height);
-      }
-    }
+  /* Once the page scrolls under it (data-scrolled, set by the script), a second tint fades in over
+     the glass (55% to 70% in all) with the overlay shadow (DESIGN.md 2.7), over --dur-base; back over
+     --dur-base-out. Without JS the header keeps its resting glass. */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--glass-tint-scrolled);
+    box-shadow: var(--shadow-overlay);
+    opacity: 0;
+    transition: opacity var(--dur-base-out) var(--ease-in-out);
   }
 
-  @keyframes header-shadow {
-    to {
-      opacity: 1;
-    }
+  .site-header[data-scrolled]::before {
+    opacity: 1;
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+
+  /* Very faint grain over the glass, under the content. */
+  .site-header::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--grain-image);
+    background-size: var(--grain-size) var(--grain-size);
+    mix-blend-mode: overlay;
+    opacity: var(--grain-opacity);
   }
 </style>
 
 <script>
-  // Active section (DESIGN.md 3.3): the nav link (header and menu) for the section being read gets
-  // aria-current and the accent color. A section is being read while it crosses a thin band 30% of
-  // the way down the screen, high enough that the shortest linked section (Tech stack, ~350 px)
-  // covers it once a nav link has scrolled it under the header. At the very bottom of the page the
+  import { wave } from '../../scripts/color-wave';
+
+  // The page is under the header once the top marker leaves the screen (DESIGN.md 8.8).
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const pageTop = document.querySelector('[data-page-top]');
+  if (header && pageTop) {
+    new IntersectionObserver(([entry]) => header.toggleAttribute('data-scrolled', !entry.isIntersecting)).observe(pageTop);
+  }
+
+  // Active section (DESIGN.md 3.3, 8.9): the nav item (header and menu) for the section being read
+  // gets aria-current; in the header the purple then travels letter by letter from the old item to
+  // the new one (color-wave.ts). A section is being read while it crosses a thin band 30% of the way
+  // down the screen. Sections without a nav item (Activity) keep the nearest linked section above
+  // them current, in both scroll directions; the hero has none. At the very bottom of the page the
   // last linked section is current: Contact is too short to reach the band on tall screens. A
   // followed nav link stays current until the visitor scrolls on their own, because on tall screens
-  // the page can end before its section reaches the band. Sections without a link (hero, Activity)
-  // leave every link plain.
+  // the page can end before its section reaches the band.
   const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-nav]')];
-  const sections = [...new Set(links.map((link) => link.hash.slice(1)))]
-    .map((id) => document.getElementById(id))
-    .filter((section) => section !== null);
+  const headerLinks = links.filter((link) => link.closest('header'));
+  const linked = new Set(links.map((link) => link.hash.slice(1)));
+  const sections = [...document.querySelectorAll<HTMLElement>('main > section[id]')];
   const end = document.querySelector('[data-page-end]');
 
-  if (sections.length > 0) {
+  // Each section's nav target: itself if it has a link, else the nearest linked section before it.
+  const target = new Map<string, string | null>();
+  let previous: string | null = null;
+  for (const section of sections) {
+    if (linked.has(section.id)) previous = section.id;
+    target.set(section.id, previous);
+  }
+  const lastLinked = previous;
+
+  if (lastLinked !== null) {
     let inBand: string | null = null;
     let atEnd = false;
     let followed: string | null = null;
+    let current: string | null = null;
 
     const update = () => {
-      const current = followed ?? (atEnd ? sections[sections.length - 1].id : inBand);
+      const next = followed ?? (atEnd ? lastLinked : inBand && (target.get(inBand) ?? null));
+      if (next === current) return;
+      const linkFor = (id: string | null) => headerLinks.find((link) => link.hash.slice(1) === id) ?? null;
+      wave(headerLinks, linkFor(current), linkFor(next));
+      current = next;
       for (const link of links) {
         if (link.hash.slice(1) === current) link.setAttribute('aria-current', 'true');
         else link.removeAttribute('aria-current');
       }
     };
 
+    // Only entries coming in move the band, so the gap below the last section (the footer) keeps the
+    // last one.
     const band = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) inBand = entry.target.id;
-          else if (inBand === entry.target.id) inBand = null;
-        }
+        for (const entry of entries) if (entry.isIntersecting) inBand = entry.target.id;
         update();
       },
       { rootMargin: '-30% 0px -69% 0px' },

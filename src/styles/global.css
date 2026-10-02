@@ -6,11 +6,28 @@
 /* js:… applies only when JS runs (Base.astro adds .js to <html>), for controls that need a script. */
 @custom-variant js (&:where(.js *));
 
+/* interact:… is hover with a fine pointer, or keyboard focus (DESIGN.md 8.5): every hover effect plays
+   for keyboard users too (plus the ring), and touch taps don't leave anything stuck on. */
+@custom-variant interact {
+  &:focus-visible {
+    @slot;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
 @layer base {
   html {
     color-scheme: dark;
     background-color: var(--color-bg);
     -webkit-text-size-adjust: 100%;
+    /* Palette scrollbar (DESIGN.md 8.4): Chrome and Firefox; Safari keeps its own. */
+    scrollbar-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-border-strong)) transparent;
+    /* The section a block sits in sets its accent (eyebrows, tags); the page default is the purple. */
+    --section-accent: var(--color-accent);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -46,9 +63,61 @@
     outline-color: var(--color-accent);
   }
 
+  /* In and out timing (DESIGN.md 8.5). Transitions inside a control read --io-fast/-base/-slow and
+     --io-ease. At rest they hold the 1.3x slower -out partners and ease-in-out, the timing for the
+     way back; while the control is hovered (fine pointer), focused or pressed they hold the in
+     timing and ease-out. The browser uses the timing of the state it's moving to, so hover-in runs
+     at the in timing and hover-out at the out timing. Children inherit them. */
+  :root {
+    --io-fast: var(--dur-fast-out);
+    --io-base: var(--dur-base-out);
+    --io-slow: var(--dur-slow-out);
+    --io-ease: var(--ease-in-out);
+  }
+
+  :where(a, button):is(:focus-visible, :active) {
+    --io-fast: var(--dur-fast);
+    --io-base: var(--dur-base);
+    --io-slow: var(--dur-slow);
+    --io-ease: var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :where(a, button):hover {
+      --io-fast: var(--dur-fast);
+      --io-base: var(--dur-base);
+      --io-slow: var(--dur-slow);
+      --io-ease: var(--ease-out);
+    }
+  }
+
   ::selection {
     background-color: var(--color-accent);
     color: var(--color-on-cta);
+  }
+
+  /* Link arrows (DESIGN.md 8.10): every arrow next to a link moves 2 px the way it points (up and
+     right) on fine-pointer hover or keyboard focus of its own link, at the link's in/out timing,
+     together with the link's own fill. None under reduced motion. */
+  .link-arrow {
+    transition: translate var(--io-fast) var(--io-ease);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a:focus-visible .link-arrow {
+      translate: calc(var(--spacing) * 0.5) calc(var(--spacing) * -0.5);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      a:hover .link-arrow {
+        translate: calc(var(--spacing) * 0.5) calc(var(--spacing) * -0.5);
+      }
+    }
+  }
+
+  /* No text inputs today; any future one gets the accent caret. */
+  :where(input, textarea, [contenteditable]) {
+    caret-color: var(--color-accent);
   }
 }
 
@@ -67,32 +136,93 @@
   }
 }
 
+/* A section's accent (DESIGN.md 8.4): section-accent, section-accent-2 ... section-accent-4. Eyebrows
+   and tags inside read --section-accent. */
+@utility section-* {
+  --section-accent: --value(--color-*);
+}
+
+/* A control's own transitions at the in/out timing (fast). Pair with transition-colors,
+   transition-[...] and so on, in place of duration-* ease-*. */
+@utility ui-timing {
+  transition-duration: var(--io-fast);
+  transition-timing-function: var(--io-ease);
+}
+
+/* Press feedback: scale(.98) while pressed, none under reduced motion. Add scale to the transition. */
+@utility press {
+  @media (prefers-reduced-motion: no-preference) {
+    &:active {
+      scale: 0.98;
+    }
+  }
+}
+
+/* A text link that turns accent-2 on hover or keyboard focus (nav, menu, footer, header name). */
+@utility ui-link {
+  transition-property: color, text-decoration-color;
+  transition-duration: var(--io-fast);
+  transition-timing-function: var(--io-ease);
+
+  &:focus-visible {
+    color: var(--color-link-hover);
+    text-decoration-color: var(--color-link-hover);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--color-link-hover);
+      text-decoration-color: var(--color-link-hover);
+    }
+  }
+}
+
+/* Frosted glass (DESIGN.md 8.8): the page blurs and saturates through a bg tint, under a 1 px top
+   highlight and a soft shadow. Grain and the scrolled tint are the element's own (Header). At most
+   three elements on the page use it. Override --glass-tint for a stronger tint. */
+@utility glass {
+  background-color: var(--glass-tint);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    var(--shadow-glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--glass-tint-solid);
+  }
+}
+
+/* Faux frost for cards (DESIGN.md 8.8), no backdrop-filter: a translucent surface with a top sheen,
+   a 1 px inner highlight, a soft shadow and faint grain. The grain is a pseudo-element behind the
+   content, blended with the card's own fill only (isolated). */
+@utility frost {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--frost-tint);
+  background-image: var(--frost-sheen);
+  box-shadow:
+    inset 0 1px 0 var(--frost-highlight),
+    var(--shadow-frost);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-image: var(--grain-image);
+    background-size: var(--grain-size) var(--grain-size);
+    mix-blend-mode: overlay;
+    opacity: var(--frost-grain-opacity);
+    pointer-events: none;
+  }
+}
+
 /* The single centered column (DESIGN.md 2.6): 768 px including gutters. */
 @utility page-column {
   margin-inline: auto;
   width: 100%;
   max-width: var(--container-page);
   padding-inline: var(--gutter);
-}
-
-/* Faint static 64 px grid behind a block (site 3's hero cells, without the hover), fading out from
-   its middle: the hero and the 404 page. It extends into the gutters but stays inside the 768 px
-   column, so it can never cause horizontal scroll. */
-@utility grid-backdrop {
-  position: relative;
-  isolation: isolate;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset-block: 0;
-    inset-inline: calc(var(--gutter) * -1);
-    z-index: -1;
-    pointer-events: none;
-    background-image:
-      linear-gradient(to right, var(--color-border) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
-    background-size: calc(var(--spacing) * 16) calc(var(--spacing) * 16);
-    mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black, transparent);
-  }
 }

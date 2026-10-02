@@ -1,7 +1,7 @@
 ---
 /**
  * Scroll reveal (DESIGN.md 3.1 #9, 3.3): the home page's sections after the hero fade in and rise
- * 16 px the first time they come into view (opacity + transform, --dur-reveal, soft-out, once).
+ * 16 px the first time they come into view (opacity + transform, --dur-slow, ease-out, once).
  *
  * Nothing is hidden by CSS alone: the script hides only sections still below the screen when it
  * runs, and never the target of a /#link or anything before it. So without JS, or under reduced
@@ -13,8 +13,8 @@
 <style is:global>
   [data-reveal] {
     transition:
-      opacity var(--dur-reveal) var(--ease-out-soft),
-      transform var(--dur-reveal) var(--ease-out-soft);
+      opacity var(--dur-slow) var(--ease-out),
+      transform var(--dur-slow) var(--ease-out);
   }
 
   [data-reveal='hidden'] {

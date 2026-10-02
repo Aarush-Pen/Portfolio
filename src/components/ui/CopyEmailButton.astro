@@ -46,7 +46,7 @@ const { fill = false, class: className } = Astro.props;
     aria-label={`Copy email address ${site.email}`}
     class:list={[
       'email hidden type-small whitespace-nowrap js:inline-flex',
-      'transition-[scale] duration-fast ease-standard motion-safe:active:scale-98',
+      'transition-[scale] ui-timing press',
       fill && 'email-fill max-sm:grow',
     ]}
   >
@@ -91,6 +91,10 @@ const { fill = false, class: className } = Astro.props;
     /* 1 while grown (icon out) and while the outline is drawn. */
     --grow: 0;
     --trace: 0;
+    /* On leave the right end waits for the un-drawing outline to clear it: the stroke's end passes the
+       right end (and the slot of straight edge it gives back) 55% of the way into --dur-slow-out
+       (ease-in-out), measured on the pill's path (qa/m9a/email-geom.mjs). */
+    --door-wait: calc(var(--dur-slow-out) * 0.55);
     position: relative;
     min-height: calc(var(--spacing) * 11);
     align-items: center;
@@ -137,7 +141,7 @@ const { fill = false, class: className } = Astro.props;
   }
 
   /* The right end, with a slot's worth of straight edge more than it needs, so it still overlaps
-     the left piece when slid out. On leave it waits (--dur-fast) until the outline has un-drawn
+     the left piece when slid out. On leave it waits (--door-wait) until the outline has un-drawn
      past it, then slides back. */
   .door-right {
     right: 0;
@@ -145,7 +149,7 @@ const { fill = false, class: className } = Astro.props;
     border-left: 0;
     border-radius: 0 var(--radius-full) var(--radius-full) 0;
     transform: translateX(calc(var(--slot) * (var(--grow) - 1)));
-    transition: transform var(--dur-fast) var(--ease-standard) calc((1 - var(--grow)) * var(--dur-fast));
+    transition: transform var(--io-fast) var(--io-ease) calc((1 - var(--grow)) * var(--door-wait));
   }
 
   /* 1 px short of the button each way, so the rect's 100% plus its 0.5 offset puts the stroke
@@ -168,7 +172,7 @@ const { fill = false, class: className } = Astro.props;
   .trace rect {
     stroke-dasharray: 1 2;
     stroke-dashoffset: calc(1 - var(--trace));
-    transition: stroke-dashoffset var(--dur-slow) var(--ease-standard) calc(var(--trace) * var(--stagger));
+    transition: stroke-dashoffset var(--io-slow) var(--io-ease) calc(var(--trace) * var(--stagger));
   }
 
   .content {
@@ -193,21 +197,22 @@ const { fill = false, class: className } = Astro.props;
     stroke: currentColor;
   }
 
-  /* Copied, in: the fill rises and the labels roll (--dur-slow), then the check draws
-     (--dur-base). Back, the exact reverse: the check un-draws, then the fill drains down and the
-     labels roll back. Each rule's delay belongs to the state it moves toward. */
+  /* Copied, in (ease-out): the fill rises and the labels roll (--dur-slow), then the check draws
+     (--dur-base). Back, the exact reverse at the -out timing (ease-in-out): the check un-draws
+     (--dur-base-out), then the fill drains down and the labels roll back (--dur-slow-out). Each
+     rule's timing belongs to the state it moves toward. */
 
   /* Rises from the bottom edge (clip-path inset from the top, 100% to 0) and drains back down. */
   .envelope-fill {
     fill: var(--color-accent);
     stroke: var(--color-accent);
     clip-path: inset(100% 0 0 0);
-    transition: clip-path var(--dur-slow) var(--ease-standard) var(--dur-base);
+    transition: clip-path var(--dur-slow-out) var(--ease-in-out) var(--dur-base-out);
   }
 
   [data-state='copied'] .envelope-fill {
     clip-path: inset(0);
-    transition-delay: 0s;
+    transition: clip-path var(--dur-slow) var(--ease-out);
   }
 
   /* Drawn on once the fill is in. At rest the dash sits a quarter of its length before the path's
@@ -217,12 +222,12 @@ const { fill = false, class: className } = Astro.props;
     stroke-width: 2.25;
     stroke-dasharray: 1 2;
     stroke-dashoffset: 1.25;
-    transition: stroke-dashoffset var(--dur-base) var(--ease-standard);
+    transition: stroke-dashoffset var(--dur-base-out) var(--ease-in-out);
   }
 
   [data-state='copied'] .envelope-check {
     stroke-dashoffset: 0;
-    transition-delay: var(--dur-slow);
+    transition: stroke-dashoffset var(--dur-base) var(--ease-out) var(--dur-slow);
   }
 
   .labels {
@@ -235,11 +240,11 @@ const { fill = false, class: className } = Astro.props;
      from below, then back down. */
   .label {
     grid-area: 1 / 1;
-    transition: transform var(--dur-slow) var(--ease-standard) var(--dur-base);
+    transition: transform var(--dur-slow-out) var(--ease-in-out) var(--dur-base-out);
   }
 
   [data-state='copied'] .label {
-    transition-delay: 0s;
+    transition: transform var(--dur-slow) var(--ease-out);
   }
 
   /* Selectable, for the Ctrl/Cmd+C fallback. */
@@ -281,16 +286,19 @@ const { fill = false, class: className } = Astro.props;
     opacity: 0;
     transform: translate(-50%, calc(var(--spacing) * 2));
     transition:
-      opacity var(--dur-fast) var(--ease-standard),
-      transform var(--dur-fast) var(--ease-standard),
-      visibility 0s linear var(--dur-fast);
+      opacity var(--dur-fast-out) var(--ease-in-out),
+      transform var(--dur-fast-out) var(--ease-in-out),
+      visibility 0s linear var(--dur-fast-out);
   }
 
   [data-state='hint'] + .hint {
     visibility: visible;
     opacity: 1;
     transform: translate(-50%, 0);
-    transition-delay: 0s;
+    transition:
+      opacity var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out),
+      visibility 0s linear;
   }
 
   /* After the address, out of the flow (the button's end padding holds its slot). It grows from
@@ -303,7 +311,7 @@ const { fill = false, class: className } = Astro.props;
     margin-top: calc(var(--spacing) * -2);
     color: var(--color-accent);
     transform: translateX(calc(var(--slot) / -2 * (1 - var(--grow)))) scale(var(--grow));
-    transition: transform var(--dur-fast) var(--ease-standard);
+    transition: transform var(--io-fast) var(--io-ease);
   }
 
   /* Filling the row below 640 px, the pill is already as wide as it gets: content centered, both
@@ -321,7 +329,7 @@ const { fill = false, class: className } = Astro.props;
 
     .email-fill .content {
       transform: translateX(calc(var(--slot) / -2 * var(--grow)));
-      transition: transform var(--dur-fast) var(--ease-standard);
+      transition: transform var(--io-fast) var(--io-ease);
     }
   }
 </style>

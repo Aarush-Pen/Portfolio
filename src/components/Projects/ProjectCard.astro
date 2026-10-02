@@ -28,12 +28,12 @@ const responsive =
 ---
 
 <!-- Hover, or keyboard focus on one of its links, highlights the card (DESIGN.md 3.3): border, fill
-     and title color, a 2 px lift and a 4 px nudge on its links' arrows (no lift or nudge under
-     reduced motion). A transparent strip reaches 4 px below the card, so a pointer resting on its
+     and title color and a 2 px lift (no lift under reduced motion). Each link's arrow nudges on its
+     own (DESIGN.md 8.10). A transparent strip reaches 4 px below the card, so a pointer resting on its
      bottom edge stays on it after the lift instead of flickering in and out. -->
 <article
   aria-labelledby={titleId}
-  class="card group relative flex h-full flex-col rounded-md border border-border bg-surface transition-[translate,background-color,border-color] duration-base ease-standard after:absolute after:inset-x-0 after:top-full after:h-1 hover:border-border-strong hover:bg-surface-hover has-focus-visible:border-border-strong has-focus-visible:bg-surface-hover motion-safe:hover:-translate-y-0.5 motion-safe:has-focus-visible:-translate-y-0.5"
+  class="card group relative flex h-full flex-col rounded-md border border-border bg-surface transition-[translate,background-color,border-color] duration-base ease-out after:absolute after:inset-x-0 after:top-full after:h-1 hover:border-border-strong hover:bg-surface-hover has-focus-visible:border-border-strong has-focus-visible:bg-surface-hover motion-safe:hover:-translate-y-0.5 motion-safe:has-focus-visible:-translate-y-0.5"
 >
   <!-- width/height reserve the 16:10 box before the image loads, so nothing shifts. The image
        rounds its own top corners (card radius minus the border) instead of the card clipping its
@@ -51,7 +51,7 @@ const responsive =
   <div class="flex flex-1 flex-col p-card">
     <h3
       id={titleId}
-      class="type-h3 transition-colors duration-base ease-standard group-hover:text-accent group-has-focus-visible:text-accent"
+      class="type-h3 transition-colors duration-base ease-out group-hover:text-accent group-has-focus-visible:text-accent"
     >
       {title}
     </h3>
@@ -60,7 +60,7 @@ const responsive =
     {
       impact && (
         <p class="mt-2 text-text-muted">
-          {impact.metric && <strong class="font-semibold text-highlight-yellow">{impact.metric}</strong>}{' '}
+          {impact.metric && <strong class="font-semibold text-metric">{impact.metric}</strong>}{' '}
           {impact.text}
         </p>
       )
@@ -78,21 +78,3 @@ const responsive =
     </div>
   </div>
 </article>
-
-<style>
-  .card :global([data-arrow]) {
-    transition: translate var(--dur-base) var(--ease-standard);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .card:has(:focus-visible) :global([data-arrow]) {
-      translate: calc(var(--spacing) * 1) 0;
-    }
-
-    @media (hover: hover) {
-      .card:hover :global([data-arrow]) {
-        translate: calc(var(--spacing) * 1) 0;
-      }
-    }
-  }
-</style>

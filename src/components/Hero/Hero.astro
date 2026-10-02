@@ -1,8 +1,9 @@
 ---
 /**
- * Hero (DESIGN.md 4.2): who, what, and the actions, readable in 5 seconds. No entrance animation
- * on the name or one-liner, so they paint as the LCP right away; only the avatar and the status
- * pill fade in (CSS, so it plays without JS).
+ * Hero (DESIGN.md 4.2): who, what, and the actions, readable in 5 seconds. On the first load in a
+ * tab its five groups rise 12 px and fade in, 60 ms apart (DESIGN.md 8.11). Everything is in the
+ * HTML from the start: the intro is CSS, behind a class the head script adds, so without JS (or
+ * under reduced motion) nothing is hidden or moves.
  */
 import CopyEmailButton from '../ui/CopyEmailButton.astro';
 import ResumeButton from '../ui/ResumeButton.astro';
@@ -10,24 +11,24 @@ import SocialLink from '../ui/SocialLink.astro';
 import { roleLine, site } from '../../data/site';
 ---
 
-<section id="hero" aria-labelledby="hero-title" class="grid-backdrop pt-section pb-8 md:pb-10">
-  <div class="flex flex-wrap items-center gap-3">
+<section id="hero" aria-labelledby="hero-title" class="pt-section pb-8 md:pb-10">
+  <div class="intro-item flex flex-wrap items-center gap-3" style="--n: 0">
     <img
       src={site.avatar.src}
       alt={site.avatar.alt}
       width="72"
       height="72"
-      class="hero-fade size-18 rounded-full border border-border"
+      class="size-18 rounded-full border border-border"
     />
-    <p class="hero-fade hero-fade-next inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 type-small text-text-muted">
+    <p class="frost inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 type-small text-text-muted">
       <span class="size-2 shrink-0 rounded-full bg-status" aria-hidden="true"></span>
       {site.status}
     </p>
   </div>
 
-  <h1 id="hero-title" class="mt-4 type-h1">{site.name}</h1>
-  <p class="mt-2 type-lead text-text">{roleLine}</p>
-  <p class="mt-3 max-w-measure type-lead text-text-muted">{site.oneLiner}</p>
+  <h1 id="hero-title" class="intro-item mt-4 type-h1" style="--n: 1">{site.name}</h1>
+  <p class="intro-item mt-2 type-lead text-text" style="--n: 2">{roleLine}</p>
+  <p class="intro-item mt-3 max-w-measure type-lead text-text-muted" style="--n: 3">{site.oneLiner}</p>
 
   <!-- The email pill comes last, so the room it keeps for growing on hover (copy icon) never sits
        between two controls.
@@ -35,7 +36,8 @@ import { roleLine, site } from '../../data/site';
        the same two rows, email at its own width. >=768: one row. Visual order is DOM order at every
        width. -->
   <div
-    class="mt-6 grid grid-cols-[1fr_auto] gap-x-2 gap-y-3 sm:flex sm:flex-wrap sm:items-center sm:gap-3 md:mt-8"
+    class="intro-item mt-6 grid grid-cols-[1fr_auto] gap-x-2 gap-y-3 sm:flex sm:flex-wrap sm:items-center sm:gap-3 md:mt-8"
+    style="--n: 4"
   >
     <ResumeButton />
     <div class="flex items-center">
@@ -47,19 +49,19 @@ import { roleLine, site } from '../../data/site';
 </section>
 
 <style>
-  /* Site 3's hero entrance (DESIGN.md 3.1 #8) without the blur and the rise: opacity only, one
-     stagger apart. Reduced motion makes it instant. */
-  .hero-fade {
-    animation: hero-fade var(--dur-reveal) var(--ease-out-soft) both;
+  /* The intro (DESIGN.md 8.11): each group rises 12 px and fades in over --dur-base (ease-out), one
+     --stagger-intro after the one before; the last ends at 480 ms. `backwards` holds the start while
+     a group waits, and the animation leaves nothing behind. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.intro) .intro-item {
+      animation: hero-intro var(--dur-base) var(--ease-out) calc(var(--n) * var(--stagger-intro)) backwards;
+    }
   }
 
-  .hero-fade-next {
-    animation-delay: var(--stagger);
-  }
-
-  @keyframes hero-fade {
+  @keyframes hero-intro {
     from {
       opacity: 0;
+      transform: translateY(calc(var(--spacing) * 3));
     }
   }
 </style>

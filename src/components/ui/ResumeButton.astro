@@ -33,13 +33,13 @@ const label = 'Resume';
   rel="noopener noreferrer"
   class:list={[
     'resume relative isolate inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5',
-    'type-small whitespace-nowrap transition-[scale] duration-fast ease-standard motion-safe:active:scale-98',
+    'type-small whitespace-nowrap transition-[scale] ui-timing press',
     variant === 'filled' ? 'text-bg' : 'border border-border-strong text-text',
     className,
   ]}
 >
   {label}
-  <Icon name="arrow-up-right" class="size-3.5" />
+  <Icon name="arrow-up-right" class="link-arrow size-3.5" />
   <span class="sr-only">(opens in a new tab)</span>
   <!-- Over the pill's border box, so on outline pills the fill covers the outline too. -->
   <span class:list={['sweep', variant === 'filled' && 'sweep-under']} aria-hidden="true">
@@ -49,7 +49,7 @@ const label = 'Resume';
         <span class="window">
           <span class="dark-label">
             {label}
-            <Icon name="arrow-up-right" class="size-3.5" />
+            <Icon name="arrow-up-right" class="link-arrow size-3.5" />
           </span>
         </span>
       )
@@ -89,14 +89,16 @@ const label = 'Resume';
   }
 
   /* Always on their own compositor layers, so rest, sweep and settled render the same way (promoted
-     only while animating, they were clipped differently until the animation ended). */
+     only while animating, they were clipped differently until the animation ended). The one
+     permanent will-change on the site (DESIGN.md 8.2). The sweep runs at the in/out timing
+     (--dur-slow in, --dur-slow-out back). */
   .strip,
   .window,
   .dark-label {
     position: absolute;
     inset-block: 0;
     will-change: transform;
-    transition: transform var(--dur-slow) var(--ease-standard);
+    transition: transform var(--io-slow) var(--io-ease);
   }
 
   /* Moving layers overshoot the pill by 2 px on each side, so only the rounded clip ever forms its
