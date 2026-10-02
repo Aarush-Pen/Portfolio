@@ -854,3 +854,189 @@ total line, a Less/More legend and per-day hover tooltips. No pinned repos, no s
 - Arc.dev (Simon Barker), "12 Common Mistakes Keeping You From Landing Your First Developer Job"
   (Apr 2024): show working, complete demos as evidence you can build.
   https://arc.dev/talent-blog/mistakes-applying-first-developer-job/
+
+---
+
+## 8. Color and motion system (M9a)
+
+One palette and one set of motion rules for the whole site, shared by M9a and M9b. This section
+wins over 2.1's accent, 2.8 and the timings in 3.3 (those get pointers here as each step lands).
+Contrast is computed with the WCAG formula, as in 2.2.
+
+### 8.1 Palette
+Cream text and the warm near-black background stay. Violet is gone: the accent is ember, the second
+accent teal. Only token values change; components keep their token names.
+
+| Token | Value | On bg / surface / surface-hover | Use |
+|---|---|---|---|
+| `--color-accent` (ember) | `#f0a35e` | 9.19 / 8.47 / 7.68 | Eyebrows, active nav item, focus ring, selection, Resume sweep, email trace and fill, timeline nodes, card title hover |
+| `--color-accent-2` (teal) | `#6fb7b0` | 8.25 / 7.61 / 6.89 | Link hover, GitHub calendar, gradient start, washes |
+| `--color-link-hover` | = accent-2 | 8.25 / 7.61 / 6.89 | Nav, footer and ghost link hover (was site 3 blue `#18a0fb`) |
+| `--color-on-cta` | `#0e100f` (unchanged) | 9.19 on ember | Dark text on ember fills; cream on ember is 2.04, never used |
+| `--color-border-strong` | `#777764` (was `#6b6b5a`) | 4.19 / 3.86 / 3.50 | Control boundaries; 3.38 at the brightest background point (8.3) |
+| `--color-linkedin` | `#70b5f9` (was `#0a66c2`) | 8.79 / 8.10 | LinkedIn's dark-mode blue. `#0a66c2` drops to 3.10 over a 5% wash; the label now turns blue like GitHub's turns green |
+| `--color-gh-0` … `4` | `#262622` `#36433e` `#47635d` `#598882` `#6fb7b0` | 1.16 / 1.70 / 2.69 / 4.42 / 7.61 on surface | Calendar levels, teal (OKLab steps from L0 to accent-2) |
+
+Removed: `--color-cta` (the primary button fills ember instead), `--color-highlight-cyan` (only used
+in gradients), `--color-uva-blue` and `--color-uva-orange` (the education border is teal and ember).
+Reserved, not to be reused: `--color-live` (M10a's live users dot); `--color-demo` (M9b's Live demo
+blue); project accents (M9b).
+
+Gradients run teal → ember, left to right: the scroll progress bar, the favicon bar, the OG image's
+top rule (public/og.png is regenerated) and the education tile's border, which keeps its offset
+split (teal along the left and the top to 60%, ember along the right and the bottom from 40%).
+
+Derived values live in tokens.css `:root`, mixed from the tokens above (no new hex):
+
+| Name | Recipe | Result | Use |
+|---|---|---|---|
+| `--grid-line` | border-strong at 33% | `#31322b` on bg (the old `#323228`) | Hero grid lines; translucent, so a wash tints them |
+| `--spot-line` | accent at 22% | | Grid lines inside the spotlight |
+| `--indicator-fill` | accent 14% over bg, opaque | `#2e251a`: ember text 7.28, teal 6.53, cream 14.88 | Sliding pill |
+| `--indicator-ring` | accent 55% over bg | `#8a613a`, 3.50 vs bg | Pill edge (non-text 3:1) |
+| `--glass-tint` | bg at 62% | | Header glass |
+| `--glass-highlight` | white at 9% | | 1 px inner top line on glass |
+| `--frost-top` / `--frost-bottom` | surface at 90% / 80% | | Faux frost gradient |
+
+**Background budget.** Washes, the breathing glow, the spotlight fill and the grain stack. The
+brightest point they can make together stays at or under `#25251f` (luminance 0.018). Measured there:
+subtle text 5.41, GitHub green 4.80, border-strong 3.38, LinkedIn 7.10, ember 7.42, teal 6.67, cream
+11+. Caps: teal and ember washes 5% at their center, projects wash 4%, breathing glow 5% at its peak,
+spotlight fill 2.5%, grain ±1%. Grid lines are 1 px hairlines, not text backgrounds.
+
+### 8.2 Motion tokens
+| Token | Value | Use |
+|---|---|---|
+| `--dur-fast` | 150 ms | Colors, arrows, press, small slides |
+| `--dur-base` | 240 ms (was 200) | Indicator glide, fades, underline |
+| `--dur-slow` | 420 ms (was 300) | Sweeps, fills, reveals, larger moves |
+| `--dur-fast-out` / `--dur-base-out` / `--dur-slow-out` | × 1.3: 195 / 312 / 546 ms | Hover-out and reversals |
+| `--stagger` | 40 ms | Lists (menu links, hero fade) |
+| `--ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | Entrances and hover-in |
+| `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Reversals, hover-out, loops |
+| `--dur-breathe` | 8 s | Breathing glow, one full cycle |
+| `--dur-drift-1/2/3` | 72 / 84 / 66 s | Wash drift, one full cycle each (different, so they never sync) |
+| `--spot-size` | 360 px | Spotlight diameter |
+| `--spot-lag` | 70 ms | Spotlight smoothing time constant (read by the script) |
+
+Retired (every use migrated): `--dur-reveal`, `--ease-standard`, `--ease-out-soft`. `ease-out` and
+`ease-in-out` are our values: Tailwind's defaults are reset in tokens.css.
+
+Rules:
+- In with the plain duration and `--ease-out`; out with the `-out` duration and `--ease-in-out`.
+  In CSS the "in" transition sits on the active selector, the "out" one on the resting selector.
+- New M9a motion is transform and opacity only, plus the indicator's text color (the brief asks for
+  it). M9's approved color, clip-path and stroke-dashoffset effects stay as they are.
+- Only the background moves on its own (breathing glow, wash drift), plus M10a's live dot.
+- Reduced motion: durations become 0.01 ms (as before), so states change instantly. The background
+  is static (no drift, no breathing, no spotlight), the indicator jumps, arrows don't move.
+
+### 8.3 Background: reactive grid glow
+Layers, bottom to top, all `aria-hidden` with no pointer events, behind the page content:
+
+1. **Washes.** One layer over the whole document (absolute, clipped, so it can never add horizontal
+   scroll). Three very large radial gradients with long feathered stops, no `filter: blur`:
+   teal around the top left (behind the hero), ember toward the lower right (Activity/Contact),
+   and a projects wash centered on `#projects` (`--wash-projects`: highlight-yellow in M9a, the
+   project accent in M9b). About `max(900px, 90vw)` across, larger on phones. Each drifts by
+   transform only, roughly 4-6vw and 60-90 px, on its own 66-84 s ease-in-out loop. The projects
+   wash is placed by measuring the section on load and resize; without JS it sits at a fixed
+   percentage of the page.
+2. **Breathing glow.** In the same layer, centered behind the hero's name block, about 640 px
+   (420 on phones): teal at the center into ember toward the edge, then transparent. Scale
+   0.94 → 1.06 and opacity 0.6 → 1 and back over 8 s, ease-in-out.
+3. **Grain.** A viewport-fixed layer tiled with a 160 px grayscale SVG noise (inline data URI,
+   about 300 bytes), ±1%. Static; it breaks up gradient banding.
+4. **Hero grid** (the existing `grid-backdrop`). Same 64 px geometry and radial fade; its lines
+   become `--grid-line`, which looks the same on plain bg and picks up a tint inside a wash.
+5. **Spotlight** (fine pointers, JS). A viewport-fixed 360 px window with a static feathered radial
+   mask. Inside it: the same 64 px grid drawn in `--spot-line`, shifted so its lines sit exactly on
+   the hero grid's (origin measured on load and resize), and a 2.5% ember fill. It brightens the
+   hero's lines and reveals the grid faintly wherever the cursor goes. The window and the grid
+   inside it move by transform only (no mask-position repaint). It trails the pointer slightly
+   (exponential smoothing, 70 ms), fades in on the first move (base, ease-out) and out when the
+   pointer leaves the window (base-out, ease-in-out), and the loop sleeps once it settles.
+
+Touch or coarse pointers: layers 1-4, no spotlight. Hidden tab: CSS animations paused
+(`visibilitychange`) and the loop stopped. Reduced motion: layers 1-4 static, no spotlight.
+No JS: layers 1-4 as in CSS, no spotlight.
+
+### 8.4 Glass and faux frost
+- **Glass** (backdrop-filter; at most 3 elements on a page, 1 used in M9a): the header. Blur 20 px
+  plus saturate 170%, `--glass-tint`, a 1 px `--glass-highlight` line inside the top edge, the
+  existing scroll-linked shadow, and the grain tile at 3%. `@supports not (backdrop-filter: blur())`:
+  bg at 92%, no blur. The mobile menu panel stays opaque: it's full screen, the most expensive blur
+  on a phone, over moving washes.
+- **Faux frost** (no backdrop-filter, since blurring over a moving background lags): a
+  `--frost-top` → `--frost-bottom` gradient, a 1 px white 6% inner top highlight and the existing
+  border. M9a: the education tile, tech chips and the hero status pill. M9b: project cards. Subtle
+  text on frost at the brightest wash point: 5.29.
+- Risk for M9b: at 62% tint a near-white screenshot under the header would put muted nav text at
+  about 3.5:1 (cream holds at 5.28). Measure with the real screenshots; raise the tint if needed.
+
+### 8.5 Sliding indicator (`ui/SlidingIndicator`)
+- Wraps any row of links or buttons. The active item is the one with `aria-current` (not "false"),
+  `aria-pressed="true"` or `aria-selected="true"`; a MutationObserver watches those attributes, so
+  the scroll-spy, a click or M9b's filter chips only set ARIA and the indicator follows.
+- Pill: 32 px tall, the item's width, `--indicator-fill` with a 1 px `--indicator-ring`. Built from
+  three pieces (two end caps that translate, a middle that scales on x), so the round ends and the
+  ring never stretch. FLIP: measure the old box, set the new one, invert with transforms, play.
+- Glide: base, ease-out. A new target mid-glide retargets from where the pill is (rapid clicks).
+  Appearing (no active item → one, e.g. leaving the hero): fades in where it lands, base, ease-out.
+  Disappearing (back to the hero): fades out in place, base-out, ease-in-out.
+- Text: the arriving item turns ember (base, ease-out, 60 ms delay, so it lands with the pill); the
+  item it left goes back to muted (fast-out, ease-in-out). Hover on other items: teal.
+- Geometry is measured when the active item changes and on resize (ResizeObserver on the row and its
+  items: font swap, breakpoints). A resize mid-glide snaps to the new box without a transition.
+- Header: the existing scroll-spy (band a third down the screen, last section at the bottom, a
+  clicked link stays current until the visitor scrolls) sets `aria-current`, so after a click the
+  pill goes straight to the clicked item. The mobile menu keeps text color only (it closes on click).
+- Reduced motion: it jumps. No JS: no pill and no `aria-current`, plain links.
+
+### 8.6 Link arrows
+- Every up-right arrow next to a link: ResumeButton (both copies in the outline variant, so the
+  sweep's dark label stays aligned), FillLink (GitHub, LinkedIn, the project cards' GitHub and Live
+  demo, All repos, View profile), ui/Button (404) and the menu's Resume link. Footer links have no
+  arrows and stay as they are.
+- Hover with a fine pointer, or keyboard focus on the link: `translate: 2px -2px` (2.8 px along the
+  arrow), fast, ease-out; back with fast-out, ease-in-out. One shared rule on `[data-arrow]`. It uses
+  `translate` on the arrow alone, so it adds to the link's fill, sweep and press.
+- Project cards: the card-hover 4 px sideways nudge goes; card links use the shared nudge.
+- Reduced motion: no movement.
+
+### 8.7 Pointer loop (`src/scripts/pointer-loop.ts`)
+- One `requestAnimationFrame` loop for every pointer-driven effect: the spotlight now, the card tilt
+  and magnetic links in M9b.
+- `subscribe({ measure, frame })` returns an unsubscribe function. `frame(state, dt)` gets the
+  pointer (client x/y, inside the window or not) and returns true while it still needs frames (for
+  example while smoothing settles).
+- Listeners are passive: `pointermove` (mouse and pen), the pointer leaving the document, `scroll`,
+  `resize`. Each wakes the loop; it stops when every subscriber says it's done, and while the tab is
+  hidden.
+- `measure()` runs on load, when the pointer enters the subscriber's element and on resize, never
+  inside `frame()`. `frame()` reads cached numbers and writes only CSS custom properties and
+  transforms.
+- All new M9a JS together stays under about 5 KB gzipped.
+
+### 8.8 Every interaction and its timing
+| Interaction | In | Out |
+|---|---|---|
+| Spotlight follow | smoothing, 70 ms time constant | — |
+| Spotlight show / hide | opacity, base, ease-out | base-out, ease-in-out |
+| Breathing glow | 8 s loop, ease-in-out (scale 0.94-1.06, opacity 0.6-1) | — |
+| Wash drift | 72 / 84 / 66 s loops, ease-in-out, transform | — |
+| Nav indicator glide | base, ease-out (retargets) | — |
+| Nav indicator appear / disappear | opacity, base, ease-out | base-out, ease-in-out |
+| Active nav text → ember | base, ease-out, 60 ms delay | fast-out, ease-in-out |
+| Link arrows | 2 px up-right, fast, ease-out | fast-out, ease-in-out |
+| Link color → teal (nav, footer, ghost) | fast, ease-out | fast-out, ease-in-out |
+| Resume sweep (M9) | slow, ease-out | slow-out, ease-in-out |
+| Icon fill, FillLink (M9) | slow, ease-out | slow-out, ease-in-out |
+| Email: end slides out, copy icon grows (M9) | fast, ease-out | fast-out, ease-in-out, after base-out (the trace un-draws past the end first) |
+| Email: border trace (M9) | slow, ease-in-out (reaches the sliding end at ~186 ms, after the 150 ms slide; ease-out would overtake it) | slow-out, ease-in-out |
+| Email: copied (fill, labels; check after slow) (M9) | slow, ease-out; check base | slow-out, ease-in-out |
+| Press scale (M9) | fast, ease-out | fast-out |
+| Section reveal (M9) | slow, ease-out (was 500 ms soft-out) | — |
+| Hero avatar and status fade (M9) | slow, ease-out, stagger | — |
+| Menu open / close (M9) | panel base, ease-out; links slow, ease-out, 40 ms apart | panel base-out, ease-in-out |
+| Project card hover (M9; rebuilt in M9b) | token swap only: slow, ease-out | slow-out, ease-in-out |
