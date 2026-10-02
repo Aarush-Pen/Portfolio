@@ -43,7 +43,11 @@ const { fill = false, class: className } = Astro.props;
     type="button"
     data-copy-email={site.email}
     aria-label={`Copy email address ${site.email}`}
-    class:list={['email hidden type-small whitespace-nowrap text-text js:inline-flex', fill && 'email-fill max-sm:grow']}
+    class:list={[
+      'email hidden type-small whitespace-nowrap text-text js:inline-flex',
+      'transition-[scale] duration-fast ease-standard active:scale-98',
+      fill && 'email-fill max-sm:grow',
+    ]}
   >
     <!-- The resting outline in two pieces: the right end slides out on hover (transform only). -->
     <span class="door door-left" aria-hidden="true"></span>
