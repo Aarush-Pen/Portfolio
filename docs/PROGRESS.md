@@ -345,8 +345,8 @@
   fades are opacity; the other animated properties are color (links), clip-path (email envelope,
   social icons) and stroke-dashoffset (email trace and check), per the M9 brief. No animation
   library, no new package.
-- 2026-10-01 - M9: ui/EmailButton is now ui/CopyEmailButton, used in the hero, Contact, the footer and
-  the mobile menu (its mailto link is gone, Aarush's OK). No mailto anywhere: without JS the pill is
+- 2026-10-01 - M9: ui/EmailButton is now ui/CopyEmailButton, used in the hero, Contact and the
+  mobile menu (its mailto link is gone, Aarush's OK). No mailto anywhere: without JS the pill is
   the address as selectable text; if the Clipboard API fails, "Press Ctrl/Cmd+C" slides in with the
   address selected, and copying it that way plays "Copied!".
 - 2026-10-01 - M9: the email pill's box is always its grown size (287 px) and only its drawn outline
@@ -359,8 +359,8 @@
   un-draw past it. Square caps hide the 1 px seam where the stroke closes.
 - 2026-10-01 - M9: the copy hold is 1.5 s after the 0.5 s in-animation (the brief's "about 1.5 s");
   M8 held 2 s. The hold reads --dur-slow/--dur-base from CSS, so reduced motion reverts at 1.5 s.
-- 2026-10-01 - M9: one ResumeButton for all four Resume links (Aarush's call): filled in the hero and
-  footer, outline in the header and Contact. The accent sweep replaces DESIGN.md's blue rise on the
+- 2026-10-01 - M9: one ResumeButton for every Resume link (Aarush's call): filled in the hero,
+  outline in the header and Contact. The accent sweep replaces DESIGN.md's blue rise on the
   primary button (the brief asked for accent, left to right). Outline pills duplicate the label in
   the fill layer (aria-hidden), revealed by a counter-translated window, because light text on
   violet is 3.18:1; frozen frames measure 5.91 on the fill and 18.79 off it.
@@ -371,7 +371,7 @@
 - 2026-10-01 - (Superseded after the first M9 preview, see below.) M9: SocialLink covers profile links only (hero, Contact, footer, Activity). Project
   card "GitHub" links and "All repos on GitHub" keep ui/Button: they point at repos and weren't in
   the brief's list.
-- 2026-10-01 - M9: the footer opens with the hero's controls (Aarush's call): ResumeButton, icon-only
+- 2026-10-01 - (Superseded later in M9, see below.) M9: the footer opens with the hero's controls (Aarush's call): ResumeButton, icon-only
   SocialLinks (44 px, not smaller: hireability #9) and the copy pill. It repeats Contact's four
   controls a short scroll apart.
 - 2026-10-01 - M9: Contact's links wrap under the pill at 640-767 - with the fixed-width pill, icons
@@ -406,12 +406,14 @@
   300 ms out) instead of fading. Split letters are aria-hidden with a visually hidden plain title,
   so screen readers and copy are unchanged; rest renders match the unsplit title. Lighthouse mobile
   still 100/100/100/100.
+- 2026-10-01 - M9: the footer link row is gone again (Aarush's call): Contact ("Let's talk") is
+  always the last section, right above the footer, so the row only repeated it. The footer is M8's
+  again, and the tab order matches main. FillLink/SocialLink lost the icon-only option that only
+  the row used.
 - 2026-10-01 - M9: fixed favicon.ts return types (Uint8Array<ArrayBuffer>) - `astro check` failed on
   main under TypeScript 6 (2 errors in the favicon endpoints).
 
 ## Open questions for Aarush
-- Footer row: it repeats Contact's email, Resume, GitHub and LinkedIn a short scroll below them.
-  Keep both, or drop one?
 - Safari (M11): check the outline Resume sweep's rounded clipping, the email trace, the menu's
   close fade (allow-discrete) and the scroll timelines (hidden where unsupported).
 - GITHUB_TOKEN: there was no .env in the repo, and the Vercel project has no environment variables,

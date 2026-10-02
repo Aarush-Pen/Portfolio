@@ -312,7 +312,7 @@ touches the tab order.
 | Menu open | panel opacity; links rise 16 px, 40 ms apart | 200 ms standard; links 300 ms ease-out-soft |
 | Menu close | panel fades, links as they are | 200 ms standard |
 
-- **Resume** (`ui/ResumeButton`, M9): every Resume link, `filled` (cream, hero and footer) or
+- **Resume** (`ui/ResumeButton`, M9): every Resume link, `filled` (cream, hero) or
   `outline` (header, Contact). Hover or keyboard focus sweeps an accent fill in from the left edge;
   leaving drains it back to the left. Filled: an accent layer under the label, `scaleX(0→1)` from
   the left; its dark label is AA on cream (18.79) and violet (5.91) at every frame. Outline: light
@@ -324,7 +324,7 @@ touches the tab order.
 - **Other buttons** (`ui/Button`): primary swaps to `--color-cta` with `--color-on-cta` text,
   secondary's border and text go accent, ghost text goes link-hover; 150 ms color.
 - **Copy-email pill** (`ui/CopyEmailButton`, small vanilla script): the site's one email control,
-  in the hero, Contact, the footer and the mobile menu. No mailto anywhere.
+  in the hero, Contact and the mobile menu. No mailto anywhere.
   - At rest: an outline pill with an envelope and the address. Its box is the grown pill's size
     (287 px: the address plus a 24 px slot for the copy icon), so neighbors never move.
   - Hover or keyboard focus: the outline is two pieces; the right end slides out by the slot
@@ -350,10 +350,10 @@ touches the tab order.
   bottom up, like liquid rising (a colored copy of the icon revealed with `clip-path`), and drains
   it back down; the base icon keeps the resting color. Labels follow the 4.5:1 rule: where the
   color passes as text the label (and an outline variant's border) takes it, otherwise the label
-  gets an underline in that color growing from the left. Labels can show always, from 640 px only
-  (hero), or never (footer).
-  - `ui/SocialLink` is its GitHub/LinkedIn preset: every profile link (hero, Contact, footer,
-    Activity's "View profile"). GitHub labels turn GitHub green (5.94); LinkedIn blue fails as text
+  gets an underline in that color growing from the left. Labels show always, or from 640 px only
+  (hero; a 44 px icon square below).
+  - `ui/SocialLink` is its GitHub/LinkedIn preset: every profile link (hero, Contact, Activity's
+    "View profile"). GitHub labels turn GitHub green (5.94); LinkedIn blue fails as text
     (3.36), so its label gets the underline.
   - Project cards: "GitHub" fills green (label 4.96 on the hovered card), "Live demo" fills its
     globe and label with `--color-link-hover` (5.67). "All repos on GitHub" is the outline variant
@@ -385,7 +385,7 @@ touches the tab order.
 - **Active nav item** (small script): the section crossing a thin band a third of the way down the
   screen is current; at the very bottom of the page (footer fully on screen) the last section is.
   A followed nav link stays current until the visitor scrolls on their own (wheel, touch, scroll
-  keys): at 768 px Activity and Contact land on the same scroll position.
+  keys): Activity and Contact land on the same scroll position at the bottom of the page.
 - **Mobile menu** (`<dialog>` + small script): `@starting-style` for the open fade,
   `transition-behavior: allow-discrete` on `display` and `overlay` so the close fade plays; browsers
   without it close instantly.
@@ -572,14 +572,12 @@ page order.)
 - Interactions: the pill's, the social links' and Resume's (3.3).
 
 **8. Footer** (M8)
-- Content (M9): first the hero's controls, the same components and animations: Resume (filled),
-  GitHub and LinkedIn (icon-only `ui/SocialLink`, 44 px), the copy-email pill. One row from 640;
-  below, Resume and the icons share a row and the pill fills the next, as in the hero. Then
-  "© <build year> Aarush Penmetsa · Built with Astro" (`small`, subtle, 24 px below; "Astro" links to
+- Content: "© <build year> Aarush Penmetsa · Built with Astro" (`small`, subtle; "Astro" links to
   astro.build) · a design-credits line (`caption`, subtle; Aarush's call): "Design inspired by
   prasoon-mahawar.dev, andrijaweb.vercel.app and thegr8binil.me.", each linked (`site.credits`) ·
   decorative wordmark "Aarush" (`display`, Manrope 800, `--color-surface-hover`, `aria-hidden`).
-  No source link: the repo is private.
+  No source link: the repo is private. No contact links either: Contact ("Let's talk") is always the
+  last section, right above (M9 briefly repeated its four controls here; Aarush removed them).
 - Layout: a 1 px `border` rule at the top of the column, 24 px above the text; the section gap
   (40/64) above it. The wordmark sits 32 px (40 at ≥768) below and is cut at 0.66em, just above
   the baseline (caps start at 0.16em with line-height 1), so the top two thirds of the letters show
@@ -682,7 +680,6 @@ page order.)
 │  One short line.                                                              │
 │  [ ✉ penmetsa.aarush@gmail.com ]  ◯ LinkedIn ↗  ◯ GitHub ↗  ( Resume ↗ )       │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│  [ Resume ↗ ]  ◯  ◯  [ ✉ penmetsa.aarush@gmail.com ]                          │
 │  © 2026 Aarush Penmetsa · Built with Astro                                    │
 │  Design inspired by prasoon-mahawar.dev, andrijaweb.vercel.app and …          │
 │  A A R U S H  (180px wordmark, cropped, decorative)                           │
@@ -748,8 +745,6 @@ page order.)
 │ [ ✉ penmetsa.aarush@gmail.com  ] │ full width
 │ ◯LinkedIn↗ ◯GitHub↗ (Resume ↗)   │ equal thirds
 ├──────────────────────────────────┤
-│ [      Resume ↗      ]  ◯   ◯    │ footer row, as in the hero
-│ [ ✉ penmetsa.aarush@gmail.com  ] │
 │ © 2026 Aarush Penmetsa · Built … │
 │ Design inspired by … (wraps)     │
 │ AARUSH (70px, cropped)           │
