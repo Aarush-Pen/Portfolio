@@ -14,6 +14,8 @@ export const site = {
   /** 72 px in the hero. alt is empty because the name sits right next to it. TODO: real photo. */
   avatar: { src: '/placeholders/avatar.svg', alt: '' },
   email: 'penmetsa.aarush@gmail.com',
+  /** The line under "Let's talk" in Contact. TODO: confirm the wording. */
+  contact: 'Hiring an intern, or building something interesting? Email is the fastest way to reach me.',
   /** Opens in a new tab from the header and the hero. TODO: add public/resume.pdf. */
   resume: '/resume.pdf',
   github: {
@@ -25,6 +27,12 @@ export const site = {
   linkedin: {
     url: 'https://www.linkedin.com/in/aarushpen/',
   },
+  /** Footer credits: the reference sites the design adapts (docs/BRIEF.md). */
+  credits: [
+    { label: 'prasoon-mahawar.dev', url: 'https://prasoon-mahawar.dev/' },
+    { label: 'andrijaweb.vercel.app', url: 'https://andrijaweb.vercel.app/' },
+    { label: 'thegr8binil.me', url: 'https://www.thegr8binil.me/' },
+  ],
   /** Header and menu links, in page order. Each id is a section id in src/pages/index.astro. */
   nav: [
     { id: 'experience', label: 'Experience' },

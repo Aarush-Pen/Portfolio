@@ -9,7 +9,7 @@
 - [x] 5a Experience logos (feat/experience-logos)
 - [x] 6 Tech stack grid (feat/tech-stack)
 - [x] 7 GitHub activity (feat/github)
-- [ ] 8 Contact, footer, SEO (feat/contact-seo)
+- [x] 8 Contact, footer, SEO (feat/contact-seo)
 - [ ] 9 Interactions and motion (feat/interactions)
 - [ ] 10 GitHub data refresh (chore/github-refresh)
 - [ ] 11 QA loop and launch (chore/qa)
@@ -62,7 +62,7 @@
   (hireability item 5).
 - 2026-10-01 - Hero one-liner is option 1; status line placeholder "Open to Summer 2027
   internships"; 72 px placeholder avatar until a photo arrives - Aarush's picks for M3.
-- 2026-10-01 - Hero email is both an "Email" mailto button and an icon-only copy button
+- 2026-10-01 - (Superseded in M8, see below.) Hero email is both an "Email" mailto button and an icon-only copy button
   (ui/CopyButton, reused in M8 Contact) - Aarush's pick; copy helps visitors without a mail app.
   If the Clipboard API fails it falls back to prompt() with the address.
 - 2026-10-01 - An inline head script adds `js` to <html>; the `js:` Tailwind variant renders the
@@ -285,10 +285,60 @@
   are given as text.
 - 2026-10-01 - M7: GitHub data for a login other than site.github.username fails the build with a
   fix-it message - a config error, not an outage, and showing someone else's calendar would be worse.
+- 2026-10-01 - M8: one shared copy-email pill (ui/EmailButton) in the hero and Contact, replacing the
+  hero's Email (mailto) button and icon-only copy button - BRIEF #5, Aarush's call. Envelope +
+  address; hover or keyboard focus reveals a copy icon; a click copies, shows "Copied!" with a check
+  for 2 s and announces "Email address copied" (aria-live). The pill keeps the address's width while
+  "Copied!" shows. ui/CopyButton is gone.
+- 2026-10-01 - M8: mailto is only the fallback - without JS the pill is a mailto link with the same
+  look; if the Clipboard API fails the click opens the mail app (the M8 brief's "mailto fallback").
+  This replaces M3's prompt() fallback.
+- 2026-10-01 - M8: the hero row is Resume, GitHub, LinkedIn, email pill - the pill grows 24 px on
+  hover, so it goes last where growing pushes nothing; DOM order = visual order at every width. Below
+  640: Resume fills row 1 next to the two icon links, the pill fills row 2. 640-767: the pill gets its
+  own row (otherwise hovering it at ~680-700 px would wrap the row under the pointer). >=768: one row.
+- 2026-10-01 - M8: Contact links (LinkedIn, GitHub, Resume) are text + arrow ghost buttons with no
+  leading icon - with icons the row (plus the grown pill) wouldn't fit at 640. Below 640 they share a
+  row in equal thirds under the full-width pill. Checked at 640/700/767/768: hovering never changes
+  the row count, no horizontal scroll.
+- 2026-10-01 - M8: Contact line "Hiring an intern, or building something interesting? Email is the
+  fastest way to reach me." (site.contact) - my wording, marked TODO for Aarush. `text-wrap: pretty`
+  so it never ends on one word.
+- 2026-10-01 - M8: footer is "© <build year> Aarush Penmetsa · Built with Astro", a credits line for
+  the three reference sites (Aarush: yes) and the "Aarush" wordmark (Aarush: keep). No source link:
+  the repo is private. The year is the build year; M10's daily rebuild keeps it current.
+- 2026-10-01 - M8: the wordmark is cut at 0.66em (top two thirds of the letters) and drawn as a
+  ::before from a data attribute - Lighthouse's contrast audit flagged the aria-hidden text (1.19:1,
+  decorative, WCAG-exempt) and cost 3 accessibility points. Same pixels, no text node.
+- 2026-10-01 - M8: the body is a full-height flex column with a growing main, so a short page (404)
+  still ends with the wordmark on the bottom edge. Home page height unchanged (6888 px at 1440).
+- 2026-10-01 - M8: `site` is https://www.aarushpenmetsa.com - Aarush's custom domain, already on
+  the Vercel project; the apex 308-redirects to www, so www is canonical.
+- 2026-10-01 - M8: @astrojs/sitemap ^3.7.4 (official integration, named in the M8 brief). /styleguide
+  and /preview/ are filtered out; the 404 is left out by the integration. The sitemap lists only /.
+- 2026-10-01 - M8: robots.txt allows everything - noindex pages must stay crawlable or crawlers never
+  see the noindex. It's an endpoint, so the sitemap URL follows `site`.
+- 2026-10-01 - M8: noindex pages (404, /styleguide, /preview/) drop the canonical and og:url.
+- 2026-10-01 - M8: Person JSON-LD on the home page only: name, job title, URL, GitHub + LinkedIn as
+  sameAs. No image until the real photo arrives.
+- 2026-10-01 - M8: favicons are an "AP" monogram drawn as paths (not set in a font, so no font
+  files at build time), cream on the bg tile over the scroll-progress gradient bar. src/lib/favicon.ts
+  builds them from tokens.css and endpoints emit favicon.svg, favicon.ico (16/32/48 PNG entries, packed
+  by hand) and apple-touch-icon.png (180, full-bleed) with sharp - no hex outside tokens.css, no
+  binaries in the repo. Astro's default favicon files are deleted.
+- 2026-10-01 - M8: the OG image is a committed PNG (public/og.png, 75 KB), a screenshot of
+  /preview/og - rendering Manrope/Inter text with sharp would need system fonts on the build machine.
+  /preview/og is injected like /preview/logos (never in production). Regenerate it when the status,
+  one-liner or photo changes (steps in src/previews/og.astro).
+- 2026-10-01 - M8: the hero's grid moved into a shared `grid-backdrop` utility (global.css), reused by
+  the 404 page. Same CSS.
+- 2026-10-01 - M8: Lighthouse mobile on the local build: home accessibility, best practices and SEO
+  all 100. 404 (as /404.html): accessibility and best practices 100, SEO 63 - only "blocked from
+  indexing", which is the intended noindex.
 - 2026-10-01 - Deferred to M9: project card lift (`translateY(-2px)`) and link arrow nudge (4 px).
 - 2026-10-01 - Deferred to M9: active-section nav highlight, header shadow after scroll, menu
-  open/close animation, primary-button sweep and :active scale, status/avatar fade-in, copy
-  icon crossfade.
+  open/close animation, primary-button sweep and :active scale, status/avatar fade-in, copy-email
+  pill grow (width) and its label/icon crossfade (M8 swaps them instantly).
 
 ## Open questions for Aarush
 - GITHUB_TOKEN: there was no .env in the repo, and the Vercel project has no environment variables,
@@ -300,17 +350,16 @@
   already fetched)?
 - Degree and major for the Education entry (BRIEF says FILL IN; it shows "Degree and major (TODO)").
 - Relevant coursework: 3-5 real courses, or drop the line (placeholder "Course One, Two, Three").
-- Email in the hero: BRIEF (#5) now asks for one expanding copy-email button with no mailto, in the
-  hero and in Contact. The hero still has M3's Email mailto button + icon-only copy button, and
-  DESIGN.md 3.3/4.2/4.7 still describe mailto. Rework both in M8 with Contact?
 - Status line: confirm the final wording (placeholder "Open to Summer 2027 internships").
 - Experience entries, or keep 2 placeholders?
 - Tech stack: your real list per group, Languages / Frameworks / Tools (a placeholder set is in
   src/data/tech.ts).
 - Hero avatar: send a photo (the placeholder SVG shows for now).
-- Keep the decorative "Aarush" footer wordmark, or drop it?
 - Dark only for v1, or do you want a light theme later?
-- Production domain for `site` in astro.config.mjs (placeholder https://example.com).
+- Contact line: keep "Hiring an intern, or building something interesting? Email is the fastest way
+  to reach me." or send your own (src/data/site.ts `contact`).
+- OG image: regenerate public/og.png once the status line is final (and with the photo, if you want
+  it on the card).
 - Real org logos for the roles (and UVA, if you want one in the tile)?
 - Pages CMS (M10b): commit to a branch, not main, so each logo edit gets a Vercel preview build with
   /preview/logos (production builds don't have it)?
@@ -325,13 +374,12 @@
 - Photos and project images (hero avatar is public/placeholders/avatar.svg; project images are
   src/assets/projects/project-1..4.svg)
 - Hero status line wording
-- `site` URL in astro.config.mjs (example.com)
-- Favicon (Astro's default until M8)
+- Contact line wording (site.contact)
+- public/og.png shows the placeholder status line
 - Experience logos: src/assets/logos/placeholder-square.png and placeholder-wide.png
 - Tech stack set (src/data/tech.ts)
 
 ## Remove or exclude before launch
-- /styleguide (src/pages/styleguide.astro, noindex): keep it out of the sitemap in M8, delete in M11.
-- /preview/logos (src/previews/logos.astro, noindex): never built in production, but filter
-  `/preview/` out of the M8 sitemap so preview builds don't list it either. Keep it after launch for
-  checking logo crops.
+- /styleguide (src/pages/styleguide.astro, noindex): filtered out of the sitemap (M8); delete in M11.
+- /preview/logos and /preview/og (src/previews/, noindex): never built in production and filtered
+  out of the sitemap (M8). Keep both after launch: logo crops, and the OG image source.

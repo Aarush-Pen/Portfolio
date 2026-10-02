@@ -1,16 +1,21 @@
 ---
 import '../styles/global.css';
 import { color } from '../lib/tokens';
+import { roleLine, site } from '../data/site';
 
 interface Props {
   title: string;
   description: string;
-  /** Keep the page out of search results (e.g. /styleguide). */
+  /** Keep the page out of search results (/styleguide, /preview/, 404). Drops the canonical URL. */
   noindex?: boolean;
 }
 
 const { title, description, noindex = false } = Astro.props;
+// `site` in astro.config.mjs, so preview deployments still point at production.
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// 1200 x 630, a screenshot of /preview/og (src/previews/og.astro says how to regenerate it).
+const ogImage = new URL('/og.png', Astro.site);
+const ogImageAlt = `${site.name}, ${roleLine}. ${site.oneLiner}`;
 ---
 
 <!doctype html>
@@ -28,15 +33,39 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content={color('bg')} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+
+    <!-- Link previews (Open Graph; X reads these too, plus its own card type). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+
+    <!-- Drawn from the color tokens at build time (src/lib/favicon.ts). -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="generator" content={Astro.generator} />
+    <slot name="head" />
   </head>
-  <body>
+  <!-- At least one screen tall, so a short page (404) still ends with the footer wordmark at the
+       bottom edge. -->
+  <body class="flex min-h-dvh flex-col">
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-gutter focus:z-50 focus:rounded-full focus:bg-text focus:px-4 focus:py-3 focus:type-small focus:text-bg"
@@ -44,7 +73,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       Skip to content
     </a>
     <slot name="header" />
-    <main id="main" tabindex="-1" class="page-column focus:outline-none">
+    <main id="main" tabindex="-1" class="page-column flex flex-1 flex-col focus:outline-none">
       <slot />
     </main>
     <slot name="footer" />

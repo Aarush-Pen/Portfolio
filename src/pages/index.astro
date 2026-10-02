@@ -6,20 +6,34 @@ import Experience from '../components/Experience/Experience.astro';
 import Projects from '../components/Projects/Projects.astro';
 import TechStack from '../components/TechStack/TechStack.astro';
 import Activity from '../components/Activity/Activity.astro';
+import Contact from '../components/Contact/Contact.astro';
+import Footer from '../components/Footer/Footer.astro';
 import { site } from '../data/site';
+
+// Person structured data, so search engines tie the page to the GitHub and LinkedIn profiles.
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.title,
+  url: Astro.site?.href,
+  sameAs: [site.github.url, site.linkedin.url],
+};
+// "<" escaped so no value can close the script element.
+const personJson = JSON.stringify(person).replaceAll('<', '\\u003c');
 ---
 
 <Base title={`${site.name} · ${site.title}`} description={site.description}>
+  <script is:inline slot="head" type="application/ld+json" set:html={personJson} />
   <Header slot="header" />
 
-  <!-- Final section order (DESIGN.md section 4). Each section gets its content in its own milestone. -->
+  <!-- Section order: DESIGN.md section 4. -->
   <Hero />
   <Experience />
   <Projects />
   <TechStack />
   <Activity />
+  <Contact />
 
-  <section id="contact" aria-labelledby="contact-title" class="py-section">
-    <h2 id="contact-title" class="type-h2">Let's talk</h2>
-  </section>
+  <Footer slot="footer" />
 </Base>
