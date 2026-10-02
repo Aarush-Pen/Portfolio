@@ -15,6 +15,9 @@ const initials = site.name
   .join('');
 ---
 
+<!-- Reading progress (DESIGN.md 3.1 #10): scaled by the page's scroll position in CSS alone. -->
+<div class="scroll-progress" aria-hidden="true"></div>
+
 <header class="sticky top-0 z-40 h-header border-b border-border bg-bg/80 backdrop-blur-md">
   <div class="page-column flex h-full items-center justify-between gap-4">
     <!-- Below 360 px the full name doesn't fit next to Resume and Menu: show initials, keep the
@@ -63,3 +66,46 @@ const initials = site.name
 </header>
 
 <MobileMenu />
+
+<style>
+  /* 3 px across the top, accent to cyan to yellow, scaled from the left as the page scrolls. Only
+     where scroll-driven animations exist, and never under reduced motion; it starts at 0, so a page
+     too short to scroll shows nothing. */
+  .scroll-progress {
+    display: none;
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    z-index: 50;
+    height: calc(var(--spacing) * 0.75);
+    background-image: linear-gradient(
+      to right,
+      var(--color-accent),
+      var(--color-highlight-cyan),
+      var(--color-highlight-yellow)
+    );
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+  }
+
+  @keyframes scroll-progress {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* Longhands: the build's minifier folds animation-timeline into an `animation` shorthand,
+         which browsers reject (the timeline is reset-only there). */
+      .scroll-progress {
+        display: block;
+        animation-name: scroll-progress;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root block);
+      }
+    }
+  }
+</style>
