@@ -1,0 +1,43 @@
+---
+/**
+ * Footer (DESIGN.md 4.8): copyright, "Built with Astro", a design-credits line for the three reference
+ * sites, and the decorative "Aarush" wordmark cropped by the bottom of the page (sites 1 and 3 both
+ * end this way). The year is the build year; the daily rebuild (M10) keeps it current.
+ */
+import { site } from '../../data/site';
+
+const year = new Date().getFullYear();
+const firstName = site.name.split(' ')[0];
+
+// Inline links in running text: underlined, since they share the text's color (WCAG 1.4.1).
+const link =
+  'underline decoration-border-strong underline-offset-3 transition-colors duration-fast ease-standard hover:text-link-hover hover:decoration-link-hover';
+---
+
+<footer class="page-column mt-section overflow-hidden">
+  <div class="border-t border-border pt-6">
+    <p class="type-small text-text-subtle">
+      © {year} {site.name} · Built with <a href="https://astro.build" class={link}>Astro</a>
+    </p>
+    <p class="mt-1 type-caption text-pretty text-text-subtle">
+      Design inspired by{' '}
+      {
+        site.credits.map((credit, i) => (
+          <>
+            {i > 0 && (i === site.credits.length - 1 ? ' and ' : ', ')}
+            <a href={credit.url} class={link}>{credit.label}</a>
+          </>
+        ))
+      }.
+    </p>
+  </div>
+
+  <!-- Shows the top two thirds of the letters (cap top at 0.16em, baseline at 0.88em with
+       line-height 1), so the page bottom cuts them like a horizon. -->
+  <p
+    aria-hidden="true"
+    class="mt-8 h-[0.66em] overflow-hidden type-display whitespace-nowrap text-surface-hover select-none md:mt-10"
+  >
+    {firstName}
+  </p>
+</footer>
