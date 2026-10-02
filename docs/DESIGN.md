@@ -1185,3 +1185,74 @@ hover or keyboard focus of its own link:
   unthrottled). Shipping the component scripts as separate files was tried and made FCP worse
   (1.7 s), so they stay inline.
 
+
+### 8.15 Projects interactions (M9b)
+The project cards are the site's most playful part. They stay fast (transform and opacity only) and easy to
+scan: at rest they read like site 3's cards (a thin border, no fill), and every effect plays because the visitor
+did something. In = the in timing, out = its -out partner with `--ease-in-out` (8.5). Delays apply only on the
+way in; on leave everything unwinds together, so nothing waits half-animated.
+
+**Site 3's projects section, measured** (WebKit 26.6, Playwright, 2026-10-02; captures in
+`reference/site3/projects/`, git-ignored, numbers in its `measurements.json`):
+- From 1024 it's four full-width rows (title and year on the left, role and stack on the right, a `#323228`
+  rule under each); the whole row links to the live site. Hover: the title slides `translateX(48px)` and turns
+  `#ffffe3 → #00bad5` over 500 ms `cubic-bezier(.4,0,.2,1)`; the year slides 48 px right and the role/stack line
+  48 px left over 300 ms. Hover-out plays the same transitions back. No cursor follower, no image.
+- Below 1024 it's a one- or two-column grid of image cards (rounded image, title, stack, year) with no hover and
+  no focus effect.
+- Keyboard focus: WebKit's default 3 px ring in the text color. Focus doesn't play the hover effect.
+- Scroll-in: the heading fades in from `blur(10px)` and `translateY(16px)`; each row or card fades in from
+  `blur(10px)`, `translateY(24px)` and `scale(.96)` over ~700 ms with a soft ease-out (95% done at ~480 ms),
+  150 ms apart (the four rows started 337, 486, 636 and 786 ms after the scroll). Each item starts when it
+  enters the screen; in our run nothing reset after scrolling away.
+- Also there: a static 80 px cream badge on the heading's rule, the "Load More" sweep button (3.1 #5), and two
+  copies of the list in the markup (rows and cards).
+
+| Site 3 | Verdict | Why |
+|---|---|---|
+| Row title slides 48 px and recolors | ADAPT | The title grows 4% and plays a one-time shimmer instead (C6, C7). A 48 px text slide inside a card distracts (3.1 #3) |
+| Year and role/stack slide ±48 px | DROP | Meta text in motion pulls focus from the content (3.1 #4) |
+| Image cards with no hover | ADAPT | Ours get the staged hover below |
+| Reveal with blur, 150 ms apart | ADAPT (9c) | Opacity and a 16 px rise, no blur (`filter` on big areas is expensive), 60 ms apart: at 150 ms the fourth card lands 450 ms after the first |
+| Default ring, no hover on focus | ADAPT | Keyboard focus plays the hover sequence, plus the 2 px accent ring |
+| Whole row is one link | ADAPT | Cards keep separate GitHub and Live demo links (hireability 5) |
+| Cream badge on the heading rule | DROP | Decoration with no content |
+| Load More sweep | KEEP | Already ours since M9 (the section's "All repos on GitHub" button) |
+| Two copies of the markup | DROP | One card markup at every width |
+| Magnetic CTA (3.1 #6, up to ~41 px with a spring) | ADAPT | A few px, on the card links only, eased by the pointer loop (C12) |
+| (not on site 3) | — | Tilt, frost, glare, image zoom and the tag stagger come from the M9b brief |
+
+**Built in M9b:**
+
+| # | Interaction | Trigger | What moves | Starts | In | Out |
+|---|---|---|---|---|---|---|
+| B1 | Grid reveal | fine pointer anywhere | the glow window's `transform` (--mx/--my, ~70 ms trail), its line color (--px/--py) | follows | — | — |
+| B2 | Reveal fade | pointer leaves / re-enters the window | window `opacity` | 0 | slow, ease-out | slow-out, ease-in-out |
+| C1 | Lift | card hover (fine pointer) or keyboard focus inside | surface `translate: 0 -4px` | 0 | base | base-out |
+| C2 | Frost | same | frost layer `opacity 0 → 1` | 0 | base | base-out |
+| C3 | Accent ring | same | ring `opacity 0 → 1` | 0 | base | base-out |
+| C4 | Glare | same | the card-accent spotlight inside the frost; follows the pointer by `transform` (lerp .12) | 0 | with the frost | with the frost |
+| C5 | Tilt | fine pointer over the card | surface `perspective() rotateX() rotateY()`, at most 6° per axis | continuous | lerp .12 per 60 Hz frame | settles within slow-out |
+| C6 | Title grow | hover or focus | `h3` `scale 1 → 1.04`, origin left | 60 ms | base | base-out |
+| C7 | Title shimmer | hover or focus | a purple → pink band sweeps through the letters (`background-position`, `background-clip: text`), then the title is plain text color | 60 ms | slow, once | removed at once |
+| C8 | Image zoom | hover or focus | `img` `scale 1 → 1.04` inside its frame | 120 ms | slow | slow-out |
+| C9 | Tags lift | hover or focus | each tag `translateY(-2px)` | 160 ms + 40 ms per tag | fast | fast-out, together |
+| C10 | Link fill | the link's own hover or focus | the icon's brand copy rises (`clip-path`): GitHub green, Live demo `--color-demo`; the label takes the color | 0 | slow | slow-out |
+| C11 | Arrow nudge | same | 2 px up and right (8.10) | 0 | fast | fast-out |
+| C12 | Magnet | fine pointer on or near a link | the link `translate`s toward the pointer, a few px | continuous | eased | eases back |
+| C13 | Press | tap on a card (touch) | surface `scale .98` | 0 | fast | fast-out |
+
+- Keyboard focus plays C1-C4 and C6-C9 (the glare at its resting spot), no tilt or magnet. Touch gets C13 and
+  the links' own press; no hover sequence, tilt or magnet.
+- The card's accent tints only the glare, the ring and the tags. Links keep their brand colors.
+- Reduced motion: no grid reveal, tilt, magnet, shimmer, stagger, lift, grow or zoom; frost, ring, glare (at
+  rest) and link fills swap instantly.
+- Without JS: the whole CSS sequence still plays; no tilt, magnet or glare tracking.
+
+**Planned for 9c (not built in M9b):**
+- Scroll reveal of the heading and the cards: `opacity 0 → 1` and `translateY(16px) → 0`, `--dur-slow`
+  `--ease-out`, 60 ms apart in reading order, once, when a card's top passes 85% of the screen (ScrollReveal's
+  rule). No blur. Reduced motion: none.
+- Filter chips: ColorWaveLabel with `aria-pressed` (8.9's timing: `--dur-fast` per letter, 20 ms apart), press
+  `.98`. Cards that don't match fade out (`opacity`, base-out) and leave the layout; the rest glide to their new
+  places (FLIP `transform`, slow, ease-out, 40 ms apart). Reduced motion: instant.

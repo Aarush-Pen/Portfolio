@@ -12,6 +12,7 @@
 - [x] 8 Contact, footer, SEO (feat/contact-seo)
 - [x] 9 Interactions and motion (feat/interactions)
 - [x] 9a Color and motion system (feat/motion-system)
+- [ ] 9b Background fix and project cards (feat/project-cards)
 - [ ] 10 GitHub data refresh (chore/github-refresh)
 - [ ] 11 QA loop and launch (chore/qa)
 
