@@ -1,14 +1,9 @@
 ---
 /**
- * Footer (DESIGN.md 4.8): the hero's Resume, GitHub, LinkedIn and email controls (the same
- * components and animations, socials icon-only), copyright, "Built with Astro", a design-credits
- * line for the three reference sites, and the decorative "Aarush" wordmark cropped by the bottom of
- * the page (sites 1 and 3 both end this way). The year is the build year; the daily rebuild (M10)
- * keeps it current.
+ * Footer (DESIGN.md 4.8): copyright, "Built with Astro", a design-credits line for the three reference
+ * sites, and the decorative "Aarush" wordmark cropped by the bottom of the page (sites 1 and 3 both
+ * end this way). The year is the build year; the daily rebuild (M10) keeps it current.
  */
-import CopyEmailButton from '../ui/CopyEmailButton.astro';
-import ResumeButton from '../ui/ResumeButton.astro';
-import SocialLink from '../ui/SocialLink.astro';
 import { site } from '../../data/site';
 
 const year = new Date().getFullYear();
@@ -21,18 +16,7 @@ const link =
 
 <footer class="page-column mt-section overflow-hidden">
   <div class="border-t border-border pt-6">
-    <!-- The hero's row, compact: icons only, so it stays one row from 640 px. Below 640, Resume and
-         the icons share the first row and the email pill fills the second, as in the hero. -->
-    <div class="grid grid-cols-[1fr_auto] gap-x-2 gap-y-3 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
-      <ResumeButton />
-      <div class="flex items-center">
-        <SocialLink network="github" labels="never" />
-        <SocialLink network="linkedin" labels="never" />
-      </div>
-      <CopyEmailButton fill class="col-span-2" />
-    </div>
-
-    <p class="mt-6 type-small text-text-subtle">
+    <p class="type-small text-text-subtle">
       © {year} {site.name} · Built with <a href="https://astro.build" class={link}>Astro</a>
     </p>
     <p class="mt-1 type-caption text-pretty text-text-subtle">
