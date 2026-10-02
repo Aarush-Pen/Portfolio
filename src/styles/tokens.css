@@ -111,6 +111,22 @@
   --grain-size: 10rem;
   --grain-opacity: 0.22;
 
+  /* Glass and faux frost (DESIGN.md 8.8). Glass: the header and the mobile menu, the only
+     backdrop-filter on the page. Frost: cards, no backdrop-filter. */
+  --glass-blur: 22px;
+  --glass-saturate: 180%;
+  --glass-tint: color-mix(in srgb, var(--color-bg) 55%, transparent);
+  /* Over the 55% tint once the page scrolls under the header: 70% in all. */
+  --glass-tint-scrolled: color-mix(in srgb, var(--color-bg) 33.3%, transparent);
+  --glass-tint-menu: color-mix(in srgb, var(--color-bg) 82%, transparent);
+  /* Without backdrop-filter support. */
+  --glass-tint-solid: color-mix(in srgb, var(--color-bg) 94%, transparent);
+  --glass-highlight: rgb(255 255 255 / 0.11);
+  --frost-tint: color-mix(in srgb, var(--color-surface) 86%, transparent);
+  --frost-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.03), transparent 40%);
+  --frost-highlight: rgb(255 255 255 / 0.07);
+  --frost-grain-opacity: 0.2;
+
   /* Font families (2.4). Faces and metric-matched fallbacks live in fonts.css. */
   --font-display: 'Manrope', 'Manrope Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
@@ -136,8 +152,10 @@
   --radius-lg: 0.75rem;
   --radius-full: 9999px;
 
-  /* Shadow (2.7). Elevation is otherwise surface color + border. */
+  /* Shadow (2.7, 8.8). Elevation is otherwise surface color + border. */
   --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.4);
+  --shadow-glass: 0 6px 20px rgb(0 0 0 / 0.25);
+  --shadow-frost: 0 8px 24px rgb(0 0 0 / 0.25);
 
   /* Easing (DESIGN.md 8.5): ease-out for entrances and anything moving toward "on" (hover-in),
      ease-in-out for the way back and for the background's loops. */

@@ -19,7 +19,12 @@ const initials = site.name
      timelines work, never under reduced motion. -->
 <div class="scroll-progress" aria-hidden="true"></div>
 
-<header class="site-header sticky top-0 z-40 h-header border-b border-border bg-bg/80 backdrop-blur-md">
+<!-- At the page's very top: once it scrolls out of view, the page is under the header (data-scrolled). -->
+<div data-page-top aria-hidden="true" class="pointer-events-none absolute top-0 left-0 h-px w-px"></div>
+
+<!-- Frosted glass (DESIGN.md 8.8): the grid, glow and content blur through a 55% tint, which
+     strengthens to 70% once the page scrolls under it. -->
+<header class="site-header glass sticky top-0 z-40 h-header border-b border-border">
   <div class="page-column flex h-full items-center justify-between gap-4">
     <!-- Below 360 px the full name doesn't fit next to Resume and Menu: show initials, keep the
          name as the link's accessible text. -->
@@ -105,37 +110,48 @@ const initials = site.name
     }
   }
 
-  /* Once the page scrolls, the header lifts off it: the overlay shadow (DESIGN.md 2.7) fades in over
-     the first 64 px of scroll. Same support and reduced-motion rules as the bar; without them the
-     header keeps its border only. */
-  @supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .site-header::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        pointer-events: none;
-        box-shadow: var(--shadow-overlay);
-        opacity: 0;
-        animation-name: header-shadow;
-        animation-duration: auto;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: scroll(root block);
-        animation-range: 0 var(--header-height);
-      }
-    }
+  /* Once the page scrolls under it (data-scrolled, set by the script), a second tint fades in over
+     the glass (55% to 70% in all) with the overlay shadow (DESIGN.md 2.7), over --dur-base; back over
+     --dur-base-out. Without JS the header keeps its resting glass. */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--glass-tint-scrolled);
+    box-shadow: var(--shadow-overlay);
+    opacity: 0;
+    transition: opacity var(--dur-base-out) var(--ease-in-out);
   }
 
-  @keyframes header-shadow {
-    to {
-      opacity: 1;
-    }
+  .site-header[data-scrolled]::before {
+    opacity: 1;
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+
+  /* Very faint grain over the glass, under the content. */
+  .site-header::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--grain-image);
+    background-size: var(--grain-size) var(--grain-size);
+    mix-blend-mode: overlay;
+    opacity: var(--grain-opacity);
   }
 </style>
 
 <script>
+  // The page is under the header once the top marker leaves the screen (DESIGN.md 8.8).
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const pageTop = document.querySelector('[data-page-top]');
+  if (header && pageTop) {
+    new IntersectionObserver(([entry]) => header.toggleAttribute('data-scrolled', !entry.isIntersecting)).observe(pageTop);
+  }
+
   // Active section (DESIGN.md 3.3): the nav link (header and menu) for the section being read gets
   // aria-current and the accent color. A section is being read while it crosses a thin band 30% of
   // the way down the screen, high enough that the shortest linked section (Tech stack, ~350 px)

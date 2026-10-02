@@ -12,7 +12,8 @@ interface Props {
 const { name, logo } = Astro.props.tech;
 ---
 
-<div class="flex items-center gap-2 rounded-md border border-border bg-surface px-2.5 py-1.5">
+<!-- Faux frost (DESIGN.md 8.8): the background shows faintly through. -->
+<div class="frost flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5">
   <!-- Decorative: the name next to it is the text. A logo too dark for the chip sits on a white plate
        (src/lib/tech.ts decides). -->
   <span class:list={['flex size-5 shrink-0 items-center justify-center', logo.plate && 'rounded-sm bg-logo-light']}>

@@ -158,6 +158,48 @@
   }
 }
 
+/* Frosted glass (DESIGN.md 8.8): the page blurs and saturates through a bg tint, under a 1 px top
+   highlight and a soft shadow. Grain and the scrolled tint are the element's own (Header). At most
+   three elements on the page use it. Override --glass-tint for a stronger tint. */
+@utility glass {
+  background-color: var(--glass-tint);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    var(--shadow-glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--glass-tint-solid);
+  }
+}
+
+/* Faux frost for cards (DESIGN.md 8.8), no backdrop-filter: a translucent surface with a top sheen,
+   a 1 px inner highlight, a soft shadow and faint grain. The grain is a pseudo-element behind the
+   content, blended with the card's own fill only (isolated). */
+@utility frost {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--frost-tint);
+  background-image: var(--frost-sheen);
+  box-shadow:
+    inset 0 1px 0 var(--frost-highlight),
+    var(--shadow-frost);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-image: var(--grain-image);
+    background-size: var(--grain-size) var(--grain-size);
+    mix-blend-mode: overlay;
+    opacity: var(--frost-grain-opacity);
+    pointer-events: none;
+  }
+}
+
 /* The single centered column (DESIGN.md 2.6): 768 px including gutters. */
 @utility page-column {
   margin-inline: auto;
