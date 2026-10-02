@@ -1,0 +1,115 @@
+---
+/**
+ * A link whose icon fills with a brand color like liquid rising (DESIGN.md 3.3, 8.15). Opens in a new
+ * tab. SocialLink (the GitHub and LinkedIn profile links) and the project cards' GitHub and Live demo
+ * links are this one component.
+ *
+ * Hover (fine pointer) or keyboard focus: a brand-colored copy of the icon is revealed from the bottom
+ * up with clip-path, and drains back down on leave. The label shows the color only where it passes
+ * 4.5:1 as text: GitHub green (5.94:1 on bg) and the Live demo blue (10.30:1) turn the label; LinkedIn
+ * blue (3.36:1) doesn't, so its label gets a blue underline grown from the left instead.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'class' | 'href' | 'aria-label'> {
+  href: string;
+  /** Visible text. */
+  label: string;
+  icon: IconName;
+  /** The fill color: --color-github, --color-linkedin or --color-demo. */
+  brand: 'github' | 'linkedin' | 'demo';
+  /** Accessible name when the label needs context, e.g. "GitHub repo for Project One". Start it with
+      `label` (WCAG 2.5.3). */
+  ariaLabel?: string;
+  /** 'always' shows the label; 'sm' hides it below 640 px; 'never' is a 44 px icon square. The
+      label stays in the accessible name either way. */
+  labels?: 'always' | 'sm' | 'never';
+  class?: string;
+}
+
+const { href, label, icon, brand, ariaLabel, labels = 'always', class: className, ...attrs } = Astro.props;
+// LinkedIn's blue is under 4.5:1 as text, so its label is underlined instead of colored.
+const labelHover = brand === 'linkedin' ? 'underline' : 'color';
+const iconSize = { always: 'size-4', sm: 'size-4 max-sm:size-5', never: 'size-5' }[labels];
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label={`${ariaLabel ?? label} (opens in a new tab)`}
+  data-label-hover={labelHover}
+  style={`--brand: var(--color-${brand})`}
+  class:list={[
+    'fill-link inline-flex min-h-11 items-center justify-center gap-2 rounded-full type-small whitespace-nowrap text-text-muted',
+    'transition-[color,scale] ui-timing press',
+    labels === 'never' ? 'size-11' : 'px-3',
+    labels === 'sm' && 'max-sm:size-11 max-sm:px-0',
+    className,
+  ]}
+  {...attrs}
+>
+  <!-- The base icon keeps the resting color when the label changes color; only the rising copy
+       colors the icon. -->
+  <span class:list={['grid shrink-0', iconSize]}>
+    <Icon name={icon} class="size-full text-text-muted [grid-area:1/1]" />
+    <Icon name={icon} class="brand-copy size-full [grid-area:1/1]" />
+  </span>
+  {
+    labels !== 'never' && (
+      <>
+        <span class:list={['label relative', labels === 'sm' && 'max-sm:hidden']}>{label}</span>
+        <Icon name="arrow-up-right" class:list={['link-arrow size-3.5', labels === 'sm' && 'max-sm:hidden']} />
+      </>
+    )
+  }
+</a>
+
+<style>
+  .fill-link {
+    /* 1 while hovered or focused. */
+    --fill: 0;
+  }
+
+  .fill-link:focus-visible {
+    --fill: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .fill-link:hover {
+      --fill: 1;
+    }
+  }
+
+  /* The brand-colored copy, cut off from the top: inset 100% hides it, 0 shows it all. */
+  .fill-link :global(.brand-copy) {
+    color: var(--brand);
+    clip-path: inset(calc((1 - var(--fill)) * 100%) 0 0 0);
+    transition: clip-path var(--io-slow) var(--io-ease);
+  }
+
+  /* GitHub and Live demo: the label (and its arrow) take the color. */
+  .fill-link[data-label-hover='color']:focus-visible {
+    color: var(--brand);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .fill-link[data-label-hover='color']:hover {
+      color: var(--brand);
+    }
+  }
+
+  /* LinkedIn: an underline in the color grows in from the left and shrinks back to it. */
+  .fill-link[data-label-hover='underline'] .label::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(var(--spacing) * -0.5);
+    height: 1px;
+    background-color: var(--brand);
+    transform: scaleX(var(--fill));
+    transform-origin: left;
+    transition: transform var(--io-base) var(--io-ease);
+  }
+</style>
