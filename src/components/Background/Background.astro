@@ -248,9 +248,10 @@
     transform: translate3d(var(--grid-dx, 0px), var(--grid-dy, 0px), 0);
   }
 
-  /* Own layers only while it's showing (will-change only while interacting). */
-  .bg-glow[data-on],
-  .bg-glow[data-on] .bg-glow-grid {
+  /* Own layers only while it's moving (will-change only while interacting); the script clears the
+     flag once the glow has settled. */
+  .bg-glow[data-moving],
+  .bg-glow[data-moving] .bg-glow-grid {
     will-change: transform;
   }
 
@@ -287,6 +288,9 @@
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     // The window trails the pointer, closing the gap with this time constant.
     const LAG_MS = 70;
+    // How long after it settles the glow keeps its own layer (so short pauses don't re-raster it).
+    const IDLE_MS = 400;
+    let idle: number | undefined;
     const mod = (a: number, n: number) => ((a % n) + n) % n;
     const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -325,7 +329,11 @@
         // Coming back in: start where the pointer is, not where it left.
         if (shown) placed = false;
       }
-      if (!shown) return false;
+      if (!shown) {
+        window.clearTimeout(idle);
+        glow.removeAttribute('data-moving');
+        return false;
+      }
 
       const tx = pointer.x + pointer.scrollX;
       const ty = pointer.y + pointer.scrollY;
@@ -348,7 +356,11 @@
       style.setProperty('--px', clamp01(x / width).toFixed(3));
       style.setProperty('--py', clamp01(y / height).toFixed(3));
 
-      return Math.abs(tx - x) > 0.2 || Math.abs(ty - y) > 0.2;
+      const moving = Math.abs(tx - x) > 0.2 || Math.abs(ty - y) > 0.2;
+      window.clearTimeout(idle);
+      if (moving) glow.toggleAttribute('data-moving', true);
+      else idle = window.setTimeout(() => glow.removeAttribute('data-moving'), IDLE_MS);
+      return moving;
     };
 
     const sync = () => {
@@ -361,6 +373,7 @@
         unsubscribe = undefined;
         glow.hidden = true;
         glow.removeAttribute('data-on');
+        glow.removeAttribute('data-moving');
         shown = false;
         placed = false;
       }
