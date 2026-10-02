@@ -33,9 +33,12 @@ const responsive =
 ---
 
 <!-- Hover, or keyboard focus on one of its links, highlights the card (DESIGN.md 3.3): it lifts
-     2 px, its border and fill brighten, the title grows a little while its color runs through it
-     letter by letter, and the link arrows nudge 4 px right. Movement is transform only, so nothing around the card shifts. -->
-<article aria-labelledby={titleId} class="card relative isolate flex h-full flex-col rounded-md border border-border bg-surface">
+     2 px and its border brightens, the lighter fill spreads out from where the pointer came in,
+     the title grows a little while its color runs through it letter by letter, and the link arrows
+     nudge 4 px right. Movement is transform only, so nothing around the card shifts. -->
+<article aria-labelledby={titleId} data-card class="card relative isolate flex h-full flex-col rounded-md border border-border bg-surface">
+  <span class="card-wash" aria-hidden="true" data-wash></span>
+
   <!-- width/height reserve the 16:10 box before the image loads, so nothing shifts. The image
        rounds its own top corners (card radius minus the border) instead of the card clipping its
        content, so focus rings near the card edge are never cut off. -->
@@ -82,12 +85,11 @@ const responsive =
 </article>
 
 <style>
-  /* Smooth, decelerating motion for the whole card: 300 ms soft-out. */
+  /* Smooth, decelerating motion for the whole card (300 ms soft-out); the fill takes 500 ms in. */
   .card {
     transition:
       translate var(--dur-slow) var(--ease-out-soft),
-      border-color var(--dur-slow) var(--ease-out-soft),
-      background-color var(--dur-slow) var(--ease-out-soft);
+      border-color var(--dur-slow) var(--ease-out-soft);
   }
 
   /* Reaches 4 px below the card, so a pointer on its bottom edge stays on it after the 2 px lift
@@ -99,7 +101,20 @@ const responsive =
     z-index: -1;
   }
 
-  /* Grows 4% from its left edge, so it stays aligned with the text below. */
+  /* The lighter fill, a circle that grows from where the pointer came in (--x, --y, set by the
+     script; the center for keyboard focus or without JS) and shrinks toward where it left. Under
+     the content and the image. */
+  .card-wash {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: calc(var(--radius-md) - 1px);
+    background-color: var(--color-surface-hover);
+    clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
+    transition: clip-path var(--dur-slow) var(--ease-out-soft);
+    pointer-events: none;
+  }
+
   .card-title {
     transform-origin: left bottom;
     transition: scale var(--dur-slow) var(--ease-out-soft);
@@ -116,44 +131,93 @@ const responsive =
     transition: translate var(--dur-slow) var(--ease-out-soft);
   }
 
-  /* Hovered (fine pointer) or a link inside focused (keyboard). */
-  .card:has(:focus-visible) {
+  /* Hovered (pointer) or a link inside focused (keyboard). */
+  .card:has(:focus-visible),
+  .card[data-hovered] {
     translate: 0 calc(var(--spacing) * -0.5);
     border-color: var(--color-border-strong);
-    background-color: var(--color-surface-hover);
   }
 
-  .card:has(:focus-visible) .card-title {
+  .card:has(:focus-visible) .card-wash,
+  .card[data-hovered] .card-wash {
+    clip-path: circle(150% at var(--x, 50%) var(--y, 50%));
+    transition-duration: var(--dur-reveal);
+  }
+
+  .card:has(:focus-visible) .card-title,
+  .card[data-hovered] .card-title {
     scale: 1.04;
   }
 
-  .card:has(:focus-visible) .card-letter {
+  .card:has(:focus-visible) .card-letter,
+  .card[data-hovered] .card-letter {
     color: var(--color-accent);
     transition-delay: calc(var(--i) / var(--n) * var(--dur-slow));
   }
 
-  .card:has(:focus-visible) :global([data-arrow]) {
+  .card:has(:focus-visible) :global([data-arrow]),
+  .card[data-hovered] :global([data-arrow]) {
     translate: var(--spacing) 0;
   }
 
+  /* Without the script, plain :hover does the same, the fill growing from the center. */
   @media (hover: hover) and (pointer: fine) {
-    .card:hover {
+    .card:not([data-card-js]):hover {
       translate: 0 calc(var(--spacing) * -0.5);
       border-color: var(--color-border-strong);
-      background-color: var(--color-surface-hover);
     }
 
-    .card:hover .card-title {
+    .card:not([data-card-js]):hover .card-wash {
+      clip-path: circle(150% at 50% 50%);
+      transition-duration: var(--dur-reveal);
+    }
+
+    .card:not([data-card-js]):hover .card-title {
       scale: 1.04;
     }
 
-    .card:hover .card-letter {
+    .card:not([data-card-js]):hover .card-letter {
       color: var(--color-accent);
       transition-delay: calc(var(--i) / var(--n) * var(--dur-slow));
     }
 
-    .card:hover :global([data-arrow]) {
+    .card:not([data-card-js]):hover :global([data-arrow]) {
       translate: var(--spacing) 0;
     }
   }
 </style>
+
+<script>
+  // Hover with a mouse: the lighter fill grows from where the pointer entered the card and shrinks
+  // toward where it left. The card is marked hovered here rather than by :hover, so the fill's
+  // start point can be placed before it starts growing.
+  const hoverable = matchMedia('(hover: hover) and (pointer: fine)');
+
+  for (const card of document.querySelectorAll<HTMLElement>('[data-card]')) {
+    const wash = card.querySelector<HTMLElement>('[data-wash]');
+    if (!wash) continue;
+    card.dataset.cardJs = '';
+
+    const placeAt = (event: PointerEvent) => {
+      const box = card.getBoundingClientRect();
+      card.style.setProperty('--x', `${event.clientX - box.left}px`);
+      card.style.setProperty('--y', `${event.clientY - box.top}px`);
+    };
+
+    card.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse' || !hoverable.matches) return;
+      // Move the collapsed fill to the pointer without animating the move, then grow it.
+      wash.style.transition = 'none';
+      placeAt(event);
+      void getComputedStyle(wash).clipPath;
+      wash.style.transition = '';
+      card.dataset.hovered = '';
+    });
+
+    card.addEventListener('pointerleave', (event) => {
+      if (!('hovered' in card.dataset)) return;
+      placeAt(event);
+      delete card.dataset.hovered;
+    });
+  }
+</script>
