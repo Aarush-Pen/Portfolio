@@ -163,3 +163,27 @@
   background-image: linear-gradient(to bottom, var(--frost-top), var(--frost-bottom));
   box-shadow: inset 0 1px 0 var(--frost-highlight);
 }
+
+/* Section links in the header nav and the mobile menu (DESIGN.md 8.5): teal on hover or keyboard
+   focus; ember while current (aria-current, set by the scroll-spy), the color landing with the
+   sliding pill a quarter of --dur-base in. The current link stays ember on hover. Back 1.3x slower. */
+@utility section-link {
+  transition: color var(--dur-fast-out) var(--ease-in-out);
+
+  &:focus-visible {
+    color: var(--color-link-hover);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--color-link-hover);
+      transition: color var(--dur-fast) var(--ease-out);
+    }
+  }
+
+  &[aria-current='true'] {
+    color: var(--color-accent);
+    transition: color var(--dur-base) var(--ease-out) calc(var(--dur-base) / 4);
+  }
+}

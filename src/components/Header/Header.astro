@@ -6,6 +6,7 @@
  */
 import Icon from '../ui/Icon.astro';
 import ResumeButton from '../ui/ResumeButton.astro';
+import SlidingIndicator from '../ui/SlidingIndicator.astro';
 import MobileMenu from './MobileMenu.astro';
 import { site } from '../../data/site';
 
@@ -31,22 +32,21 @@ const initials = site.name
     </a>
 
     <div class="flex items-center gap-2 md:gap-3">
+      <!-- The current section's link turns ember as the sliding pill arrives under it (DESIGN.md 8.5). -->
       <nav aria-label="Primary" class="hidden md:block">
-        <ul class="flex items-center">
-          {
-            site.nav.map((link) => (
-              <li>
-                <a
-                  href={`/#${link.id}`}
-                  data-nav={link.id}
-                  class="inline-flex min-h-11 items-center px-2.5 type-small text-text-muted ui-transition interact:text-link-hover aria-[current=true]:text-accent"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
+        <SlidingIndicator>
+          <ul class="flex items-center">
+            {
+              site.nav.map((link) => (
+                <li>
+                  <a href={`/#${link.id}`} data-nav={link.id} class="section-link inline-flex min-h-11 items-center px-2.5 type-small text-text-muted">
+                    {link.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </SlidingIndicator>
       </nav>
 
       <ResumeButton variant="outline" class="max-md:px-4" />

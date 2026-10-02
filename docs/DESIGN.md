@@ -996,8 +996,10 @@ at their starting point, no spotlight. No JS: washes, glow and grain as in CSS, 
 - Glide: base, ease-out. A new target mid-glide retargets from where the pill is (rapid clicks).
   Appearing (no active item → one, e.g. leaving the hero): fades in where it lands, base, ease-out.
   Disappearing (back to the hero): fades out in place, base-out, ease-in-out.
-- Text: the arriving item turns ember (base, ease-out, 60 ms delay, so it lands with the pill); the
-  item it left goes back to muted (fast-out, ease-in-out). Hover on other items: teal.
+- Text: the arriving item turns ember (base, ease-out, a quarter of base in, 60 ms, so it lands with
+  the pill); the item it left goes back to muted (fast-out, ease-in-out). Hover or keyboard focus on
+  other items: teal; the current item stays ember. One `section-link` utility (global.css) styles
+  the header nav and the menu links alike.
 - Geometry is measured when the active item changes and on resize (ResizeObserver on the row and its
   items: font swap, breakpoints). A resize mid-glide snaps to the new box without a transition.
 - Header: the existing scroll-spy (band a third down the screen, last section at the bottom, a

@@ -212,6 +212,10 @@
     --glass-filter: blur(20px) saturate(170%);
     --glass-highlight: rgb(255 255 255 / 0.09);
     --glass-grain-opacity: 0.03;
+    /* Sliding indicator (8.5): an opaque ember-tinted pill (#2e251a; ember text on it 7.28:1 over
+       anything) with a ring that clears 3:1 against bg (#8a613a, 3.50). */
+    --indicator-fill: color-mix(in srgb, var(--color-accent) 14%, var(--color-bg));
+    --indicator-ring: color-mix(in srgb, var(--color-accent) 55%, var(--color-bg));
     /* Faux frost (8.4): cards and chips. Semi-opaque, no backdrop-filter. */
     --frost-top: color-mix(in srgb, var(--color-surface) 90%, transparent);
     --frost-bottom: color-mix(in srgb, var(--color-surface) 80%, transparent);
