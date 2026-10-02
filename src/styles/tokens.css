@@ -25,21 +25,23 @@
 
   /* Color (2.1, 8.1). Dark only. A value is a hex or an alias, var(--color-<name>), of a token
      above it (src/lib/tokens.ts resolves aliases). */
-  --color-bg: #0e100f;
-  --color-surface: #191917;
-  --color-surface-hover: #22221f;
-  --color-border: #323228;
+  /* Cool neutrals with a faint violet-blue tint (8.1). */
+  --color-bg: #0c0b12;
+  --color-surface: #14131c;
+  --color-surface-hover: #1b1a26;
+  --color-border: #2a2838;
   /* Control boundaries: 3:1 or more even at the brightest point of the background washes (8.1). */
-  --color-border-strong: #777764;
-  --color-text: #ffffe3;
-  --color-text-muted: #d1d1d1;
-  --color-text-subtle: #9a9a8b;
+  --color-border-strong: #77748c;
+  --color-text: #eceaf6;
+  --color-text-muted: #a9a6bd;
+  --color-text-subtle: #918ea7;
   /* Ember: the accent (8.1). Dark text on it, never cream (2.04:1). */
   --color-accent: #f0a35e;
   /* Teal: the second accent. Link hover, the GitHub calendar, the start of every gradient. */
   --color-accent-2: #6fb7b0;
   --color-link-hover: var(--color-accent-2);
-  --color-on-cta: #0e100f;
+  /* Dark text on accent and off-white fills: the page color. */
+  --color-on-cta: var(--color-bg);
   --color-highlight-yellow: #ffd074;
   --color-highlight-pink: #ee46d3;
   --color-status: #0ae448;
