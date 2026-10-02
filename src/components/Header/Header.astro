@@ -4,9 +4,9 @@
  * 768 px column. Links are "/#id" so they also work from other pages (404). Below 768 px the links
  * move into MobileMenu; Resume stays visible.
  */
-import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import MobileMenu from './MobileMenu.astro';
+import ResumeButton from '../ui/ResumeButton.astro';
 import { site } from '../../data/site';
 
 const initials = site.name
@@ -15,7 +15,11 @@ const initials = site.name
   .join('');
 ---
 
-<header class="sticky top-0 z-40 h-header border-b border-border bg-bg/80 backdrop-blur-md">
+<!-- Reading progress (DESIGN.md 4.0): shown only where CSS scroll timelines work, never under reduced
+     motion. -->
+<div class="scroll-progress" aria-hidden="true"></div>
+
+<header class="site-header sticky top-0 z-40 h-header border-b border-border bg-bg/80 backdrop-blur-md">
   <div class="page-column flex h-full items-center justify-between gap-4">
     <!-- Below 360 px the full name doesn't fit next to Resume and Menu: show initials, keep the
          name as the link's accessible text. -->
@@ -35,7 +39,8 @@ const initials = site.name
               <li>
                 <a
                   href={`/#${link.id}`}
-                  class="inline-flex min-h-11 items-center px-2.5 type-small text-text-muted transition-colors duration-fast ease-standard hover:text-link-hover"
+                  data-nav
+                  class="inline-flex min-h-11 items-center px-2.5 type-small text-text-muted transition-colors duration-fast ease-standard hover:text-link-hover aria-[current=true]:text-accent"
                 >
                   {link.label}
                 </a>
@@ -45,7 +50,7 @@ const initials = site.name
         </ul>
       </nav>
 
-      <Button href={site.resume} label="Resume" variant="secondary" newTab class="max-md:px-4" />
+      <ResumeButton variant="outline" class="max-md:px-4" />
 
       <!-- Needs the menu script, so it only shows when JS runs. -->
       <button
@@ -63,3 +68,149 @@ const initials = site.name
 </header>
 
 <MobileMenu />
+
+<style>
+  .scroll-progress {
+    display: none;
+  }
+
+  /* Longhands on purpose: the build's minifier folds animation-timeline into the animation
+     shorthand, which browsers then drop. It starts at scaleX(0), so a page too short to scroll
+     shows nothing. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .scroll-progress {
+        display: block;
+        position: fixed;
+        inset-inline: 0;
+        top: 0;
+        z-index: 50;
+        height: 3px;
+        pointer-events: none;
+        background-image: linear-gradient(
+          to right,
+          var(--color-accent),
+          var(--color-highlight-cyan),
+          var(--color-highlight-yellow)
+        );
+        transform: scaleX(0);
+        transform-origin: left;
+        animation-name: scroll-progress;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root block);
+      }
+    }
+  }
+
+  @keyframes scroll-progress {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Once the page scrolls, the header lifts off it: the overlay shadow (DESIGN.md 2.7) fades in over
+     the first 64 px of scroll. Same support and reduced-motion rules as the bar; without them the
+     header keeps its border only. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .site-header::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        box-shadow: var(--shadow-overlay);
+        opacity: 0;
+        animation-name: header-shadow;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 var(--header-height);
+      }
+    }
+  }
+
+  @keyframes header-shadow {
+    to {
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  // Active section (DESIGN.md 3.3): the nav link (header and menu) for the section being read gets
+  // aria-current and the accent color. A section is being read while it crosses a thin band 30% of
+  // the way down the screen, high enough that the shortest linked section (Tech stack, ~350 px)
+  // covers it once a nav link has scrolled it under the header. At the very bottom of the page the
+  // last linked section is current: Contact is too short to reach the band on tall screens. A
+  // followed nav link stays current until the visitor scrolls on their own, because on tall screens
+  // the page can end before its section reaches the band. Sections without a link (hero, Activity)
+  // leave every link plain.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-nav]')];
+  const sections = [...new Set(links.map((link) => link.hash.slice(1)))]
+    .map((id) => document.getElementById(id))
+    .filter((section) => section !== null);
+  const end = document.querySelector('[data-page-end]');
+
+  if (sections.length > 0) {
+    let inBand: string | null = null;
+    let atEnd = false;
+    let followed: string | null = null;
+
+    const update = () => {
+      const current = followed ?? (atEnd ? sections[sections.length - 1].id : inBand);
+      for (const link of links) {
+        if (link.hash.slice(1) === current) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      }
+    };
+
+    const band = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) inBand = entry.target.id;
+          else if (inBand === entry.target.id) inBand = null;
+        }
+        update();
+      },
+      { rootMargin: '-30% 0px -69% 0px' },
+    );
+    for (const section of sections) band.observe(section);
+
+    for (const link of links) {
+      link.addEventListener('click', () => {
+        followed = link.hash.slice(1);
+        update();
+      });
+    }
+
+    // Scrolling by wheel, touch or keys hands control back to the band. The smooth scroll a nav
+    // link starts fires none of these.
+    const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+    const release = () => {
+      if (followed === null) return;
+      followed = null;
+      update();
+    };
+    window.addEventListener('wheel', release, { passive: true });
+    window.addEventListener('touchmove', release, { passive: true });
+    window.addEventListener('keydown', (event) => {
+      if (SCROLL_KEYS.has(event.key)) release();
+    });
+
+    // The page's height can end in a fraction of a pixel that scrolling never reaches, so the
+    // marker counts as seen from 2 px below the screen.
+    if (end) {
+      new IntersectionObserver(
+        ([entry]) => {
+          atEnd = entry.isIntersecting;
+          update();
+        },
+        { rootMargin: '0px 0px 2px 0px' },
+      ).observe(end);
+    }
+  }
+</script>

@@ -1,0 +1,398 @@
+---
+/**
+ * The site's one email control (BRIEF, DESIGN.md 3.3), shared by the hero, Contact, the footer and
+ * the mobile menu: an outline pill with an envelope and the address. No mailto anywhere.
+ *
+ * Hover or keyboard focus: an accent stroke draws around the pill's edge from the top left,
+ * clockwise, until it closes, while the pill's right end slides out and a copy icon grows out of
+ * it. On leave it all plays back. The button's box always holds the grown pill, so nothing around
+ * it moves. Without a hover-capable fine pointer (touch) the pill starts grown, icon showing.
+ *
+ * Press: copies the address. The envelope fills with accent from the bottom up and a check draws on
+ * over it, while the address slides up and out and "Copied!" slides up into its place (announced).
+ * It holds 1.5 s, then plays back in reverse. Pressing again only restarts the hold. If the
+ * Clipboard API fails, the address is selected and "Press Ctrl/Cmd+C" slides in above the pill;
+ * copying that way plays the confirmation.
+ *
+ * Without JS nothing can copy, so it's the address as plain text in the same pill.
+ */
+import Icon from './Icon.astro';
+import { site } from '../../data/site';
+
+interface Props {
+  /** Fill the row below 640 px. The pill is then as wide as it gets; the copy icon still grows. */
+  fill?: boolean;
+  class?: string;
+}
+
+const { fill = false, class: className } = Astro.props;
+---
+
+<span class:list={['relative flex', className]}>
+  <span
+    class:list={[
+      'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border-strong px-5',
+      'type-small whitespace-nowrap text-text js:hidden',
+      fill && 'max-sm:grow',
+    ]}
+  >
+    <Icon name="mail" class="size-4.5" />
+    <span class="select-all">{site.email}</span>
+  </span>
+
+  <button
+    type="button"
+    data-copy-email={site.email}
+    aria-label={`Copy email address ${site.email}`}
+    class:list={[
+      'email hidden type-small whitespace-nowrap js:inline-flex',
+      'transition-[scale] duration-fast ease-standard motion-safe:active:scale-98',
+      fill && 'email-fill max-sm:grow',
+    ]}
+  >
+    <!-- The resting outline in two pieces: the right end slides out to grow the pill (transform
+         only). They overlap along the top and bottom in both positions, so the edge never breaks. -->
+    <span class="door door-left" aria-hidden="true"></span>
+    <span class="door door-right" aria-hidden="true"></span>
+    <!-- The accent outline at the grown size. A rounded rect's path starts at the end of its top
+         left corner and runs clockwise, so moving the dash offset from 1 to 0 draws it in that
+         order. -->
+    <svg class="trace" aria-hidden="true" focusable="false">
+      <rect x="0.5" y="0.5" width="100%" height="100%" rx="21.5" pathLength="1"></rect>
+    </svg>
+
+    <span class="content">
+      <!-- The mail icon, plus an accent copy of its body that rises over it and a check drawn on
+           top. -->
+      <svg class="envelope" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path class="envelope-line" d="M4 6h16v12H4zM4 7l8 6 8-6"></path>
+        <path class="envelope-fill" d="M4 6h16v12H4z"></path>
+        <path class="envelope-check" d="m8 12.25 2.75 2.75 5.25-5.5" pathLength="1"></path>
+      </svg>
+      <!-- All labels share one cell, so the pill keeps the address's width whatever it says. -->
+      <span class="labels">
+        <span class="label label-address" data-address>{site.email}</span>
+        <span class="label label-copied" aria-hidden="true">Copied!</span>
+      </span>
+      <Icon name="copy" class="copy-icon" />
+    </span>
+  </button>
+  <!-- Shown only if the Clipboard API fails. The live region says it in words. -->
+  <span class="hint" aria-hidden="true">Press Ctrl/Cmd+C</span>
+  <span class="sr-only" aria-live="polite" data-copy-status></span>
+</span>
+
+<style>
+  .email {
+    /* What the pill grows by: the copy icon (16 px) and its gap (8 px). */
+    --slot: calc(var(--spacing) * 6);
+    /* The pill's end radius, half its 44 px height. */
+    --end: calc(var(--spacing) * 5.5);
+    /* 1 while grown (icon out) and while the outline is drawn. */
+    --grow: 0;
+    --trace: 0;
+    position: relative;
+    min-height: calc(var(--spacing) * 11);
+    align-items: center;
+    padding-inline: calc(var(--spacing) * 5) calc(var(--spacing) * 5 + var(--slot));
+    border-radius: var(--radius-full);
+    color: var(--color-text);
+  }
+
+  /* Copied stays grown and outlined until it plays back, even if the pointer leaves (and on
+     touch, where nothing else draws the outline). */
+  .email:focus-visible,
+  .email[data-state='copied'] {
+    --grow: 1;
+    --trace: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .email:hover {
+      --grow: 1;
+      --trace: 1;
+    }
+  }
+
+  /* Touch, or any pointer that can't hover: nothing would reveal the icon, so it's always out. */
+  @media not ((hover: hover) and (pointer: fine)) {
+    .email {
+      --grow: 1;
+    }
+  }
+
+  .door {
+    position: absolute;
+    inset-block: 0;
+    border: 1px solid var(--color-border-strong);
+    pointer-events: none;
+  }
+
+  /* The left end and the long edges, up to where the resting right end's curve begins. */
+  .door-left {
+    left: 0;
+    right: calc(var(--slot) + var(--end));
+    border-right: 0;
+    border-radius: var(--radius-full) 0 0 var(--radius-full);
+  }
+
+  /* The right end, with a slot's worth of straight edge more than it needs, so it still overlaps
+     the left piece when slid out. On leave it waits (--dur-fast) until the outline has un-drawn
+     past it, then slides back. */
+  .door-right {
+    right: 0;
+    width: calc(var(--slot) * 2 + var(--end));
+    border-left: 0;
+    border-radius: 0 var(--radius-full) var(--radius-full) 0;
+    transform: translateX(calc(var(--slot) * (var(--grow) - 1)));
+    transition: transform var(--dur-fast) var(--ease-standard) calc((1 - var(--grow)) * var(--dur-fast));
+  }
+
+  /* 1 px short of the button each way, so the rect's 100% plus its 0.5 offset puts the stroke
+     exactly on the border's pixels. */
+  .trace {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(100% - 1px);
+    height: calc(100% - 1px);
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 1;
+  }
+
+  /* One dash as long as the path, then a longer gap: offset 1 hides it, 0 shows all of it. Drawing
+     starts one stagger late, so the right end is out before the stroke reaches it. */
+  .trace rect {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: calc(1 - var(--trace));
+    transition: stroke-dashoffset var(--dur-slow) var(--ease-standard) calc(var(--trace) * var(--stagger));
+  }
+
+  .content {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+  }
+
+  /* 18 px, a step up from the 16 px icons, so the check reads. */
+  .envelope {
+    flex-shrink: 0;
+    width: calc(var(--spacing) * 4.5);
+    height: calc(var(--spacing) * 4.5);
+    fill: none;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .envelope-line {
+    stroke: currentColor;
+  }
+
+  /* Copied, in: the fill rises and the labels roll (--dur-slow), then the check draws
+     (--dur-base). Back, the exact reverse: the check un-draws, then the fill drains down and the
+     labels roll back. Each rule's delay belongs to the state it moves toward. */
+
+  /* Rises from the bottom edge (clip-path inset from the top, 100% to 0) and drains back down. */
+  .envelope-fill {
+    fill: var(--color-accent);
+    stroke: var(--color-accent);
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path var(--dur-slow) var(--ease-standard) var(--dur-base);
+  }
+
+  [data-state='copied'] .envelope-fill {
+    clip-path: inset(0);
+    transition-delay: 0s;
+  }
+
+  /* Drawn on once the fill is in. At rest the dash sits a quarter of its length before the path's
+     start, so its round cap can't show as a dot. */
+  .envelope-check {
+    stroke: var(--color-on-cta);
+    stroke-width: 2.25;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.25;
+    transition: stroke-dashoffset var(--dur-base) var(--ease-standard);
+  }
+
+  [data-state='copied'] .envelope-check {
+    stroke-dashoffset: 0;
+    transition-delay: var(--dur-slow);
+  }
+
+  .labels {
+    display: grid;
+    overflow: hidden;
+    text-align: left;
+  }
+
+  /* The labels roll through the cell, never fade: the address up and out while "Copied!" comes up
+     from below, then back down. */
+  .label {
+    grid-area: 1 / 1;
+    transition: transform var(--dur-slow) var(--ease-standard) var(--dur-base);
+  }
+
+  [data-state='copied'] .label {
+    transition-delay: 0s;
+  }
+
+  /* Selectable, for the Ctrl/Cmd+C fallback. */
+  .label-address {
+    user-select: text;
+  }
+
+  .label-copied {
+    color: var(--color-accent);
+    transform: translateY(100%);
+  }
+
+  [data-state='copied'] .label-address {
+    transform: translateY(-100%);
+  }
+
+  [data-state='copied'] .label-copied {
+    transform: none;
+  }
+
+  /* The fallback's instruction, a tag above the pill. It slides up into place over the page
+     (positioned, so nothing moves) and back down when it goes. */
+  .hint {
+    position: absolute;
+    bottom: calc(100% + var(--spacing) * 2);
+    left: 50%;
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--type-caption-family);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-leading);
+    font-weight: var(--type-caption-weight);
+    white-space: nowrap;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    transform: translate(-50%, calc(var(--spacing) * 2));
+    transition:
+      opacity var(--dur-fast) var(--ease-standard),
+      transform var(--dur-fast) var(--ease-standard),
+      visibility 0s linear var(--dur-fast);
+  }
+
+  [data-state='hint'] + .hint {
+    visibility: visible;
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: 0s;
+  }
+
+  /* After the address, out of the flow (the button's end padding holds its slot). It grows from
+     nothing at the resting edge and moves out with the pill's right end; on leave it shrinks back
+     in at once, ahead of the edge. */
+  .content :global(.copy-icon) {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + var(--spacing) * 2);
+    margin-top: calc(var(--spacing) * -2);
+    color: var(--color-accent);
+    transform: translateX(calc(var(--slot) / -2 * (1 - var(--grow)))) scale(var(--grow));
+    transition: transform var(--dur-fast) var(--ease-standard);
+  }
+
+  /* Filling the row below 640 px, the pill is already as wide as it gets: content centered, both
+     ends fixed. While the icon is out, the content moves left by half its slot, so the address and
+     the icon are centered together. */
+  @media (width < 40rem) {
+    .email-fill {
+      justify-content: center;
+      padding-inline: calc(var(--spacing) * 5);
+    }
+
+    .email-fill .door-right {
+      transform: none;
+    }
+
+    .email-fill .content {
+      transform: translateX(calc(var(--slot) / -2 * var(--grow)));
+      transition: transform var(--dur-fast) var(--ease-standard);
+    }
+  }
+</style>
+
+<script>
+  const HOLD_MS = 1500;
+  const HINT_MS = 5000;
+
+  // How long "Copied!" takes to come in: the fill (--dur-slow), then the check (--dur-base). The
+  // hold starts after it. Read from the tokens, so reduced motion (0.01 ms) skips it. The build
+  // minifies "300ms" to ".3s", so both units are handled.
+  const token = (name: string) => {
+    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const n = parseFloat(value) || 0;
+    return value.endsWith('ms') ? n : n * 1000;
+  };
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-copy-email]')) {
+    const status = button.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
+    const address = button.querySelector<HTMLElement>('[data-address]');
+    let timer: number | undefined;
+    let copiedAt = 0;
+
+    const announce = (text: string) => {
+      if (!status) return;
+      // Clear first, so a second copy is announced again.
+      status.textContent = '';
+      window.setTimeout(() => (status.textContent = text), 50);
+    };
+
+    const reset = () => {
+      delete button.dataset.state;
+      if (status) status.textContent = '';
+      const selection = window.getSelection();
+      if (address && selection?.containsNode(address, true)) selection.removeAllRanges();
+    };
+
+    // Setting the state it already has changes nothing on screen, so a second press only restarts
+    // the hold; a press while it plays back turns the transitions around where they are. Nothing
+    // stacks.
+    const copied = () => {
+      const now = performance.now();
+      const inMs = token('--dur-slow') + token('--dur-base');
+      if (button.dataset.state !== 'copied') copiedAt = now;
+      const stillComingIn = Math.max(0, inMs - (now - copiedAt));
+      button.dataset.state = 'copied';
+      announce('Copied!');
+      window.clearTimeout(timer);
+      timer = window.setTimeout(reset, stillComingIn + HOLD_MS);
+    };
+
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copyEmail ?? '');
+      } catch {
+        // No Clipboard API (insecure context, old browser) or permission denied: select the address
+        // so the keyboard shortcut copies it.
+        if (address) window.getSelection()?.selectAllChildren(address);
+        button.dataset.state = 'hint';
+        announce('Press Ctrl+C or Cmd+C to copy the selected address');
+        window.clearTimeout(timer);
+        timer = window.setTimeout(reset, HINT_MS);
+        return;
+      }
+      copied();
+    });
+
+    // The fallback worked: the address was copied with the keyboard.
+    document.addEventListener('copy', () => {
+      const selection = window.getSelection();
+      if (button.dataset.state === 'hint' && address && selection?.containsNode(address, true)) copied();
+    });
+  }
+</script>

@@ -28,7 +28,7 @@ export function iconSvg({ rounded = true } = {}): string {
 }
 
 /** The icon as a size x size PNG, drawn at 4x and scaled down for even edges at 16 px. */
-export async function iconPng(size: number, options?: { rounded?: boolean }): Promise<Uint8Array> {
+export async function iconPng(size: number, options?: { rounded?: boolean }): Promise<Uint8Array<ArrayBuffer>> {
   const svg = new TextEncoder().encode(iconSvg(options));
   const png = await sharp(svg, { density: (72 * size * 4) / 64 })
     .resize(size, size)
@@ -38,7 +38,7 @@ export async function iconPng(size: number, options?: { rounded?: boolean }): Pr
 }
 
 /** A .ico holding one PNG per size (PNG entries: every browser since IE Vista-era reads them). */
-export async function iconIco(sizes: number[]): Promise<Uint8Array> {
+export async function iconIco(sizes: number[]): Promise<Uint8Array<ArrayBuffer>> {
   const images = await Promise.all(sizes.map((size) => iconPng(size)));
   const headerSize = 6 + 16 * images.length;
   const ico = new Uint8Array(headerSize + images.reduce((sum, png) => sum + png.length, 0));

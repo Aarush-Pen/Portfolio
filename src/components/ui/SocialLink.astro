@@ -1,0 +1,115 @@
+---
+/**
+ * A link to my GitHub or LinkedIn profile (DESIGN.md 3.3), the same component everywhere: hero,
+ * Contact, the footer and the activity section. Opens in a new tab.
+ *
+ * Hover or keyboard focus: the icon fills with its brand color from the bottom up, like liquid
+ * rising (a brand-colored copy of the icon revealed with clip-path), and drains back down on leave.
+ * The label shows the color only where it passes 4.5:1 as text: GitHub green (5.94:1 on bg) turns
+ * the label green; LinkedIn blue (3.36:1) doesn't, so its label gets a blue underline grown from the
+ * left instead.
+ */
+import Icon from './Icon.astro';
+import { site } from '../../data/site';
+
+interface Props {
+  network: 'github' | 'linkedin';
+  /** Visible text. Defaults to the network's name. */
+  label?: string;
+  /** Accessible name when the label needs context, e.g. "View profile on GitHub". Start it with
+      `label` (WCAG 2.5.3). */
+  ariaLabel?: string;
+  /** 'always' shows the label; 'sm' hides it below 640 px; 'never' is a 44 px icon square. The
+      label stays in the accessible name either way. */
+  labels?: 'always' | 'sm' | 'never';
+  class?: string;
+}
+
+const networks = {
+  github: { name: 'GitHub', href: site.github.url, labelHover: 'color' },
+  linkedin: { name: 'LinkedIn', href: site.linkedin.url, labelHover: 'underline' },
+} as const;
+
+const { network, label = networks[network].name, ariaLabel, labels = 'always', class: className } = Astro.props;
+const { href, labelHover } = networks[network];
+const iconSize = { always: 'size-4', sm: 'size-4 max-sm:size-5', never: 'size-5' }[labels];
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label={`${ariaLabel ?? label} (opens in a new tab)`}
+  data-label-hover={labelHover}
+  style={`--brand: var(--color-${network})`}
+  class:list={[
+    'social inline-flex min-h-11 items-center justify-center gap-2 rounded-full type-small whitespace-nowrap text-text-muted',
+    'transition-[color,scale] duration-fast ease-standard motion-safe:active:scale-98',
+    labels === 'never' ? 'size-11' : 'px-3',
+    labels === 'sm' && 'max-sm:size-11 max-sm:px-0',
+    className,
+  ]}
+>
+  <!-- The base icon keeps the resting color when the label changes color; only the rising copy
+       colors the icon. -->
+  <span class:list={['grid shrink-0', iconSize]}>
+    <Icon name={network} class="size-full text-text-muted [grid-area:1/1]" />
+    <Icon name={network} class="brand-copy size-full [grid-area:1/1]" />
+  </span>
+  {
+    labels !== 'never' && (
+      <>
+        <span class:list={['label relative', labels === 'sm' && 'max-sm:hidden']}>{label}</span>
+        <Icon name="arrow-up-right" class:list={['size-3.5', labels === 'sm' && 'max-sm:hidden']} />
+      </>
+    )
+  }
+</a>
+
+<style>
+  .social {
+    /* 1 while hovered or focused. */
+    --fill: 0;
+  }
+
+  .social:focus-visible {
+    --fill: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .social:hover {
+      --fill: 1;
+    }
+  }
+
+  /* The brand-colored copy, cut off from the top: inset 100% hides it, 0 shows it all. */
+  .social :global(.brand-copy) {
+    color: var(--brand);
+    clip-path: inset(calc((1 - var(--fill)) * 100%) 0 0 0);
+    transition: clip-path var(--dur-slow) var(--ease-standard);
+  }
+
+  /* GitHub: the label (and its arrow) take the color. */
+  .social[data-label-hover='color']:focus-visible {
+    color: var(--brand);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .social[data-label-hover='color']:hover {
+      color: var(--brand);
+    }
+  }
+
+  /* LinkedIn: an underline in the color grows in from the left and shrinks back to it. */
+  .social[data-label-hover='underline'] .label::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(var(--spacing) * -0.5);
+    height: 1px;
+    background-color: var(--brand);
+    transform: scaleX(var(--fill));
+    transform-origin: left;
+    transition: transform var(--dur-base) var(--ease-standard);
+  }
+</style>

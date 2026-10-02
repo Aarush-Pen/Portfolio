@@ -1,0 +1,61 @@
+---
+/**
+ * Scroll reveal (DESIGN.md 3.1 #9, 3.3): the home page's sections after the hero fade in and rise
+ * 16 px the first time they come into view (opacity + transform, --dur-reveal, soft-out, once).
+ *
+ * Nothing is hidden by CSS alone: the script hides only sections still below the screen when it
+ * runs, and never the target of a /#link or anything before it. So without JS, or under reduced
+ * motion (the script doesn't run), every section is simply there. Hidden sections stay in the tab
+ * order; focusing into one shows it at once.
+ */
+---
+
+<style is:global>
+  [data-reveal] {
+    transition:
+      opacity var(--dur-reveal) var(--ease-out-soft),
+      transform var(--dur-reveal) var(--ease-out-soft);
+  }
+
+  [data-reveal='hidden'] {
+    opacity: 0;
+    transform: translateY(calc(var(--spacing) * 4));
+  }
+
+  @media print {
+    [data-reveal='hidden'] {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  const sections = [...document.querySelectorAll<HTMLElement>('main > section[id]:not(#hero)')];
+  const linked = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  const atOrBeforeLink = (section: HTMLElement) =>
+    linked !== null &&
+    (section === linked || Boolean(section.compareDocumentPosition(linked) & Node.DOCUMENT_POSITION_FOLLOWING));
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    // A section shows once its top passes 85% of the screen's height.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) if (entry.isIntersecting) show(entry.target as HTMLElement);
+      },
+      { rootMargin: '0px 0px -15% 0px' },
+    );
+
+    function show(section: HTMLElement) {
+      section.dataset.reveal = 'shown';
+      observer.unobserve(section);
+    }
+
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= window.innerHeight || atOrBeforeLink(section)) continue;
+      section.dataset.reveal = 'hidden';
+      observer.observe(section);
+      section.addEventListener('focusin', () => show(section), { once: true });
+    }
+  }
+</script>

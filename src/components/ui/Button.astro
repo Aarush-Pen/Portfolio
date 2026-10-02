@@ -1,7 +1,7 @@
 ---
 /**
  * A link that looks like a button (DESIGN.md 3.3). Every button on this site goes somewhere, so
- * it's always an <a>; actions that stay on the page use EmailButton or a plain <button>.
+ * it's always an <a>; actions that stay on the page use CopyEmailButton or a plain <button>.
  */
 import Icon, { type IconName } from './Icon.astro';
 
@@ -50,7 +50,7 @@ const variants = {
   aria-label={ariaLabel}
   class:list={[
     'inline-flex min-h-11 items-center justify-center gap-2 rounded-full type-small whitespace-nowrap',
-    'transition-colors duration-fast ease-standard',
+    'transition-[color,background-color,border-color,scale] duration-fast ease-standard motion-safe:active:scale-98',
     variants[variant],
     iconOnlyBelowSm && 'max-sm:size-11 max-sm:px-0',
     className,
@@ -61,7 +61,7 @@ const variants = {
   {
     newTab && (
       <>
-        <Icon name="arrow-up-right" class:list={['size-3.5', iconOnlyBelowSm && 'max-sm:hidden']} />
+        <Icon name="arrow-up-right" data-arrow class:list={['size-3.5', iconOnlyBelowSm && 'max-sm:hidden']} />
         {!ariaLabel && <span class="sr-only">{newTabNote}</span>}
       </>
     )

@@ -77,5 +77,8 @@ const ogImageAlt = `${site.name}, ${roleLine}. ${site.oneLiner}`;
       <slot />
     </main>
     <slot name="footer" />
+    <!-- Zero-size marker for the page's last pixel: the header's active-section script treats it
+         coming into view as "scrolled to the end". -->
+    <div data-page-end aria-hidden="true"></div>
   </body>
 </html>
