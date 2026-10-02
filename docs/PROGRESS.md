@@ -10,7 +10,7 @@
 - [x] 6 Tech stack grid (feat/tech-stack)
 - [x] 7 GitHub activity (feat/github)
 - [x] 8 Contact, footer, SEO (feat/contact-seo)
-- [ ] 9 Interactions and motion (feat/interactions)
+- [x] 9 Interactions and motion (feat/interactions)
 - [ ] 10 GitHub data refresh (chore/github-refresh)
 - [ ] 11 QA loop and launch (chore/qa)
 
@@ -285,19 +285,19 @@
   are given as text.
 - 2026-10-01 - M7: GitHub data for a login other than site.github.username fails the build with a
   fix-it message - a config error, not an outage, and showing someone else's calendar would be worse.
-- 2026-10-01 - M8: one shared copy-email pill (ui/EmailButton) in the hero and Contact, replacing the
+- 2026-10-01 - (Pill animation and fallback superseded in M9, see below.) M8: one shared copy-email pill (ui/EmailButton) in the hero and Contact, replacing the
   hero's Email (mailto) button and icon-only copy button - BRIEF #5, Aarush's call. Envelope +
   address; hover or keyboard focus reveals a copy icon; a click copies, shows "Copied!" with a check
   for 2 s and announces "Email address copied" (aria-live). The pill keeps the address's width while
   "Copied!" shows. ui/CopyButton is gone.
-- 2026-10-01 - M8: mailto is only the fallback - without JS the pill is a mailto link with the same
+- 2026-10-01 - (Superseded in M9: no mailto anywhere, see below.) M8: mailto is only the fallback - without JS the pill is a mailto link with the same
   look; if the Clipboard API fails the click opens the mail app (the M8 brief's "mailto fallback").
   This replaces M3's prompt() fallback.
-- 2026-10-01 - M8: the hero row is Resume, GitHub, LinkedIn, email pill - the pill grows 24 px on
+- 2026-10-01 - (Growth superseded in M9: the pill's box is always its grown size.) M8: the hero row is Resume, GitHub, LinkedIn, email pill - the pill grows 24 px on
   hover, so it goes last where growing pushes nothing; DOM order = visual order at every width. Below
   640: Resume fills row 1 next to the two icon links, the pill fills row 2. 640-767: the pill gets its
   own row (otherwise hovering it at ~680-700 px would wrap the row under the pointer). >=768: one row.
-- 2026-10-01 - M8: Contact links (LinkedIn, GitHub, Resume) are text + arrow ghost buttons with no
+- 2026-10-01 - (Superseded in M9: SocialLinks with icons and ResumeButton, see below.) M8: Contact links (LinkedIn, GitHub, Resume) are text + arrow ghost buttons with no
   leading icon - with icons the row (plus the grown pill) wouldn't fit at 640. Below 640 they share a
   row in equal thirds under the full-width pill. Checked at 640/700/767/768: hovering never changes
   the row count, no horizontal scroll.
@@ -335,12 +335,72 @@
 - 2026-10-01 - M8: Lighthouse mobile on the local build: home accessibility, best practices and SEO
   all 100. 404 (as /404.html): accessibility and best practices 100, SEO 63 - only "blocked from
   indexing", which is the intended noindex.
-- 2026-10-01 - Deferred to M9: project card lift (`translateY(-2px)`) and link arrow nudge (4 px).
-- 2026-10-01 - Deferred to M9: active-section nav highlight, header shadow after scroll, menu
+- 2026-10-01 - (Done in M9.) Deferred to M9: project card lift (`translateY(-2px)`) and link arrow nudge (4 px).
+- 2026-10-01 - (Done in M9; the primary sweep became the Resume sweep and the crossfade became
+  slides.) Deferred to M9: active-section nav highlight, header shadow after scroll, menu
   open/close animation, primary-button sweep and :active scale, status/avatar fade-in, copy-email
   pill grow (width) and its label/icon crossfade (M8 swaps them instantly).
+- 2026-10-01 - M9: every interaction uses DESIGN.md 2.8's tokens (site 3 measured, shortened); the
+  full list with durations and easings is DESIGN.md 3.3. Movement is transform/translate/scale and
+  fades are opacity; the other animated properties are color (links), clip-path (email envelope,
+  social icons) and stroke-dashoffset (email trace and check), per the M9 brief. No animation
+  library, no new package.
+- 2026-10-01 - M9: ui/EmailButton is now ui/CopyEmailButton, used in the hero, Contact, the footer and
+  the mobile menu (its mailto link is gone, Aarush's OK). No mailto anywhere: without JS the pill is
+  the address as selectable text; if the Clipboard API fails, "Press Ctrl/Cmd+C" slides in with the
+  address selected, and copying it that way plays "Copied!".
+- 2026-10-01 - M9: the email pill's box is always its grown size (287 px) and only its drawn outline
+  grows (a two-piece outline, the right end translated) - nothing around it can move, and the width
+  stays fixed through the copy animation. On touch/coarse pointers it starts grown with the copy
+  icon out.
+- 2026-10-01 - M9: the border trace is an SVG rounded rect with pathLength 1 - its path starts at the
+  top left and runs clockwise, exactly the requested order. The 500 ms trace reaches the sliding end
+  at ~147 ms, just after the 150 ms slide lands; on leave the end waits 200 ms for the stroke to
+  un-draw past it. Square caps hide the 1 px seam where the stroke closes.
+- 2026-10-01 - M9: the copy hold is 1.5 s after the 0.5 s in-animation (the brief's "about 1.5 s");
+  M8 held 2 s. The hold reads --dur-slow/--dur-base from CSS, so reduced motion reverts at 1.5 s.
+- 2026-10-01 - M9: one ResumeButton for all four Resume links (Aarush's call): filled in the hero and
+  footer, outline in the header and Contact. The accent sweep replaces DESIGN.md's blue rise on the
+  primary button (the brief asked for accent, left to right). Outline pills duplicate the label in
+  the fill layer (aria-hidden), revealed by a counter-translated window, because light text on
+  violet is 3.18:1; frozen frames measure 5.91 on the fill and 18.79 off it.
+- 2026-10-01 - M9: --color-github #2da44e and --color-linkedin #0a66c2 both clear 3:1 on bg and
+  surface, so the lighter variants aren't used. GitHub labels (including "View profile") turn
+  green (5.94:1); the LinkedIn label can't (3.36:1), so it gets a LinkedIn-blue underline growing
+  from the left - the brief's rule for the View activity link, applied to both networks.
+- 2026-10-01 - M9: SocialLink covers profile links only (hero, Contact, footer, Activity). Project
+  card "GitHub" links and "All repos on GitHub" keep ui/Button: they point at repos and weren't in
+  the brief's list.
+- 2026-10-01 - M9: the footer opens with the hero's controls (Aarush's call): ResumeButton, icon-only
+  SocialLinks (44 px, not smaller: hireability #9) and the copy pill. It repeats Contact's four
+  controls a short scroll apart.
+- 2026-10-01 - M9: Contact's links wrap under the pill at 640-767 - with the fixed-width pill, icons
+  and an outline Resume the row is 660 px, over the 592 px column at 640.
+- 2026-10-01 - M9: scroll reveal starts when a section's top passes 85% of the screen (rootMargin),
+  not DESIGN.md's 0.15 threshold - 15% of the 2000 px projects section at 390 is 300 px of blank
+  screen. The script hides only sections below the screen at run time (never a /#link target or
+  earlier), so there's no flash and nothing hidden without JS.
+- 2026-10-01 - M9: active nav = the section crossing a band a third down the screen; at the very
+  bottom the last section; a followed nav link stays current until the visitor scrolls (at 768
+  Activity and Contact land on the same scroll position).
+- 2026-10-01 - M9: the press scale is 150 ms (--dur-fast), not DESIGN.md's 100 ms - no 100 ms token,
+  and the difference doesn't read.
+- 2026-10-01 - M9: scroll timelines are written as longhands - the build's minifier folded
+  animation-timeline into the `animation` shorthand and Chrome dropped the whole declaration.
+- 2026-10-01 - M9: build.inlineStylesheets is 'always' - M9's shared component styles became a third
+  render-blocking CSS file and Lighthouse mobile Performance fell from 100 to 99 (FCP 1.35 -> 1.50
+  s). Inlined: Performance 100, FCP 1.1 s; the home page is 235 KB raw, 40 KB gzipped.
+- 2026-10-01 - M9: Lighthouse mobile (local production build, 3 runs each, lighthouse 13.5 via npx,
+  not a dependency - Aarush's OK): before 100/100/100/100, LCP 1.7 s, TBT 0, CLS 0; after
+  100/100/100/100, LCP 1.7 s, TBT 0, CLS 0, FCP 1.4 -> 1.1 s.
+- 2026-10-01 - M9: fixed favicon.ts return types (Uint8Array<ArrayBuffer>) - `astro check` failed on
+  main under TypeScript 6 (2 errors in the favicon endpoints).
 
 ## Open questions for Aarush
+- Footer row: it repeats Contact's email, Resume, GitHub and LinkedIn a short scroll below them.
+  Keep both, or drop one?
+- Safari (M11): check the outline Resume sweep's rounded clipping, the email trace, the menu's
+  close fade (allow-discrete) and the scroll timelines (hidden where unsupported).
 - GITHUB_TOKEN: there was no .env in the repo, and the Vercel project has no environment variables,
   so preview and production builds show the 2026-10-01 seed. Create a classic token with no scopes
   (or fine-grained, public read-only), put it in .env, and add it in Vercel for Production and
