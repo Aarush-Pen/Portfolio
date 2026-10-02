@@ -194,16 +194,19 @@
     --spot-lag: 70ms;
 
     /* Background colors (8.1), mixed from the palette. Peaks are opacities at a field's center,
-       capped so the brightest stacked point stays at or under #25251f (AA for every text color,
-       3:1 for control borders). */
+       capped so the brightest stacked point stays at or under #232535 (AA for every text color,
+       3:1 for control borders). Cool colors read dimmer on dark, so the peaks sit higher than
+       M9a's. */
     --grid-line: color-mix(in srgb, var(--color-border-strong) 33%, transparent);
     --spot-line: color-mix(in srgb, var(--color-accent) 22%, transparent);
     --spot-fill: color-mix(in srgb, var(--color-accent) 2.5%, transparent);
-    --wash-top: var(--color-accent-2);
-    --wash-bottom: var(--color-accent);
-    --wash-projects: var(--color-highlight);
-    --wash-peak: 0.05;
-    --wash-projects-peak: 0.04;
+    --wash-top: var(--color-accent);
+    --wash-bottom: var(--color-accent-2);
+    /* Periwinkle: two thirds of the way from accent-2 to the accent. */
+    --wash-projects: color-mix(in oklab, var(--color-accent-2) 35%, var(--color-accent));
+    --wash-top-peak: 0.07;
+    --wash-bottom-peak: 0.06;
+    --wash-projects-peak: 0.05;
     --glow-peak: 0.05;
     /* Film grain: a 160 px grayscale noise tile, white with alpha, laid over the washes at 2% so
        their gradients don't band. */
