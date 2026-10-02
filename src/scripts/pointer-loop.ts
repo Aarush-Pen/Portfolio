@@ -9,6 +9,11 @@
  *   when the pointer enters its element, and whenever the page changes size. Never in frame().
  * - frame() reads the cached numbers and the pointer, and writes only CSS custom properties and
  *   transforms.
+ * - The background's script is the only one that imports this module, and it publishes it as
+ *   `window.pointerLoop`. Other components' scripts (the project cards) use that instead of importing
+ *   it: a script with imports can't be inlined, and external component scripts cost the page's first
+ *   paint (M9a: FCP 1.2 s to 1.7 s; M9b: to 1.6 s). Module scripts run in document order and the
+ *   background comes first in <body>, so it's there when theirs run.
  */
 
 export interface PointerState {
@@ -131,3 +136,17 @@ export function subscribe(subscriber: Subscriber): () => void {
     subscriber.element?.removeEventListener('pointerenter', onEnter);
   };
 }
+
+export interface PointerLoop {
+  subscribe: typeof subscribe;
+  wake: typeof wake;
+}
+
+declare global {
+  interface Window {
+    /** The page's one pointer loop, for scripts that can't import it (see above). */
+    pointerLoop?: PointerLoop;
+  }
+}
+
+window.pointerLoop = { subscribe, wake };
