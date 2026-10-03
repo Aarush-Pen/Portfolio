@@ -27,8 +27,11 @@ const { projects, names } = Astro.props;
   aria-labelledby="all-projects-title"
   class="all-projects section-accent-2 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-transparent p-0 text-text"
 >
+  <!-- The frosted page: a fixed layer under the panel, not ::backdrop (WebKit doesn't blur through a
+       dialog's ::backdrop). A click on it, or on the panel's empty area, closes the overlay. -->
+  <div class="ap-scrim" aria-hidden="true"></div>
   <!-- Rises into place as it opens and drops back as it closes (the bar with it). -->
-  <div data-ap-panel class="ap-panel">
+  <div data-ap-panel class="ap-panel relative">
     <div data-ap-bar class="glass sticky top-0 z-10 h-header border-b border-border [--glass-tint:var(--glass-tint-menu)]">
       <div class="mx-auto flex h-full w-full max-w-overlay items-center gap-3 px-gutter">
         <!-- Focus lands here when the pill's clear button goes away under it. -->
@@ -64,12 +67,18 @@ const { projects, names } = Astro.props;
     scrollbar-gutter: stable;
   }
 
-  /* Open (data-state="open", set by the script once the closed state is styled): the backdrop fades in
+  /* Open (data-state="open", set by the script once the closed state is styled): the frost fades in
      over --dur-base while the panel fades in and rises --overlay-rise over --dur-slow; the cards on
      the first screen (data-enter) rise in after it, one --stagger apart. Close: all of it goes back
      together over --dur-base-out, then the dialog closes. Each rule's timing belongs to the state it
      moves toward. */
   .all-projects::backdrop {
+    background-color: transparent;
+  }
+
+  .all-projects .ap-scrim {
+    position: fixed;
+    inset: 0;
     background-color: var(--overlay-tint);
     -webkit-backdrop-filter: blur(var(--overlay-blur));
     backdrop-filter: blur(var(--overlay-blur));
@@ -77,7 +86,7 @@ const { projects, names } = Astro.props;
     transition: opacity var(--dur-base-out) var(--ease-in-out);
   }
 
-  .all-projects[data-state='open']::backdrop {
+  .all-projects[data-state='open'] .ap-scrim {
     opacity: 1;
     transition: opacity var(--dur-base) var(--ease-out);
   }
@@ -115,8 +124,7 @@ const { projects, names } = Astro.props;
   }
 
   /* A shared #all-projects link: open from the first paint, nothing to watch. */
-  .all-projects[data-instant],
-  .all-projects[data-instant]::backdrop,
+  .all-projects[data-instant] .ap-scrim,
   .all-projects[data-instant] .ap-panel {
     transition: none;
   }

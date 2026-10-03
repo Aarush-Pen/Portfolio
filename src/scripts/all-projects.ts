@@ -85,14 +85,16 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
   let ownClose = false;
 
   // The cards on the first screen rise in, one --stagger apart; the rest are in place already.
+  // Every position is read before anything is written: a read after a write restyles again.
   const markEntering = () => {
     const bottom = dialog.clientHeight;
-    let i = 0;
-    for (const card of list.children as HTMLCollectionOf<HTMLElement>) {
-      if (i >= ENTERING || card.getBoundingClientRect().top >= bottom) break;
+    const first = [...list.children]
+      .slice(0, ENTERING)
+      .filter((card) => card.getBoundingClientRect().top < bottom) as HTMLElement[];
+    first.forEach((card, i) => {
       card.toggleAttribute('data-enter', true);
-      card.style.setProperty('--enter-i', String(i++));
-    }
+      card.style.setProperty('--enter-i', String(i));
+    });
   };
   const clearEntering = () => {
     for (const card of list.querySelectorAll<HTMLElement>('[data-enter]')) {
