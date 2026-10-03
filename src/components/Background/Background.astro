@@ -9,8 +9,9 @@
  * 35% and fades to nothing at the edge. --mx/--my place it (transform); the grid inside is shifted so
  * its lines sit on the page's grid positions (the column's center plus multiples of 64 px, and
  * multiples of 64 px from the top), the same lines as the hero's own grid, which it lights from
- * above. --px/--py (pointer across the width, page position down the height) mix the line color
- * from the four corner tokens. It fades out when the pointer leaves the window.
+ * above. Its color comes from where it is (M9c): across the screen and down the page, every quarter
+ * screen is three quarters of a step along the pink - purple - blue - cyan ramp, so moving the
+ * pointer or scrolling visibly shifts it. It fades out when the pointer leaves the window.
  *
  * Touch, reduced motion and no JS: no glow, so plain black with the hero's grid.
  */
@@ -42,17 +43,26 @@
   /* The cursor glow: a window two radii across, placed by the script through --mx/--my (its center,
      in page pixels). The mask feathers it to nothing at its edge. */
   .bg-glow {
-    --px: 0;
-    --py: 0;
+    /* --glow-u: the place on the ramp, 0 (pink) to 3 (cyan), set by the script; 1 is purple. Each
+       nested mix moves one step along it, so only the two neighbors around --glow-u ever mix. */
+    --glow-u: 1;
     --glow-line: color-mix(
       in oklch,
-      color-mix(in oklch, var(--glow-line-tl), var(--glow-line-tr) calc(var(--px) * 100%)),
-      color-mix(in oklch, var(--glow-line-bl), var(--glow-line-br) calc(var(--px) * 100%)) calc(var(--py) * 100%)
+      color-mix(
+        in oklch,
+        color-mix(in oklch, var(--glow-line-pink), var(--glow-line-purple) calc(clamp(0, var(--glow-u), 1) * 100%)),
+        var(--glow-line-blue) calc(clamp(0, var(--glow-u) - 1, 1) * 100%)
+      ),
+      var(--glow-line-cyan) calc(clamp(0, var(--glow-u) - 2, 1) * 100%)
     );
     --glow-fill: color-mix(
       in oklch,
-      color-mix(in oklch, var(--glow-fill-tl), var(--glow-fill-tr) calc(var(--px) * 100%)),
-      color-mix(in oklch, var(--glow-fill-bl), var(--glow-fill-br) calc(var(--px) * 100%)) calc(var(--py) * 100%)
+      color-mix(
+        in oklch,
+        color-mix(in oklch, var(--glow-fill-pink), var(--glow-fill-purple) calc(clamp(0, var(--glow-u), 1) * 100%)),
+        var(--glow-fill-blue) calc(clamp(0, var(--glow-u) - 1, 1) * 100%)
+      ),
+      var(--glow-fill-cyan) calc(clamp(0, var(--glow-u) - 2, 1) * 100%)
     );
     top: 0;
     left: 0;
@@ -81,7 +91,7 @@
     background-image: radial-gradient(closest-side, var(--glow-fill), transparent 75%);
   }
 
-  /* Grid lines, one per cell on its left and top edges: each lit line is the corner color over the
+  /* Grid lines, one per cell on its left and top edges: each lit line is the glow color over the
      faint line, so the lit lines match 8.7's "bold" pixels. One cell larger than the window each way,
      shifted by the script (--grid-dx/--grid-dy, both between -64 px and 0) so its lines sit on the
      page's grid positions. */
@@ -122,17 +132,22 @@
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     // The window trails the pointer, closing the gap with this time constant.
     const LAG_MS = 70;
+    // Color steps per screen, across (viewport width) and down (viewport height): a quarter screen is
+    // three quarters of a step, a whole screen the whole ramp.
+    const STEPS = 3;
     // How long after it settles the glow keeps its own layer (so short pauses don't re-raster it).
     const IDLE_MS = 400;
     let idle: number | undefined;
     const mod = (a: number, n: number) => ((a % n) + n) % n;
-    const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+    // Folds a running position onto the ramp (0..3) and back, a triangle wave, so the color glides
+    // back down instead of jumping from cyan to pink.
+    const fold = (v: number) => STEPS - Math.abs(mod(v, STEPS * 2) - STEPS);
 
     // Measured (pointer loop: on subscribe, on entering the page, on resize).
     let radius = 0;
     let cell = 64;
     let width = 1;
-    let height = 1;
+    let screen = 1;
     let originX = 0;
     const column = document.querySelector<HTMLElement>('main') ?? layer;
     let dpr = 1;
@@ -148,7 +163,7 @@
       radius = glow.offsetWidth / 2;
       cell = parseFloat(getComputedStyle(layer).getPropertyValue('--grid-size')) * 16 || 64;
       width = layer.clientWidth;
-      height = layer.clientHeight;
+      screen = window.innerHeight || 1;
       // Same origin as the hero's grid (grid-backdrop): the column's left edge plus half its width,
       // rounded to a pixel, so the lit lines land on the hero's lines.
       const box = column.getBoundingClientRect();
@@ -190,8 +205,9 @@
       style.setProperty('--my', `${cy}px`);
       style.setProperty('--grid-dx', `${mod(originX - (cx - radius), cell) - cell}px`);
       style.setProperty('--grid-dy', `${mod(-(cy - radius), cell) - cell}px`);
-      style.setProperty('--px', clamp01(x / width).toFixed(3));
-      style.setProperty('--py', clamp01(y / height).toFixed(3));
+      // Eased x and page y, so the color glides with the window. Offset so the hero's center (half
+      // across, a third of a screen down) is purple (1): pink toward the left, blue toward the right.
+      style.setProperty('--glow-u', fold(STEPS * (x / width + y / screen) - 1.5).toFixed(3));
 
       const moving = Math.abs(tx - x) > 0.2 || Math.abs(ty - y) > 0.2;
       window.clearTimeout(idle);
