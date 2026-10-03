@@ -1,11 +1,11 @@
 ---
 /**
- * Projects (DESIGN.md 4.4, 8.17): one card per entry in src/content/projects/ (sorted by `order`),
- * then a link to every repo on GitHub.
+ * Projects (DESIGN.md 4.4, 8.17): a card per featured project in src/content/projects/ (sorted by
+ * `featuredOrder`), then a link to every repo on GitHub.
  *
  * Tech to projects (M9d). A tech tile (Tech stack) or a card's tag links to #projects?tech=<slug>: the
  * page scrolls here and the projects built with that technology move to the top. Nothing is hidden:
- * the rest stay below, and both groups keep their `order`.
+ * the rest stay below, and both groups keep their order.
  * - The state is one attribute, `html[data-tech="<slug>"]`. The rules below, written at build time,
  *   put those cards first with CSS `order`, and the script moves them in the DOM to match, so the tab
  *   order and screen readers follow what's on screen.
@@ -14,22 +14,22 @@
  *   the first paint (the head script in index.astro, the pill's inline script below).
  * - The cards glide to their new places (FLIP), the matching ones light up briefly, a "<Tech> first"
  *   pill with a clear button shows on the heading's line, and a polite live region says what moved.
- * - Reduced motion: instant. Without JS: tiles link to #projects, tags are text, cards in `order`.
+ * - Reduced motion: instant. Without JS: tiles link to #projects, tags are text, cards in order.
  */
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import ProjectCard from './ProjectCard.astro';
 import { site } from '../../data/site';
-import { getProjects, inGrid, projectTech, techLinks, techSlug } from '../../lib/projects';
+import { featuredProjects, getProjects, projectTech, techLinks, techSlug } from '../../lib/projects';
 
 const visible = await getProjects();
-const projects = visible.filter(inGrid);
+const projects = featuredProjects(visible);
 const links = [...techLinks(visible).values()];
-const gridLinks = links.filter(({ target }) => target === 'grid');
+const gridLinks = links.filter(({ featured }) => featured);
 // The pill's names. Technologies only projects outside the grid use open the All projects overlay
-// instead (9e); none today.
+// instead (9e).
 const names = Object.fromEntries(gridLinks.map(({ slug, name }) => [slug, name]));
-const overlay = links.filter(({ target }) => target === 'overlay').map(({ slug }) => slug);
+const overlay = links.filter(({ featured }) => !featured).map(({ slug }) => slug);
 
 // One rule per technology: its cards come first. Slugs are only a-z, 0-9 and dashes (techSlug), so
 // they're safe in a selector.
@@ -90,7 +90,7 @@ const techCss = gridLinks
     {
       projects.map((project, i) => (
         <li data-reveal="card" data-tags={projectTech(project).map(techSlug).join(' ')}>
-          <ProjectCard project={project} featured={i === 0} />
+          <ProjectCard project={project} parallax={i === 0} />
         </li>
       ))
     }
@@ -202,13 +202,13 @@ const techCss = gridLinks
     const heading = section.querySelector<HTMLElement>('h2');
     const pillName = pill.querySelector<HTMLElement>('[data-pill-name]');
     const clear = pill.querySelector<HTMLButtonElement>('[data-pill-clear]');
-    // The cards in `order` (the build's DOM order).
+    // The cards in grid order (the build's DOM order).
     const cards = [...list.children] as HTMLElement[];
     const names = new Map(Object.entries(JSON.parse(pill.dataset.names ?? '{}') as Record<string, string>));
     const overlay = new Set((section.dataset.overlayTech ?? '').split(' ').filter(Boolean));
 
     const uses = (card: HTMLElement, slug: string) => (card.dataset.tags ?? '').split(' ').includes(slug);
-    // That technology's cards first, then the rest, each group in `order`. null = `order`.
+    // That technology's cards first, then the rest, each group in grid order. null = grid order.
     const ordered = (slug: string | null) =>
       slug ? [...cards.filter((card) => uses(card, slug)), ...cards.filter((card) => !uses(card, slug))] : cards;
     const fromHash = () => /^#projects\?tech=([a-z0-9-]+)$/.exec(location.hash)?.[1];
@@ -236,8 +236,7 @@ const techCss = gridLinks
     };
 
     // TODO(9e): a technology that only projects outside the grid use opens the All projects overlay,
-    // showing those projects. None does today (lib/projects.ts inGrid), so the link just lands on
-    // #projects.
+    // showing those projects. Until then the link just lands on #projects.
     const openAllProjects = (_slug: string) => {};
 
     // Moves the cards into this order. moveBefore keeps hover, focus and running transitions on a moved

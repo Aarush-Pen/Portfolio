@@ -22,12 +22,11 @@ import { checkShimmer } from '../../lib/shimmer';
 
 interface Props {
   project: CollectionEntry<'projects'>;
-  /** The featured project: its image gets a gentle scroll parallax (8.17). The first card until M10a
-      adds a `featured` field. */
-  featured?: boolean;
+  /** The grid's first card: its image gets a gentle scroll parallax (8.17). */
+  parallax?: boolean;
 }
 
-const { project, featured = false } = Astro.props;
+const { project, parallax = false } = Astro.props;
 const { title, role, summary, impact, tags, github, demo, linkNote, image, accent, shimmerFrom, shimmerTo } = project.data;
 const titleId = `project-${project.id}`;
 checkShimmer(title, shimmerFrom, shimmerTo, accent);
@@ -53,7 +52,7 @@ const responsive =
 
 <!-- The article never moves, so it's a steady hover target while the surface inside lifts and tilts.
      The card's accent reaches the tags through --section-accent (TagList). -->
-<article aria-labelledby={titleId} data-card data-featured={featured || undefined} class="card h-full" style={colors}>
+<article aria-labelledby={titleId} data-card data-parallax={parallax || undefined} class="card h-full" style={colors}>
   <div data-card-surface class="card-surface relative isolate flex h-full flex-col rounded-md border border-border">
     <!-- Behind the content: the frost, on at rest; it blurs what's behind it while hovered. -->
     <div class="card-frost frost" aria-hidden="true"></div>
@@ -305,12 +304,12 @@ const responsive =
       scale: calc(var(--image-scale) * (1 + var(--on) * (var(--card-zoom) - 1)));
     }
 
-    /* The featured project's image drifts against the scroll (8.17): a view timeline over its time on
+    /* The grid's first image drifts against the scroll (8.17): a view timeline over its time on
        screen moves it from 4% up to 4% down inside its frame, drawn 10% larger so the frame never
        shows. Longhands on purpose (the minifier folds animation-timeline into the shorthand, which
        browsers then drop). No support or reduced motion: the image stands still at its normal size. */
     @supports (animation-timeline: view()) {
-      .card[data-featured] .card-image {
+      .card[data-parallax] .card-image {
         --image-scale: var(--parallax-scale);
         animation-name: card-parallax;
         animation-duration: auto;
