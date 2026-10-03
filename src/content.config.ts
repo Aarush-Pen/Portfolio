@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { projectAccents, shimmerNames } from './lib/project-colors';
 
 /**
  * ISO 8601 year and month, e.g. "2026-05". Kept as a string so dates never shift with the time
@@ -20,10 +21,6 @@ const endDate = z
  */
 const blank = <T extends z.ZodType>(schema: T) =>
   z.preprocess((value) => (value === '' || value === null ? undefined : value), schema);
-
-/** A project card's accent (DESIGN.md 8.15): tints its glare, ring and tags. Tokens are
- * --color-project-<name> and --glare-<name> in src/styles/tokens.css. */
-const projectAccents = ['violet', 'pink', 'aqua', 'orange', 'rose'] as const;
 
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
@@ -49,8 +46,14 @@ const projects = defineCollection({
         image: z.object({ src: image(), alt: z.string() }),
         /** Position on the page, 1 first. */
         order: z.number().int().positive(),
-        /** Card accent. Empty or missing: violet, the site accent. */
+        /** Card accent: tints its glare, ring and tags (DESIGN.md 8.15). Empty or missing: violet. */
         accent: blank(z.enum(projectAccents).default('violet')),
+        /**
+         * The title shimmer's band, from one palette color to another (DESIGN.md 8.15). Empty or
+         * missing: violet -> pink. The build warns if a pair drops under 4.5:1 on the card.
+         */
+        shimmerFrom: blank(z.enum(shimmerNames).default('violet')),
+        shimmerTo: blank(z.enum(shimmerNames).default('pink')),
       })
       .refine((p) => (p.github && p.demo) || p.linkNote, {
         message: 'Add linkNote when the GitHub or demo link is missing',

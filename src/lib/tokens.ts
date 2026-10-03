@@ -70,6 +70,20 @@ export function color(name: string): string {
   return token.value;
 }
 
+/** The raw value of any custom property in tokens.css, theme first, e.g. token('glare-violet'). */
+export function token(name: string): string {
+  const value = theme.get(name) ?? root.get(name);
+  if (value === undefined) throw new Error(`tokens.css: missing --${name}`);
+  return value;
+}
+
+/** A see-through color token, `color-mix(in srgb, var(--color-x) N%, transparent)`, as hex and alpha. */
+export function translucent(name: string): { hex: string; alpha: number } {
+  const match = /^color-mix\(in srgb,\s*var\(--color-([\w-]+)\)\s+([\d.]+)%,\s*transparent\)$/.exec(token(name));
+  if (!match) throw new Error(`tokens.css: --${name} isn't color-mix(in srgb, var(--color-x) N%, transparent)`);
+  return { hex: color(match[1]), alpha: parseFloat(match[2]) / 100 };
+}
+
 /** WCAG 2.2 contrast ratio between two #rrggbb colors (1 to 21). */
 export function contrast(a: string, b: string): number {
   const luminance = (hex: string) => {

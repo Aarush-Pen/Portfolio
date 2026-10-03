@@ -16,14 +16,25 @@ import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import FillLink from '../ui/FillLink.astro';
 import TagList from '../ui/TagList.astro';
+import { shimmerTokens } from '../../lib/project-colors';
+import { checkShimmer } from '../../lib/shimmer';
 
 interface Props {
   project: CollectionEntry<'projects'>;
 }
 
 const { project } = Astro.props;
-const { title, role, summary, impact, tags, github, demo, linkNote, image, accent } = project.data;
+const { title, role, summary, impact, tags, github, demo, linkNote, image, accent, shimmerFrom, shimmerTo } = project.data;
 const titleId = `project-${project.id}`;
+checkShimmer(title, shimmerFrom, shimmerTo, accent);
+// The card's colors, all from its data: the accent (glare, ring, tags) and the shimmer's band.
+const colors = [
+  `--card-accent: var(--color-project-${accent})`,
+  `--card-glare: var(--glare-${accent})`,
+  `--section-accent: var(--card-accent)`,
+  `--shimmer-from: var(--color-${shimmerTokens[shimmerFrom]})`,
+  `--shimmer-to: var(--color-${shimmerTokens[shimmerTo]})`,
+].join('; ');
 
 // Screenshots get a srcset. Rendered width: 352 px from 768 up, half the column at 640-767, the
 // full column below 640. SVG placeholders scale on their own, so one file is enough.
@@ -38,12 +49,7 @@ const responsive =
 
 <!-- The article never moves, so it's a steady hover target while the surface inside lifts and tilts.
      The card's accent reaches the tags through --section-accent (TagList). -->
-<article
-  aria-labelledby={titleId}
-  data-card
-  class="card h-full"
-  style={`--card-accent: var(--color-project-${accent}); --card-glare: var(--glare-${accent}); --section-accent: var(--card-accent)`}
->
+<article aria-labelledby={titleId} data-card class="card h-full" style={colors}>
   <div data-card-surface class="card-surface relative isolate flex h-full flex-col rounded-md border border-border">
     <!-- Behind the content: the frost, faded in on hover. -->
     <div class="card-frost frost" aria-hidden="true"></div>
@@ -199,6 +205,20 @@ const responsive =
     border-radius: calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0 0;
   }
 
+  /* The shimmer's band (8.15): solid text color, a soft edge into the card's shimmerFrom, then
+     shimmerTo, and back, in OKLab so the middle doesn't dip in lightness. Declared here, not in
+     tokens.css, so the card's own colors resolve. The soft edges stay outside the part that shows at
+     either end of the sweep (--shimmer-size), so the title is solid before and after. */
+  .card-title-text {
+    --card-shimmer: linear-gradient(
+      90deg in oklab,
+      var(--color-text) 38%,
+      var(--shimmer-from) 46%,
+      var(--shimmer-to) 54%,
+      var(--color-text) 62%
+    );
+  }
+
   /* 60 ms: the title grows from its left edge. 120 ms: the image zooms around its focus point. From
      160 ms: the tags lift, one --stagger apart (the sixth and later together). */
   .card-title {
@@ -240,7 +260,7 @@ const responsive =
        once when it turns off (the text is already solid by then, or snaps back to it). */
     .card:has(:focus-visible) .card-title-text {
       color: transparent;
-      background-image: var(--gradient-shimmer);
+      background-image: var(--card-shimmer);
       background-size: var(--shimmer-size) 100%;
       background-position: 0 0;
       -webkit-background-clip: text;
@@ -251,7 +271,7 @@ const responsive =
     @media (hover: hover) and (pointer: fine) {
       .card:hover .card-title-text {
         color: transparent;
-        background-image: var(--gradient-shimmer);
+        background-image: var(--card-shimmer);
         background-size: var(--shimmer-size) 100%;
         background-position: 0 0;
         -webkit-background-clip: text;

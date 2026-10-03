@@ -154,23 +154,15 @@
   --glare-rose: color-mix(in srgb, var(--color-project-rose) 6%, transparent);
 
   /* Project cards (DESIGN.md 8.15): the hover lift, the tags' lift, the image zoom and title grow
-     (transform only), the pointer tilt's limit and depth, and the title's one-time shimmer, a purple
-     into pink band (OKLab, so its middle doesn't dip in lightness) between solid text color. The
-     band's soft edges (8% each, M9c) stay outside the 1/2.8 of it that shows at either end of the
-     sweep (--shimmer-size), so the title is solid before and after. */
+     (transform only), the pointer tilt's limit and depth, and the size of the title shimmer's
+     gradient: 2.8x the title, so only its solid ends show before and after the sweep. The band's
+     colors are each project's own (shimmerFrom, shimmerTo), so the gradient lives in ProjectCard. */
   --card-lift: -0.25rem;
   --card-tag-lift: -0.125rem;
   --card-zoom: 1.04;
   --card-title-grow: 1.04;
   --card-tilt: 6deg;
   --card-perspective: 62.5rem;
-  --gradient-shimmer: linear-gradient(
-    90deg in oklab,
-    var(--color-text) 38%,
-    var(--color-accent) 46%,
-    var(--color-accent-4) 54%,
-    var(--color-text) 62%
-  );
   --shimmer-size: 280%;
 
   /* The nav color wave's hover and focus preview (DESIGN.md 8.9): a paler purple, 8.47:1 on bg. */
