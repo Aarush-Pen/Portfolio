@@ -11,10 +11,12 @@ interface Props {
   projects: readonly Project[];
   /** The full-screen overlay's grid: up to three 352 px columns. */
   wide?: boolean;
+  /** The cards' title level (h2 on /projects, under its h1). */
+  heading?: 'h2' | 'h3';
   class?: string;
 }
 
-const { projects, wide = false, class: className } = Astro.props;
+const { projects, wide = false, heading, class: className } = Astro.props;
 // Rendered width: 352 px wherever there are three columns (and on /projects from 768), half the width
 // with two, the full width with one.
 const sizes = wide
@@ -26,7 +28,7 @@ const sizes = wide
   {
     projects.map((project) => (
       <li data-tags={projectTech(project).map(techSlug).join(' ')}>
-        <ProjectCard project={project} lite idPrefix="all-" sizes={sizes} />
+        <ProjectCard project={project} lite idPrefix="all-" sizes={sizes} heading={heading} />
       </li>
     ))
   }

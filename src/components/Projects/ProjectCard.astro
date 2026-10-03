@@ -34,9 +34,11 @@ interface Props {
   idPrefix?: string;
   /** The image's `sizes`, when the card sits in a different grid than the Projects section's. */
   sizes?: string;
+  /** The title's level: h3 under a section's h2, h2 right under a page's h1 (/projects). */
+  heading?: 'h2' | 'h3';
 }
 
-const { project, parallax = false, lite = false, idPrefix = '', sizes } = Astro.props;
+const { project, parallax = false, lite = false, idPrefix = '', sizes, heading: Heading = 'h3' } = Astro.props;
 const { title, role, summary, impact, tags, github, demo, linkNote, image, accent, shimmerFrom, shimmerTo } = project.data;
 const titleId = `${idPrefix}project-${project.id}`;
 checkShimmer(title, shimmerFrom, shimmerTo, accent);
@@ -91,7 +93,7 @@ const responsive =
     <div class="flex flex-1 flex-col p-card">
       <!-- The heading grows (transform); the text inside carries the shimmer (an inline box, so the
            band runs through the letters, line by line). -->
-      <h3 id={titleId} class="card-title type-h3"><span class="card-title-text">{title}</span></h3>
+      <Heading id={titleId} class="card-title type-h3"><span class="card-title-text">{title}</span></Heading>
       {role && <p class="type-small text-text-subtle">{role}</p>}
       <p class="mt-2 text-text-muted">{summary}</p>
       {
