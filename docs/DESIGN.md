@@ -535,7 +535,12 @@ reduced motion.
   (`#projects?tech=<slug>`; `#projects` without JS) that moves the projects built with it to the
   top. Only those chips get a hover and focus state: the border takes the section's cyan (70% into the
   border) and the name turns `text`, at the in/out timing, with the `.98` press and a 44 px hit
-  area. The others stay static, with no hover, since a hover would say they're clickable (Astro,
+  area. Below 768 (the mobile layout, mostly touch, where hover can't show which chips link; Aarush's
+  call) linked chips also carry the link arrow at rest: `arrow-up-right`, 12 px, `text-subtle`, 2 px
+  after the name, with the chip's right padding 8 px instead of 10 (the glyph's own side bearing
+  makes up the rest); it nudges on focus like every link arrow (8.10). From 768 there's no arrow. At
+  390 it wraps Frameworks onto a third row and at 640-767 onto a second (+42 px); 320 and 640 don't
+  change. The others stay static, with no hover, since a hover would say they're clickable (Astro,
   Tailwind CSS and Git today: this site's own stack, used by no project yet). No marquee. Until M9d:
   no chip was a link, so none had a hover and nothing in the section was focusable.
 - Superseded (M6 first build, before the preview): site 2's 78 px cards with a 56 px tinted tile and a
@@ -1581,7 +1586,8 @@ hidden any more.
 - Each has a target: `grid` when a card in the grid uses it, `overlay` when only projects outside the
   grid do. `inGrid` is true for every project until 9e shows only the featured ones in the grid; then
   `overlay` technologies open 9e's All projects overlay (`openAllProjects`, a TODO stub today).
-- Tech chips (4.5) whose name has a link are `<a>`s; the rest stay static. Today: Python, TypeScript,
+- Tech chips (4.5) whose name has a link are `<a>`s, with the link arrow at rest below 768; the rest
+  stay static. Today: Python, TypeScript,
   Java, React, FastAPI, Spring Boot, PyTorch, PostgreSQL and Docker link; Astro, Tailwind CSS and Git
   don't.
 - A card's tags all link (the card uses them). Experience tags stay text.

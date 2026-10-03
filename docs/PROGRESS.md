@@ -625,6 +625,10 @@
 - 2026-10-03 - M9d (after the PR, Aarush: "slightly longer ... easier to see"): the card highlight
   fades in over `--dur-slow` (was `--dur-base`) and holds 900 ms (was 600): 1.87 s in all, up from
   1.39 s. Reduced motion holds it 900 ms.
+- 2026-10-03 - M9d (after the PR, Aarush: the resting cue "only in the mobile layout"): linked tech
+  chips carry the link arrow at rest below 768 (where the header turns into the menu), none from 768.
+  It's the site's own `arrow-up-right` (every link has it), 12 px, subtle; the chip's right padding
+  drops 2 px so Languages still fits one row at 390. Frameworks gains a row at 390 and at 640-767.
 
 ## Decided after 9c, not built yet
 Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built in M9d):
@@ -670,9 +674,6 @@ Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built i
   project's accent when the content lands (M10b's CMS form).
 - Safari: Playwright's WebKit showed the glass, glow, wave and arrows like Chrome; check the header's
   backdrop blur in real Safari in M11.
-- M9d: tech chips that link show it only on hover or focus, so on a phone nothing tells them apart
-  from the static ones (Astro, Tailwind CSS, Git). Want a resting cue (e.g. a small arrow or a brighter
-  border on linked chips)?
 - M9d: a tech chip links only when a project's tags spell it the same way (by slug). When the real
   projects land, tag them with the stack's names (and add Astro / Tailwind CSS / Git to a project if
   you want those chips to link).

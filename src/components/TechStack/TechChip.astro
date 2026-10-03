@@ -4,7 +4,10 @@
  * project uses is a link to the projects (M9d): without JS to #projects, with JS to
  * #projects?tech=<slug>, which moves the projects built with it to the top (Projects.astro). Only
  * those chips get a hover state; the others stay static, since a hover would say they're clickable.
+ * Below 768 px (the mobile layout, mostly touch, so no hover to find them by) they also carry the
+ * link arrow at rest.
  */
+import Icon from '../ui/Icon.astro';
 import type { TechLink } from '../../lib/projects';
 import type { TechEntry } from '../../lib/tech';
 
@@ -26,7 +29,8 @@ const Tag = link ? 'a' : 'div';
   data-tech-target={link?.target}
   class:list={[
     'frost flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5',
-    link && 'tech-link press transition-[border-color,scale] ui-timing',
+    // The arrow's glyph has its own side bearing, so the padding after it is 2 px less (mobile only).
+    link && 'tech-link press transition-[border-color,scale] ui-timing max-md:pr-2',
   ]}
 >
   <!-- Decorative: the name next to it is the text. A logo too dark for the chip sits on a white plate
@@ -42,6 +46,8 @@ const Tag = link ? 'a' : 'div';
     />
   </span>
   <span class="tech-name type-small text-text-muted">{name}</span>
+  <!-- The resting cue, mobile layout only: the expanded layout has hover. -->
+  {link && <Icon name="arrow-up-right" class="link-arrow -ml-1.5 size-3 text-text-subtle md:hidden" />}
 </Tag>
 
 <style>
