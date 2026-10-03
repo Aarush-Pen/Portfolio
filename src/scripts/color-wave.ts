@@ -7,6 +7,9 @@
  * nearest the old one, starting once half the old label has drained. `null` stands for "before the
  * first item" (nothing active). A wave that starts mid-wave retargets every letter from the color it
  * has, so nothing is left half-colored.
+ *
+ * The header's script imports this module and it publishes `wave` as `window.colorWave`, so other
+ * scripts (the project filter chips) use it without importing it and stay inline (DESIGN.md 8.12).
  */
 
 const timers = new WeakMap<HTMLElement, number>();
@@ -38,3 +41,5 @@ export function wave(items: readonly HTMLElement[], from: HTMLElement | null, to
   if (from) mark(from, forward, 0);
   if (to) mark(to, !forward, from ? Math.round(((letterCount(from) - 1) * step) / 2) : 0);
 }
+
+window.colorWave = wave;

@@ -1,26 +1,76 @@
 ---
 /**
- * Projects (DESIGN.md 4.4): one card per entry in src/content/projects/, sorted by `order`, then a
- * link to every repo on GitHub.
+ * Projects (DESIGN.md 4.4, 8.17): technology filter chips, one card per entry in
+ * src/content/projects/ (sorted by `order`), then a link to every repo on GitHub.
+ *
+ * Filtering (M9c). The state is one attribute, `html[data-filter="<slug>"]` (none = All), and the
+ * rules below, written at build time, hide the cards without that technology.
+ * - The URL keeps it: a chip pushes #filter-<slug> (All: #projects). Back and forward
+ *   restore it, and a shared link is applied before the first paint by the head script in index.astro,
+ *   so nothing flashes or shifts. Each slug has an empty anchor at the section's top, so such a link
+ *   lands where /#projects does.
+ * - The chips are ColorWaveLabels with aria-pressed: the new one fills with purple, letter by letter,
+ *   as the old one drains. A polite live region says how many projects show.
+ * - The cards reflow with a view transition: the ones leaving fade out, the ones staying glide to
+ *   their places in reading order, the ones arriving fade in, and everything below glides with them.
+ *   Without the API, or under reduced motion, the change is instant.
+ * - Without JS there are no chips (nothing to press) and every card shows.
  */
-import { getCollection } from 'astro:content';
 import Button from '../ui/Button.astro';
+import ColorWaveLabel from '../ui/ColorWaveLabel.astro';
 import ProjectCard from './ProjectCard.astro';
 import { site } from '../../data/site';
+import { getProjects, projectTech, techFilters, techSlug } from '../../lib/projects';
 
-const projects = (await getCollection('projects')).sort(
-  (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
-);
+const projects = await getProjects();
+const filters = techFilters(projects);
+const chips = [{ name: 'All', slug: 'all' }, ...filters];
+
+// One rule per technology: with its filter on, a card without it leaves the layout. Slugs are only
+// a-z, 0-9 and dashes (techSlug), so they're safe in a selector.
+const filterCss = filters
+  .map(({ slug }) => `html[data-filter="${slug}"] [data-cards]>li:not([data-tags~="${slug}"]){display:none}`)
+  .join('');
 ---
 
-<section id="projects" aria-labelledby="projects-title" class="section-accent-2 pt-section">
+<section id="projects" aria-labelledby="projects-title" class="section-accent-2 relative pt-section">
+  <!-- Targets for shared #filter-<slug> links: at the section's top, so they land like #projects. -->
+  {filters.map(({ slug }) => <span id={`filter-${slug}`} aria-hidden="true" class="absolute top-0" />)}
+
   <p data-reveal class="type-eyebrow text-(--section-accent)">Featured</p>
   <h2 data-reveal id="projects-title" class="type-h2">Projects</h2>
+
+  <!-- Only with JS (js:flex): without it there's nothing to filter with. -->
+  <div data-reveal data-filters role="group" aria-label="Filter projects by technology" class="mt-4 hidden flex-wrap gap-2 js:flex">
+    {
+      chips.map(({ name, slug }) => (
+        <button
+          type="button"
+          data-filter={slug}
+          aria-pressed={slug === 'all' ? 'true' : 'false'}
+          class="chip press relative inline-flex h-9 items-center rounded-full border border-border px-3.5 type-small transition-[scale] ui-timing"
+        >
+          <ColorWaveLabel text={name} />
+        </button>
+      ))
+    }
+  </div>
+  <!-- A shared #filter-<slug> link: press the right chip before the first paint, not after the
+       module script runs. The module script drops a slug no chip has. -->
+  <script is:inline>
+    (function () {
+      var f = document.documentElement.dataset.filter;
+      if (!f) return;
+      var chips = document.querySelectorAll('[data-filters] [data-filter]');
+      for (var i = 0; i < chips.length; i++) chips[i].setAttribute('aria-pressed', String(chips[i].dataset.filter === f));
+    })();
+  </script>
+  <p data-filter-status aria-live="polite" class="sr-only"></p>
 
   <ul role="list" data-cards class="mt-4 grid gap-4 sm:grid-cols-2">
     {
       projects.map((project, i) => (
-        <li data-reveal="card">
+        <li data-reveal="card" data-tags={projectTech(project).map(techSlug).join(' ')}>
           <ProjectCard project={project} featured={i === 0} />
         </li>
       ))
@@ -31,3 +81,234 @@ const projects = (await getCollection('projects')).sort(
     <Button href={site.github.repos} label="All repos on GitHub" icon="github" newTab />
   </div>
 </section>
+
+<Fragment set:html={`<style>${filterCss}</style>`} />
+
+<style>
+  /* The active chip also gets a ring (opacity only), so its state isn't shown by color alone. */
+  .chip::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 1px solid var(--chip-ring);
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity var(--dur-base-out) var(--ease-in-out);
+    pointer-events: none;
+  }
+
+  .chip[aria-pressed='true']::after {
+    opacity: 1;
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+
+  /* 36 px to the eye, 44 px to a finger: the hit area reaches 4 px above and below, which meets the
+     next row's (8 px gap). */
+  .chip::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--spacing) * -1) 0;
+  }
+</style>
+
+<style is:global>
+  /* While the filter's view transition runs (data-vt, the script below): the page itself isn't
+     snapshotted, so it stays live (the chips' wave, the header); clicks go through the overlay to the
+     page; and what moves is drawn below the sticky header, never over it. */
+  html[data-vt] {
+    view-transition-name: none;
+  }
+
+  html[data-vt]::view-transition {
+    pointer-events: none;
+    clip-path: inset(var(--header-height) 0 0 0);
+  }
+
+  @keyframes vt-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes vt-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  /**
+   * The project filter (DESIGN.md 8.17). Reads and writes html[data-filter]; the build's CSS does the
+   * hiding. Uses the header's color wave (window.colorWave) and ScrollReveal's window.revealNow
+   * through window, so this script stays inline.
+   */
+  function setUp(section: HTMLElement, list: HTMLElement, status: HTMLElement) {
+    const root = document.documentElement;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const chips = [...section.querySelectorAll<HTMLButtonElement>('[data-filters] [data-filter]')];
+    const cards = [...list.children] as HTMLElement[];
+    const slugs = new Set(chips.map((chip) => chip.dataset.filter ?? ''));
+    const chipFor = (slug: string) => chips.find((chip) => chip.dataset.filter === slug) ?? null;
+    const nameOf = (slug: string) => chipFor(slug)?.querySelector('.sr-only')?.textContent ?? slug;
+    const shows = (card: HTMLElement, slug: string) => slug === 'all' || (card.dataset.tags ?? '').split(' ').includes(slug);
+    const hashOf = (slug: string) => (slug === 'all' ? '#projects' : `#filter-${slug}`);
+    const fromHash = () => {
+      const match = /^#filter-([a-z0-9-]+)$/.exec(location.hash);
+      return match && slugs.has(match[1]) ? match[1] : null;
+    };
+    /** A time token in ms (the build may write "40ms" as ".04s"). */
+    const ms = (name: string) => {
+      const value = getComputedStyle(root).getPropertyValue(name).trim();
+      return (parseFloat(value) || 0) * (value.endsWith('ms') ? 1 : 1000);
+    };
+    // Remembers the filter in this history entry, for back and forward.
+    const stamp = (slug: string) => history.replaceState({ ...(history.state ?? {}), filter: slug }, '');
+
+    // The head script copied a #filter-<slug> link into data-filter; drop one no chip has.
+    if (root.dataset.filter && !slugs.has(root.dataset.filter)) delete root.dataset.filter;
+    // What's applied (or about to be, while a transition waits for its frame).
+    let state = root.dataset.filter ?? 'all';
+    for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.filter === state));
+    stamp(state);
+
+    let transition: ViewTransition | undefined;
+    let sheet: HTMLStyleElement | undefined;
+    const named: HTMLElement[] = [];
+
+    const unname = () => {
+      for (const el of named) el.style.removeProperty('view-transition-name');
+      named.length = 0;
+      sheet?.remove();
+      delete root.dataset.vt;
+    };
+
+    const name = (el: HTMLElement, vtName: string) => {
+      el.style.setProperty('view-transition-name', vtName);
+      named.push(el);
+    };
+
+    function apply(slug: string) {
+      const from = state;
+      if (slug === from) return;
+      state = slug;
+
+      const update = () => {
+        if (slug === 'all') delete root.dataset.filter;
+        else root.dataset.filter = slug;
+        // The wave reads the old and new chips before aria-pressed moves (color-wave.ts).
+        window.colorWave?.(chips, chipFor(from), chipFor(slug));
+        for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.filter === slug));
+        const count = cards.filter((card) => shows(card, slug)).length;
+        status.textContent =
+          slug === 'all'
+            ? `Showing all ${count} projects`
+            : `Showing ${count} project${count === 1 ? '' : 's'} built with ${nameOf(slug)}`;
+        // Focus was in a card that's gone (back/forward): it goes to the active chip.
+        const focused = document.activeElement?.closest<HTMLElement>('[data-cards] > li');
+        if (focused && !shows(focused, slug)) chipFor(slug)?.focus({ preventScroll: true });
+        // Cards re-measure, and a hidden one drops its tilt (ProjectCard).
+        list.dispatchEvent(new Event('cards:reflow'));
+      };
+
+      // The cards are about to move: no scroll reveal on top of that.
+      window.revealNow?.(cards);
+      transition?.skipTransition();
+      unname();
+      if (reduce.matches || !document.startViewTransition) {
+        update();
+        return;
+      }
+
+      // Leaving: fade out. Staying: glide, --stagger apart in the new reading order. Arriving: fade
+      // in at its place, in the same order, once the staying cards are most of the way out of it (half
+      // of --dur-base: ease-out has them ~75% there). Everything after the grid glides along.
+      const step = ms('--stagger');
+      const arrive = ms('--dur-base') / 2;
+      const rules: string[] = [];
+      let order = 0;
+      cards.forEach((card, i) => {
+        const before = shows(card, from);
+        const after = shows(card, slug);
+        if (!before && !after) return;
+        const vtName = `vt-card-${i}`;
+        name(card, vtName);
+        const delay = `${Math.min(order, 5) * step}ms`;
+        if (before && after) {
+          rules.push(
+            `::view-transition-group(${vtName}){animation-duration:var(--dur-slow);animation-timing-function:var(--ease-out);animation-delay:${delay};animation-fill-mode:both}`,
+          );
+        } else if (after) {
+          rules.push(
+            `::view-transition-new(${vtName}){animation:vt-fade-in var(--dur-base) var(--ease-out) ${arrive + Math.min(order, 5) * step}ms both}`,
+          );
+        } else {
+          rules.push(`::view-transition-old(${vtName}){animation:vt-fade-out var(--dur-base-out) var(--ease-in-out) both}`);
+        }
+        if (after) order++;
+      });
+      const following: HTMLElement[] = [];
+      for (let el = list.nextElementSibling; el; el = el.nextElementSibling) following.push(el as HTMLElement);
+      for (let el = section.nextElementSibling; el; el = el.nextElementSibling) following.push(el as HTMLElement);
+      const footer = document.querySelector<HTMLElement>('body > footer');
+      if (footer) following.push(footer);
+      following
+        .filter((el) => !['SCRIPT', 'STYLE'].includes(el.tagName))
+        .forEach((el, k) => {
+          name(el, `vt-after-${k}`);
+          rules.push(
+            `::view-transition-group(vt-after-${k}){animation-duration:var(--dur-slow);animation-timing-function:var(--ease-out);animation-fill-mode:both}`,
+          );
+        });
+      sheet = document.createElement('style');
+      sheet.textContent = rules.join('');
+      document.head.append(sheet);
+      root.dataset.vt = '';
+
+      const t = document.startViewTransition(update);
+      transition = t;
+      t.finished.finally(() => {
+        if (transition !== t) return;
+        transition = undefined;
+        unname();
+      });
+    }
+
+    const go = (slug: string | undefined) => {
+      if (!slug || !slugs.has(slug) || slug === state) return;
+      history.pushState({ ...(history.state ?? {}), filter: slug }, '', hashOf(slug));
+      apply(slug);
+    };
+
+    for (const chip of chips) chip.addEventListener('click', () => go(chip.dataset.filter));
+
+    // Back and forward restore the entry's filter. A new fragment (a nav link) keeps the filter and
+    // remembers it there; a typed or linked #filter-<slug> applies it.
+    const onHistory = () => {
+      const saved = (history.state as { filter?: unknown } | null)?.filter;
+      if (typeof saved === 'string' && slugs.has(saved)) {
+        apply(saved);
+        return;
+      }
+      const linked = fromHash();
+      if (linked) apply(linked);
+      stamp(state);
+    };
+    addEventListener('popstate', onHistory);
+    addEventListener('hashchange', onHistory);
+
+    // The snapshots don't scroll or resize with the page, so a scroll or resize by the visitor ends
+    // the transition at once (scrolls the browser makes itself, like scroll anchoring, don't).
+    const skip = () => transition?.skipTransition();
+    const scrollKeys = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+    addEventListener('wheel', skip, { passive: true });
+    addEventListener('touchmove', skip, { passive: true });
+    addEventListener('resize', skip, { passive: true });
+    addEventListener('keydown', (event) => scrollKeys.has(event.key) && skip(), { passive: true });
+  }
+
+  const section = document.getElementById('projects');
+  const list = section?.querySelector<HTMLElement>('[data-cards]');
+  const status = section?.querySelector<HTMLElement>('[data-filter-status]');
+  if (section && list && status) setUp(section, list, status);
+</script>

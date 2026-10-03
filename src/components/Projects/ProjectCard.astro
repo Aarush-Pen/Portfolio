@@ -389,6 +389,8 @@ const responsive =
    * toward it, the side under the pointer rising (lerp .12 per 60 Hz frame), the glare follows it, and a link within 8 px of it leans
    * toward it by a quarter of the offset (4 px across, 3 px down at most). After the pointer leaves,
    * everything settles back over --dur-slow-out and the inline transforms and data-active are cleared.
+   * When the filter reflows the grid (`cards:reflow` on the list, 8.17), a card that's still shown
+   * re-measures its new box, and one that's been filtered out drops its tilt and layers at once.
    */
   // The loop comes from window, not an import, so this script stays inline (pointer-loop.ts).
   import type { PointerLoop, PointerState } from '../../scripts/pointer-loop';
@@ -516,6 +518,23 @@ const responsive =
     };
 
     let unsubscribe: (() => void) | undefined;
+
+    // The filter just changed which cards show (8.17). Hidden: no hover can end it with a pointerleave,
+    // so reset everything now. Shown: same state, new place.
+    const reflow = () => {
+      if (!unsubscribe) return;
+      if (card.offsetParent === null) {
+        window.clearTimeout(idle);
+        clear();
+        over = active = false;
+        card.removeAttribute('data-active');
+      } else {
+        measure();
+        wake();
+      }
+    };
+    card.closest('[data-cards]')?.addEventListener('cards:reflow', reflow);
+
     const sync = () => {
       const on = fine.matches && !reduce.matches;
       if (on && !unsubscribe) {
