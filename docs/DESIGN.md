@@ -355,7 +355,7 @@ Component notes:
 - **ScrollReveal** (`ui/ScrollReveal.astro`, home page only): hides only sections still below the
   screen when it runs and never a `/#link` target or anything before it, so nothing is hidden
   without JS and nothing blinks out. Hidden sections stay in the tab order; focusing into one shows
-  it at once. Print shows everything.
+  it at once. Print shows everything. (M9c: per block instead of per section, 8.17.)
 - Dropped or kept as is: GitHub calendar tooltips still appear instantly (M7; a fade adds nothing);
   no cursor effects, magnetic pull, dock magnification or infinite motion (3.1).
 
@@ -480,8 +480,10 @@ reduced motion.
 
 **4. Projects** (site 1 content model, our layout)
 - Purpose: proof of ability, one click from the nav, right after Experience & Education.
-- Content: eyebrow "Featured" + `h2` · 4 equal cards (no featured card), sorted by `order` ·
-  a centered "All repos on GitHub ↗" outline button at the end (site 1's "show all" position).
+- Content: eyebrow "Featured" + `h2` · technology filter chips (M9c, 8.17: All, then every
+  technology, most used first; JS only) · 4 equal cards, sorted by `order` (the first one's image has
+  a gentle scroll parallax until M10a adds `featured`) · a centered "All repos on GitHub ↗" outline
+  button at the end (site 1's "show all" position).
 - Card: image (16:10, explicit 720 × 450 box, Astro `<Image>`, in a frame that clips it to the card's
   top corners), `h3` title, role (`small`, subtle), one-line what-and-why (`body`, muted), impact
   line (number in `--color-metric`, semibold), tech tags (`caption` chips, 1 px decorative border in
@@ -510,6 +512,9 @@ reduced motion.
   hover or focus. Touch: a .98 press. The article itself never moves (the surface inside does), so
   the hover target is steady and the M4/M9 4 px strip under the card is gone. Until M9b: border →
   `border-strong`, `surface` → `surface-hover`, title → accent and a 2 px lift.
+- Filtering (M9c, 8.17): a chip or a card's tag shows only the projects with that technology; the
+  cards reflow with a view transition; the URL keeps the filter (`#filter-<slug>`); a live region
+  says how many show. Cards rise into place as they scroll in, 60 ms apart.
 
 **5. Tech stack** (site 2's static idea, compact chips; Aarush's call after the M6 preview)
 - Purpose: skills at a glance, grouped Languages / Frameworks / Tools, as one compact block.
@@ -966,6 +971,7 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 | `--dur-slow` / `--dur-slow-out` | 420 / 546 ms | Sweeps, fills, strokes, scroll reveal, menu links |
 | `--stagger` | 40 ms | Menu links, email stroke start |
 | `--stagger-intro` | 60 ms | Hero intro |
+| `--stagger-card` | 60 ms | Project cards revealing on scroll (M9c, 8.17) |
 | `--wave-step` | 20 ms | Nav color wave, per letter |
 | `--dur-shimmer` | 630 ms | Project title shimmer (M9c: 1.5 × `--dur-slow`, was `--dur-slow`) |
 | `--ease-sweep` | `cubic-bezier(0.37, 0, 0.63, 1)` | A sweep the eye should follow (the title shimmer, M9c): its middle runs at 1.6× the average speed, `--ease-in-out`'s at 2.9× |
@@ -1208,7 +1214,11 @@ hover or keyboard focus of its own link:
 | Email press | CopyEmailButton | fill `clip-path`, labels `transform`, then the check `stroke-dashoffset` | slow, then base; holds 1.5 s | reverse: base, then slow |
 | Press | Button, ResumeButton, SocialLink, CopyEmailButton | `scale(.98)` | fast | fast-out |
 | Project card | ProjectCard (M9b, 8.15) | lift, ring, glare, title grow and shimmer, image zoom, tag lift, tilt, magnet (the frost is on at rest since M9c; the hovered card's blur switches instantly) | 0 / 60 / 120 / 160 + 40·i ms, base, slow, fast; shimmer 630 ms `--ease-sweep` (M9c) | -out partners, all at once |
-| Scroll reveal | sections after the hero | `opacity`, `translateY(16px → 0)` | slow, ease-out, once | — |
+| Scroll reveal (M9c, 8.17) | every block after the hero | `opacity`, `translate: 0 20px → 0`, `scale: .98 → 1` | base, ease-out, 40 ms apart (≤ 8 steps), once, 5% before entering | — |
+| Card reveal (M9c) | project cards | `opacity`, `translate: 0 16px → 0` | slow, ease-out, 60 ms apart, once | — |
+| Featured parallax (M9c) | the featured project's image | `translate: 0 -4% → 4%` (image at `scale` 1.1) | follows its time on screen (view timeline) | — |
+| Filter chip (M9c) | ColorWaveLabel letters, the pressed ring | letter `color` (wave), ring `opacity` | fast per letter, 20 ms apart; ring base | fast-out; ring base-out |
+| Filter reflow (M9c) | project cards, everything after the grid | view-transition groups (`transform`), snapshots `opacity` | staying: slow, ease-out, 40 ms apart; arriving: base, after half of base; after-content: slow | leaving: base-out, ease-in-out |
 | Hero intro | hero (8.11) | `opacity`, `translateY(12px → 0)` | base, 60 ms apart | — |
 | Glass tint | header | tint layer `opacity` | base, ease-out | base-out, ease-in-out |
 | Menu open / close | `<dialog>` | panel `opacity`; links `opacity` + `translateY(16px)` | panel base; links slow, 40 ms apart | panel base-out |
@@ -1366,13 +1376,9 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
   filtered cards are re-measured when the pointer enters them (9c); `visible` and `order` only change
   what's rendered.
 
-**Planned for 9c (not built in M9b):**
-- Scroll reveal of the heading and the cards: `opacity 0 → 1` and `translateY(16px) → 0`, `--dur-slow`
-  `--ease-out`, 60 ms apart in reading order, once, when a card's top passes 85% of the screen (ScrollReveal's
-  rule). No blur. Reduced motion: none.
-- Filter chips: ColorWaveLabel with `aria-pressed` (8.9's timing: `--dur-fast` per letter, 20 ms apart), press
-  `.98`. Cards that don't match fade out (`opacity`, base-out) and leave the layout; the rest glide to their new
-  places (FLIP `transform`, slow, ease-out, 40 ms apart). Reduced motion: instant.
+**Planned for 9c:** the scroll reveal and the filter chips, built in M9c (8.17). Changed from this plan: the
+reveal fires 5% before a card enters the screen (not at 85% of it), and the reflow uses the View Transitions API
+instead of FLIP, with the same timings.
 
 ### 8.16 Measured (M9b)
 - Background (step 2), `qa/m9a/stress.mjs` unchanged: headed Chrome 1440 × 900 at 2x, 4x CPU over CDP
@@ -1416,3 +1422,223 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
 - Lighthouse mobile (local production build, three runs each): before 100 / 99 / 99 performance
   (FCP 1.2 s, LCP 1.7-1.9 s, TBT 0, CLS 0); after 99 / 99 / 99 (FCP 1.2 s, LCP 1.9 s, TBT 0, CLS 0).
   Accessibility, best practices and SEO 100 before and after.
+
+### 8.17 Scroll reveals and filters (M9c)
+Built on 9a's motion tokens and ColorWaveLabel and 9b's cards. Every timing below is a token (8.5).
+
+**Timings, against site 3's projects section** (`reference/site3/projects/measurements.json`, 8.15):
+- Site 3: each row or card fades in from blur(10px), 24 px down and scale .96. One reveal takes about
+  700 ms (95% done by about 480 ms), and items start 150 ms apart as each enters the screen.
+- Ours: the same idea, roughly twice as quick and without the blur, as the table shows.
+- `qa/m9c/compare-reveal-<width>.png` sets site 3's frames at 0 / 120 / 240 / 360 / 480 / 700 ms
+  over ours at the same times.
+
+| | Site 3 | Ours |
+|---|---|---|
+| Blocks (headings, entries, chips...) | 700 ms, 24 px, scale .96, blur 10 px, 150 ms apart | `--dur-base` 240 ms, `--ease-out`, `translate` 20 px (`--reveal-rise`), `scale` .98 → 1 (`--reveal-scale`), `--stagger` 40 ms apart, at most 8 steps per batch |
+| Project cards | same | `--dur-slow` 420 ms, `--ease-out`, 16 px (`--reveal-card-rise`), no scale, `--stagger-card` 60 ms apart |
+| Trigger | as it enters the screen | 5% of the screen's height before it enters (`rootMargin: 0px 0px 5% 0px`), once |
+| Replays | none in our run | none: once per block |
+
+**Scroll reveals** (`ui/ScrollReveal.astro`, home page only). Every block marked `data-reveal`:
+- Experience: eyebrow, `h2`, each timeline entry, each education tile.
+- Projects: eyebrow, `h2`, the chip row, each card (`data-reveal="card"`), the "All repos" row.
+- Tech stack: eyebrow, `h2`, each group heading, each chip.
+- Activity: eyebrow, `h2`, the calendar block (calendar, total, link, legend).
+- Contact: eyebrow, `h2`, the line, the controls row.
+- Footer: the controls row, the © line, the credits line, the wordmark.
+- Not the hero: it keeps 9a's intro (8.11).
+
+How:
+- Hidden only by the script, only under `html.js` and `prefers-reduced-motion: no-preference`:
+  `data-reveal-state="hidden"` is `opacity: 0` with the rise and scale. Without JS, or if the
+  script never runs, nothing is hidden.
+- Never hidden: anything visible as the page opens; with a `/#link`, the target, everything before
+  it and a screen after it (the browser may not have scrolled there yet when the script runs);
+  everything on a reload or back/forward (the browser restores the scroll after the script runs).
+- One IntersectionObserver. Blocks arriving in the same callback are sorted into reading order and
+  delayed one stagger after another (`--reveal-delay`).
+- After its transition (by time, not `transitionend`, which a block hidden mid-reveal never fires)
+  the state attribute and the delay are removed, so nothing of the reveal stays on the element and
+  its own transitions are untouched.
+- Focus inside a hidden block shows it at once (Tab, find-in-page). Printing, switching to reduced
+  motion and the filter (`window.revealNow`) show blocks at once too.
+
+**Featured image parallax.**
+- The first card (by `order`) has `data-featured` until M10a's `featured` field sets it.
+- Its image moves `translate: 0 -4% → 4%` (`--parallax-shift`) on a CSS view timeline over its time
+  on screen. It's drawn at `scale` 1.1 (`--parallax-scale`) so its frame never shows, with the hover
+  zoom multiplied on top. Transform only, on the compositor.
+- Without scroll-driven animations, or under reduced motion: no movement, normal size. Measured the
+  same in Chrome and WebKit 26.6.
+
+**Filter chips** (`Projects/Projects.astro`, `src/lib/projects.ts`).
+- All, then every technology across the projects (`techFilters`): the most used first, then A-Z.
+  - Each has a slug, lowercase letters, digits and dashes (`c++` → `cpp`, `c#` → `csharp`).
+  - The build fails if two spellings share a slug, or a slug is empty or `all`.
+- Each chip is a `<button type="button" data-chip aria-pressed>` holding a ColorWaveLabel.
+  - Pressing one moves `aria-pressed` with 8.9's wave: the old chip drains from its side nearest the
+    new one, and the new one fills once half the old label has drained.
+  - The pressed chip also gets a 1 px ring (`--chip-ring`, accent 80% into the border, 5.01:1 on bg
+    and 3.09:1 against the resting border) that fades in over base. So the state isn't color alone,
+    and there's no sliding tile.
+  - Hover and focus preview the paler purple (8.9). Press `.98`.
+  - 36 px pills, `type-small`, a 1 px border, with a 44 px hit area (4 px above and below, meeting
+    the next row's).
+  - Rendered `hidden js:flex`: without JS there's nothing to press.
+- A polite live region says "Showing 2 projects built with Python" ("Showing all 4 projects" for
+  All). The technology is named so two filters with the same count still read differently. Nothing
+  is announced on load.
+- Each card's tags filter too.
+  - With JS the script wraps each project tag's text in a `<button class="tag-filter">`: the same
+    box, so nothing moves.
+  - The whole tag is the target. It takes the focus ring, and turns `text-muted` on hover with no
+    transition.
+  - The button is described as "Shows only the projects built with it".
+  - Without JS, and on experience entries, tags are text. A card always matches its own tag, so the
+    clicked card stays and keyboard focus stays on the tag.
+
+**State and URL.**
+- One attribute, `html[data-filter="<slug>"]` (none = All). The build writes one rule per technology:
+  `html[data-filter="react"] [data-cards]>li:not([data-tags~="react"]){display:none}`. The script
+  only moves the attribute; the cards' `data-tags` list their slugs.
+- A chip or tag pushes a history entry: `#filter-<slug>`, or `#projects` for All. Its state remembers
+  the filter, so back and forward restore it.
+- A nav link's new fragment keeps the current filter and remembers it in that entry. A typed or
+  linked `#filter-<slug>` applies it. An unknown slug means All.
+- A shared `/#filter-<slug>` link:
+  - An inline head script in `index.astro` copies the slug into `data-filter` before the first
+    paint, so the other cards never show and vanish (CLS 0).
+  - An inline script after the chip row presses the right chip before it paints.
+  - Each slug has an empty `aria-hidden` anchor `id="filter-<slug>"` at the section's top, so the
+    link lands where `/#projects` does.
+- Chips use `data-chip`, never `data-filter`, so an attribute selector can't match both.
+
+**Reflow** (View Transitions API; instant without it or under reduced motion).
+- What moves:
+  - Leaving cards fade out (`vt-leave`: base-out, ease-in-out).
+  - Staying cards glide to their new places (`vt-move`: slow, ease-out), 40 ms apart in the new
+    reading order (`vt-1` to `vt-5`).
+  - Arriving cards fade in at their places (`vt-enter`: base, ease-out) half of `--dur-base` late,
+    when the staying ones are ~75% out of the way. At the same start they overlapped a card still
+    gliding out.
+  - The "All repos" row, every later section and the footer glide with them (`vt-move`), so
+    nothing below jumps while the cards move.
+- The script names each element for one transition (`view-transition-name` and
+  `view-transition-class`, inline) and removes the names when it ends.
+  - Never a permanent name: a named element is a backdrop root, which would blank the hovered
+    card's blur.
+  - The timing is static CSS by class. A style sheet per click restyles the whole page; that was the
+    first build, and every click was a 50-75 ms long task at 4x (8.18).
+- `html[data-vt]` during a transition:
+  - `view-transition-name: none` on the root, so the page itself isn't snapshotted and stays live
+    (the chip wave, the header).
+  - `pointer-events: none` on the overlay, so clicks reach the page.
+  - The overlay is clipped below the header, so nothing that moves paints over the nav.
+- A visitor's wheel, touch-move, scroll key or resize skips the transition (snapshots don't
+  scroll). Scrolls the browser makes itself, like scroll anchoring, don't.
+- Bursts: a change within one reflow (`--dur-slow` + 5 staggers, ~620 ms) of the previous one ends
+  any running transition and applies at once. Every transition start restyles the whole page (the
+  browser's own sheet for it), so a burst animates once instead of paying that per click.
+- Browsers without `view-transition-class` play their default crossfade.
+- WebKit renders the transition correctly. Its screenshot API, though, draws the live page under a
+  running transition, so WebKit's mid-filter images come from a 4x-slowed video
+  (`qa/m9c/vt-video.mjs`), not paused screenshots.
+- A gliding card whose height changes (the rows even out) crossfades its old and new snapshots, so
+  its links show twice for a moment (the browser's default for a resized element).
+
+**Filtering and the card hover** (9b's script listens for `cards:reflow`, dispatched after the
+state changes):
+- A card filtered out mid-hover is `display: none`. `:hover` and `:has(:focus-visible)` stop
+  matching, so `--on` is 0 and the blur is off. Its script drops the inline tilt, glare and magnet
+  transforms, `over`/`active` and `data-active` (with the `will-change`) at once, because no
+  `pointerleave` will come. It comes back at rest.
+- A card still shown re-measures its new box (the pointer loop's ResizeObserver also re-measures
+  when the page height changes). One that moved out from under the pointer gets a `pointerleave`
+  and settles back as usual.
+- One that moved under a resting pointer gets a `pointerenter` from the browser and starts tracking.
+  Measured in Chrome and WebKit: filtering out a tilted card leaves card 4 under the pointer active
+  and card 1 fully at rest.
+- Focus inside a card that's gone (back/forward) moves to the active chip.
+
+**Reduced motion**: no reveals, parallax or stagger; the chip wave, ring and filter are instant
+swaps; no view transition. **Without JS**: everything visible, no chips, tags as text, all cards.
+
+**Fields planned for M10a/b**:
+- `visible`: filter in `getProjects`.
+- Technologies: read through `projectTech`, which reads `tags` today.
+- `order`: DOM order, which also orders the reveal and reflow staggers.
+- `featured`: sets `data-featured`. A two-column card's view-transition group animates its size.
+- Image focus: the zoom's and parallax's origin.
+- Metrics and link toggles: no assumptions.
+- `accent`, `shimmerFrom` and `shimmerTo`: card data (4.4).
+- Checked with a throwaway fifth project:
+  - 7 tags including C++, C# and Node.js.
+  - No links, a two-line title, a blue → aqua shimmer, first by order. It became the featured card.
+  - 17 chips wrap to five rows at 390.
+
+### 8.18 Measured (M9c)
+- **Stress test** (`qa/m9c/stress.mjs`): headed Chrome 1440 × 900 at 2x, 4x CPU over CDP, a 120 Hz
+  display. It runs M9b's phases plus three more:
+  - a fresh wheel scroll top to bottom with every reveal firing (`reveal`);
+  - every chip clicked 10-90 ms apart, three times over (`filters`);
+  - sweeps across the cards between chip clicks, with a card's tag clicked mid-sweep
+    (`filter-sweep`).
+
+  Runs whose calibration loop measured under 3.4x were discarded (two read 1.1-1.2x).
+
+  | Build | Calibration | p95 frame | max | frames > 20 ms | long tasks > 50 ms |
+  |---|---|---|---|---|---|
+  | main (9b), M9b's test | 3.5x | 9.2 ms | 17.5 ms | 0 | 0 |
+  | M9c, first filter build (a style sheet per click) | invalid | 9.3 ms (filters phase 83.4 ms) | 100.8 ms | 30 | 23 (50-75 ms, one per click) |
+  | M9c, final, run 2 | 4.3x | 9.3 ms | 99.7 ms | 35 | 0 |
+  | M9c, final, run 3 | 4.0x | 9.3 ms | 84.3 ms | 25 | 0 |
+
+  Per phase, final (runs 2 / 3), p95: reveal 16.8 / 16.4, sweep 9.2 / 9.2, cards 9.2 / 9.2, filters
+  16.7 / 16.0, filter-sweep 16.7 / 9.3, scroll 9.3 / 9.2, nav 9.2 / 9.2 ms. The frames over 20 ms
+  are the filter transitions' first frames (below).
+- **Filter clicks alone** (`qa/m9c/filter-perf.mjs`, `filter-loaf.mjs`, `click-cost.mjs`, 4x CPU):
+  - Without the View Transitions API, a click costs 5-12 ms and no frame goes long.
+  - With it, every transition's first frame runs ~50-85 ms at 4x (≤ 25 ms at 1x). The browser
+    restyles the whole page (1,313 elements, 15-22 ms at 4x) when the transition starts, then
+    captures. Every one of our own steps (names, classes, `data-vt`, `data-filter`) costs under
+    1 ms to restyle; a bare `startViewTransition` with nothing named takes 25-60 ms to its first
+    frame.
+  - The burst guard keeps that to one per burst: clicks 50 ms apart p95 16.7 ms (no transitions:
+    16.7), 700 ms apart (each animates) p95 9.3 ms. No long tasks either way.
+  - **Open:** the page's first transition also pays the browser's one-time setup. On a fresh page
+    the first filter click was one task of 50-106 ms at 4x in 8 of 9 runs, and none at 1x (one 60 ms
+    frame in three runs). Later clicks: none. The stress test doesn't see it, because the page is
+    warmed up by then. FLIP (Web Animations on `transform`/`opacity`) would avoid it, at the cost of
+    not using the View Transitions API the brief asks for.
+- **Break tests** (`qa/m9c/break.mjs`, Chrome and WebKit, 24/24 each):
+  - fast wheel scrolling down and back up at 1440 and 390;
+  - every nav link from a fresh page at 1440 and 390 (the mobile menu at 390);
+  - 20 chip clicks 15 ms apart; back ×4 and forward ×4 through filter hashes, 150 ms apart;
+  - resizing 1440 → 700 → 1440 mid-reflow;
+  - filtering out a hovered, tilted card and back in under a still pointer; clicking a hovered
+    card's tag;
+  - a fresh `/#filter-python` load;
+  - reduced motion (nothing hidden on load, no parallax, no transition, letters purple within 50 ms);
+  - JavaScript off (all visible, no chips, tags as text, 4 cards).
+
+  After each, 2 s later, nothing in view is mid-reveal, and no transition names, `data-vt`,
+  `data-active`, inline card transforms or running animations are left, except on the card under a
+  resting pointer, which is hovered. The pressed chip, `data-filter` and the shown cards agree.
+- **Functional** (`qa/m9c/filter-check.mjs`, Chrome and WebKit): every chip, a card's tag,
+  back/back/forward, a shared link (applied before the first paint, nothing announced), an unknown
+  slug (All).
+- **Shimmer** (`qa/m9c/shimmer-timing.mjs`): before, 420 ms on `--ease-in-out` after a 60 ms delay,
+  the band moving from ~110 ms to ~500 ms after the pointer entered. After, 630 ms on `--ease-sweep`,
+  ~90-110 ms to ~690 ms (WebKit) / ~710 ms (Chrome).
+- **Contrast** (`qa/m9c/contrast.mjs`, rendered pixels, the glare's peak over each text group, the
+  brightest 2%): every text color ≥ 4.5:1 on every card in Chrome and WebKit. Lowest: GitHub label
+  4.87 (Chrome) / 4.92 (WebKit), shimmer endpoints 4.94-11.08, subtle 5.56. The build's model
+  matches the measured title backgrounds within 0.0001 luminance.
+- **Hovered card's blur** (`qa/m9c/frost.mjs`): blur on vs forced off differs by at most 3 of 255
+  levels on 5 pixels at 1440 (Chrome), 4 levels on 25 pixels (WebKit).
+- **New JS**: inline scripts 4.0 → 5.7 KB gzipped (+1.7 KB: reveal, filter, the card's reflow
+  listener, the glow ramp). All scripts stay inline. The home page is 45.6 → 49.7 KB gzipped.
+- **Lighthouse mobile** (local production build, three runs each): before 100 / 99 / 99 performance
+  (FCP 1.2 s, LCP 1.7-1.9 s, TBT 0, CLS 0); after 99 / 99 / 100 (FCP 1.2 s, LCP 1.7-1.8 s, TBT 0,
+  CLS 0). Accessibility, best practices and SEO 100 before and after.
