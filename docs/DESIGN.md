@@ -480,9 +480,15 @@ reduced motion.
 **4. Projects** (site 1 content model, our layout)
 - Purpose: proof of ability, one click from the nav, right after Experience & Education.
 - Content: eyebrow "Featured" + `h2` (with the "<Tech> first ×" pill on its line while a technology is
-  first, M9d) · 4 equal cards, sorted by `order` (the first one's image has
-  a gentle scroll parallax until M10a adds `featured`) · a centered "All repos on GitHub ↗" outline
-  button at the end (site 1's "show all" position).
+  first, M9d) · a card per `featured` project, sorted by `featuredOrder` (4 today; the first one's image
+  has a gentle scroll parallax) · two buttons at the end (site 1's "show all" position, M9e): "View
+  all projects" (outline Button, grid icon; opens the All projects overlay, 8.21, or /projects without
+  JS) and "View all repos ↗" (an outline FillLink: GitHub's green fill, label and outline, arrow nudge).
+  Side by side and centered from 640, stacked full width below. They replace M4's "All repos on GitHub".
+- Data (M9e): `visible` (default true; hidden projects show nowhere), `featured` (default false: the
+  grid is a curated set), `featuredOrder` (the grid; empty means `allOrder`'s place) and `allOrder` (All
+  projects; empty sorts last, then by title). They replace `order`. `src/lib/projects.ts` reads them
+  (`getProjects`: visible, by `allOrder`; `featuredProjects`). M10b puts them in the Pages CMS form.
 - Card: image (16:10, explicit 720 × 450 box, Astro `<Image>`, in a frame that clips it to the card's
   top corners), `h3` title, role (`small`, subtle), one-line what-and-why (`body`, muted), impact
   line (number in `--color-metric`, semibold), tech tags (`caption` chips, 1 px decorative border in
@@ -513,6 +519,8 @@ reduced motion.
   `border-strong`, `surface` → `surface-hover`, title → accent and a 2 px lift.
 - Tech to projects (M9d, 8.19): a tech tile or a card's tag moves the projects built with it to the
   top, nothing hidden; a pill by the heading clears it; the URL keeps it (`#projects?tech=<slug>`).
+  Since M9e it pulls from every visible project: matching ones that aren't featured join the grid
+  (after the matching featured ones) until the choice is cleared (8.21).
   Until M9d (8.17): chips and tags hid the other cards, with a view transition. Cards rise into place
   as they scroll in, 60 ms apart.
 
@@ -1103,9 +1111,11 @@ pixels (line maxima within 0.1). M9c re-ran it on black (`qa/m9c/palette-black.m
 - Nav hover preview `color-mix(in oklab, accent 55%, text-muted)` = `#b6a1ed`: 9.31 on black.
 
 ### 8.8 Glass and faux frost
-At most three elements use `backdrop-filter`: the header (title bar), the mobile menu panel, and since
-M9c the one hovered project card. The menu panel only renders while the menu is open, when no card
-can be hovered, so two blur at once at most.
+At most three elements use `backdrop-filter` at once: the header (title bar), the mobile menu panel,
+and since M9c the one hovered project card (kept: Aarush, 2026-10-03, after the after-9c plan to drop
+it). M9e adds the All projects overlay's frost layer and its bar (8.21). The menu and the overlay are
+modal: while either is open the page is inert, so no card can be hovered and the other can't open.
+With the overlay open: the header (under the frost), the frost and the bar.
 - **Header**: `backdrop-filter: blur(22px) saturate(180%)` (with `-webkit-`), `bg` tint at 55%, a
   1 px inner top highlight (white 11%), a soft shadow (`0 6px 20px` black 25%), grain at 22%, the 1 px
   bottom border.
@@ -1224,12 +1234,15 @@ hover or keyboard focus of its own link:
 | Project card | ProjectCard (M9b, 8.15) | lift, ring, glare, title grow and shimmer, image zoom, tag lift, tilt, magnet (the frost is on at rest since M9c; the hovered card's blur switches instantly) | 0 / 60 / 120 / 160 + 40·i ms, base, slow, fast; shimmer 630 ms `--ease-sweep` (M9c) | -out partners, all at once |
 | Scroll reveal (M9c, 8.17) | every block after the hero | `opacity`, `translate: 0 20px → 0`, `scale: .98 → 1` | base, ease-out, 40 ms apart (≤ 8 steps), once, 5% before entering | — |
 | Card reveal (M9c) | project cards | `opacity`, `translate: 0 16px → 0` | slow, ease-out, 60 ms apart, once | — |
-| Featured parallax (M9c) | the featured project's image | `translate: 0 -4% → 4%` (image at `scale` 1.1) | follows its time on screen (view timeline) | — |
+| Featured parallax (M9c) | the grid's first card's image (M9e: `data-parallax`) | `translate: 0 -4% → 4%` (image at `scale` 1.1) | follows its time on screen (view timeline) | — |
 | Filter chip (M9c, removed in M9d) | ColorWaveLabel letters, the pressed ring | letter `color` (wave), ring `opacity` | fast per letter, 20 ms apart; ring base | fast-out; ring base-out |
 | Filter reflow (M9c, replaced in M9d) | project cards, everything after the grid | view-transition groups (`transform`), snapshots `opacity` | staying: slow, ease-out, 40 ms apart; arriving: base, after half of base; after-content: slow | leaving: base-out, ease-in-out |
 | Tech reorder (M9d, 8.19) | project cards, everything after the grid | FLIP `transform` (Web Animations) | slow, ease-out; cards 40 ms apart in the new order (≤ 5 steps) | — |
 | Card highlight (M9d) | the cards using the technology | accent ring + glow `opacity` | slow, ease-out, from half of slow (each as it lands), holds 900 ms (~1.9 s in all) | slow-out, ease-in-out |
 | Tech pill (M9d) | "<Tech> first" by the Projects heading | `opacity`, `translate: 0 4px → 0` | base, ease-out | base-out, ease-in-out |
+| Grid extras (M9e, 8.21) | a non-featured project joining or leaving the grid | arriving: `opacity`, `translateY(16px → 0)` (WAAPI); leaving: `opacity` where it was, out of the flow | slow, ease-out, from half of base, 40 ms apart | base-out, ease-in-out |
+| All projects open (M9e) | the overlay (8.21) | frost `opacity`; panel `opacity` + `translate: 0 24px → 0`; the first screen's cards `opacity` + `translate: 0 16px → 0`, 40 ms apart | frost and panel fade base, rise slow, cards slow, ease-out | everything together, base-out, ease-in-out |
+| Lite card (M9e) | the overlay's cards | lift, ring, glare `opacity` (resting spot), link fills, arrows | base / slow / fast, as the grid's | -out partners |
 | Tech tile (M9d) | tech chips that link to projects | border → cyan mix, name → `text`; press `.98` | fast, ease-out | fast-out, ease-in-out |
 | Hero intro | hero (8.11) | `opacity`, `translateY(12px → 0)` | base, 60 ms apart | — |
 | Glass tint | header | tint layer `opacity` | base, ease-out | base-out, ease-in-out |
@@ -1299,7 +1312,7 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
 | Default ring, no hover on focus | ADAPT | Keyboard focus plays the hover sequence, plus the 2 px accent ring |
 | Whole row is one link | ADAPT | Cards keep separate GitHub and Live demo links (hireability 5) |
 | Cream badge on the heading rule | DROP | Decoration with no content |
-| Load More sweep | KEEP | Already ours since M9 (the section's "All repos on GitHub" button) |
+| Load More sweep | KEEP | Already ours since M9 (the section's "All repos on GitHub" button; "View all repos" since M9e) |
 | Two copies of the markup | DROP | One card markup at every width |
 | Magnetic CTA (3.1 #6, up to ~41 px with a spring) | ADAPT | A few px, on the card links only, eased by the pointer loop (C12) |
 | (not on site 3) | — | Tilt, frost, glare, image zoom and the tag stagger come from the M9b brief |
@@ -1477,7 +1490,8 @@ How:
   motion and the filter (`window.revealNow`) show blocks at once too.
 
 **Featured image parallax.**
-- The first card (by `order`) has `data-featured` until M10a's `featured` field sets it.
+- The grid's first card (by `featuredOrder`, M9e; by `order` before) has `data-parallax` (M9c called it
+  `data-featured`, before the field of that name existed).
 - Its image moves `translate: 0 -4% → 4%` (`--parallax-shift`) on a CSS view timeline over its time
   on screen. It's drawn at `scale` 1.1 (`--parallax-scale`) so its frame never shows, with the hover
   zoom multiplied on top. Transform only, on the compositor.
@@ -1496,11 +1510,11 @@ spec is in git history (PR #19).
 **Reduced motion**: no reveals, parallax or stagger. **Without JS**: everything visible.
 
 **Fields planned for M10a/b**:
-- `visible`: filter in `getProjects`.
+- `visible`: filter in `getProjects` (built in M9e).
 - Technologies: read through `projectTech`, which reads `tags` today.
-- `order`: DOM order, which also orders the reveal and reorder staggers.
-- `featured`: sets `data-featured`, and 9e's grid shows only featured projects (`inGrid` in
-  `src/lib/projects.ts`, true for every project until then; 8.19).
+- `order` (M9e: `featuredOrder` in the grid, `allOrder` in All projects): DOM order, which also orders
+  the reveal and reorder staggers.
+- `featured` (built in M9e): the grid shows only featured projects (8.21).
 - Image focus: the zoom's and parallax's origin.
 - Metrics and link toggles: no assumptions.
 - `accent`, `shimmerFrom` and `shimmerTo`: card data (4.4).
@@ -1583,13 +1597,15 @@ hidden any more.
 - `techLinks(projects)`: every technology a visible project uses, by slug (`techSlug`: `c++` → `cpp`,
   `c#` → `csharp`, lowercase letters, digits and dashes). The build fails when two spellings share a
   slug or a slug is empty.
-- Each has a target: `grid` when a card in the grid uses it, `overlay` when only projects outside the
-  grid do. `inGrid` is true for every project until 9e shows only the featured ones in the grid; then
-  `overlay` technologies open 9e's All projects overlay (`openAllProjects`, a TODO stub today).
+- M9d gave each a target (`grid`, or `overlay` for technologies only projects outside the grid use,
+  with a TODO stub to open 9e's overlay). M9e resolved it differently (Aarush): a technology pulls the
+  matching projects from every visible project into the grid, so every tile reorders the grid and none
+  opens the overlay. `TechLink.featured` now only says whether a featured project uses it: without JS
+  such a tile links to `#projects`, the others to `/projects` (8.21).
 - Tech chips (4.5) whose name has a link are `<a>`s, with the link arrow at rest below 768; the rest
   stay static. Today: Python, TypeScript,
-  Java, React, FastAPI, Spring Boot, PyTorch, PostgreSQL and Docker link; Astro, Tailwind CSS and Git
-  don't.
+  Java, React, FastAPI, Spring Boot, PyTorch, PostgreSQL and Docker link; since M9e Astro and Tailwind
+  CSS too (Project Five, not featured); Git doesn't.
 - A card's tags all link (the card uses them). Experience tags stay text.
 
 **Links and URL.**
@@ -1613,6 +1629,8 @@ hidden any more.
 
 **Order.** The matching cards first, then the rest, each group in `order` (the CMS order). The script
 moves the `<li>`s in the DOM to match the CSS, so tab order and screen readers follow the screen.
+(M9e: matching featured projects by `featuredOrder`, then matching extras by `allOrder`, then the other
+featured ones; the code moved to `src/scripts/tech-order.ts`, 8.21.)
 - `moveBefore` (Chrome) keeps hover, focus and running transitions on a moved card.
 - Without it (Safari), a moved card leaves the document for a moment: a hovered card would never get
   its `pointerleave` and would stay tilted. So the hovered card stays put and the others move around
@@ -1706,3 +1724,157 @@ JS**: tiles link to `#projects`, tags are text, cards in `order`, no pill.
   LCP 1.9 s, TBT 0, CLS 0). Accessibility, best practices and SEO 100 on both. Both builds' LCP
   element is the header, with the same observed render delay (57 / 59 ms). The 0.1 s is Lighthouse's
   simulated LCP, which grows with script parsed at load.
+
+### 8.21 All projects overlay (M9e)
+Every visible project in a full-screen modal over the frosted page: `src/components/Projects/
+AllProjects.astro` (markup, CSS), `src/scripts/all-projects.ts` (behavior) and
+`src/scripts/tech-order.ts` (the card order, shared with the grid). Built at build time; nothing is
+fetched when it opens except the lazy images.
+
+**Layout.**
+- A native `<dialog id="all-projects-dialog">` opened with `showModal()`: full screen (`100dvh`), the
+  dialog itself scrolls (`overscroll-behavior: contain`), the page behind is inert and locked
+  (`overflow: hidden` with `scrollbar-gutter: stable`, so nothing behind shifts).
+  - Not `id="all-projects"`: after a fragment navigation the browser focuses the fragment's target, and
+    that took focus off the close button right after `showModal()` had put it there (found in QA).
+- The frost: a fixed layer under the panel, `--overlay-tint` (bg at 60%) and `blur(--overlay-blur)`
+  (16 px). The dialog's own `::backdrop` is transparent.
+- A glass bar pinned to the top (`glass` at the menu's 82% tint, 64 px, bottom border), full width; its
+  row matches the grid's column: "All projects" (`h2`, `type-h3`, the dialog's accessible name), the
+  count (`small`, subtle, `aria-hidden`), the "<Tech> first ×" pill (TechPill, truncates) and the close
+  button (44 px circle, `border-strong`, accent on hover and focus, like the menu's).
+- The grid (`AllProjectsGrid`, `wide`): three 352 px columns from 1024 (`--container-overlay`: 1088 px
+  plus 24 px gutters), two at 640-1023 (720 px at 768), one below 640 (358 px at 390); 16 px gaps; 24 px
+  under the bar, a section gap at the end. Image `sizes` follow those columns; `loading="lazy"`.
+- /projects (no JS) uses the same grid in the page column (two columns), with `h2` card titles under
+  its `h1`.
+
+```
+1440                                                        390
+┌──────────── glass bar, sticky ──────────────┐            ┌── bar ───────────────┐
+│     All projects 5      [React first ×] (×) │            │ All projects 5   (×) │
+├─────────────────────────────────────────────┤            ├──────────────────────┤
+│frost │ card │ │ card │ │ card │      frost │            │ ┌──────────────────┐ │
+│      └──────┘ └──────┘ └──────┘            │            │ │ card, 358 px     │ │
+│      ┌──────┐ ┌──────┐   1088 px column    │            │ └──────────────────┘ │
+```
+
+**Open and close.**
+- Open: `showModal()`, then, once the closed state is styled, `data-state="open"`. The frost fades in over
+  `--dur-base`; the panel (bar and grid) fades in over `--dur-base` and rises `--overlay-rise` (24 px)
+  over `--dur-slow`; the cards on the first screen (`data-enter`, six at most) rise 16 px
+  (`--reveal-card-rise`) and fade in over `--dur-slow`, one `--stagger` apart from one stagger in. All
+  `--ease-out`; done by ~660 ms with six cards (1440), ~500 ms with two (390).
+- Close: everything goes back together over `--dur-base-out` (`--ease-in-out`), then `close()`. No
+  reversed stagger: the site's leaving motions unwind together (8.15).
+- Reopened mid-close (Back then Forward) or closed mid-open, the transitions reverse from where they
+  are. Reduced motion: no rise or stagger; opens and closes at once.
+- A shared link opens it from the first paint (an inline script after the dialog, `data-instant`), with
+  the pill filled in. CLS 0.
+- The cursor glow fades out while it's open (`html[data-overlay]`), so nothing moves under the frost.
+
+**URL, history, focus.**
+- "View all projects" is a link: `/projects` without JS, `#all-projects` with it (`aria-haspopup`,
+  `aria-controls`). The browser adds the history entry; `hashchange`/`popstate` open or close the
+  overlay to match the URL. Back closes it, Forward reopens it; copy link and a new tab open it
+  directly.
+- X, Esc (the dialog's `cancel`) and a click on the backdrop (the empty area around and below the grid,
+  where the press also started; not the gaps between cards, the bar or the scrollbar) close it through
+  one path: `history.back()` when a link opened it, or the hash dropped with `replaceState` when the
+  visitor landed on it, so closing never leaves the site. If the browser closes the dialog itself (a
+  second Esc it won't let us cancel), the `close` event does the same bookkeeping.
+- Focus: the close button (`autofocus`), so a screen reader hears "All projects, dialog" first. The
+  modal keeps Tab inside. On close, focus goes back to "View all projects"; a visitor who landed on the
+  overlay has "View all projects" scrolled to the middle of the screen under the fading frost first.
+  - Chrome shows the close button's focus ring only after a keyboard open; WebKit shows it after any
+    open (its rule for script focus).
+
+**Cards (lite).** `ProjectCard lite`: the lift, the accent ring, the glare fading in at its resting spot
+(30% across, 15% down, as keyboard focus shows it), the GitHub and Live demo fills and arrow nudges,
+the touch press. No tilt, magnet, title grow or shimmer, image zoom, tag lift, parallax or hover blur,
+and no script. Keyboard focus inside plays the same. Ids are prefixed `all-`.
+
+**Technologies.**
+- Inside the overlay, a card's tag (`#all-projects?tech=<slug>`) puts that technology's projects first
+  there: the URL is replaced, not pushed (Back still closes the overlay), the overlay scrolls to its top
+  (smooth; instant under reduced motion), then the cards glide (FLIP) and light up, the pill shows on
+  the bar and the dialog's own live region speaks ("Showing 2 Python projects first"). Clearing puts
+  the order back and moves focus to the title when the button had it.
+- On the page (Aarush's rule, replacing the brief's "open the overlay"): a tile or tag pulls the matching
+  projects from every visible project into the grid. The grid holds every visible project, the
+  featured ones then the rest (`data-extra`, `display: none` until chosen). Order: matching featured
+  (`featuredOrder`), matching extras (`allOrder`), the other featured. Arriving extras rise in;
+  leaving ones fade out where they were (absolute, out of the flow) while the others glide. Clearing
+  shows only the featured projects again. Shared links work from the first paint (build CSS shows the
+  extras for `html[data-tech]`).
+- `src/scripts/tech-order.ts` (`createTechOrder`) is the order for both lists: the reorder and DOM moves
+  (`moveBefore`, or the Safari pin), the FLIP glides, arrivals and departures, the highlight, the pill
+  and the announcement. `html[data-tech]` drives the grid and `html[data-all-tech]` the overlay. Only
+  Projects.astro's script imports it, so it's bundled into that one inline script (8.12).
+
+**Buttons.** "View all projects" (Button, secondary, new `grid` icon drawn in-house) and "View all repos"
+(FillLink `outline`: a `border-strong` pill resting in the text color, GitHub's green fill, label and
+outline on hover or focus, arrow nudge; accessible name "View all repos on GitHub (opens in a new
+tab)"). Without JS "View all projects" stays a link to /projects.
+
+**Without JS**: no overlay; "View all projects" and the tiles of technologies only non-featured projects
+use go to /projects; the grid shows the featured projects; tags are text.
+
+### 8.22 Measured (M9e)
+- **Break tests** (`qa/m9e/break.mjs`): 39/39 in Chrome, 36/36 in WebKit (its Tab skips links, so the
+  keyboard case is Chrome's). Rapid opening and closing (Esc 10-140 ms after each open, X mid-open);
+  Back closes, Forward opens, back/forward ×8 40 ms apart (history never grows); `/#all-projects` and
+  `/#all-projects?tech=pytorch` fresh (open at the first rAF, pill right, CLS 0, Esc drops the hash and
+  stays on the site, "View all projects" on screen and focused); resizing 1440 → 700 → 390 → 1024 → 1440
+  mid-open (columns 3/2/1, no overflow); keyboard only (Enter opens, focus on the X, 40 Tabs never
+  leave the dialog, Enter on a tag, Esc returns to the opener with its ring); the accessibility tree has
+  one dialog named "All projects", modal, and none of the page; JavaScript off (/projects with all five,
+  Astro's tile to /projects, TypeScript's to #projects, four cards in the grid); reduced motion (no
+  translate or entrance, transitions 0.01 ms); rapid tiles ending on an extras-only technology, clearing
+  under a hovered pulled-in card mid-glide; a tag inside the overlay from 1200 px down (scrolls to the
+  top, URL replaced, history unchanged), clear, then Back closes. After each: the dialog, URL, flags and
+  scroll lock agree, nothing of the entrance or the glides is left, both lists' DOM order matches the
+  screen.
+- **M9d's break tests** on the new grid (`qa/m9e/break-9d.mjs`, Project Five counted as an extra): 20/20
+  in Chrome and WebKit.
+- **Touch** (`qa/m9e/touch.mjs`, 390): tap opens it with focus on the 44 × 44 X, scrolling stays in the
+  overlay (the page doesn't move), tap X closes it in place.
+- **Overlay scroll** (`qa/m9e/scroll-perf.mjs`, 4x CPU, wheel through all cards and back, twice): 1440
+  p95 9.3 ms, max 9.4 ms, nothing over 20 ms (the page itself in the same run: p95 16.8, max 40.9); 390
+  the same.
+- **Stress test** (`qa/m9e/stress.mjs`: 9d's plus an `overlay` phase: open, wheel through it, sweeps
+  across its cards, a tag from halfway down, clear, Esc, X, four rapid open/close; headed Chrome
+  1440 × 900 at 2x, 4x CPU):
+
+  | Run | Calibration | p95 | max | frames > 20 ms | long tasks > 50 ms |
+  |---|---|---|---|---|---|
+  | 2 | 3.47x | 10.1 ms | 50.3 ms (overlay) | 19 | 0 |
+  | 3 | 3.24x (under the 3.4x bar) | 9.3 ms | 50.8 ms (overlay) | 21 | 1 (52 ms, first open) |
+  | 4 | 3.37x (under the 3.4x bar) | 9.3 ms | 59.2 ms (overlay) | 22 | 1 (56 ms, first open) |
+
+  Other phases match 8.20 (p95 9.2-10.2 ms; reveal 16.8). The overlay phase's slow frames are its opens
+  and closes.
+- **Opening cost** (`qa/m9e/first-open.mjs`, `open-cost.mjs`, `open-loaf.mjs`, 4x CPU): the first open on
+  a fresh page is one task of 51-53 ms in 3 of 5 runs (under 50 in 2) and a 72-80 ms frame. Most of it is
+  `showModal()` itself, 26-29 ms: `show()` (no inert page) takes 9-11 ms, so making the page inert is
+  ~17 ms, and a dialog opened once before takes 14 ms. The overlay's own script is ~4 ms of layout
+  reads (a first build alternated reads and writes, forcing extra restyles; the first frame was 82 ms). Later opens: one 34-41 ms frame;
+  closes: one 23-25 ms frame. At 1x the first open's task is ~13 ms.
+- **Contrast** (`qa/m9e/contrast.mjs`, rendered pixels, hovered lite cards, brightest 2% behind each
+  text): Chrome, lowest GitHub label 5.37, subtle 5.95, every other text higher; the bar's title 19.6,
+  its count 6.99. WebKit (its screenshots skip the frost's blur, so the page behind is sharp: a worst
+  case) GitHub 5.08, count 4.79.
+- **WebKit rendering**: its screenshot API leaves out `backdrop-filter` in the top layer (the mobile
+  menu's glass looks sharp too, headless or headed); its video shows the frost blurred
+  (`qa/m9e/webkit-video.mjs`, `webkit-video-open-*.png`).
+- **Lighthouse mobile** (local production build, three runs each, same session): main 99 / 100 / 100 / 100
+  (FCP 1.2 s, LCP 1.8-1.9 s, TBT 0, CLS 0); M9e the same (LCP 1.8-1.9 s). /projects 100 / 100 / 100 /
+  100 (it was 98 accessibility until the card titles became `h2`, heading order).
+- **Size**: the home page 50.6 → 56.1 KB gzipped (the overlay's five cards, the grid's hidden extra, the
+  scripts); inline module scripts 6.3 → 8.0 KB gzipped. Every script stays inline.
+- **Screenshots** (`qa/m9e/`, 1440 and 390, Chrome; `webkit-` copies): `buttons-*`,
+  `buttons-repos-hover-1440`, `buttons-all-hover-1440`, `buttons-repos-focus-390`, `opening-80ms-*`,
+  `opening-200ms-*`, `opening-400ms-*` (transitions paused), `open-*`, `scrolled-*`, `card-hover-*`,
+  `card-link-hover-1440`, `card-focus-390`, `tag-mid-*`, `tag-landed-*`, `mobile-touch-open-390`,
+  `mobile-touch-scrolled-390`, `projects-page-*`, `probe-astro-1440` (the grid with Project Five pulled
+  in), `webkit-video-open-*`.

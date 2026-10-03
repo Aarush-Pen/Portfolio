@@ -27,8 +27,9 @@ const { projects, names } = Astro.props;
   aria-labelledby="all-projects-title"
   class="all-projects section-accent-2 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-transparent p-0 text-text"
 >
-  <!-- The frosted page: a fixed layer under the panel, not ::backdrop (WebKit doesn't blur through a
-       dialog's ::backdrop). A click on it, or on the panel's empty area, closes the overlay. -->
+  <!-- The frosted page: a fixed layer under the panel (an ordinary element, so its fade is a plain
+       transition). WebKit's screenshots leave out its blur, like every top-layer backdrop-filter; its
+       video shows it. A click on the empty area around the grid closes the overlay. -->
   <div class="ap-scrim" aria-hidden="true"></div>
   <!-- Rises into place as it opens and drops back as it closes (the bar with it). -->
   <div data-ap-panel class="ap-panel relative">
