@@ -1,8 +1,9 @@
 ---
 /**
  * One technology (DESIGN.md 4.5): its logo in full color, then its name. A chip that a visible
- * project uses is a link to the projects (M9d): without JS to #projects, with JS to
- * #projects?tech=<slug>, which moves the projects built with it to the top (Projects.astro). Only
+ * project uses is a link to the projects (M9d): with JS to #projects?tech=<slug>, which puts the
+ * projects built with it first in the grid, pulling in ones that aren't featured (Projects.astro, 9e);
+ * without JS to #projects, or to /projects when no featured project uses it. Only
  * those chips get a hover state; the others stay static, since a hover would say they're clickable.
  * Below 768 px (the mobile layout, mostly touch, so no hover to find them by) they also carry the
  * link arrow at rest.
@@ -24,9 +25,8 @@ const Tag = link ? 'a' : 'div';
 
 <!-- Faux frost (DESIGN.md 8.8): the background shows faintly through. -->
 <Tag
-  href={link && '#projects'}
+  href={link && (link.featured ? '#projects' : '/projects')}
   data-tech-link={link?.slug}
-  data-tech-target={link?.target}
   class:list={[
     'frost flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5',
     // The arrow's glyph has its own side bearing, so the padding after it is 2 px less (mobile only).

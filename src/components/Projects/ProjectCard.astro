@@ -11,6 +11,10 @@
  * the links a few px (the script below, on the shared pointer loop). The card's accent tints only the
  * glare, the ring and the tags; the links keep their brand fills. Only transform and opacity move,
  * plus the shimmer's background-position and the link fills, so nothing shifts.
+ *
+ * Lite (All projects, 8.21): the card lifts, its accent ring and glare fade in (the glare at its
+ * resting spot) and the links fill; no tilt, magnet, blur, title grow or shimmer, image zoom or tag
+ * lift, and no script.
  */
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
@@ -22,14 +26,21 @@ import { checkShimmer } from '../../lib/shimmer';
 
 interface Props {
   project: CollectionEntry<'projects'>;
-  /** The featured project: its image gets a gentle scroll parallax (8.17). The first card until M10a
-      adds a `featured` field. */
-  featured?: boolean;
+  /** The grid's first card: its image gets a gentle scroll parallax (8.17). */
+  parallax?: boolean;
+  /** All projects (8.21): the lighter hover, no script. */
+  lite?: boolean;
+  /** Prefix for the card's ids, so a second copy of a project on the page (All projects) stays unique. */
+  idPrefix?: string;
+  /** The image's `sizes`, when the card sits in a different grid than the Projects section's. */
+  sizes?: string;
+  /** The title's level: h3 under a section's h2, h2 right under a page's h1 (/projects). */
+  heading?: 'h2' | 'h3';
 }
 
-const { project, featured = false } = Astro.props;
+const { project, parallax = false, lite = false, idPrefix = '', sizes, heading: Heading = 'h3' } = Astro.props;
 const { title, role, summary, impact, tags, github, demo, linkNote, image, accent, shimmerFrom, shimmerTo } = project.data;
-const titleId = `project-${project.id}`;
+const titleId = `${idPrefix}project-${project.id}`;
 checkShimmer(title, shimmerFrom, shimmerTo, accent);
 // The card's colors, all from its data: the accent (glare, ring, tags) and the shimmer's band.
 const colors = [
@@ -47,13 +58,20 @@ const responsive =
     ? {}
     : {
         widths: [360, 720, 1080],
-        sizes: '(min-width: 48rem) 352px, (min-width: 40rem) calc(50vw - 2rem), calc(100vw - 2rem)',
+        sizes: sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(50vw - 2rem), calc(100vw - 2rem)',
       };
 ---
 
 <!-- The article never moves, so it's a steady hover target while the surface inside lifts and tilts.
      The card's accent reaches the tags through --section-accent (TagList). -->
-<article aria-labelledby={titleId} data-card data-featured={featured || undefined} class="card h-full" style={colors}>
+<article
+  aria-labelledby={titleId}
+  data-card
+  data-lite={lite || undefined}
+  data-parallax={parallax || undefined}
+  class="card h-full"
+  style={colors}
+>
   <div data-card-surface class="card-surface relative isolate flex h-full flex-col rounded-md border border-border">
     <!-- Behind the content: the frost, on at rest; it blurs what's behind it while hovered. -->
     <div class="card-frost frost" aria-hidden="true"></div>
@@ -75,7 +93,7 @@ const responsive =
     <div class="flex flex-1 flex-col p-card">
       <!-- The heading grows (transform); the text inside carries the shimmer (an inline box, so the
            band runs through the letters, line by line). -->
-      <h3 id={titleId} class="card-title type-h3"><span class="card-title-text">{title}</span></h3>
+      <Heading id={titleId} class="card-title type-h3"><span class="card-title-text">{title}</span></Heading>
       {role && <p class="type-small text-text-subtle">{role}</p>}
       <p class="mt-2 text-text-muted">{summary}</p>
       {
@@ -95,10 +113,10 @@ const responsive =
           (github || demo) && (
             <div class="-mx-3 flex flex-wrap items-center">
               {github && (
-                <FillLink href={github} label="GitHub" icon="github" brand="github" ariaLabel={`GitHub repo for ${title}`} data-magnet />
+                <FillLink href={github} label="GitHub" icon="github" brand="github" ariaLabel={`GitHub repo for ${title}`} data-magnet={!lite || undefined} />
               )}
               {demo && (
-                <FillLink href={demo} label="Live demo" icon="globe" brand="demo" ariaLabel={`Live demo of ${title}`} data-magnet />
+                <FillLink href={demo} label="Live demo" icon="globe" brand="demo" ariaLabel={`Live demo of ${title}`} data-magnet={!lite || undefined} />
               )}
             </div>
           )
@@ -191,9 +209,9 @@ const responsive =
   }
 
   /* Hovered (fine pointer only, never focus, so only one card at a time): real glass. It switches
-     instantly; only transform and opacity animate. */
+     instantly; only transform and opacity animate. Not on lite cards. */
   @media (hover: hover) and (pointer: fine) {
-    .card:hover .card-frost {
+    .card:not([data-lite]):hover .card-frost {
       -webkit-backdrop-filter: blur(var(--frost-card-blur));
       backdrop-filter: blur(var(--frost-card-blur));
     }
@@ -297,20 +315,21 @@ const responsive =
       translate: 0 calc(var(--on) * var(--card-lift));
     }
 
-    .card-title {
+    /* The title grow, image zoom, tag lift and shimmer are the featured grid's; lite cards skip them. */
+    .card:not([data-lite]) .card-title {
       scale: calc(1 + var(--on) * (var(--card-title-grow) - 1));
     }
 
-    .card-image {
+    .card:not([data-lite]) .card-image {
       scale: calc(var(--image-scale) * (1 + var(--on) * (var(--card-zoom) - 1)));
     }
 
-    /* The featured project's image drifts against the scroll (8.17): a view timeline over its time on
+    /* The grid's first image drifts against the scroll (8.17): a view timeline over its time on
        screen moves it from 4% up to 4% down inside its frame, drawn 10% larger so the frame never
        shows. Longhands on purpose (the minifier folds animation-timeline into the shorthand, which
        browsers then drop). No support or reduced motion: the image stands still at its normal size. */
     @supports (animation-timeline: view()) {
-      .card[data-featured] .card-image {
+      .card[data-parallax] .card-image {
         --image-scale: var(--parallax-scale);
         animation-name: card-parallax;
         animation-duration: auto;
@@ -321,14 +340,14 @@ const responsive =
       }
     }
 
-    .card :global(.tag) {
+    .card:not([data-lite]) :global(.tag) {
       translate: 0 calc(var(--on) * var(--card-tag-lift));
     }
 
     /* The one-time shimmer: a purple-to-pink band sweeps through the letters (background-clip: text),
        then the title is solid text color. It plays each time the card turns on and is dropped at
        once when it turns off (the text is already solid by then, or snaps back to it). */
-    .card:has(:focus-visible) .card-title-text {
+    .card:not([data-lite]):has(:focus-visible) .card-title-text {
       color: transparent;
       background-image: var(--card-shimmer);
       background-size: var(--shimmer-size) 100%;
@@ -339,7 +358,7 @@ const responsive =
     }
 
     @media (hover: hover) and (pointer: fine) {
-      .card:hover .card-title-text {
+      .card:not([data-lite]):hover .card-title-text {
         color: transparent;
         background-image: var(--card-shimmer);
         background-size: var(--shimmer-size) 100%;
@@ -572,11 +591,13 @@ const responsive =
   // if this one ever ran first, the loop is there by DOMContentLoaded (after every module script).
   const start = () => {
     const loop = window.pointerLoop;
-    if (loop) document.querySelectorAll<HTMLElement>('[data-card]').forEach((card) => setUp(card, loop));
+    if (loop) document.querySelectorAll<HTMLElement>('[data-card]:not([data-lite])').forEach((card) => setUp(card, loop));
   };
   if (window.pointerLoop) start();
   else document.addEventListener('DOMContentLoaded', start, { once: true });
 
   // iOS applies :active (the card's press) only where a touch listener exists.
-  document.querySelector('[data-cards]')?.addEventListener('touchstart', () => {}, { passive: true });
+  for (const list of document.querySelectorAll('[data-cards], [data-all-cards]')) {
+    list.addEventListener('touchstart', () => {}, { passive: true });
+  }
 </script>

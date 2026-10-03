@@ -44,8 +44,17 @@ const projects = defineCollection({
          * Astro resizes it and serves webp. Other ratios are shown cropped to 16:10.
          */
         image: z.object({ src: image(), alt: z.string() }),
-        /** Position on the page, 1 first. */
-        order: z.number().int().positive(),
+        /** Shown on the site at all (the grid, All projects, /projects). Empty or missing: shown. */
+        visible: blank(z.boolean().default(true)),
+        /**
+         * In the Projects section's grid. Every visible project is in All projects; a technology also
+         * pulls the others built with it into the grid (DESIGN.md 8.21). Empty or missing: not featured.
+         */
+        featured: blank(z.boolean().default(false)),
+        /** Position in the grid, 1 first. Empty or missing: allOrder's place. */
+        featuredOrder: blank(z.number().int().positive().optional()),
+        /** Position in All projects, 1 first. Empty or missing: after the numbered ones, by title. */
+        allOrder: blank(z.number().int().positive().optional()),
         /** Card accent: tints its glare, ring and tags (DESIGN.md 8.15). Empty or missing: violet. */
         accent: blank(z.enum(projectAccents).default('violet')),
         /**

@@ -1,0 +1,279 @@
+/**
+ * The All projects overlay (DESIGN.md 8.21). Projects.astro's script is the only importer, so this
+ * stays inside that inline script (8.12).
+ *
+ * - The URL drives it: #all-projects opens it, #all-projects?tech=<slug> with that technology's projects
+ *   first. "View all projects" is an ordinary link there (without JS it goes to /projects), so the
+ *   browser adds the history entry; Back closes the overlay and Forward opens it again. A shared link
+ *   opens it from the first paint (the inline script after the dialog).
+ * - X, Esc and a click on the backdrop close it through one path: back to the entry before it when a
+ *   link opened it, or the hash dropped from the URL when the visitor landed on it.
+ * - showModal() makes the page inert and keeps focus inside; it starts on the close button and goes
+ *   back to "View all projects" on close. html[data-overlay] tells the cursor glow to fade out.
+ * - Motion is CSS (AllProjects.astro): data-state="open" after the closed state is styled, and removed
+ *   on close, which waits for the transitions before close(). Reduced motion: instant.
+ * - Tags inside choose a technology here: the URL is replaced (Back still closes), the overlay scrolls
+ *   to its top, then the cards move (tech-order.ts) and light up.
+ */
+import { createTechOrder, readTiming } from './tech-order';
+
+const HASH = /^#all-projects(?:\?tech=([a-z0-9-]+))?$/;
+/** Longest wait for the overlay's scroll to its top to end (ms). */
+const SETTLE_MAX = 1500;
+/** Frames without scrolling that count as the scroll having ended. */
+const STILL_FRAMES = 8;
+/** At most this many cards rise in as it opens (the first screen's). */
+const ENTERING = 6;
+
+/** How the visitor got into the overlay's history entry: a link from the page, or landing on the URL. */
+type Arrival = 'pushed' | 'landed';
+
+export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorElement | null) {
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const panel = dialog.querySelector<HTMLElement>('[data-ap-panel]');
+  const list = dialog.querySelector<HTMLElement>('[data-all-cards]');
+  const pill = dialog.querySelector<HTMLElement>('[data-tech-pill="all"]');
+  const status = dialog.querySelector<HTMLElement>('[data-tech-status="all"]');
+  const heading = dialog.querySelector<HTMLElement>('h2');
+  const closeButton = dialog.querySelector<HTMLButtonElement>('[data-ap-close]');
+  const clear = pill?.querySelector<HTMLButtonElement>('[data-pill-clear]');
+  if (!panel || !list || !pill || !status) return;
+
+  const order = createTechOrder({
+    list,
+    pill,
+    status,
+    attribute: 'allTech',
+    resetMessage: 'Projects back in the usual order',
+  });
+
+  if (opener) {
+    opener.href = '#all-projects';
+    opener.setAttribute('aria-haspopup', 'dialog');
+    opener.setAttribute('aria-controls', dialog.id);
+  }
+
+  // The cards' tags lead to their technology inside the overlay (on /projects they stay text).
+  for (const tag of list.querySelectorAll<HTMLElement>('[data-tag]')) {
+    const slug = tag.dataset.tag;
+    if (!slug || !order.names.has(slug)) continue;
+    const link = document.createElement('a');
+    link.className = 'tag-filter';
+    link.href = `#all-projects?tech=${slug}`;
+    link.dataset.allTechLink = slug;
+    link.setAttribute('aria-describedby', 'all-tech-link-hint');
+    link.textContent = tag.textContent;
+    tag.replaceChildren(link);
+  }
+
+  const fromUrl = () => {
+    const match = HASH.exec(location.hash);
+    return match ? { slug: match[1] ?? null } : null;
+  };
+  const arrival = () => (history.state as { overlay?: Arrival } | null)?.overlay;
+  const remember = (overlay: Arrival) => history.replaceState({ ...(history.state ?? {}), overlay }, '');
+  const onScreen = (el: Element) => {
+    const r = el.getBoundingClientRect();
+    return r.bottom > 0 && r.top < innerHeight;
+  };
+
+  let closing = false;
+  let closeTimer: number | undefined;
+  let enterTimer: number | undefined;
+  // Set while our own close() is pending: its close event needs no bookkeeping.
+  let ownClose = false;
+
+  // The cards on the first screen rise in, one --stagger apart; the rest are in place already.
+  // Every position is read before anything is written: a read after a write restyles again.
+  const markEntering = () => {
+    const bottom = dialog.clientHeight;
+    const first = [...list.children]
+      .slice(0, ENTERING)
+      .filter((card) => card.getBoundingClientRect().top < bottom) as HTMLElement[];
+    first.forEach((card, i) => {
+      card.toggleAttribute('data-enter', true);
+      card.style.setProperty('--enter-i', String(i));
+    });
+  };
+  const clearEntering = () => {
+    for (const card of list.querySelectorAll<HTMLElement>('[data-enter]')) {
+      card.removeAttribute('data-enter');
+      card.style.removeProperty('--enter-i');
+    }
+  };
+
+  const show = (slug: string | null) => {
+    window.clearTimeout(closeTimer);
+    const t = readTiming();
+    if (!dialog.open) {
+      // Fresh: in this order from the start, at the top.
+      order.set(slug, { animate: false, announce: false, timing: t });
+      dialog.showModal();
+      dialog.scrollTop = 0;
+      root.toggleAttribute('data-overlay', true);
+      if (!reduce.matches) markEntering();
+      // The closed state has to be styled before the open one, or there's nothing to transition from.
+      void getComputedStyle(panel).opacity;
+      if (slug) order.highlight(slug, t);
+    } else if (slug !== order.state) {
+      // Open already (or closing, and opened again): the cards move to the new order.
+      order.set(slug, { animate: true, timing: t });
+    }
+    closing = false;
+    dialog.dataset.state = 'open';
+    window.clearTimeout(enterTimer);
+    enterTimer = window.setTimeout(clearEntering, t.slowIn + (ENTERING + 1) * t.stagger + 50);
+  };
+
+  // Everything is back in place after the visitor's last look: the page is live again and focus goes
+  // back to "View all projects".
+  const closed = () => {
+    window.clearTimeout(enterTimer);
+    clearEntering();
+    order.finish();
+    dialog.removeAttribute('data-state');
+    root.removeAttribute('data-overlay');
+    opener?.focus({ preventScroll: true });
+  };
+
+  const hide = () => {
+    if (!dialog.open || closing) return;
+    closing = true;
+    const t = readTiming();
+    // A visitor who landed on the overlay has the page at its top: bring "View all projects" on screen
+    // under the fading backdrop, so focus goes back to something they can see.
+    if (opener && !onScreen(opener)) opener.scrollIntoView({ block: 'center', behavior: 'instant' });
+    delete dialog.dataset.state;
+    closeTimer = window.setTimeout(() => {
+      closing = false;
+      ownClose = true;
+      dialog.close();
+      closed();
+    }, t.baseOut + 30);
+  };
+
+  // Leaves the overlay's URL: back to the entry before it when a link opened it, or the hash dropped
+  // (a visitor who landed on it would otherwise leave the site).
+  const leaveUrl = () => {
+    if (!fromUrl()) return;
+    if (arrival() === 'pushed') history.back();
+    else history.replaceState({ ...(history.state ?? {}), overlay: null }, '', location.pathname + location.search);
+  };
+
+  const requestClose = () => {
+    if (!dialog.open || closing) return;
+    leaveUrl();
+    hide();
+  };
+
+  // The URL changed (a link, Back, Forward, a typed hash): the overlay follows it.
+  const sync = () => {
+    const want = fromUrl();
+    if (want) {
+      if (!dialog.open || closing) {
+        // A link from the page added this entry, so closing goes back to it.
+        if (!arrival()) remember('pushed');
+        show(want.slug);
+      } else if (want.slug !== order.state) {
+        order.set(want.slug, { animate: true });
+      }
+    } else if (dialog.open) {
+      hide();
+    }
+  };
+  addEventListener('hashchange', sync);
+  addEventListener('popstate', sync);
+
+  closeButton?.addEventListener('click', requestClose);
+
+  // Esc. When the browser won't let it be cancelled (a second Esc with no click in between), it closes
+  // the dialog itself and the close event below does the rest.
+  dialog.addEventListener('cancel', (event) => {
+    if (!event.cancelable) return;
+    event.preventDefault();
+    requestClose();
+  });
+
+  dialog.addEventListener('close', () => {
+    if (ownClose) {
+      ownClose = false;
+      return;
+    }
+    window.clearTimeout(closeTimer);
+    closing = false;
+    leaveUrl();
+    closed();
+  });
+
+  // The backdrop: the overlay's empty area around and below the grid, not the gaps between cards, the
+  // bar or the scrollbar. The press has to start there too, so a drag out of a card doesn't close it.
+  const onBackdrop = (event: MouseEvent) =>
+    event.target instanceof Element &&
+    !event.target.closest('[data-all-cards], [data-ap-bar]') &&
+    event.clientX < dialog.clientWidth;
+  let pressedBackdrop = false;
+  dialog.addEventListener('pointerdown', (event) => (pressedBackdrop = onBackdrop(event)), { passive: true });
+  dialog.addEventListener('click', (event) => {
+    if (pressedBackdrop && onBackdrop(event)) requestClose();
+    pressedBackdrop = false;
+  });
+
+  // A tag inside: replace the URL (shareable, and Back still closes), scroll to the top, then reorder.
+  let wanted: string | null = order.state;
+  let waiting = false;
+  const apply = () => {
+    waiting = false;
+    const t = readTiming();
+    if (wanted !== order.state) order.set(wanted, { animate: true, timing: t });
+    if (wanted) order.highlight(wanted, t);
+  };
+  const settle = (then: () => void) => {
+    const started = performance.now();
+    let last = dialog.scrollTop;
+    let still = 0;
+    const tick = () => {
+      still = dialog.scrollTop === last ? still + 1 : 0;
+      last = dialog.scrollTop;
+      if (last <= 1 || still >= STILL_FRAMES || performance.now() - started > SETTLE_MAX) then();
+      else requestAnimationFrame(tick);
+    };
+    tick();
+  };
+  list.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-all-tech-link]');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const slug = link.dataset.allTechLink ?? null;
+    history.replaceState(history.state, '', `#all-projects?tech=${slug}`);
+    wanted = slug;
+    if (dialog.scrollTop > 1) dialog.scrollTo({ top: 0, behavior: reduce.matches ? 'instant' : 'smooth' });
+    if (!waiting) {
+      waiting = true;
+      settle(apply);
+    }
+  });
+
+  clear?.addEventListener('click', () => {
+    const hadFocus = document.activeElement === clear;
+    history.replaceState(history.state, '', '#all-projects');
+    wanted = null;
+    order.set(null, { animate: true });
+    // The button is going away: focus moves to the title, so Tab goes on into the cards.
+    if (hadFocus) heading?.focus({ preventScroll: true });
+  });
+
+  // The glides aim at boxes measured before the resize: finish them at once.
+  addEventListener('resize', () => order.finish(), { passive: true });
+
+  // A shared link: the inline script after the dialog opened it at the first paint, with no motion.
+  // Closing it drops the hash. (A reload of an opened overlay counts as landing too.)
+  if (dialog.open) {
+    remember('landed');
+    root.toggleAttribute('data-overlay', true);
+    requestAnimationFrame(() => requestAnimationFrame(() => dialog.removeAttribute('data-instant')));
+  } else if (fromUrl()) {
+    remember('landed');
+    show(fromUrl()?.slug ?? null);
+  }
+}

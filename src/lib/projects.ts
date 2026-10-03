@@ -1,17 +1,31 @@
 /**
- * The projects on the page and the technologies that lead to them (DESIGN.md 4.4, 4.5, 8.17). Every
- * component reads projects through here, so M10a's fields (`visible`, `featured`, a renamed tech
- * list) change one place.
+ * The projects on the site and the technologies that lead to them (DESIGN.md 4.4, 4.5, 8.19, 8.21).
+ * Every component reads projects through here, so a field change touches one place.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Project = CollectionEntry<'projects'>;
 
-/** The projects in page order: by `order`, then by title. */
+/** Numbers first, smallest first; a missing number after every set one. */
+const byNumber = (a: number | undefined, b: number | undefined) =>
+  a === b ? 0 : a === undefined ? 1 : b === undefined ? -1 : a - b;
+
+/** Every visible project, in All projects order: by `allOrder` (missing ones last), then by title. */
 export async function getProjects(): Promise<Project[]> {
-  return (await getCollection('projects')).sort(
-    (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
-  );
+  return (await getCollection('projects'))
+    .filter((project) => project.data.visible)
+    .sort((a, b) => byNumber(a.data.allOrder, b.data.allOrder) || a.data.title.localeCompare(b.data.title));
+}
+
+/**
+ * The grid's projects, in grid order: the featured ones by `featuredOrder` (a missing one takes its
+ * `allOrder`), then by title.
+ */
+export function featuredProjects(projects: readonly Project[]): Project[] {
+  const place = (project: Project) => project.data.featuredOrder ?? project.data.allOrder;
+  return projects
+    .filter((project) => project.data.featured)
+    .sort((a, b) => byNumber(place(a), place(b)) || a.data.title.localeCompare(b.data.title));
 }
 
 /** A project's technologies: the tags on its card. */
@@ -31,20 +45,14 @@ export function techSlug(name: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-/**
- * Whether a project's card is in the grid on the page. Every visible project today; 9e shows only the
- * featured ones there and the rest in an All projects overlay.
- */
-export const inGrid = (_project: Project): boolean => true;
-
 export interface TechLink {
   name: string;
   slug: string;
   /**
-   * Where a tech tile or tag leads: `grid` when a card in the grid uses it (those cards move to the
-   * top), `overlay` when only projects outside the grid do (9e opens the All projects overlay).
+   * A featured project uses it, so the grid shows it without JS too: the tile links to #projects.
+   * Otherwise only All projects shows it, and without JS the tile links to /projects.
    */
-  target: 'grid' | 'overlay';
+  featured: boolean;
 }
 
 /**
@@ -61,8 +69,7 @@ export function techLinks(projects: readonly Project[]): Map<string, TechLink> {
       if (known && known.name !== name) {
         throw new Error(`Projects tag both "${known.name}" and "${name}" (both #projects?tech=${slug}): use one spelling`);
       }
-      const target = known?.target === 'grid' || inGrid(project) ? 'grid' : 'overlay';
-      bySlug.set(slug, { name, slug, target });
+      bySlug.set(slug, { name, slug, featured: Boolean(known?.featured) || project.data.featured });
     }
   }
   return bySlug;

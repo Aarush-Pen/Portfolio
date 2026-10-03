@@ -12,5 +12,7 @@ image:
 accent: orange
 shimmerFrom: orange
 shimmerTo: rose
-order: 4
+featured: true
+featuredOrder: 4
+allOrder: 4
 ---

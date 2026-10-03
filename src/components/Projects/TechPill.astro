@@ -1,0 +1,69 @@
+---
+/**
+ * "<Tech> first ×" (DESIGN.md 8.19): shows while a technology's projects are first in a card list, with
+ * a button that puts the list back. The Projects section has one by its heading, the All projects
+ * overlay one on its bar (8.21). Hidden (`visibility`) until data-state="shown", so it's out of the tab
+ * order and the accessibility tree; it fades in with a 4 px rise and out keeping its text. The script
+ * that owns the list fills in the name.
+ */
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  /** Which list it belongs to: data-tech-pill="<scope>". */
+  scope: 'grid' | 'all';
+  /** Technology names by slug. */
+  names: Record<string, string>;
+  class?: string;
+}
+
+const { scope, names, class: className } = Astro.props;
+---
+
+<div
+  data-tech-pill={scope}
+  data-names={JSON.stringify(names)}
+  class:list={[
+    'tech-pill flex h-8 items-center gap-1 rounded-full border bg-bg pr-1 pl-3 type-small text-text-muted',
+    className,
+  ]}
+>
+  <span class="truncate"><span data-pill-name class="text-text"></span> first</span>
+  <button
+    type="button"
+    data-pill-clear
+    aria-label="Clear"
+    class="pill-clear press relative grid size-6 shrink-0 place-items-center rounded-full text-text-subtle transition-[color,background-color,scale] ui-timing interact:bg-surface-hover interact:text-text"
+  >
+    <Icon name="close" class="size-3.5" />
+  </button>
+</div>
+
+<style>
+  .tech-pill {
+    border-color: color-mix(in srgb, var(--section-accent) 50%, var(--color-border));
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 0.25rem;
+    transition:
+      opacity var(--dur-base-out) var(--ease-in-out),
+      translate var(--dur-base-out) var(--ease-in-out),
+      visibility 0s linear var(--dur-base-out);
+  }
+
+  .tech-pill[data-state='shown'] {
+    opacity: 1;
+    visibility: visible;
+    translate: none;
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      translate var(--dur-base) var(--ease-out),
+      visibility 0s;
+  }
+
+  /* 24 px to the eye, 44 px to a finger. */
+  .pill-clear::before {
+    content: '';
+    position: absolute;
+    inset: -0.625rem;
+  }
+</style>

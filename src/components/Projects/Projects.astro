@@ -1,47 +1,56 @@
 ---
 /**
- * Projects (DESIGN.md 4.4, 8.17): one card per entry in src/content/projects/ (sorted by `order`),
- * then a link to every repo on GitHub.
+ * Projects (DESIGN.md 4.4, 8.17, 8.19, 8.21): a card per featured project in src/content/projects/
+ * (sorted by `featuredOrder`), then "View all projects" (the All projects overlay; /projects without
+ * JS) and "View all repos" (GitHub).
  *
- * Tech to projects (M9d). A tech tile (Tech stack) or a card's tag links to #projects?tech=<slug>: the
- * page scrolls here and the projects built with that technology move to the top. Nothing is hidden:
- * the rest stay below, and both groups keep their `order`.
+ * Tech to projects (M9d, 9e). A tech tile (Tech stack) or a card's tag links to #projects?tech=<slug>:
+ * the page scrolls here and the projects built with that technology come first, pulled from every
+ * project, not only the featured ones. Clearing it puts the featured projects back on their own.
+ * - The grid holds every visible project: the featured ones, then the rest (`data-extra`), hidden
+ *   until a technology they use is chosen.
  * - The state is one attribute, `html[data-tech="<slug>"]`. The rules below, written at build time,
- *   put those cards first with CSS `order`, and the script moves them in the DOM to match, so the tab
- *   order and screen readers follow what's on screen.
+ *   put those cards first with CSS `order` (and show the extras), and src/scripts/tech-order.ts moves
+ *   them in the DOM to match, so the tab order and screen readers follow what's on screen.
  * - Each slug has an empty anchor at the section's top, so the browser scrolls there, adds the history
  *   entry and restores the place on back/forward, as for #projects. A shared link is applied before
  *   the first paint (the head script in index.astro, the pill's inline script below).
- * - The cards glide to their new places (FLIP), the matching ones light up briefly, a "<Tech> first"
- *   pill with a clear button shows on the heading's line, and a polite live region says what moved.
- * - Reduced motion: instant. Without JS: tiles link to #projects, tags are text, cards in `order`.
+ * - The cards glide to their new places (FLIP), arriving ones rise in and leaving ones fade, the
+ *   matching ones light up briefly, a "<Tech> first" pill with a clear button shows on the heading's
+ *   line, and a polite live region says what changed.
+ * - Reduced motion: instant. Without JS: tiles link to #projects (or /projects when no featured
+ *   project uses them), tags are text, the featured cards in order.
  */
 import Button from '../ui/Button.astro';
-import Icon from '../ui/Icon.astro';
+import FillLink from '../ui/FillLink.astro';
+import AllProjects from './AllProjects.astro';
 import ProjectCard from './ProjectCard.astro';
+import TechPill from './TechPill.astro';
 import { site } from '../../data/site';
-import { getProjects, inGrid, projectTech, techLinks, techSlug } from '../../lib/projects';
+import { featuredProjects, getProjects, projectTech, techLinks, techSlug } from '../../lib/projects';
 
 const visible = await getProjects();
-const projects = visible.filter(inGrid);
+const featured = featuredProjects(visible);
+// The rest, in All projects order: in the grid only while a technology they use is first.
+const extras = visible.filter((project) => !featured.includes(project));
 const links = [...techLinks(visible).values()];
-const gridLinks = links.filter(({ target }) => target === 'grid');
-// The pill's names. Technologies only projects outside the grid use open the All projects overlay
-// instead (9e); none today.
-const names = Object.fromEntries(gridLinks.map(({ slug, name }) => [slug, name]));
-const overlay = links.filter(({ target }) => target === 'overlay').map(({ slug }) => slug);
+// The pills' names: every technology a visible project uses.
+const names = Object.fromEntries(links.map(({ slug, name }) => [slug, name]));
+const extraSlugs = [...new Set(extras.flatMap((project) => projectTech(project).map(techSlug)))];
 
-// One rule per technology: its cards come first. Slugs are only a-z, 0-9 and dashes (techSlug), so
-// they're safe in a selector.
-const techCss = gridLinks
-  .map(({ slug }) => `html[data-tech="${slug}"] [data-cards]>li[data-tags~="${slug}"]{order:-1}`)
-  .join('');
+// Per technology: its cards come first in the grid (the extras among them show) and in the overlay.
+// Slugs are only a-z, 0-9 and dashes (techSlug), so they're safe in a selector.
+const techCss = [
+  '[data-cards]>li[data-extra]{display:none}',
+  ...links.map(({ slug }) => `html[data-tech="${slug}"] [data-cards]>li[data-tags~="${slug}"]{order:-1}`),
+  ...extraSlugs.map((slug) => `html[data-tech="${slug}"] [data-cards]>li[data-extra][data-tags~="${slug}"]{display:list-item}`),
+  ...links.map(({ slug }) => `html[data-all-tech="${slug}"] [data-all-cards]>li[data-tags~="${slug}"]{order:-1}`),
+].join('');
 ---
 
 <section
   id="projects"
   aria-labelledby="projects-title"
-  data-overlay-tech={overlay.join(' ') || undefined}
   class="section-accent-2 relative pt-section"
 >
   <!-- Targets for #projects?tech=<slug> links: at the section's top, so they land like #projects. -->
@@ -53,28 +62,14 @@ const techCss = gridLinks
     <h2 data-reveal id="projects-title" tabindex="-1" class="w-fit type-h2">Projects</h2>
     <!-- On the heading's line and out of the flow, so showing it never moves the cards. Hidden until a
          technology is first (data-state, the script below). -->
-    <div
-      data-tech-pill
-      data-names={JSON.stringify(names)}
-      class="tech-pill absolute inset-y-0 right-0 my-auto flex h-8 max-w-[calc(100%-8rem)] items-center gap-1 rounded-full border bg-bg pr-1 pl-3 type-small text-text-muted"
-    >
-      <span class="truncate"><span data-pill-name class="text-text"></span> first</span>
-      <button
-        type="button"
-        data-pill-clear
-        aria-label="Clear"
-        class="pill-clear press relative grid size-6 shrink-0 place-items-center rounded-full text-text-subtle transition-[color,background-color,scale] ui-timing interact:bg-surface-hover interact:text-text"
-      >
-        <Icon name="close" class="size-3.5" />
-      </button>
-    </div>
+    <TechPill scope="grid" names={names} class="absolute inset-y-0 right-0 my-auto max-w-[calc(100%-8rem)]" />
   </div>
   <!-- A shared #projects?tech=<slug> link: show the pill before the first paint, not after the module
        script runs. -->
   <script is:inline>
     (function () {
       var slug = document.documentElement.dataset.tech;
-      var pill = document.querySelector('[data-tech-pill]');
+      var pill = document.querySelector('[data-tech-pill="grid"]');
       if (!slug || !pill) return;
       var names = JSON.parse(pill.dataset.names);
       if (!Object.prototype.hasOwnProperty.call(names, slug)) return;
@@ -86,62 +81,72 @@ const techCss = gridLinks
   <p data-tech-status aria-live="polite" class="sr-only"></p>
   <p id="tech-link-hint" hidden>Moves the projects built with it to the top</p>
 
-  <ul role="list" data-cards class="mt-4 grid gap-4 sm:grid-cols-2">
+  <!-- Relative: a card leaving the grid fades out where it was, out of the flow (tech-order.ts). -->
+  <ul role="list" data-cards class="relative mt-4 grid gap-4 sm:grid-cols-2">
     {
-      projects.map((project, i) => (
+      featured.map((project, i) => (
         <li data-reveal="card" data-tags={projectTech(project).map(techSlug).join(' ')}>
-          <ProjectCard project={project} featured={i === 0} />
+          <ProjectCard project={project} parallax={i === 0} />
+        </li>
+      ))
+    }
+    {
+      extras.map((project) => (
+        <li data-extra data-tags={projectTech(project).map(techSlug).join(' ')}>
+          <ProjectCard project={project} />
         </li>
       ))
     }
   </ul>
 
-  <div data-reveal class="mt-6 flex justify-center">
-    <Button href={site.github.repos} label="All repos on GitHub" icon="github" newTab />
+  <!-- Side by side from 640, stacked full width below. -->
+  <div data-reveal class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+    <Button href="/projects" label="View all projects" icon="grid" data-all-projects-open />
+    <FillLink
+      href={site.github.repos}
+      label="View all repos"
+      icon="github"
+      brand="github"
+      ariaLabel="View all repos on GitHub"
+      outline
+    />
   </div>
 </section>
 
+<AllProjects projects={visible} names={names} />
+<!-- A shared #all-projects link: open from the first paint (no motion), with the pill filled in, so
+     nothing jumps when the module script runs. -->
+<script is:inline>
+  (function () {
+    var match = /^#all-projects(?:\?tech=([a-z0-9-]+))?$/.exec(location.hash);
+    var dialog = document.getElementById('all-projects-dialog');
+    if (!match || !dialog || dialog.open || !dialog.showModal) return;
+    dialog.setAttribute('data-instant', '');
+    dialog.setAttribute('data-state', 'open');
+    dialog.showModal();
+    document.documentElement.setAttribute('data-overlay', '');
+    var slug = document.documentElement.dataset.allTech;
+    var pill = dialog.querySelector('[data-tech-pill="all"]');
+    if (!slug || !pill) return;
+    var names = JSON.parse(pill.dataset.names);
+    if (!Object.prototype.hasOwnProperty.call(names, slug)) return;
+    pill.querySelector('[data-pill-name]').textContent = names[slug];
+    pill.querySelector('[data-pill-clear]').setAttribute('aria-label', 'Clear ' + names[slug] + ' first');
+    pill.dataset.state = 'shown';
+  })();
+</script>
+
 <Fragment set:html={`<style>${techCss}</style>`} />
 
-<style>
-  .tech-pill {
-    border-color: color-mix(in srgb, var(--section-accent) 50%, var(--color-border));
-    opacity: 0;
-    visibility: hidden;
-    translate: 0 0.25rem;
-    transition:
-      opacity var(--dur-base-out) var(--ease-in-out),
-      translate var(--dur-base-out) var(--ease-in-out),
-      visibility 0s linear var(--dur-base-out);
-  }
-
-  .tech-pill[data-state='shown'] {
-    opacity: 1;
-    visibility: visible;
-    translate: none;
-    transition:
-      opacity var(--dur-base) var(--ease-out),
-      translate var(--dur-base) var(--ease-out),
-      visibility 0s;
-  }
-
-  /* 24 px to the eye, 44 px to a finger. */
-  .pill-clear::before {
-    content: '';
-    position: absolute;
-    inset: -0.625rem;
-  }
-</style>
-
 <style is:global>
-  /* While the cards glide (the script below), the ones rising to the top pass over the others. */
-  [data-cards] > [data-lead] {
+  /* While the cards glide (tech-order.ts), the ones rising to the top pass over the others. */
+  :is([data-cards], [data-all-cards]) > [data-lead] {
     z-index: 1;
   }
 
   /* A project tag that leads to its technology (made a link by the script below): the whole chip is the
      target, and the ring and hover go on the chip. Plain text color swap on hover, no transition. */
-  [data-cards] [data-tag] {
+  :is([data-cards], [data-all-cards]) [data-tag] {
     position: relative;
   }
 
@@ -174,43 +179,37 @@ const techCss = gridLinks
 
 <script>
   /**
-   * Tech to projects (DESIGN.md 8.17, M9d). Reads and writes html[data-tech]; the build's CSS orders the
-   * cards and this script moves them in the DOM to match. The browser does the scrolling and the
-   * history entries (the links are ordinary fragment links); this script waits for the scroll to end,
-   * then reorders. Uses ScrollReveal's window.revealNow through window, so it stays inline.
+   * Tech to projects (DESIGN.md 8.19, 8.21) and the All projects overlay. The grid's order lives in
+   * src/scripts/tech-order.ts and the overlay in src/scripts/all-projects.ts; this script is their only
+   * importer, so they're bundled into it and it stays inline (8.12). The browser does the scrolling and
+   * the history entries (the links are ordinary fragment links); this waits for the scroll to end, then
+   * reorders. Uses ScrollReveal's window.revealNow through window.
    */
+  import { createTechOrder, readTiming } from '../../scripts/tech-order';
+  import { setUpAllProjects } from '../../scripts/all-projects';
 
-  /** How long the highlight stays fully on (ms), between its fade in and fade out (600 until Aarush
-      asked for it to be easier to see). */
-  const HOLD = 900;
   /** Longest wait for the browser's scroll to end (ms). */
   const SETTLE_MAX = 1500;
   /** Frames without scrolling that count as the scroll having ended. */
   const STILL_FRAMES = 8;
 
-  interface Timing {
-    slowIn: number;
-    slowOut: number;
-    stagger: number;
-    easeOut: string;
-    easeInOut: string;
-  }
-
   function setUp(section: HTMLElement, list: HTMLElement, pill: HTMLElement, status: HTMLElement) {
-    const root = document.documentElement;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     const heading = section.querySelector<HTMLElement>('h2');
-    const pillName = pill.querySelector<HTMLElement>('[data-pill-name]');
     const clear = pill.querySelector<HTMLButtonElement>('[data-pill-clear]');
-    // The cards in `order` (the build's DOM order).
-    const cards = [...list.children] as HTMLElement[];
-    const names = new Map(Object.entries(JSON.parse(pill.dataset.names ?? '{}') as Record<string, string>));
-    const overlay = new Set((section.dataset.overlayTech ?? '').split(' ').filter(Boolean));
 
-    const uses = (card: HTMLElement, slug: string) => (card.dataset.tags ?? '').split(' ').includes(slug);
-    // That technology's cards first, then the rest, each group in `order`. null = `order`.
-    const ordered = (slug: string | null) =>
-      slug ? [...cards.filter((card) => uses(card, slug)), ...cards.filter((card) => !uses(card, slug))] : cards;
+    // What the grid's height can push: the buttons row, the later sections and the footer.
+    const following = () => {
+      const els: Element[] = [];
+      for (let el = list.nextElementSibling; el; el = el.nextElementSibling) els.push(el);
+      for (let el = section.nextElementSibling; el; el = el.nextElementSibling) els.push(el);
+      const footer = document.querySelector('body > footer');
+      if (footer) els.push(footer);
+      return els.filter((el) => el instanceof HTMLElement && !['SCRIPT', 'STYLE', 'DIALOG'].includes(el.tagName));
+    };
+
+    const order = createTechOrder({ list, pill, status, attribute: 'tech', following, resetMessage: 'Showing the featured projects' });
+    const { names } = order;
+
     const fromHash = () => /^#projects\?tech=([a-z0-9-]+)$/.exec(location.hash)?.[1];
     // Remembers the choice in this history entry, for back and forward.
     const stamp = (slug: string | null) => history.replaceState({ ...(history.state ?? {}), tech: slug }, '');
@@ -219,173 +218,8 @@ const techCss = gridLinks
       return r.bottom > 0 && r.top < innerHeight;
     };
 
-    // Tokens are read before anything changes: a read after a change forces a style recalc.
-    const timing = (): Timing => {
-      const style = getComputedStyle(root);
-      const ms = (name: string) => {
-        const value = style.getPropertyValue(name).trim();
-        return (parseFloat(value) || 0) * (value.endsWith('ms') ? 1 : 1000);
-      };
-      return {
-        slowIn: ms('--dur-slow'),
-        slowOut: ms('--dur-slow-out'),
-        stagger: ms('--stagger'),
-        easeOut: style.getPropertyValue('--ease-out').trim() || 'ease-out',
-        easeInOut: style.getPropertyValue('--ease-in-out').trim() || 'ease-in-out',
-      };
-    };
-
-    // TODO(9e): a technology that only projects outside the grid use opens the All projects overlay,
-    // showing those projects. None does today (lib/projects.ts inGrid), so the link just lands on
-    // #projects.
-    const openAllProjects = (_slug: string) => {};
-
-    // Moves the cards into this order. moveBefore keeps hover, focus and running transitions on a moved
-    // card. Without it (Safari) a moved card leaves the document for a moment: the hovered card then
-    // never gets its pointerleave, so it stays put and the others move around it, and the focused
-    // element gets focus back.
-    const place = (order: readonly HTMLElement[]) => {
-      const active = document.activeElement;
-      const focused = active instanceof HTMLElement && list.contains(active) ? active : null;
-      const parent = list as HTMLElement & { moveBefore?: (node: Node, child: Node | null) => void };
-      if (parent.moveBefore) {
-        order.forEach((card, i) => {
-          const at = list.children[i] ?? null;
-          if (at !== card) parent.moveBefore?.(card, at);
-        });
-      } else {
-        const pin = order.find((card) => card.matches(':hover'));
-        if (pin) {
-          // The cards before it go in front of it, the ones after it to the end, each in order.
-          const k = order.indexOf(pin);
-          order.forEach((card, i) => {
-            if (i < k) list.insertBefore(card, pin);
-            else if (i > k) list.append(card);
-          });
-        } else {
-          order.forEach((card, i) => {
-            const at = list.children[i] ?? null;
-            if (at !== card) list.insertBefore(card, at);
-          });
-        }
-      }
-      if (focused && document.activeElement !== focused) focused.focus({ preventScroll: true });
-    };
-
-    // What the grid's height can push: the "All repos" row, the later sections and the footer.
-    const following = () => {
-      const els: Element[] = [];
-      for (let el = list.nextElementSibling; el; el = el.nextElementSibling) els.push(el);
-      for (let el = section.nextElementSibling; el; el = el.nextElementSibling) els.push(el);
-      const footer = document.querySelector('body > footer');
-      if (footer) els.push(footer);
-      return els.filter((el) => el instanceof HTMLElement && el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE');
-    };
-
-    const glides = new Set<Animation>();
-    let generation = 0;
-    const reflowed = () => list.dispatchEvent(new Event('cards:reflow'));
-
-    // FLIP: every card (and what follows the grid) starts where it is on screen, mid-glide included,
-    // and glides to its new place over --dur-slow, the cards --stagger apart in their new reading order.
-    // The cards' hover script re-measures once they've landed (cards:reflow).
-    const reorder = (slug: string | null, animate: boolean, t: Timing) => {
-      const order = ordered(slug);
-      const movers = animate ? [...cards, ...following()] : [];
-      const first = movers.map((el) => el.getBoundingClientRect());
-      for (const glide of glides) glide.cancel();
-      glides.clear();
-
-      if (slug) root.dataset.tech = slug;
-      else delete root.dataset.tech;
-      place(order);
-
-      const run = ++generation;
-      for (const card of cards) card.removeAttribute('data-lead');
-      if (!animate) {
-        reflowed();
-        return;
-      }
-      // The cards rising to the top pass over the others (the frost is translucent, so the order shows).
-      if (slug) for (const card of cards) card.toggleAttribute('data-lead', uses(card, slug));
-      movers.forEach((el, i) => {
-        const last = el.getBoundingClientRect();
-        const dx = first[i].left - last.left;
-        const dy = first[i].top - last.top;
-        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
-        const index = order.indexOf(el as HTMLElement);
-        const glide = el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
-          duration: t.slowIn,
-          easing: t.easeOut,
-          delay: Math.min(Math.max(index, 0), 5) * t.stagger,
-          fill: 'backwards',
-        });
-        glide.id = 'tech-glide';
-        glides.add(glide);
-      });
-      const done = [...glides].map((glide) => glide.finished.catch(() => undefined));
-      void Promise.all(done).then(() => {
-        if (run !== generation) return;
-        glides.clear();
-        for (const card of cards) card.removeAttribute('data-lead');
-        reflowed();
-      });
-    };
-
-    // The matching cards' accent ring fades in over --dur-slow as each lands, holds, and fades out over
-    // --dur-slow-out: about 1.9 s in all. Reduced motion: on and off, no fade.
-    const flashes = new Set<Animation>();
-    const highlight = (slug: string, t: Timing) => {
-      for (const flash of flashes) flash.cancel();
-      flashes.clear();
-      const fade = !reduce.matches;
-      const total = t.slowIn + HOLD + t.slowOut;
-      cards
-        .filter((card) => uses(card, slug))
-        .forEach((card, i) => {
-          const ring = card.querySelector<HTMLElement>('[data-card-flash]');
-          if (!ring) return;
-          const flash = fade
-            ? ring.animate(
-                [
-                  { opacity: 0, easing: t.easeOut },
-                  { opacity: 1, offset: t.slowIn / total },
-                  { opacity: 1, offset: (t.slowIn + HOLD) / total, easing: t.easeInOut },
-                  { opacity: 0 },
-                ],
-                { duration: total, delay: Math.min(i, 5) * t.stagger + t.slowIn / 2 },
-              )
-            : ring.animate([{ opacity: 1 }, { opacity: 1 }], { duration: HOLD });
-          flash.id = 'tech-flash';
-          flashes.add(flash);
-          flash.finished.then(
-            () => flashes.delete(flash),
-            () => flashes.delete(flash),
-          );
-        });
-    };
-
-    const showPill = (slug: string | null) => {
-      if (slug) {
-        const name = names.get(slug) ?? slug;
-        if (pillName) pillName.textContent = name;
-        clear?.setAttribute('aria-label', `Clear ${name} first`);
-      }
-      pill.dataset.state = slug ? 'shown' : 'hidden';
-    };
-
-    const announce = (slug: string | null) => {
-      if (!slug) {
-        status.textContent = 'Projects back in the usual order';
-        return;
-      }
-      const count = cards.filter((card) => uses(card, slug)).length;
-      status.textContent = `${names.get(slug)} project${count === 1 ? '' : 's'} moved to the top`;
-    };
-
-    // What's applied, and what was last asked for (applied once the scroll ends).
-    let state: string | null = null;
-    let wanted: string | null = null;
+    // What was last asked for (applied once the scroll ends).
+    let wanted: string | null = order.state;
     let flashWanted = false;
     let waiting = false;
 
@@ -394,19 +228,12 @@ const techCss = gridLinks
       const slug = wanted;
       const flash = flashWanted;
       flashWanted = false;
-      if (slug === state && !flash) return;
-      const t = timing();
+      if (slug === order.state && !flash) return;
+      const t = readTiming();
       // Off screen (back/forward from elsewhere) there's nothing to watch: instant, no highlight.
       const seen = inView();
-      if (slug !== state) {
-        state = slug;
-        // The cards are about to move: no scroll reveal on top of that.
-        window.revealNow?.(cards);
-        reorder(slug, seen && !reduce.matches, t);
-        showPill(slug);
-        announce(slug);
-      }
-      if (slug && seen) highlight(slug, t);
+      if (slug !== order.state) order.set(slug, { animate: seen, timing: t });
+      if (slug && seen) order.highlight(slug, t);
     };
 
     // Waits for the scroll the browser is making (a followed link, back/forward) to end: the section
@@ -427,10 +254,7 @@ const techCss = gridLinks
     };
 
     const request = (slug: string | null, { wait = true, flash = false } = {}) => {
-      if (slug !== null && !names.has(slug)) {
-        if (overlay.has(slug)) openAllProjects(slug);
-        return;
-      }
+      if (slug !== null && !names.has(slug)) return;
       wanted = slug;
       flashWanted ||= flash;
       if (!wait) apply();
@@ -440,20 +264,10 @@ const techCss = gridLinks
       }
     };
 
-    // A shared link: the head script copied the slug into data-tech; drop one the grid doesn't have.
-    const linked = root.dataset.tech;
-    if (linked !== undefined && !names.has(linked)) {
-      delete root.dataset.tech;
-      if (overlay.has(linked)) openAllProjects(linked);
-    }
-    state = wanted = root.dataset.tech ?? null;
-    // The CSS already shows this order; the DOM follows, so nothing on screen changes.
-    place(ordered(state));
-    showPill(state);
-    stamp(state);
+    stamp(order.state);
 
-    // Tech tiles and the cards' tags link to their technology (without JS: tiles to #projects, tags are
-    // text).
+    // Tech tiles and the cards' tags link to their technology (without JS: tiles to #projects or
+    // /projects, tags are text).
     for (const tile of document.querySelectorAll<HTMLAnchorElement>('a[data-tech-link]')) {
       tile.href = `#projects?tech=${tile.dataset.techLink}`;
       tile.setAttribute('aria-describedby', 'tech-link-hint');
@@ -487,7 +301,8 @@ const techCss = gridLinks
     });
 
     // Back and forward restore the entry's choice. A followed tile or tag (a new entry) applies its
-    // technology; any other new fragment (a nav link) keeps the order and remembers it there.
+    // technology; any other new fragment (a nav link, the overlay) keeps the order and remembers it
+    // there.
     const onHistory = () => {
       const saved = (history.state as { tech?: unknown } | null)?.tech;
       if (saved === null || typeof saved === 'string') {
@@ -501,19 +316,15 @@ const techCss = gridLinks
     addEventListener('popstate', onHistory);
     addEventListener('hashchange', onHistory);
 
-    // The glides aim at boxes measured before the resize: finish them at once.
-    addEventListener(
-      'resize',
-      () => {
-        for (const glide of glides) glide.finish();
-      },
-      { passive: true },
-    );
+    addEventListener('resize', () => order.finish(), { passive: true });
   }
 
   const section = document.getElementById('projects');
   const list = section?.querySelector<HTMLElement>('[data-cards]');
-  const pill = section?.querySelector<HTMLElement>('[data-tech-pill]');
+  const pill = section?.querySelector<HTMLElement>('[data-tech-pill="grid"]');
   const status = section?.querySelector<HTMLElement>('[data-tech-status]');
   if (section && list && pill && status) setUp(section, list, pill, status);
+
+  const dialog = document.querySelector<HTMLDialogElement>('dialog#all-projects-dialog');
+  if (dialog) setUpAllProjects(dialog, document.querySelector<HTMLAnchorElement>('a[data-all-projects-open]'));
 </script>

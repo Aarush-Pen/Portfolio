@@ -15,6 +15,7 @@
 - [x] 9b Background fix and project cards (feat/project-cards)
 - [x] 9c Scroll reveals and project filters (feat/project-filters)
 - [x] 9d Footer cleanup and tech-to-projects (feat/tech-to-projects)
+- [x] 9e All projects overlay (feat/all-projects)
 - [ ] 10 GitHub data refresh (chore/github-refresh)
 - [ ] 11 QA loop and launch (chore/qa)
 
@@ -576,7 +577,7 @@
   keeps the look and timings, animates from where the cards are (so fast clicks need no snapping), and
   has none of the snapshot side effects (doubled links on resized cards, the header clip, WebKit's
   screenshot quirk). About 0.5 KB more JS.
-- 2026-10-03 - After 9c: the hovered card's backdrop blur is dropped - Aarush left it to me. On the black
+- 2026-10-03 - (Reversed by Aarush after 9d, see below: the blur stays.) After 9c: the hovered card's backdrop blur is dropped - Aarush left it to me. On the black
   page it changes at most 3-4 of 255 levels, so it shows nothing; removing it frees the third
   backdrop-filter and the GPU work on a tilting card. The frost at rest stays.
 - 2026-10-03 - After 9c: the grid lights up "strong" - Aarush asked for vivid without hurting
@@ -630,9 +631,56 @@
   It's the site's own `arrow-up-right` (every link has it), 12 px, subtle; the chip's right padding
   drops 2 px so Languages still fits one row at 390. Frameworks gains a row at 390 and at 640-767.
 
+- 2026-10-03 - After 9d: the hovered card's blur stays (Aarush), reversing the after-9c decision above to
+  drop it. Removed from the list below; DESIGN.md 8.8 says so.
+
+- 2026-10-03 - M9e (Aarush's picks in the plan): `featured` defaults to false (the grid is a curated
+  set); `order` is replaced by `featuredOrder` (the grid; empty takes `allOrder`'s place) and `allOrder`
+  (All projects; empty sorts last, then by title); `visible` (default true) hides a project everywhere.
+  Placeholders 1-4 are featured in their old order.
+- 2026-10-03 - M9e: a fifth placeholder, Project Five (not featured; TypeScript, Astro, Tailwind CSS), so
+  the overlay shows more than the grid and Astro and Tailwind CSS have a project. BRIEF still says 4.
+- 2026-10-03 - M9e (Aarush, answering the plan): a technology chosen on the page pulls the matching
+  projects from every visible project into the grid, and clearing it shows only the featured ones
+  again. This replaces the brief's "open the overlay" for technologies only non-featured projects use
+  (9d's `openAllProjects` TODO): every tile reorders the grid. Without JS, those tiles go to /projects.
+- 2026-10-03 - M9e: matching featured projects come first (by `featuredOrder`), then matching extras (by
+  `allOrder`), then the other featured ones. Arriving extras rise in, leaving ones fade where they
+  were.
+- 2026-10-03 - M9e: "View all projects" is a link (#all-projects with JS, /projects without), like 9d's
+  tiles: the browser adds the history entry, Back closes, copy link and a new tab open the overlay. A
+  tag inside the overlay replaces the URL instead of pushing, so Back always closes the overlay.
+- 2026-10-03 - M9e: the dialog's id is `all-projects-dialog`, not `all-projects`: after a fragment
+  navigation the browser focuses the fragment's target, which pulled focus off the close button.
+- 2026-10-03 - M9e: focus starts on the close button (as in the mobile menu) and returns to "View all
+  projects" (the brief). WebKit draws its ring after a mouse open too (its rule for script focus);
+  Chrome only after a keyboard open. A heading start was tested and behaves the same in WebKit.
+- 2026-10-03 - M9e: closing reverses the opening all at once, no reversed stagger (the site's leaving
+  motions unwind together, 8.15); a shared #all-projects link opens with no motion.
+- 2026-10-03 - M9e: lite cards keep the lift, the accent ring, the glare (at its resting spot, no
+  pointer tracking) and the link fills; no tilt, magnet, shimmer, title grow, image zoom, tag lift,
+  parallax or hover blur, and no per-card script.
+- 2026-10-03 - M9e: the overlay is three 352 px columns from 1024 (1088 px), two at 640-1023, one below; a
+  glass bar (the menu's 82% tint) holds the title, the count, the pill and the X. /projects keeps the
+  page column's two columns.
+- 2026-10-03 - M9e: the frost is a fixed layer inside the dialog rather than `::backdrop`. I moved it
+  there believing WebKit didn't blur `::backdrop` (commit 4f947ad says so); that was its screenshot API,
+  which leaves out every top-layer backdrop-filter. Its video shows both versions blurred. The layer
+  stayed: it's an ordinary element with a plain fade, tested in both engines.
+- 2026-10-03 - M9e: the backdrop tint is 60% (72% at first read as solid black).
+- 2026-10-03 - M9e: the cursor glow fades out while the overlay is open (html[data-overlay]).
+- 2026-10-03 - M9e: the first open on a fresh page is one ~51-53 ms task at 4x CPU in 3 of 5 runs (under
+  50 in 2); ~27 ms of it is showModal() making the page inert and styling the dialog, which the
+  brief's <dialog> requires. Later opens are 34-41 ms frames, closes 23-25 ms, scrolling the overlay
+  9.4 ms at most. Lighthouse unchanged (99/100/100/100, CLS 0). Numbers in DESIGN.md 8.22.
+- 2026-10-03 - M9e: the reorder code moved out of Projects.astro into src/scripts/tech-order.ts and the
+  pill into TechPill.astro; Projects.astro's script is their only importer, so it stays one inline
+  script. Inline scripts 6.3 → 8.0 KB gzipped; the home page 50.6 → 56.1 KB gzipped.
+- 2026-10-03 - M9e: /projects card titles are h2 (under its h1); Lighthouse's heading-order audit had it at
+  98 accessibility.
+
 ## Decided after 9c, not built yet
 Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built in M9d):
-- Remove the hovered card's blur (`--frost-card-blur` in tokens.css and its rule in ProjectCard.astro).
 - Raise the glow's lit-line alphas to "strong" (above). Solve them exactly with
   qa/m9c/palette-black.mjs and check on rendered pixels; keep the soft fill and the luminance balance
   between the four colors.
@@ -679,16 +727,20 @@ Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built i
   you want those chips to link).
 - Pages CMS (M10b): commit to a branch, not main, so each logo edit gets a Vercel preview build with
   /preview/logos (production builds don't have it)?
+- M9e: the first open of All projects on a fresh page is a ~51-53 ms task at 4x CPU in some runs, just
+  over the 50 ms rule, almost all of it showModal(). Accept it, or should I try warming the dialog up
+  in idle time (a hidden render after load; it would fetch the lazy images early)?
+- M9e: Project Five is a placeholder. Keep a non-featured slot when the real projects land, or drop it?
 
 ## Still placeholder
 - GitHub activity on Vercel: the 2026-10-01 seed until GITHUB_TOKEN is set there (M10 adds the daily
   refresh)
 - Bio
-- Projects (4)
+- Projects (5: four featured, Project Five not)
 - Experience: 2 placeholder roles (one is ongoing, so "Present" shows), the degree and coursework
 - public/resume.pdf
 - Photos and project images (hero avatar is public/placeholders/avatar.svg; project images are
-  src/assets/projects/project-1..4.svg)
+  src/assets/projects/project-1..5.svg)
 - Hero status line wording
 - Contact line wording (site.contact)
 - public/og.png shows the placeholder status line

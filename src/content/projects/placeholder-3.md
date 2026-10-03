@@ -15,5 +15,7 @@ image:
 accent: aqua
 shimmerFrom: aqua
 shimmerTo: blue
-order: 3
+featured: true
+featuredOrder: 3
+allOrder: 3
 ---
