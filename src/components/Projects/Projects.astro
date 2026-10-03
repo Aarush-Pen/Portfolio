@@ -5,7 +5,7 @@
  *
  * Filtering (M9c). The state is one attribute, `html[data-filter="<slug>"]` (none = All), and the
  * rules below, written at build time, hide the cards without that technology.
- * - The URL keeps it: a chip pushes #filter-<slug> (All: #projects). Back and forward
+ * - The URL keeps it: a chip or a card's tag pushes #filter-<slug> (All: #projects). Back and forward
  *   restore it, and a shared link is applied before the first paint by the head script in index.astro,
  *   so nothing flashes or shifts. Each slug has an empty anchor at the section's top, so such a link
  *   lands where /#projects does.
@@ -66,6 +66,7 @@ const filterCss = filters
     })();
   </script>
   <p data-filter-status aria-live="polite" class="sr-only"></p>
+  <p id="filter-tag-hint" hidden>Shows only the projects built with it</p>
 
   <ul role="list" data-cards class="mt-4 grid gap-4 sm:grid-cols-2">
     {
@@ -112,6 +113,42 @@ const filterCss = filters
 </style>
 
 <style is:global>
+  /* A project tag that filters (made a button by the script below): the whole chip is the target, and
+     the ring and hover go on the chip. Plain text color swap on hover, no transition. */
+  [data-cards] [data-tag] {
+    position: relative;
+  }
+
+  .tag-filter {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .tag-filter::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+  }
+
+  .tag-filter:focus-visible {
+    outline: none;
+  }
+
+  [data-tag]:has(.tag-filter:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-tag]:has(.tag-filter:hover) {
+      color: var(--color-text-muted);
+    }
+  }
+
   /* While the filter's view transition runs (data-vt, the script below): the page itself isn't
      snapshotted, so it stays live (the chips' wave, the header); clicks go through the overlay to the
      page; and what moves is drawn below the sticky header, never over it. */
@@ -171,6 +208,17 @@ const filterCss = filters
     let state = root.dataset.filter ?? 'all';
     for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.filter === state));
     stamp(state);
+
+    // Each card's tags filter too: with JS they become buttons (same box, so nothing moves).
+    for (const tag of list.querySelectorAll<HTMLElement>('[data-tag]')) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'tag-filter';
+      button.dataset.filterTag = tag.dataset.tag;
+      button.setAttribute('aria-describedby', 'filter-tag-hint');
+      button.textContent = tag.textContent;
+      tag.replaceChildren(button);
+    }
 
     let transition: ViewTransition | undefined;
     let sheet: HTMLStyleElement | undefined;
@@ -281,6 +329,10 @@ const filterCss = filters
     };
 
     for (const chip of chips) chip.addEventListener('click', () => go(chip.dataset.filter));
+    list.addEventListener('click', (event) => {
+      const tag = (event.target as Element).closest<HTMLElement>('[data-filter-tag]');
+      if (tag) go(tag.dataset.filterTag);
+    });
 
     // Back and forward restore the entry's filter. A new fragment (a nav link) keeps the filter and
     // remembers it there; a typed or linked #filter-<slug> applies it.

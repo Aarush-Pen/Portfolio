@@ -17,6 +17,7 @@ import type { CollectionEntry } from 'astro:content';
 import FillLink from '../ui/FillLink.astro';
 import TagList from '../ui/TagList.astro';
 import { shimmerTokens } from '../../lib/project-colors';
+import { techSlug } from '../../lib/projects';
 import { checkShimmer } from '../../lib/shimmer';
 
 interface Props {
@@ -86,7 +87,7 @@ const responsive =
         )
       }
 
-      <TagList tags={tags} class="mt-4" />
+      <TagList tags={tags} slugs={tags.map(techSlug)} class="mt-4" />
 
       <!-- Pinned to the bottom so links line up across a row. -->
       <div class="mt-auto pt-4">
