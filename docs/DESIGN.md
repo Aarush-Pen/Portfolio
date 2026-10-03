@@ -488,10 +488,17 @@ reduced motion.
   the card's accent), then "GitHub ↗" and "Live demo ↗" as FillLinks (GitHub green and
   `--color-demo` liquid fills, 8.15), pinned to the card bottom, or a short reason (`small`, subtle)
   when one is missing.
-- At rest (M9b): no fill, a 1 px `--color-border` ring around the content (site 3's card look). The
-  frosted surface only appears on hover or focus.
-- Accent (M9b): the `accent` field (`violet` default, `pink`, `aqua`, `orange`, `rose`) tints the glare,
-  the hover ring and the tags; never the links (8.15).
+- At rest (M9c): the card's own faux frost (8.8) inside a 1 px `--color-border` ring. M9b showed a
+  bare ring at rest and faded the frost in on hover.
+- Colors as data, each a palette name, so M10b's Pages CMS form can offer them as dropdowns:
+  - `accent` (M9b): `violet` (default), `pink`, `aqua`, `orange` or `rose`. Tints the glare, the hover
+    ring and the tags; never the links (8.15).
+  - `shimmerFrom` / `shimmerTo` (M9c): the title shimmer's band, from one color to the other. Any of
+    `violet`, `blue`, `aqua`, `pink`, `orange`, `rose` (the accent names plus blue; violet = accent,
+    blue = accent-2, aqua = accent-3, pink = accent-4). Default `violet` → `pink`. Empty or missing
+    means the default, like `accent`. The build warns when a pair drops under 4.5:1 on its card
+    (8.15); every pair passes today.
+  - Placeholders 3 and 4 show non-default pairs (aqua → blue, orange → rose).
 - Images all load lazily: the section starts below the first screen at 390, 768 and 1440, so the
   LCP is the hero one-liner (M5).
 - Layout: 1440/768: 2 × 2 grid, gap 16 px, cards 352 px wide. 640-767: 2 columns. 390: 1 column.
@@ -899,7 +906,7 @@ through `getComputedStyle`; output and stitched captures in `reference/thegr8bin
 ### 8.3 Palette
 | Token | Value | Source | Use |
 |---|---|---|---|
-| `--color-bg` | `#0e100f` | site 3 `--background` | Page (unchanged) |
+| `--color-bg` | `#000000` | M9c (was site 3's `--background` `#0e100f`) | Page: solid black |
 | `--color-surface` | `#191917` | site 3 `--bgcard` | Cards, menu (unchanged) |
 | `--color-surface-hover` | `#22221f` | derived | Card hover (unchanged) |
 | `--color-border` | `#323228` | site 3 `--bline` | Dividers, the hero grid and the cursor window's faint lines (unchanged) |
@@ -960,8 +967,11 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 | `--stagger` | 40 ms | Menu links, email stroke start |
 | `--stagger-intro` | 60 ms | Hero intro |
 | `--wave-step` | 20 ms | Nav color wave, per letter |
-| `--dur-breathe` | 8 s | Breathing glow (one cycle) |
-| `--dur-drift-1/2/3` | 66 / 78 / 88 s | The three washes |
+| `--dur-shimmer` | 630 ms | Project title shimmer (M9c: 1.5 × `--dur-slow`, was `--dur-slow`) |
+| `--ease-sweep` | `cubic-bezier(0.37, 0, 0.63, 1)` | A sweep the eye should follow (the title shimmer, M9c): its middle runs at 1.6× the average speed, `--ease-in-out`'s at 2.9× |
+
+`--dur-breathe` (8 s) and `--dur-drift-1/2/3` (66 / 78 / 88 s) went with the washes and the breathing
+glow in M9c.
 
 Rules:
 - The "-out" partner is 1.3× the "in" duration. A component declares the out timing on its resting
@@ -969,40 +979,32 @@ Rules:
   in and the out timing on the way back. Components share it through `--t`/`--e` variables and an
   `interact:` variant (fine-pointer hover, or `:focus-visible`).
 - `--dur-reveal`, `--ease-standard` and `--ease-out-soft` are retired.
-- Only the background (breathing glow, wash drift) and the M10a live dot animate on their own.
-  Everything else moves because the visitor did something.
+- Only the M10a live dot will animate on its own (M9c removed the breathing glow and the wash drift).
+  Everything else moves because the visitor did something, or scrolled.
 - Reduced motion: every duration and delay is 0.01 ms (global rule), no transform moves (no lift,
-  nudge, rise or drift), the washes and grid stand still, the cursor glow is **off**, and every state
-  change is an instant swap.
+  nudge or rise), the cursor glow is **off**, and every state change is an instant swap.
 - Only `transform` and `opacity` animate, plus: the grid glow's mask and color custom properties,
   the nav letters' `color`, the existing link fills (`clip-path`, `stroke-dashoffset`, link
   `color`) and the project title's shimmer (`background-position`, M9b). `will-change` only while
   interacting (exception in 8.2). No layout shift.
 
 ### 8.6 Background (illuminated grid)
-`src/components/Background/Background.astro`, rendered by `Base.astro` on every page. One layer
-behind `<main>`: absolute, `inset: 0` over the whole body, `overflow: clip`, `z-index: -1` inside an
-isolated body, `pointer-events: none`, so it can never cause horizontal scroll. Bottom to top:
-1. **Hero grid** (M9b; not part of this layer): outside the hero the page shows plain `bg` with the
-   washes and the glow, and no grid at rest. The hero (and the 404) keeps its own pre-M9a grid,
-   `grid-backdrop` in `global.css`: 64 px lines in `--color-border` (1.48:1) over the column and its
-   gutters, masked by `radial-gradient(ellipse 50% 50%)`. Its lines start at the column's center
-   (rounded to a pixel; the same lines as before M9a from 768 up) and at the hero's top, a multiple of
-   64 px. The `::before` sits at `z-index: -2` with no isolation, so it joins body's stacking context
-   under this layer, and the cursor window paints over it. (M9a had replaced it with a page-wide grid
-   at 22% of `--color-border`.)
-2. **Washes**: three feathered radial fields (900 px, stops at 100/55/15/0% of the peak), off the
-   column: purple top left (5%), blue mid-right by Projects (4.5%), pink lower left by Activity (5%).
-   They drift on 66/78/88 s `--ease-in-out` loops, transform only (≤ 70 px).
-3. **Breathing glow**: purple into blue (a 620 px radial, 5% at its core) behind the hero's name.
-   8 s cycle, opacity .55 → 1 and scale .94 → 1.06, `--ease-in-out`.
-4. **Grain**: a 160 px SVG fractal-noise tile, `mix-blend-mode: overlay` at 22%, fixed to the
-   screen. Mean-neutral (light and dark specks), so it doesn't move the measured background; it
-   stops gradient banding.
-5. **Cursor glow** (fine pointers only, `(hover: hover) and (pointer: fine)`): the only place the
+`src/components/Background/Background.astro`, rendered by `Base.astro` on every page. Since M9c the
+page is solid `--color-bg`, black `#000000`: no washes, no breathing glow, no page grain. The layer
+holds only the cursor window: absolute, `inset: 0` over the whole body, `overflow: clip`,
+`z-index: -1` inside an isolated body, `pointer-events: none`, so it can never cause horizontal
+scroll.
+1. **Hero grid** (M9b; not part of this layer): outside the hero there's no grid at rest. The hero
+   (and the 404) keeps its own pre-M9a grid, `grid-backdrop` in `global.css`: 64 px lines in
+   `--color-border` (1.62:1 on black) over the column and its gutters, masked by
+   `radial-gradient(ellipse 50% 50%)`. Its lines start at the column's center (rounded to a pixel)
+   and at the hero's top, a multiple of 64 px. The `::before` sits at `z-index: -2` with no isolation,
+   so it joins body's stacking context under this layer, and the cursor window paints over it. At
+   rest it stays neutral.
+2. **Cursor glow** (fine pointers only, `(hover: hover) and (pointer: fine)`): the only place the
    grid shows outside the hero (M9b).
    - A 500 px window (250 px radius; 700 px in M9a) in page coordinates, placed by `--mx`/`--my`
-     through `transform`. Inside it: a soft fill and the 64 px grid, each lit line the corner color
+     through `transform`. Inside it: a soft fill and the 64 px grid, each lit line the glow color
      over a faint `--color-border` 22% line (the pixels 8.7 calls "lit: bold"), under a radial mask
      that's solid to 35% of the radius and then falls off along a smoothstep curve (.896 at 48%, .5 at
      67.5%, .104 at 87%) to nothing at the edge, so there's no rim.
@@ -1013,78 +1015,86 @@ isolated body, `pointer-events: none`, so it can never cause horizontal scroll. 
      fades back in over `--dur-slow` (`--ease-out`) on return.
    - The window trails the pointer with a ~70 ms time constant (eased through the pointer loop),
      so position and color glide.
-   - Color: `--px` = pointer x across the viewport, `--py` = page y across the page height (0-1).
-     The four corner tokens mix bilinearly in OKLCH: purple top left, blue top right, pink bottom
-     left, cyan bottom right. The page starts purple and shifts toward blue on the right and pink,
-     then cyan, further down. Each corner has its own alpha so all four reach the same luminance
-     (cyan is far brighter, so it gets less).
-   - Lit-line intensity **bold** (Aarush), alphas purple / blue / pink / cyan: balanced 6.6 / 6.2 / 7.9 /
-     4.2%; bold 14.5 / 13.9 / 16.8 / 9.3%; vivid 26.6 / 24.6 / 28.6 / 16.4%. Soft fill: 2.5 / 2.4 /
-     2.8 / 1.6%. See 8.7 for what each level costs in contrast.
+   - **Color (M9c).** A ramp in palette hue order: pink (accent-4), purple (accent), blue
+     (accent-2), cyan (accent-3).
+     - The script writes one number, `--glow-u` (0 = pink, 3 = cyan), from the window's eased
+       center: `u = fold(3 · (x / viewport width + page y / viewport height) − 1.5)`.
+     - `fold` is a triangle wave: the color runs up the ramp and back down instead of wrapping from
+       cyan to pink, so it never jumps.
+     - Three steps per screen, both across the viewport and down the page: a quarter screen of
+       pointer movement, or of scrolling, is three quarters of a step (purple to almost blue).
+       Scrolling alone moves it, because the page y changes.
+     - The offset puts purple at the hero's center (half across, a third of a screen down), with
+       pink toward the left and blue toward the right.
+     - CSS mixes the two neighbors around `u` in OKLCH with three nested `color-mix()` weighted by
+       `clamp()`. There's no hex in JS.
+     - Moving up-right or down-left changes x and y in opposite directions, so the color barely
+       moves along that diagonal: one ramp can't avoid it.
+     - It replaces M9a's four corner colors mixed by `--px` (across the viewport) and `--py` (down
+       the whole page). On a 7000 px page a screen of scrolling moved `--py` about 0.13, too little to
+       see.
+   - Lit-line intensity **bold** (Aarush, M9a), alphas pink / purple / blue / cyan 16.8 / 14.5 / 13.9 /
+     9.3%, each giving the same brightness. Soft fill 2.8 / 2.5 / 2.4 / 1.6%. Balanced and vivid were
+     6.6-7.9% and 16.4-28.6%. See 8.7 for what each level costs.
    - `will-change: transform` only while it's moving: set while the window eases toward the pointer,
      cleared 400 ms after it settles or when the pointer leaves.
-- Hidden tab: `html[data-hidden]` pauses the washes and the glow (`animation-play-state`), and the
-  pointer loop stops. The full-screen menu pauses them too.
-- Touch: the hero grid, washes and breathing glow; no cursor glow, so no grid outside the hero.
-- Reduced motion: the hero grid, static washes and glow (no drift, no breathing); the cursor glow is
-  off (M9a's choice). Off is the calmer choice: a large light field chasing the pointer is motion
-  triggered by interaction (WCAG 2.3.3), and following without easing would still sweep color across
-  the page.
-- Without JS: the hero grid, washes, glow and grain; no cursor glow.
+- Hidden tab: the pointer loop stops. (M9a paused the washes and the glow there too.)
+- Touch: the hero grid on black; no cursor glow, so no grid outside the hero.
+- Reduced motion: the hero grid; the cursor glow is off (M9a's choice). Off is the calmer choice: a
+  large light field chasing the pointer is motion triggered by interaction (WCAG 2.3.3), and
+  following without easing would still sweep color across the page.
+- Without JS: the hero grid on black.
+- Removed in M9c: the three washes (purple, blue, pink radial fields, 4.5-5%, on 66 / 78 / 88 s
+  drifts), the breathing glow behind the hero's name (5%, 8 s) and the fixed page grain (overlay,
+  22%). The header keeps its own grain (8.8). `theme-color`, the favicon tile and the timeline node
+  fill follow `--color-bg`; `og.png` was regenerated on black.
 
 ### 8.7 Contrast over the background (measured)
-Method: `qa/m9a/palette.mjs` composites every layer the way browsers do (sRGB "over") and finds the
-brightest pixel each color can sit on. `qa/m9a/measure-preview.mjs` checks it against rendered pixels
-at five cursor positions (line maxima match within 0.1).
-- **Brightest area** `#171b26`: a wash at its peak with the breathing glow's tail (or the glow at
-  its peak with a wash's tail), plus the cursor's soft fill. Washes and the glow peak in different
-  places, so their peaks never stack.
-- **Rest line pixel** `#1d2026`: a faint grid line over the brightest area (M9a's page grid at rest; since M9b this pixel only exists inside the cursor window, under the lit color).
-- **Lit line pixel**: the brightest 1 px line inside the cursor glow, over the brightest area.
+Method (M9a): `qa/m9a/palette.mjs` composites every layer the way browsers do (sRGB "over") and finds
+the brightest pixel each color can sit on; `qa/m9a/measure-preview.mjs` checked it against rendered
+pixels (line maxima within 0.1). M9c re-ran it on black (`qa/m9c/palette-black.mjs`):
+- **Brightest area** `#040306`: the cursor window's soft fill on black (M9a: `#171b26`, a wash's peak
+  with the breathing glow's tail and the fill).
+- **Frost card** `#171715`: the project cards' frost (8.8) on black.
+- **Lit line pixel** `#35162f`: the brightest 1 px line inside the cursor glow (the faint line, then
+  the brightest ramp color, pink, over the brightest area).
 
-| Color | bg | surface | surface-hover | brightest area | frost card | rest line | lit: balanced | lit: bold | lit: vivid |
-|---|---|---|---|---|---|---|---|---|---|
-| text `#ffffe3` | 18.79 | 17.33 | 15.70 | 16.92 | 17.30 | 16.06 | 14.42 | 12.65 | 10.33 |
-| text-muted `#d1d1d1` | 12.51 | 11.53 | 10.44 | 11.26 | 11.51 | 10.69 | 9.60 | 8.42 | 6.88 |
-| text-subtle `#9a9a8b` | 6.70 | 6.18 | 5.60 | 6.03 | 6.17 | 5.73 | 5.14 | 4.51 | 3.68 |
-| accent `#a374ff` | 5.91 | 5.45 | 4.94 | 5.32 | 5.44 | 5.05 | 4.54 | 3.98 | 3.25 |
-| accent-2 `#18a0fb` | 6.78 | 6.25 | 5.67 | 6.11 | 6.25 | 5.80 | 5.21 | 4.57 | 3.73 |
-| accent-3 `#17f1d1` | 13.22 | 12.19 | 11.04 | 11.91 | 12.17 | 11.30 | 10.15 | 8.90 | 7.27 |
-| accent-4 `#ee46d3` | 5.87 | 5.41 | 4.90 | 5.28 | 5.40 | 5.01 | 4.50 | 3.95 | 3.23 |
-| metric `#ffd074` | 13.21 | 12.18 | 11.03 | 11.90 | 12.16 | 11.29 | 10.14 | 8.89 | 7.26 |
-| github `#2da44e` | 5.94 | 5.48 | 4.96 | 5.35 | 5.47 | 5.08 | 4.56 | 4.00 | 3.27 |
-| UI: border-strong `#6b6b5a` | 3.52 | 3.25 | 2.94 | 3.17 | 3.24 | 3.01 | 2.70 | 2.37 | 1.94 |
-| UI: linkedin `#0a66c2` | 3.36 | 3.10 | 2.80 | 3.02 | 3.09 | 2.87 | 2.58 | 2.26 | 1.85 |
-| UI: uva-blue-light `#6c7eb1` | 4.78 | 4.41 | 3.99 | 4.30 | 4.40 | 4.09 | 3.67 | 3.22 | 2.63 |
-| UI: uva-orange `#e57200` | 6.13 | 5.65 | 5.12 | 5.52 | 5.64 | 5.24 | 4.70 | 4.13 | 3.37 |
+| Color | bg | surface | surface-hover | brightest area | frost card | lit: bold |
+|---|---|---|---|---|---|---|
+| text `#ffffe3` | 20.67 | 17.33 | 15.70 | 20.25 | 17.75 | 15.77 |
+| text-muted `#d1d1d1` | 13.75 | 11.53 | 10.44 | 13.47 | 11.81 | 10.49 |
+| text-subtle `#9a9a8b` | 7.37 | 6.18 | 5.60 | 7.22 | 6.33 | 5.62 |
+| accent `#a374ff` | 6.50 | 5.45 | 4.94 | 6.37 | 5.58 | 4.96 |
+| accent-2 `#18a0fb` | 7.46 | 6.25 | 5.67 | 7.31 | 6.41 | 5.69 |
+| accent-3 `#17f1d1` | 14.54 | 12.19 | 11.04 | 14.25 | 12.49 | 11.09 |
+| accent-4 `#ee46d3` | 6.45 | 5.41 | 4.90 | 6.32 | 5.54 | 4.92 |
+| metric `#ffd074` | 14.53 | 12.18 | 11.03 | 14.23 | 12.47 | 11.08 |
+| github `#2da44e` | 6.53 | 5.48 | 4.96 | 6.40 | 5.61 | 4.98 |
+| UI: border-strong `#6b6b5a` | 3.88 | 3.25 | 2.94 | 3.80 | 3.33 | 2.96 |
+| UI: linkedin `#0a66c2` | 3.69 | 3.10 | 2.80 | 3.62 | 3.17 | 2.82 |
+| UI: uva-blue-light `#6c7eb1` | 5.26 | 4.41 | 3.99 | 5.15 | 4.51 | 4.01 |
+| UI: uva-orange `#e57200` | 6.74 | 5.65 | 5.12 | 6.60 | 5.79 | 5.14 |
 
-- The area holds at every level: every text color ≥ 4.5:1 and every UI color ≥ 3:1. That's where
-  the budget comes from: LinkedIn's blue (3:1) caps the brightest area at luminance .0115.
-- The levels differ only on the 1 px lit-line pixels:
-  - **balanced**: every text color stays AA even on those pixels. Lit lines are 1.15:1 against bg.
-  - **bold**: body text (text, muted, subtle) stays AA on them and accent-colored text is ~4:1.
-    Lit lines are 1.29:1.
-  - **vivid**: AA is measured on the area only. Lit lines are 1.57:1.
-  - **bold** is the one shipped (Aarush's pick from the preview).
-- The 1 px hairlines cross glyphs; they don't sit behind whole words. Main already worked this way:
-  its hero lines (`#323228`) put GitHub green at 4.0:1 on the line pixel.
-- M9b: outside the hero a lit line is the same pixel as before (the window draws the faint line under
-  the corner color), so the "lit: bold" column holds. Inside the hero the window lights the hero's own
-  `#323228` lines. Worst case there (the line, the breathing glow's core, a wash's tail, the cursor
-  fill and the brightest corner's lit line): text 9.37, muted 6.24, subtle 3.34, accent 2.95, GitHub
-  2.96 on the 1 px line pixel (at rest 11.59 / 7.71 / 4.13 / 3.64 / 3.66). Hero text is text and muted
-  only; the GitHub label turns green over at most a vertical hairline (the button row sits between two
-  horizontal lines).
-- Header glass over the brightest area: muted 11.99, accent 5.67 (55% tint). Over the hero's cream
-  Resume button blurred 22 px, the worst content today: muted 6.78, accent 3.20 at the 70% scrolled
-  tint. That button never passes under the nav links at ≥768 (it's at the column's left, the nav at
-  its right); below 768 only the name, Resume label and menu icon are there (text 10.19). Step 5
-  samples the real header at every 16 px of scroll to confirm.
-- Nav hover preview `color-mix(in oklab, accent 55%, text-muted)` = `#b6a1ed`: 8.47 on bg, 7.62 on
-  the brightest area.
+- On black every text color keeps 4.5:1 everywhere, the 1 px lit-line pixels included; M9a's
+  "bold" had accent-colored text at ~4:1 there. Every UI color keeps 3:1 on the page.
+- Surfaces separate better on black: `surface` 1.19:1 (was 1.08), `border` 1.62:1 (was 1.48),
+  `border-strong` 3.88:1. No surface token was retuned. Shadows don't show on black, so edges come
+  from borders and highlights.
+- Headroom: the "vivid" lit lines (8.6) on black cost what "bold" cost on the old background
+  (text-subtle 4.60, accent ~4.06, LinkedIn 2.31 on the hairline pixel). Not applied; an option if
+  the color should read stronger.
+- The 1 px hairlines cross glyphs; they don't sit behind whole words. Inside the hero the window lights
+  the hero's own `#323228` lines (M9b).
+- Header glass on black: the bar reads `#121212` at the top of the page (its own grain, 22%, inside
+  the glass), so the nav keeps a visible edge without the old washes.
+- M9a's numbers, for the record: brightest area `#171b26` (text 16.92, accent 5.32, LinkedIn 3.02);
+  lit "bold" text 12.65, accent 3.98, LinkedIn 2.26.
+- Nav hover preview `color-mix(in oklab, accent 55%, text-muted)` = `#b6a1ed`: 9.31 on black.
 
 ### 8.8 Glass and faux frost
-At most three elements use `backdrop-filter`. Glass: the header (title bar) and the mobile menu panel.
+At most three elements use `backdrop-filter`: the header (title bar), the mobile menu panel, and since
+M9c the one hovered project card. The menu panel only renders while the menu is open, when no card
+can be hovered, so two blur at once at most.
 - **Header**: `backdrop-filter: blur(22px) saturate(180%)` (with `-webkit-`), `bg` tint at 55%, a
   1 px inner top highlight (white 11%), a soft shadow (`0 6px 20px` black 25%), grain at 22%, the 1 px
   bottom border.
@@ -1093,14 +1103,28 @@ At most three elements use `backdrop-filter`. Glass: the header (title bar) and 
     goes from 55% to 70%, along with `--shadow-overlay`. This replaces M9's scroll-timeline shadow.
   - No `backdrop-filter` support (`@supports not`): a 94% tint.
 - Measured on the real page (`qa/m9a/glass-contrast.mjs`: header text hidden, the background behind
-  each label sampled at every 16 px of scroll, brightest 2%): nav labels at least 4.59:1 as accent
-  and 9.71:1 at rest, the name 9.13:1 (390), the Resume label 9.41:1.
+  each label sampled at every 16 px of scroll, brightest 2%). On black (M9c): nav labels at least
+  5.34:1 as accent and 11.30:1 at rest, the name 11.30:1 (390), the Resume label 11.46:1. M9a, on
+  `#0e100f` with the washes: 4.59, 9.71, 9.13, 9.41.
 - **Mobile menu panel**: the same glass at 82%. Its small text (Resume, email) sits over a blurred
   page.
 - **Faux frost** (`@utility frost`, no `backdrop-filter`): `surface` at 86%, a top sheen (white 3% →
   0 over the top 40%), a 1 px inner top highlight (white 7%), `0 8px 24px` black 25%, grain at 20%.
-  Used by the education tile, the hero status pill and the tech chips, and (M9b) by project cards on
-  hover and focus only, as a layer that fades in.
+  Used by the education tile, the hero status pill and the tech chips.
+- **Project card frost** (M9c; M9b faded the shared frost in on hover and focus only): the `frost`
+  utility with the card's own tokens, on at rest.
+  - `--frost-card-*`: `surface` at 90%, a brighter 1 px top highlight (white 12%), very faint grain
+    (8%).
+  - A faint inner edge: a 1 px ring inside the border, white 10% at the top to 3% at the bottom (a
+    masked gradient, like the education tile's ring).
+  - On black the card reads `#171715` (1.17:1 against the page) inside its `--color-border` ring.
+  - While a card is hovered (fine pointer only, never on focus, so only one card at a time) its frost
+    also gets `backdrop-filter: blur(12px)` (`--frost-card-blur`). It switches on and off instantly:
+    only transform and opacity animate.
+  - Measured (`qa/m9c/frost.mjs`): on a black page the only thing behind a card is the faint cursor
+    grid, seen through the frost's 10%, so the blur changes at most 3 of 255 levels on a handful of
+    pixels (5 at 1440, 17 at 390). It's real glass that shows nothing until something sits behind
+    the cards.
 
 ### 8.9 Nav color wave (`ui/ColorWaveLabel`)
 - Markup, at build time: each label's letters are spans (`aria-hidden`, `--i` = index, `--n` =
@@ -1183,14 +1207,12 @@ hover or keyboard focus of its own link:
 | Email hover | CopyEmailButton | stroke `stroke-dashoffset` (one stagger late), right end `transform`, copy icon `scale` | slow / fast / fast, ease-out | slow-out / fast-out, after 55% of slow-out (~300 ms, when the stroke has cleared it; measured on its path) / at once |
 | Email press | CopyEmailButton | fill `clip-path`, labels `transform`, then the check `stroke-dashoffset` | slow, then base; holds 1.5 s | reverse: base, then slow |
 | Press | Button, ResumeButton, SocialLink, CopyEmailButton | `scale(.98)` | fast | fast-out |
-| Project card | ProjectCard (M9b, 8.15) | lift, frost, ring, glare, title grow and shimmer, image zoom, tag lift, tilt, magnet | 0 / 60 / 120 / 160 + 40·i ms, base, slow, fast | -out partners, all at once |
+| Project card | ProjectCard (M9b, 8.15) | lift, ring, glare, title grow and shimmer, image zoom, tag lift, tilt, magnet (the frost is on at rest since M9c; the hovered card's blur switches instantly) | 0 / 60 / 120 / 160 + 40·i ms, base, slow, fast; shimmer 630 ms `--ease-sweep` (M9c) | -out partners, all at once |
 | Scroll reveal | sections after the hero | `opacity`, `translateY(16px → 0)` | slow, ease-out, once | — |
 | Hero intro | hero (8.11) | `opacity`, `translateY(12px → 0)` | base, 60 ms apart | — |
 | Glass tint | header | tint layer `opacity` | base, ease-out | base-out, ease-in-out |
 | Menu open / close | `<dialog>` | panel `opacity`; links `opacity` + `translateY(16px)` | panel base; links slow, 40 ms apart | panel base-out |
-| Cursor glow | background (8.6) | window `transform`, `--px`/`--py` | ~70 ms trailing, follows the pointer; fades in over slow (M9b; base in M9a) | fades out over slow-out when the pointer leaves (M9b; base-out in M9a) |
-| Breathing glow | background | `opacity`, `scale` | 8 s loop, ease-in-out | — |
-| Wash drift | background | `transform` | 66/78/88 s loops, ease-in-out | — |
+| Cursor glow | background (8.6) | window `transform`, `--glow-u` (M9c; `--px`/`--py` before) | ~70 ms trailing, follows the pointer and the scroll; fades in over slow (M9b; base in M9a) | fades out over slow-out when the pointer leaves (M9b; base-out in M9a) |
 | Progress bar | page top | `scaleX` on the scroll timeline | follows scroll | — |
 | Focus ring | every control | outline | instant | — |
 
@@ -1267,12 +1289,12 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
 | B1 | Grid reveal | fine pointer anywhere | the glow window's `transform` (--mx/--my, ~70 ms trail), its line color (--px/--py) | follows | — | — |
 | B2 | Reveal fade | pointer leaves / re-enters the window | window `opacity` | 0 | slow, ease-out | slow-out, ease-in-out |
 | C1 | Lift | card hover (fine pointer) or keyboard focus inside | surface `translate: 0 -4px` | 0 | base | base-out |
-| C2 | Frost | same | frost layer `opacity 0 → 1` | 0 | base | base-out |
+| C2 | Frost blur | card hover (fine pointer) only | the frost's `backdrop-filter: blur(12px)` (M9c; in M9b the frost layer faded in, `opacity 0 → 1`; it's on at rest now) | 0 | instant | instant |
 | C3 | Accent ring | same | ring `opacity 0 → 1` | 0 | base | base-out |
 | C4 | Glare | same | the card-accent spotlight over the card (screen-blended, so it only lightens); `opacity`, and it follows the pointer by `transform` (lerp .12) | 0 | base | base-out |
 | C5 | Tilt | fine pointer over the card | surface `perspective(1000px) rotateX() rotateY()`, at most 6° per axis; the side under the pointer rises toward the viewer | continuous | lerp .12 per 60 Hz frame (dt-corrected) | 99% back within slow-out |
 | C6 | Title grow | hover or focus | `h3` `scale 1 → 1.04`, origin left | 60 ms | base | base-out |
-| C7 | Title shimmer | hover or focus | a purple → pink band sweeps through the letters (`background-position`, `background-clip: text`), then the title is plain text color | 60 ms | slow, once | removed at once |
+| C7 | Title shimmer | hover or focus | a band from the card's `shimmerFrom` to its `shimmerTo` (default purple → pink) sweeps through the letters (`background-position`, `background-clip: text`), then the title is plain text color | 60 ms | `--dur-shimmer` 630 ms, `--ease-sweep`, once (M9c; was slow 420 ms, `--ease-in-out`) | removed at once |
 | C8 | Image zoom | hover or focus | `img` `scale 1 → 1.04` inside its frame | 120 ms | slow | slow-out |
 | C9 | Tags lift | hover or focus | each tag `translateY(-2px)` | 160 ms + 40 ms per tag | fast | fast-out, together |
 | C10 | Link fill | the link's own hover or focus | the icon's brand copy rises (`clip-path`): GitHub green, Live demo `--color-demo`; the label takes the color | 0 | slow | slow-out |
@@ -1290,8 +1312,8 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
 **How it's built** (`src/components/Projects/ProjectCard.astro`):
 - The `<article data-card>` never moves: it's the steady hover target, so a tilting edge never
   slips out from under the pointer. Inside it `.card-surface` (isolated) takes the lift (`translate`,
-  CSS) and the tilt (`transform`, JS) and holds, bottom to top: the frost layer (the `frost` utility,
-  `z-index: -1`), the image frame (`overflow: clip`, so only the image is clipped), the body, the glare
+  CSS) and the tilt (`transform`, JS) and holds, bottom to top: the frost layer (the `frost` utility
+  with the card's tokens, on at rest since M9c, `z-index: -1`), the image frame (`overflow: clip`, so only the image is clipped), the body, the glare
   clip and the ring (`::after`).
 - State: `--on` is 1 on fine-pointer `:hover` or `:has(:focus-visible)` (a mouse click on a link
   doesn't count, M4). Every effect reads it (`opacity: var(--on)`, `translate`, `scale` and the
@@ -1302,11 +1324,32 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
   `mix-blend-mode: screen`, so it only lightens (the screenshot too, like a reflection). Its alpha
   per accent (violet 6, pink 7, aqua 4.5, orange 5, rose 6%) is solved on rendered pixels so every
   text color keeps 4.5:1 at its peak (8.16).
-- Title: the `h3` scales from its left edge; the text inside is an inline box carrying the shimmer:
-  `--gradient-shimmer` (solid text color, then a purple → pink band in OKLab, then text color again)
-  at 250% width, `background-clip: text`, its position animated from 100% to 0 once. Each band color
-  is ≥ 4.5:1 at the glare's peak (purple 4.56-4.65, pink 4.53-4.61), and OKLab keeps the band's middle
-  from dipping.
+- Title: the `h3` scales from its left edge. The text inside is an inline box carrying the shimmer,
+  with `background-clip: text` and its position animated from 100% to 0 once.
+  - The gradient is solid text color to 38%, the card's `--shimmer-from` at 46%, `--shimmer-to` at
+    54%, solid again from 62%. It's interpolated in OKLab, so the band's middle doesn't dip.
+  - It's `--shimmer-size` (280%) wide, so the 8% soft edges stay outside what shows at either end and
+    the title is solid before and after. 9b used 250% with 6% edges.
+  - It's declared in the card's own rule, not in tokens.css: a `var()` inside a `:root` token resolves
+    at `:root`, which would lose the card's colors.
+  - The card's inline style sets `--card-accent`, `--card-glare`, `--shimmer-from` and `--shimmer-to`
+    from its data (4.4).
+  - Timing (M9c): `--dur-shimmer` 630 ms on `--ease-sweep`, after the 60 ms title delay. Measured
+    with `qa/m9c/shimmer-timing.mjs`: in 9b (420 ms, `--ease-in-out`) the band was done ~500 ms after
+    the pointer entered the card; now it's done at ~690 ms (WebKit) to ~710 ms (Chrome).
+- Shimmer contrast check (M9c, `src/lib/shimmer.ts`):
+  - At build time the whole band (text → from → to → text in OKLab, 32 steps each) is checked against
+    a model of the brightest background a hovered title can have. The model is: black, the cursor
+    glow's brightest pixel, the card frost, the frost grain's bright specks, then the glare's peak,
+    screen-blended.
+  - Under 4.5:1, the build prints `[shimmer] "<title>": <from> -> <to> on a <accent> card drops to
+    <ratio>` (a warning, not an error).
+  - The model matches rendered pixels (`qa/m9c/contrast.mjs`, the brightest 2% behind each title)
+    within 0.0001 luminance.
+  - Every pair passes today: the lowest is 4.90:1 (any pair ending at pink, at pink's end of the
+    band), the highest 6.56 (aqua and orange). `qa/m9c/shimmer-matrix.mjs` prints the full table.
+  - Rendered, Chrome and WebKit, M9c: shimmer colors 4.94-11.08, GitHub label 4.87, every other text
+    color higher.
 - Script (1.3 KB gzipped): one pointer-loop subscriber per card. `measure()` caches the card's and
   links' boxes in page coordinates (on entering the card and on resize); `frame()` lerps and writes
   only `transform`/`translate`. `data-active` (set on `pointerenter`) gives the surface, glare and links
