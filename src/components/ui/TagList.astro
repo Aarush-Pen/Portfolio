@@ -3,21 +3,25 @@
  * Tech tags as small chips (DESIGN.md 4.4, 8.4): `caption` text, 1 px decorative border tinted with
  * the section's accent (--section-accent; a project card sets it to the card's accent). Used by project
  * cards and experience entries, so both lists look the same. --i numbers the tags (the card's stagger).
+ * On project cards each tag carries its filter slug, and with JS it becomes a button that applies that
+ * filter (Projects.astro); without JS, and everywhere else, tags are plain text.
  */
 interface Props {
   tags: readonly string[];
+  /** Project cards: each tag's filter slug (8.17). The filter script turns those tags into buttons. */
+  slugs?: readonly string[];
   /** Accessible name for the list. */
   label?: string;
   class?: string;
 }
 
-const { tags, label = 'Built with', class: className } = Astro.props;
+const { tags, slugs, label = 'Built with', class: className } = Astro.props;
 ---
 
 <ul role="list" aria-label={label} class:list={['flex flex-wrap gap-2', className]}>
   {
     tags.map((tag, i) => (
-      <li class="tag rounded-sm border px-2 py-0.5 type-caption text-text-subtle" style={`--i: ${i}`}>
+      <li class="tag rounded-sm border px-2 py-0.5 type-caption text-text-subtle" style={`--i: ${i}`} data-tag={slugs?.[i]}>
         {tag}
       </li>
     ))

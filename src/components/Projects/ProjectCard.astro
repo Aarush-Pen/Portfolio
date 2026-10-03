@@ -3,11 +3,11 @@
  * One project (DESIGN.md 4.4, 8.15): image, title, role, what and why, impact, tech tags, and GitHub /
  * live demo links, or a one-line reason when one is missing (hireability items 4-5).
  *
- * At rest the card is a thin border around the content, like site 3's. Hover (fine pointer) or
- * keyboard focus inside plays a short sequence: at 0 the card lifts 4 px, a frosted surface, the
- * accent ring and the accent glare (a soft light over the card, the image included) fade in; at 60 ms the title grows 4% and a purple-to-pink shimmer
- * sweeps through it once; at 120 ms the image zooms 4% in its frame; from 160 ms the tags lift, 40 ms
- * apart. The pointer also tilts the card toward it (6° at most) with the glare following, and pulls
+ * At rest the card is frosted glass with a thin border (M9c). Hover (fine pointer) or keyboard focus
+ * inside plays a short sequence: at 0 the card lifts 4 px, the accent ring and the accent glare (a
+ * soft light over the card, the image included) fade in, and a hovered card blurs what's behind it;
+ * at 60 ms the title grows 4% and the card's shimmer sweeps through it once; at 120 ms the image
+ * zooms 4% in its frame; from 160 ms the tags lift, 40 ms apart. The pointer also tilts the card toward it (6° at most) with the glare following, and pulls
  * the links a few px (the script below, on the shared pointer loop). The card's accent tints only the
  * glare, the ring and the tags; the links keep their brand fills. Only transform and opacity move,
  * plus the shimmer's background-position and the link fills, so nothing shifts.
@@ -16,14 +16,29 @@ import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import FillLink from '../ui/FillLink.astro';
 import TagList from '../ui/TagList.astro';
+import { shimmerTokens } from '../../lib/project-colors';
+import { techSlug } from '../../lib/projects';
+import { checkShimmer } from '../../lib/shimmer';
 
 interface Props {
   project: CollectionEntry<'projects'>;
+  /** The featured project: its image gets a gentle scroll parallax (8.17). The first card until M10a
+      adds a `featured` field. */
+  featured?: boolean;
 }
 
-const { project } = Astro.props;
-const { title, role, summary, impact, tags, github, demo, linkNote, image, accent } = project.data;
+const { project, featured = false } = Astro.props;
+const { title, role, summary, impact, tags, github, demo, linkNote, image, accent, shimmerFrom, shimmerTo } = project.data;
 const titleId = `project-${project.id}`;
+checkShimmer(title, shimmerFrom, shimmerTo, accent);
+// The card's colors, all from its data: the accent (glare, ring, tags) and the shimmer's band.
+const colors = [
+  `--card-accent: var(--color-project-${accent})`,
+  `--card-glare: var(--glare-${accent})`,
+  `--section-accent: var(--card-accent)`,
+  `--shimmer-from: var(--color-${shimmerTokens[shimmerFrom]})`,
+  `--shimmer-to: var(--color-${shimmerTokens[shimmerTo]})`,
+].join('; ');
 
 // Screenshots get a srcset. Rendered width: 352 px from 768 up, half the column at 640-767, the
 // full column below 640. SVG placeholders scale on their own, so one file is enough.
@@ -38,14 +53,9 @@ const responsive =
 
 <!-- The article never moves, so it's a steady hover target while the surface inside lifts and tilts.
      The card's accent reaches the tags through --section-accent (TagList). -->
-<article
-  aria-labelledby={titleId}
-  data-card
-  class="card h-full"
-  style={`--card-accent: var(--color-project-${accent}); --card-glare: var(--glare-${accent}); --section-accent: var(--card-accent)`}
->
+<article aria-labelledby={titleId} data-card data-featured={featured || undefined} class="card h-full" style={colors}>
   <div data-card-surface class="card-surface relative isolate flex h-full flex-col rounded-md border border-border">
-    <!-- Behind the content: the frost, faded in on hover. -->
+    <!-- Behind the content: the frost, on at rest; it blurs what's behind it while hovered. -->
     <div class="card-frost frost" aria-hidden="true"></div>
 
     <!-- width/height reserve the 16:10 box before the image loads, so nothing shifts. The frame clips
@@ -77,7 +87,7 @@ const responsive =
         )
       }
 
-      <TagList tags={tags} class="mt-4" />
+      <TagList tags={tags} slugs={tags.map(techSlug)} class="mt-4" />
 
       <!-- Pinned to the bottom so links line up across a row. -->
       <div class="mt-auto pt-4">
@@ -148,13 +158,46 @@ const responsive =
     position: absolute;
     inset: 0;
     border-radius: calc(var(--radius-md) - 1px);
-    opacity: var(--on);
-    transition: opacity var(--card-base) var(--card-ease);
     pointer-events: none;
   }
 
+  /* The card's own, stronger frost (tokens --frost-card-*), on at rest. The faint inner edge is a
+     1 px ring (a masked gradient, like the education tile's border), lighter at the top. */
   .card-frost {
+    --frost-tint: var(--frost-card-tint);
+    --frost-highlight: var(--frost-card-highlight);
+    --frost-grain-opacity: var(--frost-card-grain-opacity);
     z-index: -1;
+  }
+
+  .card-frost::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background-image: var(--frost-card-edge);
+    -webkit-mask:
+      linear-gradient(black 0 0) content-box,
+      linear-gradient(black 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(black 0 0) content-box exclude,
+      linear-gradient(black 0 0);
+  }
+
+  /* Hovered (fine pointer only, never focus, so only one card at a time): real glass. It switches
+     instantly; only transform and opacity animate. */
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover .card-frost {
+      -webkit-backdrop-filter: blur(var(--frost-card-blur));
+      backdrop-filter: blur(var(--frost-card-blur));
+    }
+  }
+
+  .card-glare-clip {
+    opacity: var(--on);
+    transition: opacity var(--card-base) var(--card-ease);
   }
 
   /* Screen only lightens: the glare's alpha per accent (tokens.css) keeps every text color at 4.5:1
@@ -199,6 +242,20 @@ const responsive =
     border-radius: calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0 0;
   }
 
+  /* The shimmer's band (8.15): solid text color, a soft edge into the card's shimmerFrom, then
+     shimmerTo, and back, in OKLab so the middle doesn't dip in lightness. Declared here, not in
+     tokens.css, so the card's own colors resolve. The soft edges stay outside the part that shows at
+     either end of the sweep (--shimmer-size), so the title is solid before and after. */
+  .card-title-text {
+    --card-shimmer: linear-gradient(
+      90deg in oklab,
+      var(--color-text) 38%,
+      var(--shimmer-from) 46%,
+      var(--shimmer-to) 54%,
+      var(--color-text) 62%
+    );
+  }
+
   /* 60 ms: the title grows from its left edge. 120 ms: the image zooms around its focus point. From
      160 ms: the tags lift, one --stagger apart (the sixth and later together). */
   .card-title {
@@ -207,6 +264,7 @@ const responsive =
   }
 
   .card-image {
+    --image-scale: 1;
     display: block;
     transform-origin: var(--image-focus, center);
     transition: scale var(--card-slow) var(--card-ease) calc(var(--on) * var(--card-delay-image));
@@ -228,7 +286,23 @@ const responsive =
     }
 
     .card-image {
-      scale: calc(1 + var(--on) * (var(--card-zoom) - 1));
+      scale: calc(var(--image-scale) * (1 + var(--on) * (var(--card-zoom) - 1)));
+    }
+
+    /* The featured project's image drifts against the scroll (8.17): a view timeline over its time on
+       screen moves it from 4% up to 4% down inside its frame, drawn 10% larger so the frame never
+       shows. Longhands on purpose (the minifier folds animation-timeline into the shorthand, which
+       browsers then drop). No support or reduced motion: the image stands still at its normal size. */
+    @supports (animation-timeline: view()) {
+      .card[data-featured] .card-image {
+        --image-scale: var(--parallax-scale);
+        animation-name: card-parallax;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 100%;
+      }
     }
 
     .card :global(.tag) {
@@ -240,23 +314,23 @@ const responsive =
        once when it turns off (the text is already solid by then, or snaps back to it). */
     .card:has(:focus-visible) .card-title-text {
       color: transparent;
-      background-image: var(--gradient-shimmer);
-      background-size: 250% 100%;
+      background-image: var(--card-shimmer);
+      background-size: var(--shimmer-size) 100%;
       background-position: 0 0;
       -webkit-background-clip: text;
       background-clip: text;
-      animation: card-shimmer var(--dur-slow) var(--ease-in-out) var(--card-delay-title) both;
+      animation: card-shimmer var(--dur-shimmer) var(--ease-sweep) var(--card-delay-title) both;
     }
 
     @media (hover: hover) and (pointer: fine) {
       .card:hover .card-title-text {
         color: transparent;
-        background-image: var(--gradient-shimmer);
-        background-size: 250% 100%;
+        background-image: var(--card-shimmer);
+        background-size: var(--shimmer-size) 100%;
         background-position: 0 0;
         -webkit-background-clip: text;
         background-clip: text;
-        animation: card-shimmer var(--dur-slow) var(--ease-in-out) var(--card-delay-title) both;
+        animation: card-shimmer var(--dur-shimmer) var(--ease-sweep) var(--card-delay-title) both;
       }
     }
 
@@ -274,6 +348,16 @@ const responsive =
       .card :global([data-magnet]):active {
         scale: none;
       }
+    }
+  }
+
+  @keyframes card-parallax {
+    from {
+      translate: 0 calc(var(--parallax-shift) * -1);
+    }
+
+    to {
+      translate: 0 var(--parallax-shift);
     }
   }
 
@@ -306,6 +390,8 @@ const responsive =
    * toward it, the side under the pointer rising (lerp .12 per 60 Hz frame), the glare follows it, and a link within 8 px of it leans
    * toward it by a quarter of the offset (4 px across, 3 px down at most). After the pointer leaves,
    * everything settles back over --dur-slow-out and the inline transforms and data-active are cleared.
+   * When the filter reflows the grid (`cards:reflow` on the list, 8.17), a card that's still shown
+   * re-measures its new box, and one that's been filtered out drops its tilt and layers at once.
    */
   // The loop comes from window, not an import, so this script stays inline (pointer-loop.ts).
   import type { PointerLoop, PointerState } from '../../scripts/pointer-loop';
@@ -433,6 +519,23 @@ const responsive =
     };
 
     let unsubscribe: (() => void) | undefined;
+
+    // The filter just changed which cards show (8.17). Hidden: no hover can end it with a pointerleave,
+    // so reset everything now. Shown: same state, new place.
+    const reflow = () => {
+      if (!unsubscribe) return;
+      if (card.offsetParent === null) {
+        window.clearTimeout(idle);
+        clear();
+        over = active = false;
+        card.removeAttribute('data-active');
+      } else {
+        measure();
+        wake();
+      }
+    };
+    card.closest('[data-cards]')?.addEventListener('cards:reflow', reflow);
+
     const sync = () => {
       const on = fine.matches && !reduce.matches;
       if (on && !unsubscribe) {

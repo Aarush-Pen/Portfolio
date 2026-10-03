@@ -10,5 +10,7 @@ image:
   src: ../../assets/projects/project-4.svg
   alt: Placeholder image for Project Four
 accent: orange
+shimmerFrom: orange
+shimmerTo: rose
 order: 4
 ---

@@ -26,6 +26,14 @@ const personJson = JSON.stringify(person).replaceAll('<', '\\u003c');
 
 <Base title={`${site.name} · ${site.title}`} description={site.description} intro>
   <script is:inline slot="head" type="application/ld+json" set:html={personJson} />
+  <!-- A shared #filter-<slug> link (DESIGN.md 8.17): the project filter is on from the first paint, so
+       the cards never show and then vanish. Projects.astro checks the slug. -->
+  <script is:inline slot="head">
+    try {
+      var filter = /^#filter-([a-z0-9-]+)$/.exec(location.hash);
+      if (filter) document.documentElement.dataset.filter = filter[1];
+    } catch {}
+  </script>
   <Header slot="header" />
 
   <!-- Section order: DESIGN.md section 4. -->

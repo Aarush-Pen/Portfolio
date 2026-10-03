@@ -13,6 +13,7 @@
 - [x] 9 Interactions and motion (feat/interactions)
 - [x] 9a Color and motion system (feat/motion-system)
 - [x] 9b Background fix and project cards (feat/project-cards)
+- [x] 9c Scroll reveals and project filters (feat/project-filters)
 - [ ] 10 GitHub data refresh (chore/github-refresh)
 - [ ] 11 QA loop and launch (chore/qa)
 
@@ -523,6 +524,51 @@
 - 2026-10-02 - M9b: stress test at 4x CPU, p95 17.6 ms at 60 Hz (main 17.6), no long tasks; Lighthouse
   mobile 99/99/99 (before 100/99/99), CLS 0, FCP 1.2 s; new JS 1.3 KB gzipped. Numbers in DESIGN.md 8.16.
 
+- 2026-10-02 - M9c: 9b (PR #18) was squash-merged first (Aarush's pick in the plan), so 9c branched from
+  main.
+- 2026-10-02 - M9c: the page is solid black (`--color-bg` #000000); the washes, breathing glow and page
+  grain are gone (with their tokens). Every text and UI color gains contrast and surfaces separate
+  better (surface 1.19:1, border 1.62:1), so no surface token was retuned. The header keeps its own
+  grain, which reads as a #121212 bar on black. og.png regenerated.
+- 2026-10-02 - M9c: the grid color is one ramp position (`--glow-u`: pink, purple, blue, cyan) from the
+  eased window's x across the viewport and y down the page, three steps per screen, folded back at the
+  ends (a triangle wave) so it never jumps. Purple sits at the hero's center. M9a's `--py` ran over the
+  whole page height, so a screen of scrolling moved it ~0.13. "Bold" alphas kept: on black even the lit
+  line pixels keep every text color at 4.9:1.
+- 2026-10-02 - M9c: the title shimmer was already on `--ease-in-out` (420 ms); it's now 630 ms
+  (`--dur-shimmer`) on a new, gentler `--ease-sweep` (peak speed 1.6x the average instead of 2.9x), with
+  8% soft edges on a 280% background (36/64% stops would have left the title's ends tinted).
+- 2026-10-02 - M9c: `shimmerFrom` / `shimmerTo` use the accent names plus blue (Aarush's pick):
+  violet, blue, aqua, pink, orange, rose. Defaults violet → pink. The gradient moved from a :root token
+  into the card's own rule (a var() in a :root token resolves at :root). src/lib/shimmer.ts warns at
+  build time under 4.5:1; every pair passes today (lowest 4.90 in the model).
+- 2026-10-02 - M9c: cards are frosted at rest (9b faded the frost in on hover). A hovered card also
+  turns on backdrop-filter blur(12px), but on a black page it changes at most 3-4 of 255 levels on a
+  few pixels: real glass with nothing behind it (see Open questions).
+- 2026-10-02 - M9c: reveals are per block, 240 ms / 20 px / scale .98 with 40 ms stagger (cards 420 ms /
+  16 px / 60 ms), 5% before entering, once; never on a reload or back/forward, and never at or before a
+  /#link target or within a screen after it.
+- 2026-10-02 - M9c: the parallax goes on the first card until M10a adds `featured` (Aarush's pick).
+- 2026-10-02 - M9c: the filter state is `html[data-filter]` with build-generated CSS, so a shared
+  #filter-<slug> link is applied before the first paint (CLS 0). Chips push history entries; their
+  state carries the filter. Chips are `data-chip` (an attribute shared with the state matched both).
+- 2026-10-02 - M9c: the live region names the technology ("Showing 2 projects built with Python"), so
+  two filters with the same count still announce differently. The brief's example was "Showing 3
+  projects".
+- 2026-10-02 - M9c: the view transition keeps the page live (root not snapshotted), clicks pass
+  through it, it's clipped below the header, and the content below the grid glides with the cards.
+  Timing is static CSS by view-transition-class: a style sheet per click made every click a 50-75 ms
+  long task at 4x. Changes within ~620 ms of the last one snap instead of starting another transition
+  (each start restyles the whole page).
+- 2026-10-02 - M9c: arriving cards fade in half of --dur-base after staying ones start gliding; at the
+  same start they overlapped a card gliding out of their place.
+- 2026-10-02 - M9c: WebKit's screenshots draw the live page under a running view transition, so its
+  mid-filter images are frames of a 4x-slowed video (qa/m9c/vt-video.mjs). Its real rendering matches
+  Chrome's.
+- 2026-10-02 - M9c: stress test at 4x CPU, p95 9.3 ms over the run (filter phases 16.0-16.7), no long
+  tasks; Lighthouse mobile 99/99/100 (before 100/99/99), CLS 0; new JS +1.7 KB gzipped. Numbers in
+  DESIGN.md 8.18.
+
 ## Open questions for Aarush
 - GITHUB_TOKEN: there was no .env in the repo, and the Vercel project has no environment variables,
   so preview and production builds show the 2026-10-01 seed. Create a classic token with no scopes
@@ -562,6 +608,16 @@
   backdrop blur in real Safari in M11.
 - Pages CMS (M10b): commit to a branch, not main, so each logo edit gets a Vercel preview build with
   /preview/logos (production builds don't have it)?
+- M9c, first filter click: on a fresh page the browser's first view transition is one 50-106 ms task
+  at 4x CPU (none at 1x); later clicks have none, and the stress test (page warmed up) has none. Keep
+  the View Transitions API, or switch the reflow to FLIP (Web Animations, same look, no first-time
+  cost, ~0.5 KB more JS)?
+- M9c, hovered card's blur: on the black page it shows nothing (≤ 4/255 levels). Keep it for when
+  something sits behind the cards, or drop it (one fewer backdrop-filter)?
+- M9c, grid color: the change is clear but dim at the "bold" level. On black, "vivid" lines would cost
+  what "bold" cost on the old background (accent text ~4:1 on the 1 px line pixels). Want vivid?
+- M9c, chips: with 17 technologies (the fixture) they take five rows at 390. Real projects with that
+  many would want a "More" chip or a shorter list; fine for the placeholders' 9.
 
 ## Still placeholder
 - GitHub activity on Vercel: the 2026-10-01 seed until GITHUB_TOKEN is set there (M10 adds the daily

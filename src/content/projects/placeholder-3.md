@@ -13,5 +13,7 @@ image:
   src: ../../assets/projects/project-3.svg
   alt: Placeholder image for Project Three
 accent: aqua
+shimmerFrom: aqua
+shimmerTo: blue
 order: 3
 ---

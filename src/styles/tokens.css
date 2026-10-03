@@ -24,8 +24,9 @@
   --font-serif: initial;
 
   /* Color (DESIGN.md 8.3). Dark only. Neutrals and accents are site 3's; the purple is the main
-     accent, and the three supporting accents feed gradients, the grid glow, washes and eyebrows. */
-  --color-bg: #0e100f;
+     accent, and the three supporting accents feed gradients, the grid glow and eyebrows. The page
+     itself is solid black (M9c). */
+  --color-bg: #000000;
   --color-surface: #191917;
   --color-surface-hover: #22221f;
   --color-border: #323228;
@@ -89,30 +90,26 @@
     var(--color-accent-3)
   );
 
-  /* Background (DESIGN.md 8.6, contrast in 8.7). Alphas are measured, not taste: at their brightest
-     (a wash's peak, the breathing glow's tail and the cursor fill together) the background stays
-     dark enough for every text color at 4.5:1 and LinkedIn's blue at 3:1. */
+  /* Background (DESIGN.md 8.6, contrast in 8.7): solid --color-bg (M9c), the hero's grid, and the
+     cursor window. Alphas are measured, not taste: at its brightest (the window's soft fill under a
+     lit line) every text color keeps 4.5:1 and LinkedIn's blue 3:1. */
   --grid-size: 4rem;
   /* The grid only shows in the hero (its own, full --color-border lines, grid-backdrop in global.css)
-     and inside the cursor window, where each lit line is this faint line under the corner color. */
+     and inside the cursor window, where each lit line is this faint line under the glow color. */
   --grid-line: color-mix(in srgb, var(--color-border) 22%, transparent);
-  --wash-1: color-mix(in srgb, var(--color-accent) 5%, transparent);
-  --wash-2: color-mix(in srgb, var(--color-accent-2) 4.5%, transparent);
-  --wash-3: color-mix(in srgb, var(--color-accent-4) 5%, transparent);
-  --breath-core: color-mix(in srgb, color-mix(in oklch, var(--color-accent), var(--color-accent-2)) 5%, transparent);
-  --breath-edge: color-mix(in srgb, var(--color-accent) 2.5%, transparent);
-  /* The cursor window: 500 px across (M9b; 700 in M9a). Its lit lines and soft fill take the corner
-     colors at the alphas that give each corner the same brightness (cyan is far brighter, so it gets
-     less), and the field between them mixes in OKLCH. "Bold" lit lines (8.7). */
+  /* The cursor window: 500 px across (M9b; 700 in M9a). Its lit lines and soft fill take a color from
+     a ramp in hue order, pink - purple - blue - cyan (M9c), each at the alpha that gives it the same
+     brightness as the others (cyan is far brighter, so it gets less), mixed in OKLCH between
+     neighbors. "Bold" lit lines (8.7). */
   --glow-radius: 15.625rem;
-  --glow-line-tl: color-mix(in srgb, var(--color-accent) 14.5%, transparent);
-  --glow-line-tr: color-mix(in srgb, var(--color-accent-2) 13.9%, transparent);
-  --glow-line-bl: color-mix(in srgb, var(--color-accent-4) 16.8%, transparent);
-  --glow-line-br: color-mix(in srgb, var(--color-accent-3) 9.3%, transparent);
-  --glow-fill-tl: color-mix(in srgb, var(--color-accent) 2.5%, transparent);
-  --glow-fill-tr: color-mix(in srgb, var(--color-accent-2) 2.4%, transparent);
-  --glow-fill-bl: color-mix(in srgb, var(--color-accent-4) 2.8%, transparent);
-  --glow-fill-br: color-mix(in srgb, var(--color-accent-3) 1.6%, transparent);
+  --glow-line-pink: color-mix(in srgb, var(--color-accent-4) 16.8%, transparent);
+  --glow-line-purple: color-mix(in srgb, var(--color-accent) 14.5%, transparent);
+  --glow-line-blue: color-mix(in srgb, var(--color-accent-2) 13.9%, transparent);
+  --glow-line-cyan: color-mix(in srgb, var(--color-accent-3) 9.3%, transparent);
+  --glow-fill-pink: color-mix(in srgb, var(--color-accent-4) 2.8%, transparent);
+  --glow-fill-purple: color-mix(in srgb, var(--color-accent) 2.5%, transparent);
+  --glow-fill-blue: color-mix(in srgb, var(--color-accent-2) 2.4%, transparent);
+  --glow-fill-cyan: color-mix(in srgb, var(--color-accent-3) 1.6%, transparent);
   /* Solid to 35% of the radius, then a smoothstep falloff to nothing at the edge (stops at t = .2, .5
      and .8 of the ramp), so there's no rim. Only the mask's alpha matters. */
   --glow-mask: radial-gradient(
@@ -123,14 +120,14 @@
     rgb(0 0 0 / 0.104) 87%,
     transparent
   );
-  /* Film grain against banding: a gray fractal-noise tile, blended with overlay, so it lightens and
-     darkens about evenly and doesn't move the measured background. */
+  /* Film grain for the header glass and the frost: a gray fractal-noise tile, blended with overlay,
+     so it lightens and darkens about evenly and doesn't move the measured background. */
   --grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --grain-size: 10rem;
   --grain-opacity: 0.22;
 
-  /* Glass and faux frost (DESIGN.md 8.8). Glass: the header and the mobile menu, the only
-     backdrop-filter on the page. Frost: cards, no backdrop-filter. */
+  /* Glass and faux frost (DESIGN.md 8.8). Glass: the header and the mobile menu, plus the one
+     hovered project card: never more than three backdrop-filters. Frost: cards, no backdrop-filter. */
   --glass-blur: 22px;
   --glass-saturate: 180%;
   --glass-tint: color-mix(in srgb, var(--color-bg) 55%, transparent);
@@ -144,6 +141,14 @@
   --frost-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.03), transparent 40%);
   --frost-highlight: rgb(255 255 255 / 0.07);
   --frost-grain-opacity: 0.2;
+  /* Project cards' frost (8.8, M9c), stronger than the shared one and on at rest: more surface, a
+     brighter top highlight, a faint inner edge (lighter at the top) and very faint grain. While a card
+     is hovered it also blurs what's behind it (the only card at a time, the third backdrop-filter). */
+  --frost-card-tint: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  --frost-card-highlight: rgb(255 255 255 / 0.12);
+  --frost-card-edge: linear-gradient(to bottom, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03));
+  --frost-card-grain-opacity: 0.08;
+  --frost-card-blur: 12px;
 
   /* Each project accent's glare (8.15): the spotlight's peak alpha, screen-blended over the hovered
      card. Measured on rendered pixels (qa/m9b/contrast.mjs: the brightest 2% behind each text, frost
@@ -157,21 +162,29 @@
   --glare-rose: color-mix(in srgb, var(--color-project-rose) 6%, transparent);
 
   /* Project cards (DESIGN.md 8.15): the hover lift, the tags' lift, the image zoom and title grow
-     (transform only), the pointer tilt's limit and depth, and the title's one-time shimmer, a purple
-     into pink band (OKLab, so its middle doesn't dip in lightness) between solid text color. */
+     (transform only), the pointer tilt's limit and depth, and the size of the title shimmer's
+     gradient: 2.8x the title, so only its solid ends show before and after the sweep. The band's
+     colors are each project's own (shimmerFrom, shimmerTo), so the gradient lives in ProjectCard. */
   --card-lift: -0.25rem;
   --card-tag-lift: -0.125rem;
   --card-zoom: 1.04;
   --card-title-grow: 1.04;
   --card-tilt: 6deg;
   --card-perspective: 62.5rem;
-  --gradient-shimmer: linear-gradient(
-    90deg in oklab,
-    var(--color-text) 40%,
-    var(--color-accent) 46%,
-    var(--color-accent-4) 54%,
-    var(--color-text) 60%
-  );
+  --shimmer-size: 280%;
+
+  /* Scroll reveals (DESIGN.md 8.17, M9c): blocks rise 20 px and grow from .98 as they fade in; project
+     cards rise 16 px. The featured project's image is drawn 10% larger so its scroll parallax (4% of
+     its height each way) never shows the frame behind it. */
+  --reveal-rise: 1.25rem;
+  --reveal-scale: 0.98;
+  --reveal-card-rise: 1rem;
+  --parallax-scale: 1.1;
+  --parallax-shift: 4%;
+
+  /* The pressed project filter chip's ring (8.17): 5.01:1 on bg and 3.09:1 against the resting
+     border, so the pressed state doesn't rest on the letters' color alone. */
+  --chip-ring: color-mix(in srgb, var(--color-accent) 80%, var(--color-border));
 
   /* The nav color wave's hover and focus preview (DESIGN.md 8.9): a paler purple, 8.47:1 on bg. */
   --wave-preview: color-mix(in oklab, var(--color-accent) 55%, var(--color-text-muted));
@@ -210,6 +223,9 @@
      ease-in-out for the way back and for the background's loops. */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* A gentler in-out for a sweep the eye should follow (the title shimmer, M9c): its middle runs at
+     1.6x the average speed, where ease-in-out's runs at 2.9x. */
+  --ease-sweep: cubic-bezier(0.37, 0, 0.63, 1);
 
   /* Used by transition-* utilities when no duration-* / ease-* class is given. */
   --default-transition-duration: var(--dur-base);
@@ -293,17 +309,16 @@
     --dur-slow-out: 546ms;
     --stagger: 40ms;
     --stagger-intro: 60ms;
+    /* Project cards revealing on scroll, one after another (8.17). */
+    --stagger-card: 60ms;
     --wave-step: 20ms;
     /* A project card's hover sequence (8.15): the title, the image, then the tags (one --stagger
        apart), after the lift, frost, ring and glare at 0. */
     --card-delay-title: 60ms;
     --card-delay-image: 120ms;
     --card-delay-tags: 160ms;
-    /* The background's own loops (8.6): the only things that move on their own. */
-    --dur-breathe: 8s;
-    --dur-drift-1: 66s;
-    --dur-drift-2: 78s;
-    --dur-drift-3: 88s;
+    /* The title shimmer's sweep (8.15): 1.5x --dur-slow (M9c; it was --dur-slow), so it's easy to see. */
+    --dur-shimmer: 630ms;
   }
 
   @media (width >= 40rem) {
@@ -341,10 +356,12 @@
       --dur-slow-out: 0.01ms;
       --stagger: 0ms;
       --stagger-intro: 0ms;
+      --stagger-card: 0ms;
       --wave-step: 0ms;
       --card-delay-title: 0ms;
       --card-delay-image: 0ms;
       --card-delay-tags: 0ms;
+      --dur-shimmer: 0.01ms;
     }
   }
 }
