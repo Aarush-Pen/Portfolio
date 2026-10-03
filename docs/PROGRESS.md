@@ -590,18 +590,38 @@
   answering the M9 open question): Contact ("Let's talk") sits right above it with all four. The
   footer keeps the © line, the credits and the wordmark. SocialLink/FillLink's icon-only `never`
   option was only the footer's and is gone.
+- 2026-10-03 - M9d: the chip row, `--chip-ring` and `window.colorWave` are gone; ColorWaveLabel only
+  follows `aria-current` now.
+- 2026-10-03 - M9d (Aarush's picks in the plan): the reorder is FLIP, not the View Transitions helper
+  the brief named (the after-9c decision below): every tile click scrolls, a view transition's
+  snapshots can't follow a scroll, and the first one on a page was a 50-106 ms task at 4x. Tiles
+  and tags are links (`#projects?tech=<slug>`, shareable, copy link and new tab work), the pill sits on
+  the heading's line so it never moves the cards, and a tag click scrolls to the section's top like
+  a tile.
+- 2026-10-03 - M9d: the links are plain fragment links with an empty anchor per slug
+  (`id="projects?tech=<slug>"`), so the browser does the scroll, the history entry, scroll
+  restoration and the focus starting point; the script waits for the scroll to end, then reorders.
+- 2026-10-03 - M9d: the cards move in the DOM too (not only CSS `order`), so tab order and screen
+  readers match the screen; the build's `order` rules only cover a shared link's first paint.
+- 2026-10-03 - M9d: `inGrid` (true for every project until 9e) decides grid vs overlay; it's not
+  called `featured`, which already means the parallax card. Overlay-only technologies call the
+  `openAllProjects` TODO stub (none today).
+- 2026-10-03 - M9d: tech chips that link get a hover and focus state, reversing M6's "no hover" for
+  those chips only; Astro, Tailwind CSS and Git stay static (no project uses them).
+- 2026-10-03 - M9d: the cards rising to the top pass over the others while gliding (`z-index: 1`):
+  in the first build the card moving down crossed over them and its text showed through their
+  frost.
+- 2026-10-03 - M9d: without `moveBefore` (Safari), the hovered card stays put and the others move
+  around it: a card taken out of the document while hovered never got its `pointerleave` in WebKit and
+  stayed tilted (break test).
 
 ## Decided after 9c, not built yet
-Do these in the next session, with Aarush's go-ahead (no code changed since #19):
-- Reflow with FLIP in src/components/Projects/Projects.astro. Remove the view-transition CSS, the burst
-  guard and `data-vt`. Same timings: leaving cards fade out over 312 ms, staying ones glide 420 ms
-  40 ms apart, arriving ones fade in over 240 ms after 120 ms, and the content below the grid glides
-  along. Keep the `cards:reflow` event and the instant path for reduced motion.
+Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built in M9d):
 - Remove the hovered card's blur (`--frost-card-blur` in tokens.css and its rule in ProjectCard.astro).
 - Raise the glow's lit-line alphas to "strong" (above). Solve them exactly with
   qa/m9c/palette-black.mjs and check on rendered pixels; keep the soft fill and the luminance balance
   between the four colors.
-- Update DESIGN.md 8.6-8.8, 8.17 and 8.18 (8.18's "Open:" note on the first filter click).
+- Update DESIGN.md 8.6-8.8.
 - Re-run the stress test, break tests (Chrome and WebKit), contrast and Lighthouse.
 
 ## Open questions for Aarush

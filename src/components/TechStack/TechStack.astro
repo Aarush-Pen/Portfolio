@@ -1,13 +1,15 @@
 ---
 /**
  * Tech stack (DESIGN.md 4.5), from src/data/tech.ts: a small heading and a wrapping row of chips per
- * group (Languages / Frameworks / Tools), spaced tightly so the groups read as one block. Static: no
- * marquee, no hover, nothing to focus.
+ * group (Languages / Frameworks / Tools), spaced tightly so the groups read as one block. No marquee.
+ * A chip a visible project uses links to the projects (M9d): the ones built with it move to the top.
  */
+import { getProjects, techLinks, techSlug } from '../../lib/projects';
 import { getTechGroups } from '../../lib/tech';
 import TechChip from './TechChip.astro';
 
 const groups = await getTechGroups();
+const links = techLinks(await getProjects());
 ---
 
 <section id="stack" aria-labelledby="stack-title" class="section-accent-3 pt-section">
@@ -26,7 +28,7 @@ const groups = await getTechGroups();
             <ul role="list" aria-labelledby={headingId} class="mt-2 flex flex-wrap gap-2">
               {items.map((tech) => (
                 <li data-reveal>
-                  <TechChip tech={tech} />
+                  <TechChip tech={tech} link={links.get(techSlug(tech.name))} />
                 </li>
               ))}
             </ul>
