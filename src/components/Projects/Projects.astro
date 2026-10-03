@@ -46,7 +46,7 @@ const filterCss = filters
       chips.map(({ name, slug }) => (
         <button
           type="button"
-          data-filter={slug}
+          data-chip={slug}
           aria-pressed={slug === 'all' ? 'true' : 'false'}
           class="chip press relative inline-flex h-9 items-center rounded-full border border-border px-3.5 type-small transition-[scale] ui-timing"
         >
@@ -61,8 +61,8 @@ const filterCss = filters
     (function () {
       var f = document.documentElement.dataset.filter;
       if (!f) return;
-      var chips = document.querySelectorAll('[data-filters] [data-filter]');
-      for (var i = 0; i < chips.length; i++) chips[i].setAttribute('aria-pressed', String(chips[i].dataset.filter === f));
+      var chips = document.querySelectorAll('[data-filters] [data-chip]');
+      for (var i = 0; i < chips.length; i++) chips[i].setAttribute('aria-pressed', String(chips[i].dataset.chip === f));
     })();
   </script>
   <p data-filter-status aria-live="polite" class="sr-only"></p>
@@ -243,10 +243,10 @@ const filterCss = filters
   function setUp(section: HTMLElement, list: HTMLElement, status: HTMLElement) {
     const root = document.documentElement;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    const chips = [...section.querySelectorAll<HTMLButtonElement>('[data-filters] [data-filter]')];
+    const chips = [...section.querySelectorAll<HTMLButtonElement>('[data-filters] [data-chip]')];
     const cards = [...list.children] as HTMLElement[];
-    const slugs = new Set(chips.map((chip) => chip.dataset.filter ?? ''));
-    const chipFor = (slug: string) => chips.find((chip) => chip.dataset.filter === slug) ?? null;
+    const slugs = new Set(chips.map((chip) => chip.dataset.chip ?? ''));
+    const chipFor = (slug: string) => chips.find((chip) => chip.dataset.chip === slug) ?? null;
     const nameOf = (slug: string) => chipFor(slug)?.querySelector('.sr-only')?.textContent ?? slug;
     const shows = (card: HTMLElement, slug: string) => slug === 'all' || (card.dataset.tags ?? '').split(' ').includes(slug);
     const hashOf = (slug: string) => (slug === 'all' ? '#projects' : `#filter-${slug}`);
@@ -261,7 +261,7 @@ const filterCss = filters
     if (root.dataset.filter && !slugs.has(root.dataset.filter)) delete root.dataset.filter;
     // What's applied (or about to be, while a transition waits for its frame).
     let state = root.dataset.filter ?? 'all';
-    for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.filter === state));
+    for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.chip === state));
     stamp(state);
 
     // Each card's tags filter too: with JS they become buttons (same box, so nothing moves).
@@ -312,7 +312,7 @@ const filterCss = filters
         else root.dataset.filter = slug;
         // The wave reads the old and new chips before aria-pressed moves (color-wave.ts).
         window.colorWave?.(chips, chipFor(from), chipFor(slug));
-        for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.filter === slug));
+        for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.chip === slug));
         const count = cards.filter((card) => shows(card, slug)).length;
         status.textContent =
           slug === 'all'
@@ -373,7 +373,7 @@ const filterCss = filters
       apply(slug);
     };
 
-    for (const chip of chips) chip.addEventListener('click', () => go(chip.dataset.filter));
+    for (const chip of chips) chip.addEventListener('click', () => go(chip.dataset.chip));
     list.addEventListener('click', (event) => {
       const tag = (event.target as Element).closest<HTMLElement>('[data-filter-tag]');
       if (tag) go(tag.dataset.filterTag);
