@@ -479,8 +479,7 @@ reduced motion.
 
 **4. Projects** (site 1 content model, our layout)
 - Purpose: proof of ability, one click from the nav, right after Experience & Education.
-- Content: eyebrow "Featured" + `h2` · technology filter chips (M9c, 8.17: All, then every
-  technology, most used first; JS only) · 4 equal cards, sorted by `order` (the first one's image has
+- Content: eyebrow "Featured" + `h2` · 4 equal cards, sorted by `order` (the first one's image has
   a gentle scroll parallax until M10a adds `featured`) · a centered "All repos on GitHub ↗" outline
   button at the end (site 1's "show all" position).
 - Card: image (16:10, explicit 720 × 450 box, Astro `<Image>`, in a frame that clips it to the card's
@@ -511,7 +510,8 @@ reduced motion.
   hover or focus. Touch: a .98 press. The article itself never moves (the surface inside does), so
   the hover target is steady and the M4/M9 4 px strip under the card is gone. Until M9b: border →
   `border-strong`, `surface` → `surface-hover`, title → accent and a 2 px lift.
-- Filtering (M9c, 8.17): a chip or a card's tag shows only the projects with that technology; the
+- Filtering (M9c, 8.17): a card's tag shows only the projects with that technology (M9c's chip row
+  was removed in M9d); the
   cards reflow with a view transition; the URL keeps the filter (`#filter-<slug>`); a live region
   says how many show. Cards rise into place as they scroll in, 60 ms apart.
 
@@ -1153,8 +1153,9 @@ can be hovered, so two blur at once at most.
   - At the page's end, the last linked section is active.
   - A clicked item holds until the visitor scrolls by wheel, touch or keys (M9).
 - Reduced motion: an instant swap. No JS: plain muted links, no current item.
-- The mobile menu keeps its own `aria-current` accent color (vertical list, no wave). 9b's filter
-  chips use the same component with `aria-pressed`.
+- The mobile menu keeps its own `aria-current` accent color (vertical list, no wave). M9c's filter
+  chips used the same component with `aria-pressed` until M9d removed them; the label now only
+  follows `aria-current`.
 
 ### 8.10 Link arrows
 Every arrow icon next to a link moves 2 px right and 2 px up (it points up-right), on fine-pointer
@@ -1210,7 +1211,7 @@ hover or keyboard focus of its own link:
 | Scroll reveal (M9c, 8.17) | every block after the hero | `opacity`, `translate: 0 20px → 0`, `scale: .98 → 1` | base, ease-out, 40 ms apart (≤ 8 steps), once, 5% before entering | — |
 | Card reveal (M9c) | project cards | `opacity`, `translate: 0 16px → 0` | slow, ease-out, 60 ms apart, once | — |
 | Featured parallax (M9c) | the featured project's image | `translate: 0 -4% → 4%` (image at `scale` 1.1) | follows its time on screen (view timeline) | — |
-| Filter chip (M9c) | ColorWaveLabel letters, the pressed ring | letter `color` (wave), ring `opacity` | fast per letter, 20 ms apart; ring base | fast-out; ring base-out |
+| Filter chip (M9c, removed in M9d) | ColorWaveLabel letters, the pressed ring | letter `color` (wave), ring `opacity` | fast per letter, 20 ms apart; ring base | fast-out; ring base-out |
 | Filter reflow (M9c) | project cards, everything after the grid | view-transition groups (`transform`), snapshots `opacity` | staying: slow, ease-out, 40 ms apart; arriving: base, after half of base; after-content: slow | leaving: base-out, ease-in-out |
 | Hero intro | hero (8.11) | `opacity`, `translateY(12px → 0)` | base, 60 ms apart | — |
 | Glass tint | header | tint layer `opacity` | base, ease-out | base-out, ease-in-out |
@@ -1435,7 +1436,7 @@ Built on 9a's motion tokens and ColorWaveLabel and 9b's cards. Every timing belo
 
 **Scroll reveals** (`ui/ScrollReveal.astro`, home page only). Every block marked `data-reveal`:
 - Experience: eyebrow, `h2`, each timeline entry, each education tile.
-- Projects: eyebrow, `h2`, the chip row, each card (`data-reveal="card"`), the "All repos" row.
+- Projects: eyebrow, `h2`, each card (`data-reveal="card"`), the "All repos" row.
 - Tech stack: eyebrow, `h2`, each group heading, each chip.
 - Activity: eyebrow, `h2`, the calendar block (calendar, total, link, legend).
 - Contact: eyebrow, `h2`, the line, the controls row.
@@ -1465,7 +1466,8 @@ How:
 - Without scroll-driven animations, or under reduced motion: no movement, normal size. Measured the
   same in Chrome and WebKit 26.6.
 
-**Filter chips** (`Projects/Projects.astro`, `src/lib/projects.ts`).
+**Filter chips** (`Projects/Projects.astro`, `src/lib/projects.ts`). Removed in M9d with `--chip-ring`
+and `window.colorWave`; kept here as a record.
 - All, then every technology across the projects (`techFilters`): the most used first, then A-Z.
   - Each has a slug, lowercase letters, digits and dashes (`c++` → `cpp`, `c#` → `csharp`).
   - The build fails if two spellings share a slug, or a slug is empty or `all`.

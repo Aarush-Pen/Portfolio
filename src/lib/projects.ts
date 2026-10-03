@@ -34,13 +34,11 @@ export function techSlug(name: string): string {
 export interface TechFilter {
   name: string;
   slug: string;
-  /** How many projects use it. */
-  count: number;
 }
 
 /**
- * Every technology across the projects, the most used first, then A-Z. The build fails when two
- * spellings share a slug ("React" and "react"), or a technology's slug is empty or "all" (the All chip).
+ * Every technology across the projects. The build fails when two spellings share a slug ("React" and
+ * "react"), or a technology's slug is empty or "all" (the script's "no filter").
  */
 export function techFilters(projects: readonly Project[]): TechFilter[] {
   const bySlug = new Map<string, TechFilter>();
@@ -54,8 +52,8 @@ export function techFilters(projects: readonly Project[]): TechFilter[] {
       if (known && known.name !== name) {
         throw new Error(`Projects tag both "${known.name}" and "${name}" (both #filter-${slug}): use one spelling`);
       }
-      bySlug.set(slug, { name, slug, count: (known?.count ?? 0) + 1 });
+      bySlug.set(slug, { name, slug });
     }
   }
-  return [...bySlug.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  return [...bySlug.values()];
 }
