@@ -1,11 +1,11 @@
 ---
 /**
- * A label whose letters change color one after another (DESIGN.md 8.9): the header nav now, M9b's
- * project filter chips next. No pill, underline or overlay: the letters themselves take the color.
+ * A label whose letters change color one after another (DESIGN.md 8.9): the header nav. No pill,
+ * underline or overlay: the letters themselves take the color.
  *
  * Each letter is a span (aria-hidden) with its index (--i) and the label's length (--n); a visually
  * hidden copy of the whole label is what screen readers and voice control get. The colors follow
- * the nearest host with aria-current, aria-pressed or aria-selected set to "true": accent while
+ * the nearest host with aria-current="true": accent while
  * active, a paler purple while a fine pointer hovers it or it has keyboard focus, text-muted at
  * rest. src/scripts/color-wave.ts sets the direction (--rtl) and start (--wave-start) on the old and
  * new hosts when the active one changes, so the color drains out of one and fills the other.
@@ -34,18 +34,18 @@ const letters = [...text];
     transition: color var(--dur-fast-out) var(--ease-in-out) calc((var(--n) - 1 - var(--i)) * var(--wave-step));
   }
 
-  :is([aria-current='true'], [aria-pressed='true'], [aria-selected='true']) .wave-letter {
+  [aria-current='true'] .wave-letter {
     color: var(--color-accent);
   }
 
   /* The hover and focus preview: the paler purple fills left to right. */
-  :is(a, button):not([aria-current='true'], [aria-pressed='true'], [aria-selected='true']):focus-visible .wave-letter {
+  :is(a, button):not([aria-current='true']):focus-visible .wave-letter {
     color: var(--wave-preview);
     transition: color var(--dur-fast) var(--ease-out) calc(var(--i) * var(--wave-step));
   }
 
   @media (hover: hover) and (pointer: fine) {
-    :is(a, button):not([aria-current='true'], [aria-pressed='true'], [aria-selected='true']):hover .wave-letter {
+    :is(a, button):not([aria-current='true']):hover .wave-letter {
       color: var(--wave-preview);
       transition: color var(--dur-fast) var(--ease-out) calc(var(--i) * var(--wave-step));
     }

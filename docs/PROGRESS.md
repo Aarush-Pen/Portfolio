@@ -14,6 +14,7 @@
 - [x] 9a Color and motion system (feat/motion-system)
 - [x] 9b Background fix and project cards (feat/project-cards)
 - [x] 9c Scroll reveals and project filters (feat/project-filters)
+- [x] 9d Footer cleanup and tech-to-projects (feat/tech-to-projects)
 - [ ] 10 GitHub data refresh (chore/github-refresh)
 - [ ] 11 QA loop and launch (chore/qa)
 
@@ -586,17 +587,56 @@
 - 2026-10-03 - After 9c: no "More" chip - Aarush's call. The chips list every technology across the
   projects, however many rows that takes.
 
+- 2026-10-03 - M9d: the footer drops its Resume, GitHub, LinkedIn and email controls (Aarush's call,
+  answering the M9 open question): Contact ("Let's talk") sits right above it with all four. The
+  footer keeps the © line, the credits and the wordmark. SocialLink/FillLink's icon-only `never`
+  option was only the footer's and is gone.
+- 2026-10-03 - M9d: the chip row, `--chip-ring` and `window.colorWave` are gone; ColorWaveLabel only
+  follows `aria-current` now.
+- 2026-10-03 - M9d (Aarush's picks in the plan): the reorder is FLIP, not the View Transitions helper
+  the brief named (the after-9c decision below): every tile click scrolls, a view transition's
+  snapshots can't follow a scroll, and the first one on a page was a 50-106 ms task at 4x. Tiles
+  and tags are links (`#projects?tech=<slug>`, shareable, copy link and new tab work), the pill sits on
+  the heading's line so it never moves the cards, and a tag click scrolls to the section's top like
+  a tile.
+- 2026-10-03 - M9d: the links are plain fragment links with an empty anchor per slug
+  (`id="projects?tech=<slug>"`), so the browser does the scroll, the history entry, scroll
+  restoration and the focus starting point; the script waits for the scroll to end, then reorders.
+- 2026-10-03 - M9d: the cards move in the DOM too (not only CSS `order`), so tab order and screen
+  readers match the screen; the build's `order` rules only cover a shared link's first paint.
+- 2026-10-03 - M9d: `inGrid` (true for every project until 9e) decides grid vs overlay; it's not
+  called `featured`, which already means the parallax card. Overlay-only technologies call the
+  `openAllProjects` TODO stub (none today).
+- 2026-10-03 - M9d: tech chips that link get a hover and focus state, reversing M6's "no hover" for
+  those chips only; Astro, Tailwind CSS and Git stay static (no project uses them).
+- 2026-10-03 - M9d: the cards rising to the top pass over the others while gliding (`z-index: 1`):
+  in the first build the card moving down crossed over them and its text showed through their
+  frost.
+- 2026-10-03 - M9d: without `moveBefore` (Safari), the hovered card stays put and the others move
+  around it: a card taken out of the document while hovered never got its `pointerleave` in WebKit and
+  stayed tilted (break test).
+- 2026-10-03 - M9d: component scripts are inlined at any size (`vite.build.assetsInlineLimit` as a
+  function in astro.config.mjs; other assets keep Vite's 4 KB default). The 5.3 KB Projects script
+  had become an external file and Lighthouse's FCP went 1.2 to 1.5 s.
+- 2026-10-03 - M9d: stress test at 4x CPU p95 9.3 ms (tile and tag phases 9.2-9.3), no long tasks; a
+  fresh page's first tile click at most a 34 ms frame (9c's first view transition: one 50-106 ms
+  task); break tests 20/20 in Chrome and WebKit; Lighthouse mobile 99/99/99 (main 100/99/99), FCP
+  1.2 s, LCP 1.9 s (main 1.7-1.8), CLS 0; inline JS +0.7 KB gzipped. Numbers in DESIGN.md 8.20.
+- 2026-10-03 - M9d (after the PR, Aarush: "slightly longer ... easier to see"): the card highlight
+  fades in over `--dur-slow` (was `--dur-base`) and holds 900 ms (was 600): 1.87 s in all, up from
+  1.39 s. Reduced motion holds it 900 ms.
+- 2026-10-03 - M9d (after the PR, Aarush: the resting cue "only in the mobile layout"): linked tech
+  chips carry the link arrow at rest below 768 (where the header turns into the menu), none from 768.
+  It's the site's own `arrow-up-right` (every link has it), 12 px, subtle; the chip's right padding
+  drops 2 px so Languages still fits one row at 390. Frameworks gains a row at 390 and at 640-767.
+
 ## Decided after 9c, not built yet
-Do these in the next session, with Aarush's go-ahead (no code changed since #19):
-- Reflow with FLIP in src/components/Projects/Projects.astro. Remove the view-transition CSS, the burst
-  guard and `data-vt`. Same timings: leaving cards fade out over 312 ms, staying ones glide 420 ms
-  40 ms apart, arriving ones fade in over 240 ms after 120 ms, and the content below the grid glides
-  along. Keep the `cards:reflow` event and the instant path for reduced motion.
+Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built in M9d):
 - Remove the hovered card's blur (`--frost-card-blur` in tokens.css and its rule in ProjectCard.astro).
 - Raise the glow's lit-line alphas to "strong" (above). Solve them exactly with
   qa/m9c/palette-black.mjs and check on rendered pixels; keep the soft fill and the luminance balance
   between the four colors.
-- Update DESIGN.md 8.6-8.8, 8.17 and 8.18 (8.18's "Open:" note on the first filter click).
+- Update DESIGN.md 8.6-8.8.
 - Re-run the stress test, break tests (Chrome and WebKit), contrast and Lighthouse.
 
 ## Open questions for Aarush
@@ -620,8 +660,6 @@ Do these in the next session, with Aarush's go-ahead (no code changed since #19)
 - OG image: regenerate public/og.png once the status line is final (and with the photo, if you want
   it on the card).
 - Real org logos for the roles (and UVA, if you want one in the tile)?
-- Footer row (M9): the footer now repeats Contact's controls right above it. The reverted first M9
-  removed that row as redundant; keep it this time, or drop it?
 - Activity link: it reads "View profile" (aria "View profile on GitHub"). Rename it to "View activity
   on GitHub", as the M9 brief called it?
 - PR #14 (feat/cool-palette) is still open from the reverted first 9a; M9b supersedes its card and
@@ -636,6 +674,9 @@ Do these in the next session, with Aarush's go-ahead (no code changed since #19)
   project's accent when the content lands (M10b's CMS form).
 - Safari: Playwright's WebKit showed the glass, glow, wave and arrows like Chrome; check the header's
   backdrop blur in real Safari in M11.
+- M9d: a tech chip links only when a project's tags spell it the same way (by slug). When the real
+  projects land, tag them with the stack's names (and add Astro / Tailwind CSS / Git to a project if
+  you want those chips to link).
 - Pages CMS (M10b): commit to a branch, not main, so each logo edit gets a Vercel preview build with
   /preview/logos (production builds don't have it)?
 

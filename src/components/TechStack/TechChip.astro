@@ -1,19 +1,38 @@
 ---
 /**
- * One technology (DESIGN.md 4.5): its logo in full color, then its name. Not a link, so no hover
- * state: one would say it's clickable.
+ * One technology (DESIGN.md 4.5): its logo in full color, then its name. A chip that a visible
+ * project uses is a link to the projects (M9d): without JS to #projects, with JS to
+ * #projects?tech=<slug>, which moves the projects built with it to the top (Projects.astro). Only
+ * those chips get a hover state; the others stay static, since a hover would say they're clickable.
+ * Below 768 px (the mobile layout, mostly touch, so no hover to find them by) they also carry the
+ * link arrow at rest.
  */
+import Icon from '../ui/Icon.astro';
+import type { TechLink } from '../../lib/projects';
 import type { TechEntry } from '../../lib/tech';
 
 interface Props {
   tech: TechEntry;
+  /** Set when a visible project uses it. */
+  link?: TechLink;
 }
 
-const { name, logo } = Astro.props.tech;
+const { tech, link } = Astro.props;
+const { name, logo } = tech;
+const Tag = link ? 'a' : 'div';
 ---
 
 <!-- Faux frost (DESIGN.md 8.8): the background shows faintly through. -->
-<div class="frost flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5">
+<Tag
+  href={link && '#projects'}
+  data-tech-link={link?.slug}
+  data-tech-target={link?.target}
+  class:list={[
+    'frost flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5',
+    // The arrow's glyph has its own side bearing, so the padding after it is 2 px less (mobile only).
+    link && 'tech-link press transition-[border-color,scale] ui-timing max-md:pr-2',
+  ]}
+>
   <!-- Decorative: the name next to it is the text. A logo too dark for the chip sits on a white plate
        (src/lib/tech.ts decides). -->
   <span class:list={['flex size-5 shrink-0 items-center justify-center', logo.plate && 'rounded-sm bg-logo-light']}>
@@ -26,5 +45,47 @@ const { name, logo } = Astro.props.tech;
       set:html={logo.body}
     />
   </span>
-  <span class="type-small text-text-muted">{name}</span>
-</div>
+  <span class="tech-name type-small text-text-muted">{name}</span>
+  <!-- The resting cue, mobile layout only: the expanded layout has hover. -->
+  {link && <Icon name="arrow-up-right" class="link-arrow -ml-1.5 size-3 text-text-subtle md:hidden" />}
+</Tag>
+
+<style>
+  /* Hover (fine pointer) or keyboard focus: the border takes the section's cyan and the name brightens,
+     at the shared in/out timing. The ring is the global focus ring. */
+  .tech-link {
+    /* Declared here, not in tokens.css, so it reads this section's accent (a :root token would resolve
+       --section-accent at :root). */
+    --tech-link-border: color-mix(in srgb, var(--section-accent) 70%, var(--color-border));
+  }
+
+  .tech-link .tech-name {
+    transition: color var(--io-fast) var(--io-ease);
+  }
+
+  .tech-link:focus-visible {
+    border-color: var(--tech-link-border);
+  }
+
+  .tech-link:focus-visible .tech-name {
+    color: var(--color-text);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tech-link:hover {
+      border-color: var(--tech-link-border);
+    }
+
+    .tech-link:hover .tech-name {
+      color: var(--color-text);
+    }
+  }
+
+  /* 34 px to the eye, 44 px to a finger: the hit area reaches 5 px above and below (rows are 8 px
+     apart, so neighbors' areas overlap by 2 px). The frost's grain is ::after. */
+  .tech-link::before {
+    content: '';
+    position: absolute;
+    inset: -5px 0;
+  }
+</style>

@@ -1,7 +1,7 @@
 /**
- * The projects on the page and the technologies they're filtered by (DESIGN.md 4.4, 8.17). Every
- * component reads projects through here, so M10a's fields (`visible`, a renamed tech list) change one
- * place.
+ * The projects on the page and the technologies that lead to them (DESIGN.md 4.4, 4.5, 8.17). Every
+ * component reads projects through here, so M10a's fields (`visible`, `featured`, a renamed tech
+ * list) change one place.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
 
@@ -17,7 +17,7 @@ export async function getProjects(): Promise<Project[]> {
 /** A project's technologies: the tags on its card. */
 export const projectTech = (project: Project): readonly string[] => project.data.tags;
 
-/** A technology's slug for the URL (#filter-<slug>) and the filter's CSS: lowercase letters, digits and dashes. */
+/** A technology's slug for the URL (#projects?tech=<slug>) and the build's CSS: lowercase letters, digits and dashes. */
 export function techSlug(name: string): string {
   return name
     .toLowerCase()
@@ -31,31 +31,39 @@ export function techSlug(name: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-export interface TechFilter {
+/**
+ * Whether a project's card is in the grid on the page. Every visible project today; 9e shows only the
+ * featured ones there and the rest in an All projects overlay.
+ */
+export const inGrid = (_project: Project): boolean => true;
+
+export interface TechLink {
   name: string;
   slug: string;
-  /** How many projects use it. */
-  count: number;
+  /**
+   * Where a tech tile or tag leads: `grid` when a card in the grid uses it (those cards move to the
+   * top), `overlay` when only projects outside the grid do (9e opens the All projects overlay).
+   */
+  target: 'grid' | 'overlay';
 }
 
 /**
- * Every technology across the projects, the most used first, then A-Z. The build fails when two
- * spellings share a slug ("React" and "react"), or a technology's slug is empty or "all" (the All chip).
+ * Every technology the visible projects use, by slug. A tech tile is a link only when it's here. The
+ * build fails when two spellings share a slug ("React" and "react") or a slug is empty.
  */
-export function techFilters(projects: readonly Project[]): TechFilter[] {
-  const bySlug = new Map<string, TechFilter>();
+export function techLinks(projects: readonly Project[]): Map<string, TechLink> {
+  const bySlug = new Map<string, TechLink>();
   for (const project of projects) {
     for (const name of new Set(projectTech(project))) {
       const slug = techSlug(name);
-      if (!slug || slug === 'all') {
-        throw new Error(`Project "${project.data.title}": the tag "${name}" can't be a filter (its slug is "${slug}")`);
-      }
+      if (!slug) throw new Error(`Project "${project.data.title}": the tag "${name}" has no letters or digits for its URL`);
       const known = bySlug.get(slug);
       if (known && known.name !== name) {
-        throw new Error(`Projects tag both "${known.name}" and "${name}" (both #filter-${slug}): use one spelling`);
+        throw new Error(`Projects tag both "${known.name}" and "${name}" (both #projects?tech=${slug}): use one spelling`);
       }
-      bySlug.set(slug, { name, slug, count: (known?.count ?? 0) + 1 });
+      const target = known?.target === 'grid' || inGrid(project) ? 'grid' : 'overlay';
+      bySlug.set(slug, { name, slug, target });
     }
   }
-  return [...bySlug.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  return bySlug;
 }

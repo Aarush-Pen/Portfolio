@@ -1,14 +1,10 @@
 ---
 /**
- * Footer (DESIGN.md 4.8): the hero's controls (Resume, GitHub, LinkedIn, the copy-email pill: the
- * same components and animations), copyright, "Built with Astro", a design-credits line for the
- * three reference sites, and the decorative "Aarush" wordmark cropped by the bottom of the page
- * (sites 1 and 3 both end this way). The year is the build year; the daily rebuild (M10) keeps it
- * current.
+ * Footer (DESIGN.md 4.8): copyright, "Built with Astro", a design-credits line for the three
+ * reference sites, and the decorative "Aarush" wordmark cropped by the bottom of the page (sites 1
+ * and 3 both end this way). The year is the build year; the daily rebuild (M10) keeps it current.
+ * No contact controls: Contact ("Let's talk") sits right above with all of them (M9d).
  */
-import CopyEmailButton from '../ui/CopyEmailButton.astro';
-import ResumeButton from '../ui/ResumeButton.astro';
-import SocialLink from '../ui/SocialLink.astro';
 import { site } from '../../data/site';
 
 const year = new Date().getFullYear();
@@ -19,21 +15,9 @@ const link =
   'ui-link underline decoration-border-strong underline-offset-3';
 ---
 
-<!-- No overflow clip here: the wordmark clips itself, and the email pill's fallback tag shows above
-     the pill. -->
+<!-- No overflow clip here: the wordmark clips itself. -->
 <footer class="page-column mt-section">
   <div class="border-t border-border pt-6">
-    <!-- The hero's row, with the social links as 44 px icons. One row from 640 px; below, Resume
-         fills the first row beside the icons and the email pill the second, as in the hero. -->
-    <div data-reveal class="mb-6 grid grid-cols-[1fr_auto] gap-x-2 gap-y-3 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
-      <ResumeButton />
-      <div class="flex items-center">
-        <SocialLink network="github" labels="never" />
-        <SocialLink network="linkedin" labels="never" />
-      </div>
-      <CopyEmailButton fill class="col-span-2" />
-    </div>
-
     <p data-reveal class="type-small text-text-subtle">
       © {year} {site.name} · Built with <a href="https://astro.build" class={link}>Astro</a>
     </p>

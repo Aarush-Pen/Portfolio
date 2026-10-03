@@ -182,10 +182,6 @@
   --parallax-scale: 1.1;
   --parallax-shift: 4%;
 
-  /* The pressed project filter chip's ring (8.17): 5.01:1 on bg and 3.09:1 against the resting
-     border, so the pressed state doesn't rest on the letters' color alone. */
-  --chip-ring: color-mix(in srgb, var(--color-accent) 80%, var(--color-border));
-
   /* The nav color wave's hover and focus preview (DESIGN.md 8.9): a paler purple, 8.47:1 on bg. */
   --wave-preview: color-mix(in oklab, var(--color-accent) 55%, var(--color-text-muted));
 

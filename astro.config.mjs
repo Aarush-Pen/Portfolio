@@ -47,5 +47,11 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      // Component scripts stay inline at any size (DESIGN.md 8.12): an external script file delays the
+      // first paint. At Vite's 4 KB default, M9d's 5.3 KB Projects script became a file and Lighthouse's
+      // FCP went 1.2 to 1.5 s. Other assets keep the default (undefined).
+      assetsInlineLimit: (file) => (/astro_type_script/.test(file) ? true : undefined),
+    },
   },
 });

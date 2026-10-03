@@ -319,7 +319,7 @@ M9 timings were the 2.8 tokens: fast 150, base 200, slow 300, reveal 500 ms, sta
 
 Component notes:
 - **CopyEmailButton** (`ui/CopyEmailButton.astro`): the site's one email control, in the hero,
-  Contact, the footer and the mobile menu. No mailto anywhere. An outline pill: envelope (18 px)
+  Contact and the mobile menu (the footer's copy went in M9d). No mailto anywhere. An outline pill: envelope (18 px)
   and the address. The resting outline is two pieces, so the right end can slide out (transform);
   the button's box always holds the grown pill (24 px: the copy icon and its gap), so neighbors
   never move. The accent stroke is an SVG rect at the grown size with `pathLength="1"`. On touch
@@ -328,11 +328,10 @@ Component notes:
   in-animation; another press only restarts the hold (same state, so nothing stacks). If the
   Clipboard API fails, the address is selected and a "Press Ctrl/Cmd+C" tag shows above the pill;
   copying with the keyboard then plays the confirmation. While copied the pill stays grown and
-  outlined. Full-width pills (below 640 in the hero, Contact and the footer) can't grow, so their
+  outlined. Full-width pills (below 640 in the hero and Contact) can't grow, so their
   content shifts left by half the icon slot to stay centered. Without JS it's the address as plain
   text in the same pill (`select-all`). Accessible name "Copy email address <address>".
-- **ResumeButton** (`ui/ResumeButton.astro`): filled (cream, hero and footer) or outline (header,
-  Contact). Everything that moves only translates, inside one rounded clip (the pill's border box),
+- **ResumeButton** (`ui/ResumeButton.astro`): filled (cream, hero) or outline (header, Contact). Everything that moves only translates, inside one rounded clip (the pill's border box),
   and overshoots the pill by 2 px on each side, so only the clip forms the rounded ends.
   - Filled: one strip twice the pill's width, violet on the left half and cream on the right, slides
     right by half its length; the dark label passes AA on cream (18.79) and violet (5.91) throughout.
@@ -349,8 +348,8 @@ Component notes:
     the resting shape); layer edges landing exactly on the pill's ends added their own
     anti-aliasing there.
 - **SocialLink** (`ui/SocialLink.astro`): GitHub and LinkedIn everywhere they appear (hero, Contact,
-  footer, the activity section's "View profile"). `labels`: `always`, `sm` (icon only below 640) or
-  `never` (44 px icon square). The base icon keeps its resting color; only the rising copy colors
+  the activity section's "View profile"). `labels`: `always` or `sm` (a 44 px icon square below
+  640). M9's `never` (icon only at every width) was the footer's and went with it in M9d. The base icon keeps its resting color; only the rising copy colors
   it. Accessible names are "<label or ariaLabel> (opens in a new tab)".
 - **ScrollReveal** (`ui/ScrollReveal.astro`, home page only): hides only sections still below the
   screen when it runs and never a `/#link` target or anything before it, so nothing is hidden
@@ -480,8 +479,8 @@ reduced motion.
 
 **4. Projects** (site 1 content model, our layout)
 - Purpose: proof of ability, one click from the nav, right after Experience & Education.
-- Content: eyebrow "Featured" + `h2` · technology filter chips (M9c, 8.17: All, then every
-  technology, most used first; JS only) · 4 equal cards, sorted by `order` (the first one's image has
+- Content: eyebrow "Featured" + `h2` (with the "<Tech> first ×" pill on its line while a technology is
+  first, M9d) · 4 equal cards, sorted by `order` (the first one's image has
   a gentle scroll parallax until M10a adds `featured`) · a centered "All repos on GitHub ↗" outline
   button at the end (site 1's "show all" position).
 - Card: image (16:10, explicit 720 × 450 box, Astro `<Image>`, in a frame that clips it to the card's
@@ -512,9 +511,10 @@ reduced motion.
   hover or focus. Touch: a .98 press. The article itself never moves (the surface inside does), so
   the hover target is steady and the M4/M9 4 px strip under the card is gone. Until M9b: border →
   `border-strong`, `surface` → `surface-hover`, title → accent and a 2 px lift.
-- Filtering (M9c, 8.17): a chip or a card's tag shows only the projects with that technology; the
-  cards reflow with a view transition; the URL keeps the filter (`#filter-<slug>`); a live region
-  says how many show. Cards rise into place as they scroll in, 60 ms apart.
+- Tech to projects (M9d, 8.19): a tech tile or a card's tag moves the projects built with it to the
+  top, nothing hidden; a pill by the heading clears it; the URL keeps it (`#projects?tech=<slug>`).
+  Until M9d (8.17): chips and tags hid the other cards, with a view transition. Cards rise into place
+  as they scroll in, 60 ms apart.
 
 **5. Tech stack** (site 2's static idea, compact chips; Aarush's call after the M6 preview)
 - Purpose: skills at a glance, grouped Languages / Frameworks / Tools, as one compact block.
@@ -531,8 +531,18 @@ reduced motion.
   chip (rule in 2.2) sits on a 20 px white plate (`radius-sm`) at 14 px.
 - Layout: chips wrap with an 8 px gap. Heading → chips 8; groups 16 apart, so the groups read as one
   section. At 1440 and 768 each group is one row; at 390 Frameworks wraps to two.
-- Interactions: **none.** The chips aren't links, so no hover (site 2's hover falsely signals a
-  click). Nothing in the section is focusable, and nothing moves (no marquee).
+- Interactions (M9d, 8.19): a chip that a visible project uses is a link to the projects
+  (`#projects?tech=<slug>`; `#projects` without JS) that moves the projects built with it to the
+  top. Only those chips get a hover and focus state: the border takes the section's cyan (70% into the
+  border) and the name turns `text`, at the in/out timing, with the `.98` press and a 44 px hit
+  area. Below 768 (the mobile layout, mostly touch, where hover can't show which chips link; Aarush's
+  call) linked chips also carry the link arrow at rest: `arrow-up-right`, 12 px, `text-subtle`, 2 px
+  after the name, with the chip's right padding 8 px instead of 10 (the glyph's own side bearing
+  makes up the rest); it nudges on focus like every link arrow (8.10). From 768 there's no arrow. At
+  390 it wraps Frameworks onto a third row and at 640-767 onto a second (+42 px); 320 and 640 don't
+  change. The others stay static, with no hover, since a hover would say they're clickable (Astro,
+  Tailwind CSS and Git today: this site's own stack, used by no project yet). No marquee. Until M9d:
+  no chip was a link, so none had a hover and nothing in the section was focusable.
 - Superseded (M6 first build, before the preview): site 2's 78 px cards with a 56 px tinted tile and a
   2-4 word descriptor, in 3/2/2 columns.
 
@@ -574,19 +584,17 @@ reduced motion.
   LinkedIn icons (44 × 44), as in the hero. Visual order is DOM order.
 - Interactions: the components' (3.3).
 
-**8. Footer** (M8, controls row M9)
-- Controls (M9): the hero's row with the same components and animations: filled ResumeButton,
-  GitHub and LinkedIn SocialLinks as 44 px icons (smaller than the hero's labeled links, to keep the
-  footer compact) and the CopyEmailButton. One row from 640; below, Resume fills a row beside the
-  icons and the pill fills the next. 24 px above the copyright line. The footer doesn't clip its
-  overflow (the wordmark clips itself), so the pill's Ctrl/Cmd+C tag can show above it.
+**8. Footer** (M8; M9's controls row removed in M9d)
+- No contact controls (M9d, Aarush's call): Contact ("Let's talk") sits right above it with the email
+  pill, Resume, GitHub and LinkedIn. M9 had repeated the hero's row here (Resume, GitHub and LinkedIn
+  icons, the email pill).
 - Content: "© <build year> Aarush Penmetsa · Built with Astro" (`small`, subtle; "Astro" links to
   astro.build) · a design-credits line (`caption`, subtle; Aarush's call): "Design inspired by
   prasoon-mahawar.dev, andrijaweb.vercel.app and thegr8binil.me.", each linked (`site.credits`) ·
   decorative wordmark "Aarush" (`display`, Manrope 800, `--color-surface-hover`, `aria-hidden`).
   No source link: the repo is private.
 - Layout: a 1 px `border` rule at the top of the column, 24 px above the text; the section gap
-  (40/64) above it. The wordmark sits 32 px (40 at ≥768) below and is cut at 0.66em, just above
+  (40/64) above it. The footer doesn't clip its overflow (the wordmark clips itself). The wordmark sits 32 px (40 at ≥768) below and is cut at 0.66em, just above
   the baseline (caps start at 0.16em with line-height 1), so the top two thirds of the letters show
   and the page bottom crops them like site 1. The body is a full-height flex column with a growing
   `main`, so on a short page (404) the wordmark still sits on the bottom edge.
@@ -687,7 +695,6 @@ reduced motion.
 │  One short line.                                                              │
 │  [ ✉ penmetsa.aarush@gmail.com ]   (Resume ↗)  ◯ GitHub ↗  ◯ LinkedIn ↗       │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│  [ Resume ↗ ]  ◯  ◯  [ ✉ penmetsa.aarush@gmail.com ]                          │
 │  © 2026 Aarush Penmetsa · Built with Astro                                    │
 │  Design inspired by prasoon-mahawar.dev, andrijaweb.vercel.app and …          │
 │  A A R U S H  (180px wordmark, cropped, decorative)                           │
@@ -753,9 +760,7 @@ reduced motion.
 │ [ ✉ penmetsa.aarush@gmail.com  ] │ full width
 │ (       Resume ↗       )  ◯   ◯  │ outline Resume, GitHub, LinkedIn
 ├──────────────────────────────────┤
-│ [       Resume ↗       ]  ◯   ◯  │ footer: the hero's row
-│ [ ✉ penmetsa.aarush@gmail.com  ] │
-│ © 2026 Aarush Penmetsa · Built … │
+│ © 2026 Aarush Penmetsa · Built … │ footer (no controls since M9d)
 │ Design inspired by … (wraps)     │
 │ AARUSH (70px, cropped)           │
 └──────────────────────────────────┘
@@ -1159,8 +1164,9 @@ can be hovered, so two blur at once at most.
   - At the page's end, the last linked section is active.
   - A clicked item holds until the visitor scrolls by wheel, touch or keys (M9).
 - Reduced motion: an instant swap. No JS: plain muted links, no current item.
-- The mobile menu keeps its own `aria-current` accent color (vertical list, no wave). 9b's filter
-  chips use the same component with `aria-pressed`.
+- The mobile menu keeps its own `aria-current` accent color (vertical list, no wave). M9c's filter
+  chips used the same component with `aria-pressed` until M9d removed them; the label now only
+  follows `aria-current`.
 
 ### 8.10 Link arrows
 Every arrow icon next to a link moves 2 px right and 2 px up (it points up-right), on fine-pointer
@@ -1168,8 +1174,7 @@ hover or keyboard focus of its own link:
 - In: `--dur-fast`, `--ease-out`. Out: `--dur-fast-out`, `--ease-in-out`.
 - It plays together with the link's own fill (Resume sweep, brand fill, ghost color).
 - One rule in `global.css` on `.link-arrow`, used by Button, ResumeButton (both arrows, so the dark
-  copy stays aligned), SocialLink and the menu's Resume link. The footer's arrows are its Resume; its
-  icons and text links have none.
+  copy stays aligned), SocialLink and the menu's Resume link. The footer's text links have none.
 - ProjectCard's card-level 4 px nudge is removed.
 - Reduced motion: no movement.
 
@@ -1199,6 +1204,9 @@ hover or keyboard focus of its own link:
   Per frame they only write custom properties and transforms.
 - Budget: new 9a JS under ~6 KB gzipped. Stress test (Chromium, 4× CPU via CDP): p95 frame under
   20 ms, no long task over 50 ms.
+- M9d: Vite only inlines a script under `assetsInlineLimit` (4 KB by default), so a component script
+  that grew past it became a file. `astro.config.mjs` now inlines every component script whatever its
+  size (8.20).
 
 ### 8.13 Every interaction, retimed
 | Interaction | Where | What moves | In | Out |
@@ -1217,8 +1225,12 @@ hover or keyboard focus of its own link:
 | Scroll reveal (M9c, 8.17) | every block after the hero | `opacity`, `translate: 0 20px → 0`, `scale: .98 → 1` | base, ease-out, 40 ms apart (≤ 8 steps), once, 5% before entering | — |
 | Card reveal (M9c) | project cards | `opacity`, `translate: 0 16px → 0` | slow, ease-out, 60 ms apart, once | — |
 | Featured parallax (M9c) | the featured project's image | `translate: 0 -4% → 4%` (image at `scale` 1.1) | follows its time on screen (view timeline) | — |
-| Filter chip (M9c) | ColorWaveLabel letters, the pressed ring | letter `color` (wave), ring `opacity` | fast per letter, 20 ms apart; ring base | fast-out; ring base-out |
-| Filter reflow (M9c) | project cards, everything after the grid | view-transition groups (`transform`), snapshots `opacity` | staying: slow, ease-out, 40 ms apart; arriving: base, after half of base; after-content: slow | leaving: base-out, ease-in-out |
+| Filter chip (M9c, removed in M9d) | ColorWaveLabel letters, the pressed ring | letter `color` (wave), ring `opacity` | fast per letter, 20 ms apart; ring base | fast-out; ring base-out |
+| Filter reflow (M9c, replaced in M9d) | project cards, everything after the grid | view-transition groups (`transform`), snapshots `opacity` | staying: slow, ease-out, 40 ms apart; arriving: base, after half of base; after-content: slow | leaving: base-out, ease-in-out |
+| Tech reorder (M9d, 8.19) | project cards, everything after the grid | FLIP `transform` (Web Animations) | slow, ease-out; cards 40 ms apart in the new order (≤ 5 steps) | — |
+| Card highlight (M9d) | the cards using the technology | accent ring + glow `opacity` | slow, ease-out, from half of slow (each as it lands), holds 900 ms (~1.9 s in all) | slow-out, ease-in-out |
+| Tech pill (M9d) | "<Tech> first" by the Projects heading | `opacity`, `translate: 0 4px → 0` | base, ease-out | base-out, ease-in-out |
+| Tech tile (M9d) | tech chips that link to projects | border → cyan mix, name → `text`; press `.98` | fast, ease-out | fast-out, ease-in-out |
 | Hero intro | hero (8.11) | `opacity`, `translateY(12px → 0)` | base, 60 ms apart | — |
 | Glass tint | header | tint layer `opacity` | base, ease-out | base-out, ease-in-out |
 | Menu open / close | `<dialog>` | panel `opacity`; links `opacity` + `translateY(16px)` | panel base; links slow, 40 ms apart | panel base-out |
@@ -1442,11 +1454,11 @@ Built on 9a's motion tokens and ColorWaveLabel and 9b's cards. Every timing belo
 
 **Scroll reveals** (`ui/ScrollReveal.astro`, home page only). Every block marked `data-reveal`:
 - Experience: eyebrow, `h2`, each timeline entry, each education tile.
-- Projects: eyebrow, `h2`, the chip row, each card (`data-reveal="card"`), the "All repos" row.
+- Projects: eyebrow, `h2`, each card (`data-reveal="card"`), the "All repos" row.
 - Tech stack: eyebrow, `h2`, each group heading, each chip.
 - Activity: eyebrow, `h2`, the calendar block (calendar, total, link, legend).
 - Contact: eyebrow, `h2`, the line, the controls row.
-- Footer: the controls row, the © line, the credits line, the wordmark.
+- Footer: the © line, the credits line, the wordmark (M9d removed its controls row).
 - Not the hero: it keeps 9a's intro (8.11).
 
 How:
@@ -1472,110 +1484,30 @@ How:
 - Without scroll-driven animations, or under reduced motion: no movement, normal size. Measured the
   same in Chrome and WebKit 26.6.
 
-**Filter chips** (`Projects/Projects.astro`, `src/lib/projects.ts`).
-- All, then every technology across the projects (`techFilters`): the most used first, then A-Z.
-  - Each has a slug, lowercase letters, digits and dashes (`c++` → `cpp`, `c#` → `csharp`).
-  - The build fails if two spellings share a slug, or a slug is empty or `all`.
-- Each chip is a `<button type="button" data-chip aria-pressed>` holding a ColorWaveLabel.
-  - Pressing one moves `aria-pressed` with 8.9's wave: the old chip drains from its side nearest the
-    new one, and the new one fills once half the old label has drained.
-  - The pressed chip also gets a 1 px ring (`--chip-ring`, accent 80% into the border, 5.01:1 on bg
-    and 3.09:1 against the resting border) that fades in over base. So the state isn't color alone,
-    and there's no sliding tile.
-  - Hover and focus preview the paler purple (8.9). Press `.98`.
-  - 36 px pills, `type-small`, a 1 px border, with a 44 px hit area (4 px above and below, meeting
-    the next row's).
-  - Rendered `hidden js:flex`: without JS there's nothing to press.
-- A polite live region says "Showing 2 projects built with Python" ("Showing all 4 projects" for
-  All). The technology is named so two filters with the same count still read differently. Nothing
-  is announced on load.
-- Each card's tags filter too.
-  - With JS the script wraps each project tag's text in a `<button class="tag-filter">`: the same
-    box, so nothing moves.
-  - The whole tag is the target. It takes the focus ring, and turns `text-muted` on hover with no
-    transition.
-  - The button is described as "Shows only the projects built with it".
-  - Without JS, and on experience entries, tags are text. A card always matches its own tag, so the
-    clicked card stays and keyboard focus stays on the tag.
+**Filters (M9c, replaced in M9d by 8.19).** A row of chips (All, then every technology, most used
+first; ColorWaveLabels with `aria-pressed` and a ring) and each card's tags showed only the projects
+with that technology: `html[data-filter]`, build-generated `display: none` rules, `#filter-<slug>`
+URLs, and a View Transitions reflow (leaving cards faded out, staying ones glided, arriving ones faded
+in, the content below glided along). M9d removed the chips, the hiding and the view transition: the
+first view transition on a page was a 50-106 ms task at 4x (8.18), and its snapshots can't follow the
+scroll a tile click starts. Old `#filter-<slug>` links now land at the top of the page. The full M9c
+spec is in git history (PR #19).
 
-**State and URL.**
-- One attribute, `html[data-filter="<slug>"]` (none = All). The build writes one rule per technology:
-  `html[data-filter="react"] [data-cards]>li:not([data-tags~="react"]){display:none}`. The script
-  only moves the attribute; the cards' `data-tags` list their slugs.
-- A chip or tag pushes a history entry: `#filter-<slug>`, or `#projects` for All. Its state remembers
-  the filter, so back and forward restore it.
-- A nav link's new fragment keeps the current filter and remembers it in that entry. A typed or
-  linked `#filter-<slug>` applies it. An unknown slug means All.
-- A shared `/#filter-<slug>` link:
-  - An inline head script in `index.astro` copies the slug into `data-filter` before the first
-    paint, so the other cards never show and vanish (CLS 0).
-  - An inline script after the chip row presses the right chip before it paints.
-  - Each slug has an empty `aria-hidden` anchor `id="filter-<slug>"` at the section's top, so the
-    link lands where `/#projects` does.
-- Chips use `data-chip`, never `data-filter`, so an attribute selector can't match both.
-
-**Reflow** (View Transitions API; instant without it or under reduced motion).
-- What moves:
-  - Leaving cards fade out (`vt-leave`: base-out, ease-in-out).
-  - Staying cards glide to their new places (`vt-move`: slow, ease-out), 40 ms apart in the new
-    reading order (`vt-1` to `vt-5`).
-  - Arriving cards fade in at their places (`vt-enter`: base, ease-out) half of `--dur-base` late,
-    when the staying ones are ~75% out of the way. At the same start they overlapped a card still
-    gliding out.
-  - The "All repos" row, every later section and the footer glide with them (`vt-move`), so
-    nothing below jumps while the cards move.
-- The script names each element for one transition (`view-transition-name` and
-  `view-transition-class`, inline) and removes the names when it ends.
-  - Never a permanent name: a named element is a backdrop root, which would blank the hovered
-    card's blur.
-  - The timing is static CSS by class. A style sheet per click restyles the whole page; that was the
-    first build, and every click was a 50-75 ms long task at 4x (8.18).
-- `html[data-vt]` during a transition:
-  - `view-transition-name: none` on the root, so the page itself isn't snapshotted and stays live
-    (the chip wave, the header).
-  - `pointer-events: none` on the overlay, so clicks reach the page.
-  - The overlay is clipped below the header, so nothing that moves paints over the nav.
-- A visitor's wheel, touch-move, scroll key or resize skips the transition (snapshots don't
-  scroll). Scrolls the browser makes itself, like scroll anchoring, don't.
-- Bursts: a change within one reflow (`--dur-slow` + 5 staggers, ~620 ms) of the previous one ends
-  any running transition and applies at once. Every transition start restyles the whole page (the
-  browser's own sheet for it), so a burst animates once instead of paying that per click.
-- Browsers without `view-transition-class` play their default crossfade.
-- WebKit renders the transition correctly. Its screenshot API, though, draws the live page under a
-  running transition, so WebKit's mid-filter images come from a 4x-slowed video
-  (`qa/m9c/vt-video.mjs`), not paused screenshots.
-- A gliding card whose height changes (the rows even out) crossfades its old and new snapshots, so
-  its links show twice for a moment (the browser's default for a resized element).
-
-**Filtering and the card hover** (9b's script listens for `cards:reflow`, dispatched after the
-state changes):
-- A card filtered out mid-hover is `display: none`. `:hover` and `:has(:focus-visible)` stop
-  matching, so `--on` is 0 and the blur is off. Its script drops the inline tilt, glare and magnet
-  transforms, `over`/`active` and `data-active` (with the `will-change`) at once, because no
-  `pointerleave` will come. It comes back at rest.
-- A card still shown re-measures its new box (the pointer loop's ResizeObserver also re-measures
-  when the page height changes). One that moved out from under the pointer gets a `pointerleave`
-  and settles back as usual.
-- One that moved under a resting pointer gets a `pointerenter` from the browser and starts tracking.
-  Measured in Chrome and WebKit: filtering out a tilted card leaves card 4 under the pointer active
-  and card 1 fully at rest.
-- Focus inside a card that's gone (back/forward) moves to the active chip.
-
-**Reduced motion**: no reveals, parallax or stagger; the chip wave, ring and filter are instant
-swaps; no view transition. **Without JS**: everything visible, no chips, tags as text, all cards.
+**Reduced motion**: no reveals, parallax or stagger. **Without JS**: everything visible.
 
 **Fields planned for M10a/b**:
 - `visible`: filter in `getProjects`.
 - Technologies: read through `projectTech`, which reads `tags` today.
-- `order`: DOM order, which also orders the reveal and reflow staggers.
-- `featured`: sets `data-featured`. A two-column card's view-transition group animates its size.
+- `order`: DOM order, which also orders the reveal and reorder staggers.
+- `featured`: sets `data-featured`, and 9e's grid shows only featured projects (`inGrid` in
+  `src/lib/projects.ts`, true for every project until then; 8.19).
 - Image focus: the zoom's and parallax's origin.
 - Metrics and link toggles: no assumptions.
 - `accent`, `shimmerFrom` and `shimmerTo`: card data (4.4).
 - Checked with a throwaway fifth project:
   - 7 tags including C++, C# and Node.js.
   - No links, a two-line title, a blue → aqua shimmer, first by order. It became the featured card.
-  - 17 chips wrap to five rows at 390.
+  - 17 chips wrap to five rows at 390 (M9c's chip row, removed in M9d).
 
 ### 8.18 Measured (M9c)
 - **Stress test** (`qa/m9c/stress.mjs`): headed Chrome 1440 × 900 at 2x, 4x CPU over CDP, a 120 Hz
@@ -1606,11 +1538,11 @@ swaps; no view transition. **Without JS**: everything visible, no chips, tags as
     frame.
   - The burst guard keeps that to one per burst: clicks 50 ms apart p95 16.7 ms (no transitions:
     16.7), 700 ms apart (each animates) p95 9.3 ms. No long tasks either way.
-  - **Open:** the page's first transition also pays the browser's one-time setup. On a fresh page
-    the first filter click was one task of 50-106 ms at 4x in 8 of 9 runs, and none at 1x (one 60 ms
-    frame in three runs). Later clicks: none. The stress test doesn't see it, because the page is
-    warmed up by then. FLIP (Web Animations on `transform`/`opacity`) would avoid it, at the cost of
-    not using the View Transitions API the brief asks for.
+  - The page's first transition also paid the browser's one-time setup. On a fresh page the first
+    filter click was one task of 50-106 ms at 4x in 8 of 9 runs, and none at 1x (one 60 ms frame in
+    three runs). Later clicks: none. The stress test didn't see it, because the page is warmed up by
+    then. Resolved in M9d: the reorder is FLIP (Web Animations), and a first click costs at most a
+    33 ms frame at 4x (8.20).
 - **Break tests** (`qa/m9c/break.mjs`, Chrome and WebKit, 24/24 each):
   - fast wheel scrolling down and back up at 1440 and 390;
   - every nav link from a fresh page at 1440 and 390 (the mobile menu at 390);
@@ -1642,3 +1574,135 @@ swaps; no view transition. **Without JS**: everything visible, no chips, tags as
 - **Lighthouse mobile** (local production build, three runs each): before 100 / 99 / 99 performance
   (FCP 1.2 s, LCP 1.7-1.9 s, TBT 0, CLS 0); after 99 / 99 / 100 (FCP 1.2 s, LCP 1.7-1.8 s, TBT 0,
   CLS 0). Accessibility, best practices and SEO 100 before and after.
+
+### 8.19 Tech to projects (M9d)
+A technology leads to the projects built with it. The M9c filter chips are gone (8.17); nothing is
+hidden any more.
+
+**What links** (`src/lib/projects.ts`, built at build time):
+- `techLinks(projects)`: every technology a visible project uses, by slug (`techSlug`: `c++` → `cpp`,
+  `c#` → `csharp`, lowercase letters, digits and dashes). The build fails when two spellings share a
+  slug or a slug is empty.
+- Each has a target: `grid` when a card in the grid uses it, `overlay` when only projects outside the
+  grid do. `inGrid` is true for every project until 9e shows only the featured ones in the grid; then
+  `overlay` technologies open 9e's All projects overlay (`openAllProjects`, a TODO stub today).
+- Tech chips (4.5) whose name has a link are `<a>`s, with the link arrow at rest below 768; the rest
+  stay static. Today: Python, TypeScript,
+  Java, React, FastAPI, Spring Boot, PyTorch, PostgreSQL and Docker link; Astro, Tailwind CSS and Git
+  don't.
+- A card's tags all link (the card uses them). Experience tags stay text.
+
+**Links and URL.**
+- With JS, tiles and tags link to `#projects?tech=<slug>`; without JS, tiles link to `#projects` and
+  tags are text. Both are described as "Moves the projects built with it to the top".
+- They're ordinary fragment links: each slug has an empty `aria-hidden` anchor
+  `id="projects?tech=<slug>"` at the section's top, so the browser scrolls there like `#projects`
+  (smooth, or instant under reduced motion), adds the history entry, restores the scroll on back and
+  forward, and moves the sequential focus starting point there (Tab after a tile goes to the pill's
+  clear button, then the cards). Copy link and open in a new tab give the shareable URL.
+- The script waits for the scroll to end before reordering, so the visitor sees the cards move: until
+  the section reaches its landing spot under the header, the page stops moving for 8 frames, or
+  1.5 s. Only the latest choice applies.
+- History entries remember the choice (`history.state.tech`). Back and forward restore it; a nav
+  link's new fragment keeps the current order. The clear button pushes `#projects` without
+  scrolling. The same tile again (no URL change) lights the cards up again once the scroll lands.
+- A shared link is right from the first paint: a head script in `index.astro` copies the slug into
+  `html[data-tech]`, build-generated rules put those cards first
+  (`html[data-tech="react"] [data-cards]>li[data-tags~="react"]{order:-1}`), and an inline script
+  after the pill fills it in. CLS 0. An unknown slug is dropped.
+
+**Order.** The matching cards first, then the rest, each group in `order` (the CMS order). The script
+moves the `<li>`s in the DOM to match the CSS, so tab order and screen readers follow the screen.
+- `moveBefore` (Chrome) keeps hover, focus and running transitions on a moved card.
+- Without it (Safari), a moved card leaves the document for a moment: a hovered card would never get
+  its `pointerleave` and would stay tilted. So the hovered card stays put and the others move around
+  it, and the focused element gets focus back (`preventScroll`).
+
+**Motion** (FLIP, Web Animations on `transform` only, the compositor's):
+- Each card, the "All repos" row, the later sections and the footer start where they are on screen
+  (mid-glide included) and glide to their new places: `--dur-slow`, `--ease-out`, cards `--stagger`
+  apart in their new reading order (five steps at most), `fill: backwards`.
+- The cards moving to the top pass over the others (`data-lead`, `z-index: 1`, while gliding): the
+  frost is translucent, so crossing cards show through each other.
+- A new choice mid-glide starts from where everything is, so rapid clicks and clearing mid-glide need
+  no snapping or guard. A resize finishes the glides at once.
+- Off screen (back or forward from elsewhere), or under reduced motion, the change is instant.
+- Highlight: each matching card's `[data-card-flash]` ring (1 px in the card's accent, a 24 px glow at
+  35% outside the card, so never over its text) fades in over `--dur-slow` from half of `--dur-slow`
+  (as it lands, `--stagger` apart), holds 900 ms and fades out over `--dur-slow-out`: 1.87 s in all.
+  Reduced motion: on for 900 ms, off, no fade. Not on a shared link's first load. (First build:
+  `--dur-base` in and a 600 ms hold, 1.39 s; Aarush asked for it to be easier to see.)
+- The cards' hover script re-measures once they've landed (`cards:reflow`), and a card that's no
+  longer `:hover` settles back.
+
+**Pill** (by the Projects heading):
+- "<Tech> first" (`small`; the name in `text`, "first" muted) and a 24 px clear button (`close` icon,
+  44 px hit area, accessible name "Clear <Tech> first", `.98` press, hover fill `surface-hover`).
+  32 px tall, `bg` fill, a border of the section's blue at 50% into `border`.
+- On the heading's line, right-aligned and out of the flow, so showing it never moves the cards; it
+  leaves 8 rem for the heading and truncates a long name.
+- Fades in with a 4 px rise over `--dur-base`; out over `--dur-base-out`, keeping its text. Hidden
+  (`visibility`) when no technology is first, so it's out of the tab order and the accessibility tree.
+- Clearing moves focus to the `h2` (`tabindex="-1"`) when the button had it, so Tab goes on into the
+  cards.
+
+**Announcements**: a polite live region says "React project moved to the top" (plural for more than
+one) and "Projects back in the usual order". Nothing on load.
+
+**Reduced motion**: instant scroll, reorder and pill; the highlight switches on and off. **Without
+JS**: tiles link to `#projects`, tags are text, cards in `order`, no pill.
+
+### 8.20 Measured (M9d)
+- **Stress test** (`qa/m9d/stress.mjs`): 9c's (8.18), headed Chrome 1440 × 900 at 2x, 4x CPU over CDP, a
+  120 Hz display, with the filter phases replaced by:
+  - `tiles`: every linked tile clicked from the Stack section 10-90 ms apart, three times over;
+  - `tile-settle`: each tile once, with time to scroll, glide and light up;
+  - `tag-sweep`: tags clicked while sweeping across the cards, the pill cleared mid-glide, back ×4 and
+    forward ×4.
+
+  Runs whose calibration read under 3.4x were discarded (one read 1.19x).
+
+  | Build | Calibration | p95 frame | max | frames > 20 ms | long tasks > 50 ms |
+  |---|---|---|---|---|---|
+  | M9d, Projects script external (run 1) | 3.78x | 9.2 ms | 33.3 ms | 2 | 0 |
+  | M9d, final (run 3) | 4.07x | 9.3 ms | 40.9 ms | 2 | 0 |
+  | M9d, final (run 4) | 3.47x | 9.3 ms | 41.4 ms | 6 | 0 |
+
+  Per phase, final (runs 3 / 4), p95: reveal 16.8 / 16.9, sweep 9.2 / 9.2, cards 9.3 / 9.2, tiles
+  9.2 / 9.2, tile-settle 9.2 / 9.2, tag-sweep 9.3 / 9.3, scroll 9.4 / 9.4, nav 9.2 / 9.2 ms. The worst
+  frames (41 ms) are in the reveal phase, which M9d doesn't touch; tile and tag phases max out at
+  17.6 ms and 25.8 ms.
+- **First click on a fresh page** (`qa/m9d/first-click.mjs`, 4x CPU, five fresh pages, Long Animation
+  Frames): the first tile click's worst frame is 24-34 ms; no long task, no animation frame over
+  50 ms. M9c's first view transition was one 50-106 ms task (8.18).
+- **Break tests** (`qa/m9d/break.mjs`, Chrome and WebKit, 20/20 each): rapid tile clicks 15 ms apart;
+  clearing mid-glide, then a tag and a clear mid-glide and back; back ×4 and forward ×4; resizing
+  mid-glide; a tag clicked on a hovered, tilted card; the cards moving under a resting pointer; Enter
+  on a tile, Tab (lands on "Clear Python first"), Enter (focus on the heading); a fresh
+  `/#projects?tech=pytorch` and an unknown slug; reduced motion (ordered 120 ms after the click, no
+  glide, the highlight on/off); JavaScript off (9 tiles link to `#projects`, 3 static, tags text,
+  CMS order, no pill). After each, once settled: `data-tech`, the pill, DOM order and on-screen order
+  agree, no glide, highlight or `data-lead` is left, and only the card under the pointer is active.
+  - The first WebKit run left a card tilted after it moved away from a resting pointer: without
+    `moveBefore` the hovered card left the document and never got its `pointerleave`. It now stays
+    put (8.19).
+  - Playwright's `page.click` scrolls a moving element into view first, smoothly here (CSS
+    `scroll-behavior`), which moved the page under the pointer mid-test; the tests click like a
+    person (`mouse.click` at the element).
+- **Functional** (`qa/m9d/check.mjs`, Chrome and WebKit): a tile from the Stack section, a tag,
+  clear, back, back, forward, a shared link (ordered before the first paint, CLS 0), no console
+  errors.
+- **Screenshots** (`qa/m9d/shots.mjs`, 1440 and 390): `footer`, `mid-reorder-120ms` and `-300ms`
+  (the glides paused by animation id, `tech-glide` / `tech-flash`), `pill-highlight`, `pill`,
+  `cleared`; `tile-hover-1440`, `tile-focus-390`.
+- **Script size**: the inline scripts went 5.7 → 6.4 KB gzipped (the reorder, the pill, the
+  highlight; minus the chips and the view transition); the home page 49.7 → 50.0 KB gzipped.
+  - At 5.3 KB the Projects script passed Vite's 4 KB `assetsInlineLimit` and became an external file:
+    Lighthouse's FCP went 1.2 → 1.5 s (9a and 9b saw the same).
+  - `astro.config.mjs` now inlines component scripts at any size (`assetsInlineLimit` as a function;
+    other assets keep the default). The build's file list is unchanged from main.
+- **Lighthouse mobile** (local production build, three runs each, same machine and session): main
+  100 / 99 / 99 performance (FCP 1.2 s, LCP 1.7-1.8 s, TBT 0, CLS 0); M9d 99 / 99 / 99 (FCP 1.2 s,
+  LCP 1.9 s, TBT 0, CLS 0). Accessibility, best practices and SEO 100 on both. Both builds' LCP
+  element is the header, with the same observed render delay (57 / 59 ms). The 0.1 s is Lighthouse's
+  simulated LCP, which grows with script parsed at load.
