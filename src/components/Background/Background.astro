@@ -175,8 +175,10 @@
     const snap = (value: number) => Math.round(value * dpr) / dpr;
 
     const frame = (pointer: Readonly<PointerState>, dt: number) => {
-      if (pointer.inside !== shown) {
-        shown = pointer.inside;
+      // The All projects overlay covers the page (html[data-overlay], 8.21): the glow fades out under it.
+      const inside = pointer.inside && !root.hasAttribute('data-overlay');
+      if (inside !== shown) {
+        shown = inside;
         glow.toggleAttribute('data-on', shown);
         // Coming back in: start where the pointer is, not where it left.
         if (shown) placed = false;

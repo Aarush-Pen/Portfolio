@@ -149,6 +149,10 @@
   --frost-card-edge: linear-gradient(to bottom, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03));
   --frost-card-grain-opacity: 0.08;
   --frost-card-blur: 12px;
+  /* The All projects overlay's backdrop (8.21): the page behind, blurred and darkened. With it open,
+     the page can't be hovered, so the hovered card's blur never runs at the same time. */
+  --overlay-tint: color-mix(in srgb, var(--color-bg) 60%, transparent);
+  --overlay-blur: 16px;
 
   /* Each project accent's glare (8.15): the spotlight's peak alpha, screen-blended over the hovered
      card. Measured on rendered pixels (qa/m9b/contrast.mjs: the brightest 2% behind each text, frost
@@ -181,6 +185,8 @@
   --reveal-card-rise: 1rem;
   --parallax-scale: 1.1;
   --parallax-shift: 4%;
+  /* The All projects overlay's panel rises this far as it opens and drops back as it closes (8.21). */
+  --overlay-rise: 1.5rem;
 
   /* The nav color wave's hover and focus preview (DESIGN.md 8.9): a paler purple, 8.47:1 on bg. */
   --wave-preview: color-mix(in oklab, var(--color-accent) 55%, var(--color-text-muted));
@@ -201,6 +207,7 @@
 
   /* Max widths (2.6, 2.3). */
   --container-page: 48rem; /* 768 px column, gutters included */
+  --container-overlay: 71rem; /* All projects (8.21): three 352 px cards and two 16 px gaps, plus 24 px gutters */
   --container-measure: 65ch; /* body copy */
 
   /* Radii (2.7). */

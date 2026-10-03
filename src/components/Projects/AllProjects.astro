@@ -1,0 +1,130 @@
+---
+/**
+ * The All projects overlay (DESIGN.md 8.21): a full-screen modal <dialog> over the frosted page, with
+ * every visible project as lite cards, built at build time (images lazy-load once it opens). A glass
+ * bar stays pinned at the top while the grid scrolls: the title, the "<Tech> first ×" pill and a 44 px
+ * close button. src/scripts/all-projects.ts opens and closes it from the URL (#all-projects).
+ * Without JS it never opens: "View all projects" goes to /projects.
+ */
+import AllProjectsGrid from './AllProjectsGrid.astro';
+import TechPill from './TechPill.astro';
+import Icon from '../ui/Icon.astro';
+import type { Project } from '../../lib/projects';
+
+interface Props {
+  projects: readonly Project[];
+  /** Technology names by slug, for the pill. */
+  names: Record<string, string>;
+}
+
+const { projects, names } = Astro.props;
+---
+
+<!-- Not id="all-projects": the browser focuses a fragment's target after scrolling to it, which would
+     take focus off the close button just after showModal() put it there. -->
+<dialog
+  id="all-projects-dialog"
+  aria-labelledby="all-projects-title"
+  class="all-projects section-accent-2 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-transparent p-0 text-text"
+>
+  <!-- Rises into place as it opens and drops back as it closes (the bar with it). -->
+  <div data-ap-panel class="ap-panel">
+    <div data-ap-bar class="glass sticky top-0 z-10 h-header border-b border-border [--glass-tint:var(--glass-tint-menu)]">
+      <div class="mx-auto flex h-full w-full max-w-overlay items-center gap-3 px-gutter">
+        <!-- Focus lands here when the pill's clear button goes away under it. -->
+        <h2 id="all-projects-title" tabindex="-1" class="type-h3 whitespace-nowrap">All projects</h2>
+        <span aria-hidden="true" class="type-small text-text-subtle">{projects.length}</span>
+        <div class="flex min-w-0 flex-1 justify-end">
+          <TechPill scope="all" names={names} class="max-w-full" />
+        </div>
+        <button
+          type="button"
+          data-ap-close
+          autofocus
+          aria-label="Close all projects"
+          class="press inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border-strong transition-[color,border-color,scale] ui-timing interact:border-accent interact:text-accent"
+        >
+          <Icon name="close" class="size-5" />
+        </button>
+      </div>
+    </div>
+
+    <div class="mx-auto w-full max-w-overlay px-gutter pt-6 pb-section">
+      <p data-tech-status="all" aria-live="polite" class="sr-only"></p>
+      <p id="all-tech-link-hint" hidden>Moves the projects built with it to the top</p>
+      <AllProjectsGrid projects={projects} wide />
+    </div>
+  </div>
+</dialog>
+
+<style is:global>
+  /* The page behind stays still. Its scrollbar's room is kept, so nothing behind shifts. */
+  html:has(#all-projects-dialog[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  /* Open (data-state="open", set by the script once the closed state is styled): the backdrop fades in
+     over --dur-base while the panel fades in and rises --overlay-rise over --dur-slow; the cards on
+     the first screen (data-enter) rise in after it, one --stagger apart. Close: all of it goes back
+     together over --dur-base-out, then the dialog closes. Each rule's timing belongs to the state it
+     moves toward. */
+  .all-projects::backdrop {
+    background-color: var(--overlay-tint);
+    -webkit-backdrop-filter: blur(var(--overlay-blur));
+    backdrop-filter: blur(var(--overlay-blur));
+    opacity: 0;
+    transition: opacity var(--dur-base-out) var(--ease-in-out);
+  }
+
+  .all-projects[data-state='open']::backdrop {
+    opacity: 1;
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+
+  .all-projects .ap-panel {
+    opacity: 0;
+    translate: 0 var(--overlay-rise);
+    transition:
+      opacity var(--dur-base-out) var(--ease-in-out),
+      translate var(--dur-base-out) var(--ease-in-out);
+  }
+
+  .all-projects[data-state='open'] .ap-panel {
+    opacity: 1;
+    translate: none;
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      translate var(--dur-slow) var(--ease-out);
+  }
+
+  .all-projects [data-enter] {
+    opacity: 0;
+    translate: 0 var(--reveal-card-rise);
+    transition:
+      opacity var(--dur-base-out) var(--ease-in-out),
+      translate var(--dur-base-out) var(--ease-in-out);
+  }
+
+  .all-projects[data-state='open'] [data-enter] {
+    opacity: 1;
+    translate: none;
+    transition:
+      opacity var(--dur-slow) var(--ease-out) calc((var(--enter-i) + 1) * var(--stagger)),
+      translate var(--dur-slow) var(--ease-out) calc((var(--enter-i) + 1) * var(--stagger));
+  }
+
+  /* A shared #all-projects link: open from the first paint, nothing to watch. */
+  .all-projects[data-instant],
+  .all-projects[data-instant]::backdrop,
+  .all-projects[data-instant] .ap-panel {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .all-projects .ap-panel,
+    .all-projects [data-enter] {
+      translate: none;
+    }
+  }
+</style>
