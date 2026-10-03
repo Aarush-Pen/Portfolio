@@ -568,6 +568,36 @@
 - 2026-10-02 - M9c: stress test at 4x CPU, p95 9.3 ms over the run (filter phases 16.0-16.7), no long
   tasks; Lighthouse mobile 99/99/100 (before 100/99/99), CLS 0; new JS +1.7 KB gzipped. Numbers in
   DESIGN.md 8.18.
+- 2026-10-03 - After 9c: the project reflow moves to FLIP (Web Animations on transform and opacity),
+  replacing the View Transitions API - Aarush left it to me ("whichever is best"). The brief's rule is
+  no long task over 50 ms, and the browser's first view transition on a page is one 50-106 ms task at
+  4x; every view transition also restyles the whole page, which is why 9c needed a burst guard. FLIP
+  keeps the look and timings, animates from where the cards are (so fast clicks need no snapping), and
+  has none of the snapshot side effects (doubled links on resized cards, the header clip, WebKit's
+  screenshot quirk). About 0.5 KB more JS.
+- 2026-10-03 - After 9c: the hovered card's backdrop blur is dropped - Aarush left it to me. On the black
+  page it changes at most 3-4 of 255 levels, so it shows nothing; removing it frees the third
+  backdrop-filter and the GPU work on a tilting card. The frost at rest stays.
+- 2026-10-03 - After 9c: the grid lights up "strong" - Aarush asked for vivid without hurting
+  readability. "Strong" is the brightest level at which every text color still keeps 4.5:1 on the 1 px
+  lit line pixels: about halfway from bold to vivid (alphas about pink 22, purple 20, blue 19, cyan
+  12.5%; bold is 16.8 / 14.5 / 13.9 / 9.3, vivid 28.6 / 26.6 / 24.6 / 16.4), lines about 1.43:1 against
+  the page (bold 1.31, vivid 1.60). Full vivid would drop accent-colored text to ~4:1 on those pixels.
+- 2026-10-03 - After 9c: no "More" chip - Aarush's call. The chips list every technology across the
+  projects, however many rows that takes.
+
+## Decided after 9c, not built yet
+Do these in the next session, with Aarush's go-ahead (no code changed since #19):
+- Reflow with FLIP in src/components/Projects/Projects.astro. Remove the view-transition CSS, the burst
+  guard and `data-vt`. Same timings: leaving cards fade out over 312 ms, staying ones glide 420 ms
+  40 ms apart, arriving ones fade in over 240 ms after 120 ms, and the content below the grid glides
+  along. Keep the `cards:reflow` event and the instant path for reduced motion.
+- Remove the hovered card's blur (`--frost-card-blur` in tokens.css and its rule in ProjectCard.astro).
+- Raise the glow's lit-line alphas to "strong" (above). Solve them exactly with
+  qa/m9c/palette-black.mjs and check on rendered pixels; keep the soft fill and the luminance balance
+  between the four colors.
+- Update DESIGN.md 8.6-8.8, 8.17 and 8.18 (8.18's "Open:" note on the first filter click).
+- Re-run the stress test, break tests (Chrome and WebKit), contrast and Lighthouse.
 
 ## Open questions for Aarush
 - GITHUB_TOKEN: there was no .env in the repo, and the Vercel project has no environment variables,
@@ -608,16 +638,6 @@
   backdrop blur in real Safari in M11.
 - Pages CMS (M10b): commit to a branch, not main, so each logo edit gets a Vercel preview build with
   /preview/logos (production builds don't have it)?
-- M9c, first filter click: on a fresh page the browser's first view transition is one 50-106 ms task
-  at 4x CPU (none at 1x); later clicks have none, and the stress test (page warmed up) has none. Keep
-  the View Transitions API, or switch the reflow to FLIP (Web Animations, same look, no first-time
-  cost, ~0.5 KB more JS)?
-- M9c, hovered card's blur: on the black page it shows nothing (≤ 4/255 levels). Keep it for when
-  something sits behind the cards, or drop it (one fewer backdrop-filter)?
-- M9c, grid color: the change is clear but dim at the "bold" level. On black, "vivid" lines would cost
-  what "bold" cost on the old background (accent text ~4:1 on the 1 px line pixels). Want vivid?
-- M9c, chips: with 17 technologies (the fixture) they take five rows at 390. Real projects with that
-  many would want a "More" chip or a shorter list; fine for the placeholders' 9.
 
 ## Still placeholder
 - GitHub activity on Vercel: the 2026-10-01 seed until GITHUB_TOKEN is set there (M10 adds the daily
