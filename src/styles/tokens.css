@@ -24,8 +24,9 @@
   --font-serif: initial;
 
   /* Color (DESIGN.md 8.3). Dark only. Neutrals and accents are site 3's; the purple is the main
-     accent, and the three supporting accents feed gradients, the grid glow, washes and eyebrows. */
-  --color-bg: #0e100f;
+     accent, and the three supporting accents feed gradients, the grid glow and eyebrows. The page
+     itself is solid black (M9c). */
+  --color-bg: #000000;
   --color-surface: #191917;
   --color-surface-hover: #22221f;
   --color-border: #323228;
@@ -89,18 +90,13 @@
     var(--color-accent-3)
   );
 
-  /* Background (DESIGN.md 8.6, contrast in 8.7). Alphas are measured, not taste: at their brightest
-     (a wash's peak, the breathing glow's tail and the cursor fill together) the background stays
-     dark enough for every text color at 4.5:1 and LinkedIn's blue at 3:1. */
+  /* Background (DESIGN.md 8.6, contrast in 8.7): solid --color-bg (M9c), the hero's grid, and the
+     cursor window. Alphas are measured, not taste: at its brightest (the window's soft fill under a
+     lit line) every text color keeps 4.5:1 and LinkedIn's blue 3:1. */
   --grid-size: 4rem;
   /* The grid only shows in the hero (its own, full --color-border lines, grid-backdrop in global.css)
-     and inside the cursor window, where each lit line is this faint line under the corner color. */
+     and inside the cursor window, where each lit line is this faint line under the glow color. */
   --grid-line: color-mix(in srgb, var(--color-border) 22%, transparent);
-  --wash-1: color-mix(in srgb, var(--color-accent) 5%, transparent);
-  --wash-2: color-mix(in srgb, var(--color-accent-2) 4.5%, transparent);
-  --wash-3: color-mix(in srgb, var(--color-accent-4) 5%, transparent);
-  --breath-core: color-mix(in srgb, color-mix(in oklch, var(--color-accent), var(--color-accent-2)) 5%, transparent);
-  --breath-edge: color-mix(in srgb, var(--color-accent) 2.5%, transparent);
   /* The cursor window: 500 px across (M9b; 700 in M9a). Its lit lines and soft fill take the corner
      colors at the alphas that give each corner the same brightness (cyan is far brighter, so it gets
      less), and the field between them mixes in OKLCH. "Bold" lit lines (8.7). */
@@ -123,8 +119,8 @@
     rgb(0 0 0 / 0.104) 87%,
     transparent
   );
-  /* Film grain against banding: a gray fractal-noise tile, blended with overlay, so it lightens and
-     darkens about evenly and doesn't move the measured background. */
+  /* Film grain for the header glass and the frost: a gray fractal-noise tile, blended with overlay,
+     so it lightens and darkens about evenly and doesn't move the measured background. */
   --grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --grain-size: 10rem;
   --grain-opacity: 0.22;
@@ -299,11 +295,6 @@
     --card-delay-title: 60ms;
     --card-delay-image: 120ms;
     --card-delay-tags: 160ms;
-    /* The background's own loops (8.6): the only things that move on their own. */
-    --dur-breathe: 8s;
-    --dur-drift-1: 66s;
-    --dur-drift-2: 78s;
-    --dur-drift-3: 88s;
   }
 
   @media (width >= 40rem) {
