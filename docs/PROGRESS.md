@@ -14,6 +14,7 @@
 - [x] 9a Color and motion system (feat/motion-system)
 - [x] 9b Background fix and project cards (feat/project-cards)
 - [x] 9c Scroll reveals and project filters (feat/project-filters)
+- [x] 9d Footer cleanup and tech-to-projects (feat/tech-to-projects)
 - [ ] 10 GitHub data refresh (chore/github-refresh)
 - [ ] 11 QA loop and launch (chore/qa)
 
@@ -614,6 +615,13 @@
 - 2026-10-03 - M9d: without `moveBefore` (Safari), the hovered card stays put and the others move
   around it: a card taken out of the document while hovered never got its `pointerleave` in WebKit and
   stayed tilted (break test).
+- 2026-10-03 - M9d: component scripts are inlined at any size (`vite.build.assetsInlineLimit` as a
+  function in astro.config.mjs; other assets keep Vite's 4 KB default). The 5.3 KB Projects script
+  had become an external file and Lighthouse's FCP went 1.2 to 1.5 s.
+- 2026-10-03 - M9d: stress test at 4x CPU p95 9.3 ms (tile and tag phases 9.2-9.3), no long tasks; a
+  fresh page's first tile click at most a 34 ms frame (9c's first view transition: one 50-106 ms
+  task); break tests 20/20 in Chrome and WebKit; Lighthouse mobile 99/99/99 (main 100/99/99), FCP
+  1.2 s, LCP 1.9 s (main 1.7-1.8), CLS 0; inline JS +0.7 KB gzipped. Numbers in DESIGN.md 8.20.
 
 ## Decided after 9c, not built yet
 Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built in M9d):
@@ -659,6 +667,12 @@ Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built i
   project's accent when the content lands (M10b's CMS form).
 - Safari: Playwright's WebKit showed the glass, glow, wave and arrows like Chrome; check the header's
   backdrop blur in real Safari in M11.
+- M9d: tech chips that link show it only on hover or focus, so on a phone nothing tells them apart
+  from the static ones (Astro, Tailwind CSS, Git). Want a resting cue (e.g. a small arrow or a brighter
+  border on linked chips)?
+- M9d: a tech chip links only when a project's tags spell it the same way (by slug). When the real
+  projects land, tag them with the stack's names (and add Astro / Tailwind CSS / Git to a project if
+  you want those chips to link).
 - Pages CMS (M10b): commit to a branch, not main, so each logo edit gets a Vercel preview build with
   /preview/logos (production builds don't have it)?
 

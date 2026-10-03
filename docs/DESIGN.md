@@ -1199,6 +1199,9 @@ hover or keyboard focus of its own link:
   Per frame they only write custom properties and transforms.
 - Budget: new 9a JS under ~6 KB gzipped. Stress test (Chromium, 4× CPU via CDP): p95 frame under
   20 ms, no long task over 50 ms.
+- M9d: Vite only inlines a script under `assetsInlineLimit` (4 KB by default), so a component script
+  that grew past it became a file. `astro.config.mjs` now inlines every component script whatever its
+  size (8.20).
 
 ### 8.13 Every interaction, retimed
 | Interaction | Where | What moves | In | Out |
@@ -1641,3 +1644,58 @@ one) and "Projects back in the usual order". Nothing on load.
 
 **Reduced motion**: instant scroll, reorder and pill; the highlight switches on and off. **Without
 JS**: tiles link to `#projects`, tags are text, cards in `order`, no pill.
+
+### 8.20 Measured (M9d)
+- **Stress test** (`qa/m9d/stress.mjs`): 9c's (8.18), headed Chrome 1440 × 900 at 2x, 4x CPU over CDP, a
+  120 Hz display, with the filter phases replaced by:
+  - `tiles`: every linked tile clicked from the Stack section 10-90 ms apart, three times over;
+  - `tile-settle`: each tile once, with time to scroll, glide and light up;
+  - `tag-sweep`: tags clicked while sweeping across the cards, the pill cleared mid-glide, back ×4 and
+    forward ×4.
+
+  Runs whose calibration read under 3.4x were discarded (one read 1.19x).
+
+  | Build | Calibration | p95 frame | max | frames > 20 ms | long tasks > 50 ms |
+  |---|---|---|---|---|---|
+  | M9d, Projects script external (run 1) | 3.78x | 9.2 ms | 33.3 ms | 2 | 0 |
+  | M9d, final (run 3) | 4.07x | 9.3 ms | 40.9 ms | 2 | 0 |
+  | M9d, final (run 4) | 3.47x | 9.3 ms | 41.4 ms | 6 | 0 |
+
+  Per phase, final (runs 3 / 4), p95: reveal 16.8 / 16.9, sweep 9.2 / 9.2, cards 9.3 / 9.2, tiles
+  9.2 / 9.2, tile-settle 9.2 / 9.2, tag-sweep 9.3 / 9.3, scroll 9.4 / 9.4, nav 9.2 / 9.2 ms. The worst
+  frames (41 ms) are in the reveal phase, which M9d doesn't touch; tile and tag phases max out at
+  17.6 ms and 25.8 ms.
+- **First click on a fresh page** (`qa/m9d/first-click.mjs`, 4x CPU, five fresh pages, Long Animation
+  Frames): the first tile click's worst frame is 24-34 ms; no long task, no animation frame over
+  50 ms. M9c's first view transition was one 50-106 ms task (8.18).
+- **Break tests** (`qa/m9d/break.mjs`, Chrome and WebKit, 20/20 each): rapid tile clicks 15 ms apart;
+  clearing mid-glide, then a tag and a clear mid-glide and back; back ×4 and forward ×4; resizing
+  mid-glide; a tag clicked on a hovered, tilted card; the cards moving under a resting pointer; Enter
+  on a tile, Tab (lands on "Clear Python first"), Enter (focus on the heading); a fresh
+  `/#projects?tech=pytorch` and an unknown slug; reduced motion (ordered 120 ms after the click, no
+  glide, the highlight on/off); JavaScript off (9 tiles link to `#projects`, 3 static, tags text,
+  CMS order, no pill). After each, once settled: `data-tech`, the pill, DOM order and on-screen order
+  agree, no glide, highlight or `data-lead` is left, and only the card under the pointer is active.
+  - The first WebKit run left a card tilted after it moved away from a resting pointer: without
+    `moveBefore` the hovered card left the document and never got its `pointerleave`. It now stays
+    put (8.19).
+  - Playwright's `page.click` scrolls a moving element into view first, smoothly here (CSS
+    `scroll-behavior`), which moved the page under the pointer mid-test; the tests click like a
+    person (`mouse.click` at the element).
+- **Functional** (`qa/m9d/check.mjs`, Chrome and WebKit): a tile from the Stack section, a tag,
+  clear, back, back, forward, a shared link (ordered before the first paint, CLS 0), no console
+  errors.
+- **Screenshots** (`qa/m9d/shots.mjs`, 1440 and 390): `footer`, `mid-reorder-120ms` and `-300ms`
+  (the glides paused by animation id, `tech-glide` / `tech-flash`), `pill-highlight`, `pill`,
+  `cleared`; `tile-hover-1440`, `tile-focus-390`.
+- **Script size**: the inline scripts went 5.7 → 6.4 KB gzipped (the reorder, the pill, the
+  highlight; minus the chips and the view transition); the home page 49.7 → 50.0 KB gzipped.
+  - At 5.3 KB the Projects script passed Vite's 4 KB `assetsInlineLimit` and became an external file:
+    Lighthouse's FCP went 1.2 → 1.5 s (9a and 9b saw the same).
+  - `astro.config.mjs` now inlines component scripts at any size (`assetsInlineLimit` as a function;
+    other assets keep the default). The build's file list is unchanged from main.
+- **Lighthouse mobile** (local production build, three runs each, same machine and session): main
+  100 / 99 / 99 performance (FCP 1.2 s, LCP 1.7-1.8 s, TBT 0, CLS 0); M9d 99 / 99 / 99 (FCP 1.2 s,
+  LCP 1.9 s, TBT 0, CLS 0). Accessibility, best practices and SEO 100 on both. Both builds' LCP
+  element is the header, with the same observed render delay (57 / 59 ms). The 0.1 s is Lighthouse's
+  simulated LCP, which grows with script parsed at load.
