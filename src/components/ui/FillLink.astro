@@ -25,10 +25,13 @@ interface Props extends Omit<HTMLAttributes<'a'>, 'class' | 'href' | 'aria-label
   /** 'always' shows the label; 'sm' hides it below 640 px (a 44 px icon square). The label stays
       in the accessible name either way. */
   labels?: 'always' | 'sm';
+  /** A button-like pill, like Button's secondary: a border-strong outline and the text color at rest;
+      the outline takes the brand color with the fill (the Projects section's "View all repos"). */
+  outline?: boolean;
   class?: string;
 }
 
-const { href, label, icon, brand, ariaLabel, labels = 'always', class: className, ...attrs } = Astro.props;
+const { href, label, icon, brand, ariaLabel, labels = 'always', outline = false, class: className, ...attrs } = Astro.props;
 // LinkedIn's blue is under 4.5:1 as text, so its label is underlined instead of colored.
 const labelHover = brand === 'linkedin' ? 'underline' : 'color';
 const iconSize = { always: 'size-4', sm: 'size-4 max-sm:size-5' }[labels];
@@ -40,11 +43,14 @@ const iconSize = { always: 'size-4', sm: 'size-4 max-sm:size-5' }[labels];
   rel="noopener noreferrer"
   aria-label={`${ariaLabel ?? label} (opens in a new tab)`}
   data-label-hover={labelHover}
+  data-outline={outline || undefined}
   style={`--brand: var(--color-${brand})`}
   class:list={[
-    'fill-link inline-flex min-h-11 items-center justify-center gap-2 rounded-full type-small whitespace-nowrap text-text-muted',
-    'transition-[color,scale] ui-timing press',
-    'px-3',
+    'fill-link inline-flex min-h-11 items-center justify-center gap-2 rounded-full type-small whitespace-nowrap',
+    // The outline pill sits next to Button's, so it rests in the same text color.
+    outline ? 'text-text' : 'text-text-muted',
+    'transition-[color,border-color,scale] ui-timing press',
+    outline ? 'border border-border-strong px-5' : 'px-3',
     labels === 'sm' && 'max-sm:size-11 max-sm:px-0',
     className,
   ]}
@@ -53,7 +59,7 @@ const iconSize = { always: 'size-4', sm: 'size-4 max-sm:size-5' }[labels];
   <!-- The base icon keeps the resting color when the label changes color; only the rising copy
        colors the icon. -->
   <span class:list={['grid shrink-0', iconSize]}>
-    <Icon name={icon} class="size-full text-text-muted [grid-area:1/1]" />
+    <Icon name={icon} class:list={['size-full [grid-area:1/1]', outline ? 'text-text' : 'text-text-muted']} />
     <Icon name={icon} class="brand-copy size-full [grid-area:1/1]" />
   </span>
   <span class:list={['label relative', labels === 'sm' && 'max-sm:hidden']}>{label}</span>
@@ -91,6 +97,17 @@ const iconSize = { always: 'size-4', sm: 'size-4 max-sm:size-5' }[labels];
   @media (hover: hover) and (pointer: fine) {
     .fill-link[data-label-hover='color']:hover {
       color: var(--brand);
+    }
+  }
+
+  /* The outline takes the brand color with the fill. */
+  .fill-link[data-outline]:focus-visible {
+    border-color: var(--brand);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .fill-link[data-outline]:hover {
+      border-color: var(--brand);
     }
   }
 

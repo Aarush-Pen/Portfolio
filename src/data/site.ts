@@ -21,7 +21,7 @@ export const site = {
   github: {
     username: 'Aarush-Pen',
     url: 'https://github.com/Aarush-Pen',
-    /** "All repos on GitHub" at the end of the projects section. */
+    /** "View all repos" at the end of the projects section. */
     repos: 'https://github.com/Aarush-Pen?tab=repositories',
   },
   linkedin: {

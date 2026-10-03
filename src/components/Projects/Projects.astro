@@ -1,7 +1,8 @@
 ---
 /**
  * Projects (DESIGN.md 4.4, 8.17): a card per featured project in src/content/projects/ (sorted by
- * `featuredOrder`), then a link to every repo on GitHub.
+ * `featuredOrder`), then "View all projects" (every project; /projects without JS) and "View all
+ * repos" (GitHub).
  *
  * Tech to projects (M9d). A tech tile (Tech stack) or a card's tag links to #projects?tech=<slug>: the
  * page scrolls here and the projects built with that technology move to the top. Nothing is hidden:
@@ -17,6 +18,7 @@
  * - Reduced motion: instant. Without JS: tiles link to #projects, tags are text, cards in order.
  */
 import Button from '../ui/Button.astro';
+import FillLink from '../ui/FillLink.astro';
 import Icon from '../ui/Icon.astro';
 import ProjectCard from './ProjectCard.astro';
 import { site } from '../../data/site';
@@ -96,8 +98,17 @@ const techCss = gridLinks
     }
   </ul>
 
-  <div data-reveal class="mt-6 flex justify-center">
-    <Button href={site.github.repos} label="All repos on GitHub" icon="github" newTab />
+  <!-- Side by side from 640, stacked full width below. -->
+  <div data-reveal class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+    <Button href="/projects" label="View all projects" icon="grid" data-all-projects-open />
+    <FillLink
+      href={site.github.repos}
+      label="View all repos"
+      icon="github"
+      brand="github"
+      ariaLabel="View all repos on GitHub"
+      outline
+    />
   </div>
 </section>
 
