@@ -622,6 +622,9 @@
   fresh page's first tile click at most a 34 ms frame (9c's first view transition: one 50-106 ms
   task); break tests 20/20 in Chrome and WebKit; Lighthouse mobile 99/99/99 (main 100/99/99), FCP
   1.2 s, LCP 1.9 s (main 1.7-1.8), CLS 0; inline JS +0.7 KB gzipped. Numbers in DESIGN.md 8.20.
+- 2026-10-03 - M9d (after the PR, Aarush: "slightly longer ... easier to see"): the card highlight
+  fades in over `--dur-slow` (was `--dur-base`) and holds 900 ms (was 600): 1.87 s in all, up from
+  1.39 s. Reduced motion holds it 900 ms.
 
 ## Decided after 9c, not built yet
 Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built in M9d):

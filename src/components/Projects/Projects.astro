@@ -180,15 +180,15 @@ const techCss = gridLinks
    * then reorders. Uses ScrollReveal's window.revealNow through window, so it stays inline.
    */
 
-  /** How long the highlight stays fully on (ms), between its fade in and fade out. */
-  const HOLD = 600;
+  /** How long the highlight stays fully on (ms), between its fade in and fade out (600 until Aarush
+      asked for it to be easier to see). */
+  const HOLD = 900;
   /** Longest wait for the browser's scroll to end (ms). */
   const SETTLE_MAX = 1500;
   /** Frames without scrolling that count as the scroll having ended. */
   const STILL_FRAMES = 8;
 
   interface Timing {
-    base: number;
     slowIn: number;
     slowOut: number;
     stagger: number;
@@ -227,7 +227,6 @@ const techCss = gridLinks
         return (parseFloat(value) || 0) * (value.endsWith('ms') ? 1 : 1000);
       };
       return {
-        base: ms('--dur-base'),
         slowIn: ms('--dur-slow'),
         slowOut: ms('--dur-slow-out'),
         stagger: ms('--stagger'),
@@ -333,14 +332,14 @@ const techCss = gridLinks
       });
     };
 
-    // The matching cards' accent ring fades in as each lands, holds, and fades out. Reduced motion: on
-    // and off, no fade.
+    // The matching cards' accent ring fades in over --dur-slow as each lands, holds, and fades out over
+    // --dur-slow-out: about 1.9 s in all. Reduced motion: on and off, no fade.
     const flashes = new Set<Animation>();
     const highlight = (slug: string, t: Timing) => {
       for (const flash of flashes) flash.cancel();
       flashes.clear();
       const fade = !reduce.matches;
-      const total = t.base + HOLD + t.slowOut;
+      const total = t.slowIn + HOLD + t.slowOut;
       cards
         .filter((card) => uses(card, slug))
         .forEach((card, i) => {
@@ -350,8 +349,8 @@ const techCss = gridLinks
             ? ring.animate(
                 [
                   { opacity: 0, easing: t.easeOut },
-                  { opacity: 1, offset: t.base / total },
-                  { opacity: 1, offset: (t.base + HOLD) / total, easing: t.easeInOut },
+                  { opacity: 1, offset: t.slowIn / total },
+                  { opacity: 1, offset: (t.slowIn + HOLD) / total, easing: t.easeInOut },
                   { opacity: 0 },
                 ],
                 { duration: total, delay: Math.min(i, 5) * t.stagger + t.slowIn / 2 },

@@ -1223,7 +1223,7 @@ hover or keyboard focus of its own link:
 | Filter chip (M9c, removed in M9d) | ColorWaveLabel letters, the pressed ring | letter `color` (wave), ring `opacity` | fast per letter, 20 ms apart; ring base | fast-out; ring base-out |
 | Filter reflow (M9c, replaced in M9d) | project cards, everything after the grid | view-transition groups (`transform`), snapshots `opacity` | staying: slow, ease-out, 40 ms apart; arriving: base, after half of base; after-content: slow | leaving: base-out, ease-in-out |
 | Tech reorder (M9d, 8.19) | project cards, everything after the grid | FLIP `transform` (Web Animations) | slow, ease-out; cards 40 ms apart in the new order (≤ 5 steps) | — |
-| Card highlight (M9d) | the cards using the technology | accent ring + glow `opacity` | base, ease-out, from half of slow (each as it lands), holds 600 ms | slow-out, ease-in-out |
+| Card highlight (M9d) | the cards using the technology | accent ring + glow `opacity` | slow, ease-out, from half of slow (each as it lands), holds 900 ms (~1.9 s in all) | slow-out, ease-in-out |
 | Tech pill (M9d) | "<Tech> first" by the Projects heading | `opacity`, `translate: 0 4px → 0` | base, ease-out | base-out, ease-in-out |
 | Tech tile (M9d) | tech chips that link to projects | border → cyan mix, name → `text`; press `.98` | fast, ease-out | fast-out, ease-in-out |
 | Hero intro | hero (8.11) | `opacity`, `translateY(12px → 0)` | base, 60 ms apart | — |
@@ -1622,9 +1622,10 @@ moves the `<li>`s in the DOM to match the CSS, so tab order and screen readers f
   no snapping or guard. A resize finishes the glides at once.
 - Off screen (back or forward from elsewhere), or under reduced motion, the change is instant.
 - Highlight: each matching card's `[data-card-flash]` ring (1 px in the card's accent, a 24 px glow at
-  35% outside the card, so never over its text) fades in over `--dur-base` from half of `--dur-slow`
-  (as it lands, `--stagger` apart), holds 600 ms and fades out over `--dur-slow-out`. Reduced
-  motion: on for 600 ms, off, no fade. Not on a shared link's first load.
+  35% outside the card, so never over its text) fades in over `--dur-slow` from half of `--dur-slow`
+  (as it lands, `--stagger` apart), holds 900 ms and fades out over `--dur-slow-out`: 1.87 s in all.
+  Reduced motion: on for 900 ms, off, no fade. Not on a shared link's first load. (First build:
+  `--dur-base` in and a 600 ms hold, 1.39 s; Aarush asked for it to be easier to see.)
 - The cards' hover script re-measures once they've landed (`cards:reflow`), and a card that's no
   longer `:hover` settles back.
 
