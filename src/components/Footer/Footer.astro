@@ -25,7 +25,7 @@ const link =
   <div class="border-t border-border pt-6">
     <!-- The hero's row, with the social links as 44 px icons. One row from 640 px; below, Resume
          fills the first row beside the icons and the email pill the second, as in the hero. -->
-    <div class="mb-6 grid grid-cols-[1fr_auto] gap-x-2 gap-y-3 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+    <div data-reveal class="mb-6 grid grid-cols-[1fr_auto] gap-x-2 gap-y-3 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
       <ResumeButton />
       <div class="flex items-center">
         <SocialLink network="github" labels="never" />
@@ -34,10 +34,10 @@ const link =
       <CopyEmailButton fill class="col-span-2" />
     </div>
 
-    <p class="type-small text-text-subtle">
+    <p data-reveal class="type-small text-text-subtle">
       © {year} {site.name} · Built with <a href="https://astro.build" class={link}>Astro</a>
     </p>
-    <p class="mt-1 type-caption text-pretty text-text-subtle">
+    <p data-reveal class="mt-1 type-caption text-pretty text-text-subtle">
       Design inspired by{' '}
       {
         site.credits.map((credit, i) => (
@@ -54,6 +54,7 @@ const link =
        line-height 1), so the page bottom cuts them like a horizon. Drawn as generated content: it's
        decoration (WCAG 1.4.3 exempts it), so it has no text node for contrast checkers to flag. -->
   <div
+    data-reveal
     aria-hidden="true"
     data-wordmark={firstName}
     class="mt-8 h-[0.66em] overflow-hidden type-display whitespace-nowrap text-surface-hover select-none before:content-[attr(data-wordmark)] md:mt-10"

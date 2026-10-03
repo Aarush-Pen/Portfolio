@@ -173,6 +173,12 @@
   --card-perspective: 62.5rem;
   --shimmer-size: 280%;
 
+  /* Scroll reveals (DESIGN.md 8.17, M9c): blocks rise 20 px and grow from .98 as they fade in; project
+     cards rise 16 px. */
+  --reveal-rise: 1.25rem;
+  --reveal-scale: 0.98;
+  --reveal-card-rise: 1rem;
+
   /* The nav color wave's hover and focus preview (DESIGN.md 8.9): a paler purple, 8.47:1 on bg. */
   --wave-preview: color-mix(in oklab, var(--color-accent) 55%, var(--color-text-muted));
 
@@ -296,6 +302,8 @@
     --dur-slow-out: 546ms;
     --stagger: 40ms;
     --stagger-intro: 60ms;
+    /* Project cards revealing on scroll, one after another (8.17). */
+    --stagger-card: 60ms;
     --wave-step: 20ms;
     /* A project card's hover sequence (8.15): the title, the image, then the tags (one --stagger
        apart), after the lift, frost, ring and glare at 0. */
@@ -341,6 +349,7 @@
       --dur-slow-out: 0.01ms;
       --stagger: 0ms;
       --stagger-intro: 0ms;
+      --stagger-card: 0ms;
       --wave-step: 0ms;
       --card-delay-title: 0ms;
       --card-delay-image: 0ms;

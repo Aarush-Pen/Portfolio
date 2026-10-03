@@ -16,11 +16,11 @@ const legend = ['bg-gh-0', 'bg-gh-1', 'bg-gh-2', 'bg-gh-3', 'bg-gh-4'];
 ---
 
 <section id="activity" aria-labelledby="activity-title" class="section-accent-4 pt-section">
-  <p class="type-eyebrow text-(--section-accent)">On GitHub</p>
-  <h2 id="activity-title" class="type-h2">Activity</h2>
+  <p data-reveal class="type-eyebrow text-(--section-accent)">On GitHub</p>
+  <h2 data-reveal id="activity-title" class="type-h2">Activity</h2>
 
   <!-- As wide as the calendar, so the legend ends on its right edge. -->
-  <div class="mt-4 w-min">
+  <div data-reveal class="mt-4 w-min">
     {calendar && <ContributionCalendar calendar={calendar} describedBy="activity-summary" />}
 
     <!-- One row from 768 px, where the 44 px link row already leaves 12 px above the text. Below, the

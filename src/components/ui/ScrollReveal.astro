@@ -1,61 +1,138 @@
 ---
 /**
- * Scroll reveal (DESIGN.md 3.1 #9, 3.3): the home page's sections after the hero fade in and rise
- * 16 px the first time they come into view (opacity + transform, --dur-slow, ease-out, once).
+ * Scroll reveals (DESIGN.md 8.17, M9c), home page only. Each block marked `data-reveal` (a heading, an
+ * experience entry, a tech chip, the calendar, the contact row, a footer line...) slides up 20 px and
+ * fades in with a slight pop (scale .98 to 1) over --dur-base, ease-out, the first time it nears the
+ * screen; project cards (`data-reveal="card"`) rise 16 px over --dur-slow. Blocks that arrive together
+ * follow each other in reading order, --stagger apart (cards --stagger-card), eight steps at most.
  *
- * Nothing is hidden by CSS alone: the script hides only sections still below the screen when it
- * runs, and never the target of a /#link or anything before it. So without JS, or under reduced
- * motion (the script doesn't run), every section is simply there. Hidden sections stay in the tab
- * order; focusing into one shows it at once.
+ * Nothing is hidden by CSS alone: the script hides only blocks below what the visitor sees when it
+ * runs, and only while <html> has the `js` class, so without JS everything is simply there. It hides
+ * nothing under reduced motion, nothing on a reload or back/forward (the browser restores the scroll
+ * after it runs), and never a /#link target, anything before it or anything within a screen after it.
+ * Hidden blocks stay in the tab order: focusing into one shows it at once; printing shows them all.
+ * Once a block has revealed, its state attribute is removed, so its own transitions are untouched.
  */
 ---
 
 <style is:global>
   [data-reveal] {
-    transition:
-      opacity var(--dur-slow) var(--ease-out),
-      transform var(--dur-slow) var(--ease-out);
+    --reveal-y: var(--reveal-rise);
+    --reveal-from: var(--reveal-scale);
+    --reveal-dur: var(--dur-base);
   }
 
-  [data-reveal='hidden'] {
-    opacity: 0;
-    transform: translateY(calc(var(--spacing) * 4));
+  [data-reveal='card'] {
+    --reveal-y: var(--reveal-card-rise);
+    --reveal-from: 1;
+    --reveal-dur: var(--dur-slow);
+  }
+
+  html.js [data-reveal-state] {
+    transition-property: opacity, translate, scale;
+    transition-duration: var(--reveal-dur);
+    transition-timing-function: var(--ease-out);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html.js [data-reveal-state='hidden'] {
+      opacity: 0;
+      translate: 0 var(--reveal-y);
+      scale: var(--reveal-from);
+    }
   }
 
   @media print {
-    [data-reveal='hidden'] {
+    html.js [data-reveal-state='hidden'] {
       opacity: 1;
-      transform: none;
+      translate: none;
+      scale: none;
     }
   }
 </style>
 
 <script>
-  const sections = [...document.querySelectorAll<HTMLElement>('main > section[id]:not(#hero)')];
-  const linked = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-  const atOrBeforeLink = (section: HTMLElement) =>
-    linked !== null &&
-    (section === linked || Boolean(section.compareDocumentPosition(linked) & Node.DOCUMENT_POSITION_FOLLOWING));
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const blocks = [...document.querySelectorAll<HTMLElement>('[data-reveal]')];
+  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  const restored = navigation?.type === 'reload' || navigation?.type === 'back_forward';
 
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-    // A section shows once its top passes 85% of the screen's height.
+  /** A time token in ms (the build may write "60ms" as ".06s"). */
+  const ms = (name: string) => {
+    const value = getComputedStyle(root).getPropertyValue(name).trim();
+    return (parseFloat(value) || 0) * (value.endsWith('ms') ? 1 : 1000);
+  };
+
+  if (!reduce.matches && !restored && 'IntersectionObserver' in window && root.classList.contains('js')) {
+    const timers = new WeakMap<HTMLElement, number>();
+    const MAX_STEPS = 8;
+
+    // Revealed: back to no state, so nothing of the reveal is left on the element.
+    const done = (block: HTMLElement) => {
+      window.clearTimeout(timers.get(block));
+      block.removeAttribute('data-reveal-state');
+      block.style.removeProperty('--reveal-delay');
+      observer.unobserve(block);
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) if (entry.isIntersecting) show(entry.target as HTMLElement);
+        const arriving = entries
+          .filter((entry) => entry.isIntersecting && (entry.target as HTMLElement).dataset.revealState === 'hidden')
+          .map((entry) => entry.target as HTMLElement)
+          .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+        const blockStep = ms('--stagger');
+        const cardStep = ms('--stagger-card');
+        const base = ms('--dur-base');
+        const slow = ms('--dur-slow');
+        let delay = 0;
+        arriving.forEach((block, i) => {
+          const card = block.dataset.reveal === 'card';
+          if (i > 0 && i < MAX_STEPS) delay += card ? cardStep : blockStep;
+          block.style.setProperty('--reveal-delay', `${delay}ms`);
+          block.dataset.revealState = 'shown';
+          observer.unobserve(block);
+          // Clean up after the transition by time, not transitionend: a block hidden mid-reveal (a
+          // filtered-out card) never fires one.
+          timers.set(block, window.setTimeout(() => done(block), delay + (card ? slow : base) + 50));
+        });
       },
-      { rootMargin: '0px 0px -15% 0px' },
+      // A little before the block enters the screen.
+      { rootMargin: '0px 0px 5% 0px' },
     );
 
-    function show(section: HTMLElement) {
-      section.dataset.reveal = 'shown';
-      observer.unobserve(section);
+    // What the visitor sees as the page opens: the screen, or, with a /#link, the target and a screen
+    // after it (the browser may not have scrolled there yet), and everything before the target.
+    const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    const top = target ? target.getBoundingClientRect().top + window.scrollY : window.scrollY;
+    const bottom = top + window.innerHeight;
+    const before = (block: HTMLElement) =>
+      target !== null && (block.contains(target) || Boolean(block.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING));
+
+    const hidden: HTMLElement[] = [];
+    for (const block of blocks) {
+      const blockTop = block.getBoundingClientRect().top + window.scrollY;
+      if (before(block) || (blockTop < bottom && blockTop + block.offsetHeight > top)) continue;
+      hidden.push(block);
+    }
+    for (const block of hidden) {
+      block.dataset.revealState = 'hidden';
+      observer.observe(block);
     }
 
-    for (const section of sections) {
-      if (section.getBoundingClientRect().top <= window.innerHeight || atOrBeforeLink(section)) continue;
-      section.dataset.reveal = 'hidden';
-      observer.observe(section);
-      section.addEventListener('focusin', () => show(section), { once: true });
-    }
+    const revealAll = () => document.querySelectorAll<HTMLElement>('[data-reveal-state]').forEach(done);
+    // Focus inside a hidden block (Tab, or find-in-page landing there) shows it at once.
+    document.addEventListener('focusin', (event) => {
+      const block = (event.target as Element).closest<HTMLElement>('[data-reveal-state="hidden"]');
+      if (block) done(block);
+    });
+    addEventListener('beforeprint', revealAll);
+    reduce.addEventListener('change', () => reduce.matches && revealAll());
+    // Others (the project filter) can show blocks at once, e.g. cards it's about to move.
+    window.revealNow = (els: Iterable<HTMLElement>) => {
+      for (const el of els) if (el.dataset.revealState) done(el);
+    };
   }
 </script>

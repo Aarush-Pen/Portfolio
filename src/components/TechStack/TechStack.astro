@@ -11,8 +11,8 @@ const groups = await getTechGroups();
 ---
 
 <section id="stack" aria-labelledby="stack-title" class="section-accent-3 pt-section">
-  <p class="type-eyebrow text-(--section-accent)">Tools I use</p>
-  <h2 id="stack-title" class="type-h2">Tech stack</h2>
+  <p data-reveal class="type-eyebrow text-(--section-accent)">Tools I use</p>
+  <h2 data-reveal id="stack-title" class="type-h2">Tech stack</h2>
 
   <div class="mt-4 grid gap-4">
     {
@@ -20,12 +20,12 @@ const groups = await getTechGroups();
         const headingId = `stack-${category.toLowerCase()}`;
         return (
           <div>
-            <h3 id={headingId} class="type-small text-text-subtle">
+            <h3 data-reveal id={headingId} class="type-small text-text-subtle">
               {category}
             </h3>
             <ul role="list" aria-labelledby={headingId} class="mt-2 flex flex-wrap gap-2">
               {items.map((tech) => (
-                <li>
+                <li data-reveal>
                   <TechChip tech={tech} />
                 </li>
               ))}
