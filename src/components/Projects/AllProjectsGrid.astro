@@ -1,0 +1,33 @@
+---
+/**
+ * Every visible project as lite cards (DESIGN.md 8.21): the All projects overlay and the /projects page
+ * share it. In the overlay (`wide`) it's three columns from 1024 px, two from 640, one below; on
+ * /projects it keeps the page column's two. Tags are text here; the overlay's script makes them links.
+ */
+import ProjectCard from './ProjectCard.astro';
+import { projectTech, techSlug, type Project } from '../../lib/projects';
+
+interface Props {
+  projects: readonly Project[];
+  /** The full-screen overlay's grid: up to three 352 px columns. */
+  wide?: boolean;
+  class?: string;
+}
+
+const { projects, wide = false, class: className } = Astro.props;
+// Rendered width: 352 px wherever there are three columns (and on /projects from 768), half the width
+// with two, the full width with one.
+const sizes = wide
+  ? '(min-width: 64rem) 352px, (min-width: 40rem) calc(50vw - 2rem), calc(100vw - 2rem)'
+  : '(min-width: 48rem) 352px, (min-width: 40rem) calc(50vw - 2rem), calc(100vw - 2rem)';
+---
+
+<ul role="list" data-all-cards class:list={['grid gap-4 sm:grid-cols-2', wide && 'lg:grid-cols-3', className]}>
+  {
+    projects.map((project) => (
+      <li data-tags={projectTech(project).map(techSlug).join(' ')}>
+        <ProjectCard project={project} lite idPrefix="all-" sizes={sizes} />
+      </li>
+    ))
+  }
+</ul>
