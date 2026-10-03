@@ -174,10 +174,13 @@
   --shimmer-size: 280%;
 
   /* Scroll reveals (DESIGN.md 8.17, M9c): blocks rise 20 px and grow from .98 as they fade in; project
-     cards rise 16 px. */
+     cards rise 16 px. The featured project's image is drawn 10% larger so its scroll parallax (4% of
+     its height each way) never shows the frame behind it. */
   --reveal-rise: 1.25rem;
   --reveal-scale: 0.98;
   --reveal-card-rise: 1rem;
+  --parallax-scale: 1.1;
+  --parallax-shift: 4%;
 
   /* The nav color wave's hover and focus preview (DESIGN.md 8.9): a paler purple, 8.47:1 on bg. */
   --wave-preview: color-mix(in oklab, var(--color-accent) 55%, var(--color-text-muted));
