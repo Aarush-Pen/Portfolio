@@ -70,8 +70,8 @@ export function titleBackground(accent: ProjectAccent): string {
       return over(over(rgb(color('bg')), rgb(fill.hex), fill.alpha), rgb(line.hex), line.alpha);
     })
     .sort((a, b) => lum(b) - lum(a))[0];
-  const frost = translucent('frost-tint');
-  const grain = parseFloat(token('frost-grain-opacity'));
+  const frost = translucent('frost-card-tint');
+  const grain = parseFloat(token('frost-card-grain-opacity'));
   const glare = translucent(`glare-${accent}`);
   const frosted = over(page, rgb(frost.hex), frost.alpha).map((v) => v * (1 + GRAIN_LIFT * grain)) as Rgb;
   return hex(screen(frosted, rgb(glare.hex), glare.alpha));

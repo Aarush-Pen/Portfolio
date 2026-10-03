@@ -126,8 +126,8 @@
   --grain-size: 10rem;
   --grain-opacity: 0.22;
 
-  /* Glass and faux frost (DESIGN.md 8.8). Glass: the header and the mobile menu, the only
-     backdrop-filter on the page. Frost: cards, no backdrop-filter. */
+  /* Glass and faux frost (DESIGN.md 8.8). Glass: the header and the mobile menu, plus the one
+     hovered project card: never more than three backdrop-filters. Frost: cards, no backdrop-filter. */
   --glass-blur: 22px;
   --glass-saturate: 180%;
   --glass-tint: color-mix(in srgb, var(--color-bg) 55%, transparent);
@@ -141,6 +141,14 @@
   --frost-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.03), transparent 40%);
   --frost-highlight: rgb(255 255 255 / 0.07);
   --frost-grain-opacity: 0.2;
+  /* Project cards' frost (8.8, M9c), stronger than the shared one and on at rest: more surface, a
+     brighter top highlight, a faint inner edge (lighter at the top) and very faint grain. While a card
+     is hovered it also blurs what's behind it (the only card at a time, the third backdrop-filter). */
+  --frost-card-tint: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  --frost-card-highlight: rgb(255 255 255 / 0.12);
+  --frost-card-edge: linear-gradient(to bottom, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03));
+  --frost-card-grain-opacity: 0.08;
+  --frost-card-blur: 12px;
 
   /* Each project accent's glare (8.15): the spotlight's peak alpha, screen-blended over the hovered
      card. Measured on rendered pixels (qa/m9b/contrast.mjs: the brightest 2% behind each text, frost
