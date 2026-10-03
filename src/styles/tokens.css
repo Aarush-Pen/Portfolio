@@ -155,7 +155,9 @@
 
   /* Project cards (DESIGN.md 8.15): the hover lift, the tags' lift, the image zoom and title grow
      (transform only), the pointer tilt's limit and depth, and the title's one-time shimmer, a purple
-     into pink band (OKLab, so its middle doesn't dip in lightness) between solid text color. */
+     into pink band (OKLab, so its middle doesn't dip in lightness) between solid text color. The
+     band's soft edges (8% each, M9c) stay outside the 1/2.8 of it that shows at either end of the
+     sweep (--shimmer-size), so the title is solid before and after. */
   --card-lift: -0.25rem;
   --card-tag-lift: -0.125rem;
   --card-zoom: 1.04;
@@ -164,11 +166,12 @@
   --card-perspective: 62.5rem;
   --gradient-shimmer: linear-gradient(
     90deg in oklab,
-    var(--color-text) 40%,
+    var(--color-text) 38%,
     var(--color-accent) 46%,
     var(--color-accent-4) 54%,
-    var(--color-text) 60%
+    var(--color-text) 62%
   );
+  --shimmer-size: 280%;
 
   /* The nav color wave's hover and focus preview (DESIGN.md 8.9): a paler purple, 8.47:1 on bg. */
   --wave-preview: color-mix(in oklab, var(--color-accent) 55%, var(--color-text-muted));
@@ -207,6 +210,9 @@
      ease-in-out for the way back and for the background's loops. */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* A gentler in-out for a sweep the eye should follow (the title shimmer, M9c): its middle runs at
+     1.6x the average speed, where ease-in-out's runs at 2.9x. */
+  --ease-sweep: cubic-bezier(0.37, 0, 0.63, 1);
 
   /* Used by transition-* utilities when no duration-* / ease-* class is given. */
   --default-transition-duration: var(--dur-base);
@@ -296,6 +302,8 @@
     --card-delay-title: 60ms;
     --card-delay-image: 120ms;
     --card-delay-tags: 160ms;
+    /* The title shimmer's sweep (8.15): 1.5x --dur-slow (M9c; it was --dur-slow), so it's easy to see. */
+    --dur-shimmer: 630ms;
   }
 
   @media (width >= 40rem) {
@@ -337,6 +345,7 @@
       --card-delay-title: 0ms;
       --card-delay-image: 0ms;
       --card-delay-tags: 0ms;
+      --dur-shimmer: 0.01ms;
     }
   }
 }

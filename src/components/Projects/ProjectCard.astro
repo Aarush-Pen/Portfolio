@@ -241,22 +241,22 @@ const responsive =
     .card:has(:focus-visible) .card-title-text {
       color: transparent;
       background-image: var(--gradient-shimmer);
-      background-size: 250% 100%;
+      background-size: var(--shimmer-size) 100%;
       background-position: 0 0;
       -webkit-background-clip: text;
       background-clip: text;
-      animation: card-shimmer var(--dur-slow) var(--ease-in-out) var(--card-delay-title) both;
+      animation: card-shimmer var(--dur-shimmer) var(--ease-sweep) var(--card-delay-title) both;
     }
 
     @media (hover: hover) and (pointer: fine) {
       .card:hover .card-title-text {
         color: transparent;
         background-image: var(--gradient-shimmer);
-        background-size: 250% 100%;
+        background-size: var(--shimmer-size) 100%;
         background-position: 0 0;
         -webkit-background-clip: text;
         background-clip: text;
-        animation: card-shimmer var(--dur-slow) var(--ease-in-out) var(--card-delay-title) both;
+        animation: card-shimmer var(--dur-shimmer) var(--ease-sweep) var(--card-delay-title) both;
       }
     }
 
