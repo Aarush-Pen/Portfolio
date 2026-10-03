@@ -12,6 +12,7 @@
 - [x] 8 Contact, footer, SEO (feat/contact-seo)
 - [x] 9 Interactions and motion (feat/interactions)
 - [x] 9a Color and motion system (feat/motion-system)
+- [x] 9b Background fix and project cards (feat/project-cards)
 - [ ] 10 GitHub data refresh (chore/github-refresh)
 - [ ] 11 QA loop and launch (chore/qa)
 
@@ -479,6 +480,49 @@
   tried and made FCP 1.7 s; reverted. Stress test at 4x CPU: p95 17.5 ms at 60 Hz (main 17.6), 0 long
   tasks; at 120 Hz 10.0 ms vs main's 9.2.
 
+- 2026-10-02 - M9b: site 3's projects section re-measured in WebKit (reference/site3/projects/, with
+  measurements.json for 9c): rows from 1024 slide the title 48 px and recolor it over 500 ms; below 1024
+  it's image cards with no hover; the reveal is blur + 24 px rise + scale .96 over ~700 ms, 150 ms
+  apart. Verdicts in DESIGN.md 8.15. WebKit on macOS moves focus to links with Alt+Tab, not Tab.
+- 2026-10-02 - M9b: the grid only shows in the hero (its pre-9a grid-backdrop, back on the hero and the
+  404) and inside the cursor window, now 500 px across with a mask solid to 35% and a smoothstep
+  falloff. The hero grid's ::before sits at z-index -2 without isolation, under the background layer,
+  so the window lights its lines; both start at the column's center. Inside the window each lit line
+  is the faint line under the corner color, so DESIGN.md 8.7's "bold" numbers hold. On the hero's own
+  lines, green/accent text drops to ~3:1 on the 1 px line pixel (body text 9.4 and up), the same
+  hairline exception 8.7 already records.
+- 2026-10-02 - M9b: the window fades out over slow-out when the pointer leaves the window and back in
+  over slow (it was base). No new layers or listeners.
+- 2026-10-02 - M9b: project accents are violet (default), pink, aqua, orange and rose, from the palette
+  (orange is site 3's --borange, rose sits between pink and orange in OKLCH). No greens, no blues (Live
+  demo, LinkedIn), no yellow (numbers). The `accent` field defaults to violet, also when a CMS form
+  leaves it empty. The placeholders show pink, aqua and orange.
+- 2026-10-02 - M9b: --color-demo is #8cc3fc, a light sky blue (OKLCH .80/.10/250): .136 apart (OKLab)
+  from accent-2 and more from everything else, 9.50:1 on surface, so its label takes the color like
+  GitHub's. A cornflower (#5e8cf9) sat only .08 from accent-2.
+- 2026-10-02 - M9b: cards are a thin border at rest (site 3's card look); the frost fades in on hover and
+  focus. The article never moves, so it's a steady hover target and the 4 px strip under the card is
+  gone; an inner surface lifts and tilts.
+- 2026-10-02 - M9b: the glare sits over the content with mix-blend-mode: screen (behind the content it
+  was hidden by the screenshot, where the pointer usually is). Its alphas (4.5-7%) are measured on
+  rendered pixels so every text color keeps 4.5:1 at its peak; the first set (6.5-11.5%, from a
+  compositing model) put GitHub and the shimmer at 4.1-4.4.
+- 2026-10-02 - M9b: the title shimmer is purple into pink (accent-4), not blue, so the title never puts
+  a second blue next to the demo blue; interpolated in OKLab so the band's middle doesn't dip.
+- 2026-10-02 - M9b: the tilt lifts the side under the pointer toward the viewer (the card leans toward
+  it, the way the links do). Text on the tilted surface is resampled, so it's a little softer while
+  tilted; crisp at rest and on keyboard focus.
+- 2026-10-02 - M9b: links fill on their own hover, not on card hover: a fill means "this link".
+  SocialLink's fill moved into ui/FillLink (GitHub, LinkedIn, Live demo); SocialLink's markup is
+  unchanged. Button's ghost variant (cards only) is gone.
+- 2026-10-02 - M9b: the card script reads the pointer loop from window.pointerLoop instead of importing
+  it. Two importers made Vite split the loop into a shared chunk, both scripts became external files,
+  and Lighthouse's FCP went 1.2 to 1.6 s (9a saw the same). Now every script is inline again.
+- 2026-10-02 - M9b: the touch press is checked by qa/m9b/touch.mjs on its own; inside the break-test file
+  Chrome's emulated touch never set :active, though the same steps pass alone every time.
+- 2026-10-02 - M9b: stress test at 4x CPU, p95 17.6 ms at 60 Hz (main 17.6), no long tasks; Lighthouse
+  mobile 99/99/99 (before 100/99/99), CLS 0, FCP 1.2 s; new JS 1.3 KB gzipped. Numbers in DESIGN.md 8.16.
+
 ## Open questions for Aarush
 - GITHUB_TOKEN: there was no .env in the repo, and the Vercel project has no environment variables,
   so preview and production builds show the 2026-10-01 seed. Create a classic token with no scopes
@@ -504,10 +548,16 @@
   removed that row as redundant; keep it this time, or drop it?
 - Activity link: it reads "View profile" (aria "View profile on GitHub"). Rename it to "View activity
   on GitHub", as the M9 brief called it?
-- PR #14 (feat/cool-palette) is still open from the reverted first 9a. Close it?
-- M9b headroom: the home page is 44.0 KB gzipped and Lighthouse mobile is 99; M9b's projects
-  section adds more. Real project screenshots will also scroll under the header glass (re-run
-  qa/m9a/glass-contrast.mjs; raise the scrolled tint if a light screenshot drops the nav under 4.5:1).
+- PR #14 (feat/cool-palette) is still open from the reverted first 9a; M9b supersedes its card and
+  demo-color changes. Close it? (Its local captures moved to qa/m9b-cool-palette/.)
+- Headroom after M9b: the home page is 46.7 KB gzipped and Lighthouse mobile is 99. Real project
+  screenshots will scroll under the header glass (re-run qa/m9a/glass-contrast.mjs; raise the scrolled
+  tint if a light screenshot drops the nav under 4.5:1), and the glare's screen blend sits on them
+  (re-run qa/m9b/contrast.mjs once they're in).
+- M9b glare: 4.5-7% keeps every text color at 4.5:1, so it's a soft light, not a bright spotlight. A
+  brighter glare would need it to skip the text area (e.g. only over the image). Want that?
+- M9b: project accents on the placeholders are pink, aqua and orange to show the range; pick each real
+  project's accent when the content lands (M10b's CMS form).
 - Safari: Playwright's WebKit showed the glass, glow, wave and arrows like Chrome; check the header's
   backdrop blur in real Safari in M11.
 - Pages CMS (M10b): commit to a branch, not main, so each logo edit gets a Vercel preview build with

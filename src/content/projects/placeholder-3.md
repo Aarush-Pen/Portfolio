@@ -12,5 +12,6 @@ linkNote: No live demo. TODO, one line on why (e.g. it needs a local GPU).
 image:
   src: ../../assets/projects/project-3.svg
   alt: Placeholder image for Project Three
+accent: aqua
 order: 3
 ---

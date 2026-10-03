@@ -1,8 +1,8 @@
 ---
 /**
  * Tech tags as small chips (DESIGN.md 4.4, 8.4): `caption` text, 1 px decorative border tinted with
- * the section's accent (--section-accent). Used by project cards and experience entries, so both
- * lists look the same.
+ * the section's accent (--section-accent; a project card sets it to the card's accent). Used by project
+ * cards and experience entries, so both lists look the same. --i numbers the tags (the card's stagger).
  */
 interface Props {
   tags: readonly string[];
@@ -15,7 +15,13 @@ const { tags, label = 'Built with', class: className } = Astro.props;
 ---
 
 <ul role="list" aria-label={label} class:list={['flex flex-wrap gap-2', className]}>
-  {tags.map((tag) => <li class="tag rounded-sm border px-2 py-0.5 type-caption text-text-subtle">{tag}</li>)}
+  {
+    tags.map((tag, i) => (
+      <li class="tag rounded-sm border px-2 py-0.5 type-caption text-text-subtle" style={`--i: ${i}`}>
+        {tag}
+      </li>
+    ))
+  }
 </ul>
 
 <style>

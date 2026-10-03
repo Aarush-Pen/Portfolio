@@ -12,5 +12,6 @@ demo: https://example.com
 image:
   src: ../../assets/projects/project-2.svg
   alt: Placeholder image for Project Two
+accent: pink
 order: 2
 ---

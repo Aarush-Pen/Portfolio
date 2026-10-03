@@ -17,7 +17,7 @@ const projects = (await getCollection('projects')).sort(
   <p class="type-eyebrow text-(--section-accent)">Featured</p>
   <h2 id="projects-title" class="type-h2">Projects</h2>
 
-  <ul role="list" class="mt-4 grid gap-4 sm:grid-cols-2">
+  <ul role="list" data-cards class="mt-4 grid gap-4 sm:grid-cols-2">
     {
       projects.map((project) => (
         <li>

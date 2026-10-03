@@ -45,6 +45,20 @@
   --color-status: #0ae448;
   /* --color-live is reserved for M10a's green users dot. */
 
+  /* Project accents (DESIGN.md 8.15): the `accent` field of a project. A card's accent tints only its
+     glare, ring and tags, never its links. Each is >= 3:1 on the card. No greens (GitHub, the M10a
+     live dot), no blues (Live demo, LinkedIn), no yellow (numbers). Orange is site 3's --borange; rose
+     sits between pink and orange in OKLCH (L .70, C .19, h 20). */
+  --color-project-violet: var(--color-accent);
+  --color-project-pink: var(--color-accent-4);
+  --color-project-aqua: var(--color-accent-3);
+  --color-project-orange: #ff8709;
+  --color-project-rose: #fe626c;
+
+  /* Live demo fills (FillLink, 8.15): a light sky blue (OKLCH L .80, C .10, h 250), at least .12 apart
+     (OKLab) from every accent (.136 from accent-2) and 9.50:1 on surface, so its label can take it. */
+  --color-demo: #8cc3fc;
+
   /* Brand fills for the GitHub and LinkedIn icons (SocialLink, 3.3). Both clear 3:1 on bg (5.94 and
      3.36), where every SocialLink sits, so the lighter variants (#3fb950, #70b5f9) aren't needed. */
   --color-github: #2da44e;
@@ -79,16 +93,18 @@
      (a wash's peak, the breathing glow's tail and the cursor fill together) the background stays
      dark enough for every text color at 4.5:1 and LinkedIn's blue at 3:1. */
   --grid-size: 4rem;
+  /* The grid only shows in the hero (its own, full --color-border lines, grid-backdrop in global.css)
+     and inside the cursor window, where each lit line is this faint line under the corner color. */
   --grid-line: color-mix(in srgb, var(--color-border) 22%, transparent);
   --wash-1: color-mix(in srgb, var(--color-accent) 5%, transparent);
   --wash-2: color-mix(in srgb, var(--color-accent-2) 4.5%, transparent);
   --wash-3: color-mix(in srgb, var(--color-accent-4) 5%, transparent);
   --breath-core: color-mix(in srgb, color-mix(in oklch, var(--color-accent), var(--color-accent-2)) 5%, transparent);
   --breath-edge: color-mix(in srgb, var(--color-accent) 2.5%, transparent);
-  /* The cursor glow: a 350 px radius. Its lit lines and soft fill take the corner colors at the
-     alphas that give each corner the same brightness (cyan is far brighter, so it gets less), and
-     the field between them mixes in OKLCH. "Bold" lit lines (8.7). */
-  --glow-radius: 21.875rem;
+  /* The cursor window: 500 px across (M9b; 700 in M9a). Its lit lines and soft fill take the corner
+     colors at the alphas that give each corner the same brightness (cyan is far brighter, so it gets
+     less), and the field between them mixes in OKLCH. "Bold" lit lines (8.7). */
+  --glow-radius: 15.625rem;
   --glow-line-tl: color-mix(in srgb, var(--color-accent) 14.5%, transparent);
   --glow-line-tr: color-mix(in srgb, var(--color-accent-2) 13.9%, transparent);
   --glow-line-bl: color-mix(in srgb, var(--color-accent-4) 16.8%, transparent);
@@ -97,12 +113,14 @@
   --glow-fill-tr: color-mix(in srgb, var(--color-accent-2) 2.4%, transparent);
   --glow-fill-bl: color-mix(in srgb, var(--color-accent-4) 2.8%, transparent);
   --glow-fill-br: color-mix(in srgb, var(--color-accent-3) 1.6%, transparent);
-  /* A bold core that fades into the faint grid. Only the mask's alpha matters. */
+  /* Solid to 35% of the radius, then a smoothstep falloff to nothing at the edge (stops at t = .2, .5
+     and .8 of the ramp), so there's no rim. Only the mask's alpha matters. */
   --glow-mask: radial-gradient(
     closest-side,
-    rgb(0 0 0) 22%,
-    rgb(0 0 0 / 0.55) 52%,
-    rgb(0 0 0 / 0.18) 78%,
+    rgb(0 0 0) 35%,
+    rgb(0 0 0 / 0.896) 48%,
+    rgb(0 0 0 / 0.5) 67.5%,
+    rgb(0 0 0 / 0.104) 87%,
     transparent
   );
   /* Film grain against banding: a gray fractal-noise tile, blended with overlay, so it lightens and
@@ -126,6 +144,34 @@
   --frost-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.03), transparent 40%);
   --frost-highlight: rgb(255 255 255 / 0.07);
   --frost-grain-opacity: 0.2;
+
+  /* Each project accent's glare (8.15): the spotlight's peak alpha, screen-blended over the hovered
+     card. Measured on rendered pixels (qa/m9b/contrast.mjs: the brightest 2% behind each text, frost
+     and grain included) so the darkest text that can sit on it (the title shimmer's purple and pink,
+     the GitHub label, L ~.275) keeps 4.5:1 at the peak; 80-90% of each limit (violet 7.0, pink
+     7.9, aqua 5.3, orange 6.1%; rose taken as violet's). */
+  --glare-violet: color-mix(in srgb, var(--color-project-violet) 6%, transparent);
+  --glare-pink: color-mix(in srgb, var(--color-project-pink) 7%, transparent);
+  --glare-aqua: color-mix(in srgb, var(--color-project-aqua) 4.5%, transparent);
+  --glare-orange: color-mix(in srgb, var(--color-project-orange) 5%, transparent);
+  --glare-rose: color-mix(in srgb, var(--color-project-rose) 6%, transparent);
+
+  /* Project cards (DESIGN.md 8.15): the hover lift, the tags' lift, the image zoom and title grow
+     (transform only), the pointer tilt's limit and depth, and the title's one-time shimmer, a purple
+     into pink band (OKLab, so its middle doesn't dip in lightness) between solid text color. */
+  --card-lift: -0.25rem;
+  --card-tag-lift: -0.125rem;
+  --card-zoom: 1.04;
+  --card-title-grow: 1.04;
+  --card-tilt: 6deg;
+  --card-perspective: 62.5rem;
+  --gradient-shimmer: linear-gradient(
+    90deg in oklab,
+    var(--color-text) 40%,
+    var(--color-accent) 46%,
+    var(--color-accent-4) 54%,
+    var(--color-text) 60%
+  );
 
   /* The nav color wave's hover and focus preview (DESIGN.md 8.9): a paler purple, 8.47:1 on bg. */
   --wave-preview: color-mix(in oklab, var(--color-accent) 55%, var(--color-text-muted));
@@ -248,6 +294,11 @@
     --stagger: 40ms;
     --stagger-intro: 60ms;
     --wave-step: 20ms;
+    /* A project card's hover sequence (8.15): the title, the image, then the tags (one --stagger
+       apart), after the lift, frost, ring and glare at 0. */
+    --card-delay-title: 60ms;
+    --card-delay-image: 120ms;
+    --card-delay-tags: 160ms;
     /* The background's own loops (8.6): the only things that move on their own. */
     --dur-breathe: 8s;
     --dur-drift-1: 66s;
@@ -291,6 +342,9 @@
       --stagger: 0ms;
       --stagger-intro: 0ms;
       --wave-step: 0ms;
+      --card-delay-title: 0ms;
+      --card-delay-image: 0ms;
+      --card-delay-tags: 0ms;
     }
   }
 }

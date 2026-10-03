@@ -9,5 +9,6 @@ demo: https://example.com
 image:
   src: ../../assets/projects/project-4.svg
   alt: Placeholder image for Project Four
+accent: orange
 order: 4
 ---

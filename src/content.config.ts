@@ -14,6 +14,17 @@ const endDate = z
   .regex(/^(\d{4}-(0[1-9]|1[0-2])|present)$/i, 'Use YYYY-MM or "present"')
   .transform((value) => value.toLowerCase());
 
+/**
+ * A form field left empty (Pages CMS may write '' or null) counts as not set, so the default
+ * applies instead of failing the build.
+ */
+const blank = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === '' || value === null ? undefined : value), schema);
+
+/** A project card's accent (DESIGN.md 8.15): tints its glare, ring and tags. Tokens are
+ * --color-project-<name> and --glare-<name> in src/styles/tokens.css. */
+const projectAccents = ['violet', 'pink', 'aqua', 'orange', 'rose'] as const;
+
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: ({ image }) =>
@@ -38,19 +49,14 @@ const projects = defineCollection({
         image: z.object({ src: image(), alt: z.string() }),
         /** Position on the page, 1 first. */
         order: z.number().int().positive(),
+        /** Card accent. Empty or missing: violet, the site accent. */
+        accent: blank(z.enum(projectAccents).default('violet')),
       })
       .refine((p) => (p.github && p.demo) || p.linkNote, {
         message: 'Add linkNote when the GitHub or demo link is missing',
         path: ['linkNote'],
       }),
 });
-
-/**
- * A form field left empty (Pages CMS may write '' or null) counts as not set, so the default
- * applies instead of failing the build.
- */
-const blank = <T extends z.ZodType>(schema: T) =>
-  z.preprocess((value) => (value === '' || value === null ? undefined : value), schema);
 
 const experience = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/experience' }),

@@ -219,6 +219,32 @@
   }
 }
 
+/* The hero's own grid (DESIGN.md 4.2, 8.6), as before M9a: 64 px lines in --color-border over the
+   column and its gutters, fading out toward the edges. The lines start at the column's center (rounded
+   to a pixel), where the cursor window's lines start, and the hero's top sits on a multiple of 64 px.
+   z-index -2 with no isolation puts it in body's stacking context under the page background (-1), so
+   the cursor window paints over it and lights its lines. Hero and 404 only. */
+@utility grid-backdrop {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(var(--gutter) * -1);
+    z-index: -2;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--color-border) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
+    background-size: var(--grid-size) var(--grid-size);
+    background-position: calc(50% + var(--grid-size) / 2) 0;
+    background-position: round(nearest, calc(50% + var(--grid-size) / 2), 1px) 0;
+    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black, transparent);
+    mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black, transparent);
+  }
+}
+
 /* The single centered column (DESIGN.md 2.6): 768 px including gutters. */
 @utility page-column {
   margin-inline: auto;
