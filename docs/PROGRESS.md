@@ -586,6 +586,11 @@
 - 2026-10-03 - After 9c: no "More" chip - Aarush's call. The chips list every technology across the
   projects, however many rows that takes.
 
+- 2026-10-03 - M9d: the footer drops its Resume, GitHub, LinkedIn and email controls (Aarush's call,
+  answering the M9 open question): Contact ("Let's talk") sits right above it with all four. The
+  footer keeps the © line, the credits and the wordmark. SocialLink/FillLink's icon-only `never`
+  option was only the footer's and is gone.
+
 ## Decided after 9c, not built yet
 Do these in the next session, with Aarush's go-ahead (no code changed since #19):
 - Reflow with FLIP in src/components/Projects/Projects.astro. Remove the view-transition CSS, the burst
@@ -620,8 +625,6 @@ Do these in the next session, with Aarush's go-ahead (no code changed since #19)
 - OG image: regenerate public/og.png once the status line is final (and with the photo, if you want
   it on the card).
 - Real org logos for the roles (and UVA, if you want one in the tile)?
-- Footer row (M9): the footer now repeats Contact's controls right above it. The reverted first M9
-  removed that row as redundant; keep it this time, or drop it?
 - Activity link: it reads "View profile" (aria "View profile on GitHub"). Rename it to "View activity
   on GitHub", as the M9 brief called it?
 - PR #14 (feat/cool-palette) is still open from the reverted first 9a; M9b supersedes its card and

@@ -319,7 +319,7 @@ M9 timings were the 2.8 tokens: fast 150, base 200, slow 300, reveal 500 ms, sta
 
 Component notes:
 - **CopyEmailButton** (`ui/CopyEmailButton.astro`): the site's one email control, in the hero,
-  Contact, the footer and the mobile menu. No mailto anywhere. An outline pill: envelope (18 px)
+  Contact and the mobile menu (the footer's copy went in M9d). No mailto anywhere. An outline pill: envelope (18 px)
   and the address. The resting outline is two pieces, so the right end can slide out (transform);
   the button's box always holds the grown pill (24 px: the copy icon and its gap), so neighbors
   never move. The accent stroke is an SVG rect at the grown size with `pathLength="1"`. On touch
@@ -328,11 +328,10 @@ Component notes:
   in-animation; another press only restarts the hold (same state, so nothing stacks). If the
   Clipboard API fails, the address is selected and a "Press Ctrl/Cmd+C" tag shows above the pill;
   copying with the keyboard then plays the confirmation. While copied the pill stays grown and
-  outlined. Full-width pills (below 640 in the hero, Contact and the footer) can't grow, so their
+  outlined. Full-width pills (below 640 in the hero and Contact) can't grow, so their
   content shifts left by half the icon slot to stay centered. Without JS it's the address as plain
   text in the same pill (`select-all`). Accessible name "Copy email address <address>".
-- **ResumeButton** (`ui/ResumeButton.astro`): filled (cream, hero and footer) or outline (header,
-  Contact). Everything that moves only translates, inside one rounded clip (the pill's border box),
+- **ResumeButton** (`ui/ResumeButton.astro`): filled (cream, hero) or outline (header, Contact). Everything that moves only translates, inside one rounded clip (the pill's border box),
   and overshoots the pill by 2 px on each side, so only the clip forms the rounded ends.
   - Filled: one strip twice the pill's width, violet on the left half and cream on the right, slides
     right by half its length; the dark label passes AA on cream (18.79) and violet (5.91) throughout.
@@ -349,8 +348,8 @@ Component notes:
     the resting shape); layer edges landing exactly on the pill's ends added their own
     anti-aliasing there.
 - **SocialLink** (`ui/SocialLink.astro`): GitHub and LinkedIn everywhere they appear (hero, Contact,
-  footer, the activity section's "View profile"). `labels`: `always`, `sm` (icon only below 640) or
-  `never` (44 px icon square). The base icon keeps its resting color; only the rising copy colors
+  the activity section's "View profile"). `labels`: `always` or `sm` (a 44 px icon square below
+  640). M9's `never` (icon only at every width) was the footer's and went with it in M9d. The base icon keeps its resting color; only the rising copy colors
   it. Accessible names are "<label or ariaLabel> (opens in a new tab)".
 - **ScrollReveal** (`ui/ScrollReveal.astro`, home page only): hides only sections still below the
   screen when it runs and never a `/#link` target or anything before it, so nothing is hidden
@@ -574,19 +573,17 @@ reduced motion.
   LinkedIn icons (44 × 44), as in the hero. Visual order is DOM order.
 - Interactions: the components' (3.3).
 
-**8. Footer** (M8, controls row M9)
-- Controls (M9): the hero's row with the same components and animations: filled ResumeButton,
-  GitHub and LinkedIn SocialLinks as 44 px icons (smaller than the hero's labeled links, to keep the
-  footer compact) and the CopyEmailButton. One row from 640; below, Resume fills a row beside the
-  icons and the pill fills the next. 24 px above the copyright line. The footer doesn't clip its
-  overflow (the wordmark clips itself), so the pill's Ctrl/Cmd+C tag can show above it.
+**8. Footer** (M8; M9's controls row removed in M9d)
+- No contact controls (M9d, Aarush's call): Contact ("Let's talk") sits right above it with the email
+  pill, Resume, GitHub and LinkedIn. M9 had repeated the hero's row here (Resume, GitHub and LinkedIn
+  icons, the email pill).
 - Content: "© <build year> Aarush Penmetsa · Built with Astro" (`small`, subtle; "Astro" links to
   astro.build) · a design-credits line (`caption`, subtle; Aarush's call): "Design inspired by
   prasoon-mahawar.dev, andrijaweb.vercel.app and thegr8binil.me.", each linked (`site.credits`) ·
   decorative wordmark "Aarush" (`display`, Manrope 800, `--color-surface-hover`, `aria-hidden`).
   No source link: the repo is private.
 - Layout: a 1 px `border` rule at the top of the column, 24 px above the text; the section gap
-  (40/64) above it. The wordmark sits 32 px (40 at ≥768) below and is cut at 0.66em, just above
+  (40/64) above it. The footer doesn't clip its overflow (the wordmark clips itself). The wordmark sits 32 px (40 at ≥768) below and is cut at 0.66em, just above
   the baseline (caps start at 0.16em with line-height 1), so the top two thirds of the letters show
   and the page bottom crops them like site 1. The body is a full-height flex column with a growing
   `main`, so on a short page (404) the wordmark still sits on the bottom edge.
@@ -687,7 +684,6 @@ reduced motion.
 │  One short line.                                                              │
 │  [ ✉ penmetsa.aarush@gmail.com ]   (Resume ↗)  ◯ GitHub ↗  ◯ LinkedIn ↗       │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│  [ Resume ↗ ]  ◯  ◯  [ ✉ penmetsa.aarush@gmail.com ]                          │
 │  © 2026 Aarush Penmetsa · Built with Astro                                    │
 │  Design inspired by prasoon-mahawar.dev, andrijaweb.vercel.app and …          │
 │  A A R U S H  (180px wordmark, cropped, decorative)                           │
@@ -753,9 +749,7 @@ reduced motion.
 │ [ ✉ penmetsa.aarush@gmail.com  ] │ full width
 │ (       Resume ↗       )  ◯   ◯  │ outline Resume, GitHub, LinkedIn
 ├──────────────────────────────────┤
-│ [       Resume ↗       ]  ◯   ◯  │ footer: the hero's row
-│ [ ✉ penmetsa.aarush@gmail.com  ] │
-│ © 2026 Aarush Penmetsa · Built … │
+│ © 2026 Aarush Penmetsa · Built … │ footer (no controls since M9d)
 │ Design inspired by … (wraps)     │
 │ AARUSH (70px, cropped)           │
 └──────────────────────────────────┘
@@ -1168,8 +1162,7 @@ hover or keyboard focus of its own link:
 - In: `--dur-fast`, `--ease-out`. Out: `--dur-fast-out`, `--ease-in-out`.
 - It plays together with the link's own fill (Resume sweep, brand fill, ghost color).
 - One rule in `global.css` on `.link-arrow`, used by Button, ResumeButton (both arrows, so the dark
-  copy stays aligned), SocialLink and the menu's Resume link. The footer's arrows are its Resume; its
-  icons and text links have none.
+  copy stays aligned), SocialLink and the menu's Resume link. The footer's text links have none.
 - ProjectCard's card-level 4 px nudge is removed.
 - Reduced motion: no movement.
 
@@ -1446,7 +1439,7 @@ Built on 9a's motion tokens and ColorWaveLabel and 9b's cards. Every timing belo
 - Tech stack: eyebrow, `h2`, each group heading, each chip.
 - Activity: eyebrow, `h2`, the calendar block (calendar, total, link, legend).
 - Contact: eyebrow, `h2`, the line, the controls row.
-- Footer: the controls row, the © line, the credits line, the wordmark.
+- Footer: the © line, the credits line, the wordmark (M9d removed its controls row).
 - Not the hero: it keeps 9a's intro (8.11).
 
 How:
