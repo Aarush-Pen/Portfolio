@@ -119,9 +119,18 @@ const ogImageAlt = site.ogAlt;
         </script>
       )
     }
+    <!-- Both fonts are preloaded and `font-display: optional` (src/styles/fonts.css), so text never
+         moves once it's on screen. -->
     <link
       rel="preload"
       href="/fonts/manrope-latin-wght.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/inter-latin-wght.woff2"
       as="font"
       type="font/woff2"
       crossorigin

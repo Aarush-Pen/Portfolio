@@ -2,6 +2,10 @@
  * Self-hosted fonts (docs/DESIGN.md 2.4). Latin subsets of the variable fonts from Google Fonts,
  * SIL OFL 1.1; licenses ship next to the files in public/fonts/.
  *
+ * Both are preloaded (Base.astro) and `optional`: a font that isn't there by the first paint (about
+ * 100 ms) is skipped for that page view, so a swap never moves the page (polish 2b2: Inter's wider
+ * fallback wrapped an Experience bullet onto a second line, moving everything below it 24 px).
+ *
  * The "Fallback" faces are Arial scaled to match each font's average glyph width and vertical
  * metrics, so text barely moves when the real font swaps in. Values were computed from the
  * fonts' head/hhea/OS/2/hmtx tables against Arial and Arial Bold, weighting lowercase letters
@@ -12,7 +16,7 @@
   font-family: 'Manrope';
   font-style: normal;
   font-weight: 200 800;
-  font-display: swap;
+  font-display: optional;
   src: url('/fonts/manrope-latin-wght.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
@@ -23,7 +27,7 @@
   font-family: 'Inter';
   font-style: normal;
   font-weight: 100 900;
-  font-display: swap;
+  font-display: optional;
   src: url('/fonts/inter-latin-wght.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
