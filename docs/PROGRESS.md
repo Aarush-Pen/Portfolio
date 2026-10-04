@@ -17,6 +17,7 @@
 - [x] 9d Footer cleanup and tech-to-projects (feat/tech-to-projects)
 - [x] 9e All projects overlay (feat/all-projects)
 - [ ] 10 GitHub data refresh (chore/github-refresh)
+- [x] 10a Project metrics (feat/project-metrics)
 - [ ] 11 QA loop and launch (chore/qa)
 
 ## Tweaks backlog
@@ -704,6 +705,46 @@ Polish batch 1 (chore/polish-1):
   Penmetsa"): one line would need a photo of 87 px or less (the name is 256 px wide; 358 - 16 - 256),
   which would break the row's height. One line from ~410 px up; at 320 it still fits.
 
+- 2026-10-03 - M10a: a project's single `impact` line is replaced by `metrics`, 0-3 rows of `text` and an
+  optional `type` (`auto` by default). Form-friendly for M10b: a row with no text is dropped, an empty
+  type means `auto`, a number in `text` reads as text; a fourth row or an unknown type fails the build
+  with a plain message. `impact` is gone (no fallback): every placeholder moved over.
+- 2026-10-03 - M10a: placeholders 1-4 cover all eight types (3, 2, 2, 2 metrics; every one detected),
+  and Project Five shows an explicit `type: speed` where auto would say `other`. No placeholder has zero
+  metrics any more (Project Four showed "no impact line"); with none the row isn't rendered.
+- 2026-10-03 - M10a: the set had none of the eight glyphs, so they're drawn for the site on its 24 px grid
+  and 1.75 stroke, like polish 1's map pin; no icon package. `ui/Icon` takes a list of paths so a part
+  can move alone (clock hands, download arrow, bars, the dot's ring). Icons are 14 px (the hero's pin
+  is 16): the same height as the `small` digits beside them (qa/metrics/icons.png compares both).
+- 2026-10-03 - M10a: the "accessible label" is a visually hidden "<label>: " before the text ("Users:
+  120 weekly active users"), the hero's "Location:" pattern; the icon stays `aria-hidden`. Labels: Users,
+  Percentage, Speed, Time, Money, Stars, Downloads, Result.
+- 2026-10-03 - M10a: detection keeps the brief's rule order except money before time, so "$1,200 a year
+  saved" is money, not time. Also: "users" only in the plural (so "30 minutes per user" is time), `ms`
+  in lowercase only ("MS" isn't milliseconds), and € and £ count as money. "40% faster load time" is
+  `percent` because `%` comes before "faster"; `type: speed` gives it the bolt.
+- 2026-10-03 - M10a: detection runs in ProjectMetrics at build time, not in the content schema: Astro
+  caches parsed entries, so a schema-side rule change could leave stale types until the cache clears.
+- 2026-10-03 - M10a: `--color-live` is an alias of `--color-status` (#0ae448, site 3's green, the old hero
+  status dot): 10.43:1 on a card at rest, 9.20 at the glare's peak (3:1 asked).
+- 2026-10-03 - M10a: the dot pings three times (4.8 s) when its card appears, then rests, instead of
+  pulsing forever: M1 dropped site 3's endless ping under WCAG 2.2.2 (moving content over five seconds
+  needs a pause control). It starts when the dot is drawn (reveal, All projects opening), and hover or
+  focus adds one more ping. Never under reduced motion. See Open questions.
+- 2026-10-03 - M10a: hover motions are keyed by icon, not type, so swapping a type's icon brings the
+  new icon's motion; an icon without one lifts 2 px like the tags. Held ones (arrow up, arrow into the
+  tray, lift) follow the card's `--on` like the tags; one-shots (flicker, hands sweep, coin flip,
+  twinkle, bars) restart on each hover and stop at once on leave, like the shimmer. Lite cards (All
+  projects) skip them, as they skip the tag lift.
+- 2026-10-03 - M10a: the bars dip to half height (at .35 the short bar shrank to its round caps and the
+  chart read as dots mid-motion); the ring fades linearly while it grows on ease-out (one ease-out for
+  both made it vanish before it spread).
+- 2026-10-03 - M10a: measured (DESIGN.md 8.24): Lighthouse mobile 99/100/100/100, the same as main in the
+  same session (FCP 1.2 s, LCP 1.9 s, CLS 0); home page 56.3 → 58.4 KB gzipped, no new JS; no long tasks
+  or long frames at 4x CPU; metric text at least 10.93:1 at the glare's peak; no horizontal scroll at
+  320-390, and a long metric wraps under its own text. The headed stress test wasn't re-run (no new
+  script; the 4x headless sweep stands in for it).
+
 ## Decided after 9c, not built yet
 Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built in M9d):
 - Raise the glow's lit-line alphas to "strong" (above). Solve them exactly with
@@ -755,12 +796,20 @@ Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built i
   over the 50 ms rule, almost all of it showModal(). Accept it, or should I try warming the dialog up
   in idle time (a hidden render after load; it would fetch the lazy images early)?
 - M9e: Project Five is a placeholder. Keep a non-featured slot when the real projects land, or drop it?
+- M10a: the users dot pings three times (4.8 s) when its card appears and once per hover, then rests,
+  to stay within WCAG 2.2.2. Want it to pulse continuously, like site 3's status dot? It's one token
+  (`--live-pulse-count: infinite`), but then 2.2.2 wants a way to pause it.
+- M10a: "40% faster load time" shows the trending arrow (percent), since `%` is checked before
+  "faster". Should speed words win over `%`? It's swapping two lines in metric-types.ts.
+- M10a: screen readers hear "Users: 120 weekly active users" and so on. Keep the labels, or reword
+  any (Percentage, Result)?
 
 ## Still placeholder
 - GitHub activity on Vercel: the 2026-10-01 seed until GITHUB_TOKEN is set there (M10 adds the daily
   refresh)
 - Bio
-- Projects (5: four featured, Project Five not)
+- Projects (5: four featured, Project Five not), including their metrics (made-up numbers chosen to
+  show every type)
 - Experience: 2 placeholder roles (one is ongoing, so "Present" shows), the degree and coursework
 - public/resume.pdf
 - Photos and project images (hero avatar is public/placeholders/avatar.svg; project images are
