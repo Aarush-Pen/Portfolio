@@ -65,8 +65,19 @@ Polish 2c: nav color wave in sync with scrolling (chore/polish-2c):
   mid-wave redirects from the letters' current colors, and scrolling up into the hero drains toward the
   bar's start. The scroll-spy switches at 40% of the viewport with a 24 px buffer (DESIGN.md 8.9, 8.29).
 
+Polish 2d: no stuck outline after closing the overlay (chore/polish-2d):
+- [x] "View all projects" no longer keeps a purple ring and accent border after the overlay is closed
+  with a click or tap (X or backdrop), at any width. Cause: WebKit rings every script `focus()`, and
+  Chrome carried the X's ring over after a keyboard open. Focus still returns to the button; the ring
+  shows only after a keyboard close (Esc, Enter or Space on the X), via `focus({ focusVisible })`, with
+  a `data-quiet-focus` fallback for browsers without the option. Rings were already `:focus-visible`
+  only and button/link hovers already gated on `(hover: hover)` (DESIGN.md 8.21, 8.30).
+
 ## Decisions
 (date - decision - why)
+- 2026-10-04 - Polish 2d: after closing the overlay, the opener's ring follows the last input (keyboard
+  or pointer), and browser Back counts as whatever came last - Back has no input of its own in the
+  page; the last input is the best guess of how the visitor is moving.
 - 2026-10-01 - Reference captures use Chromium (Playwright MCP + Chrome), not WebKit - the MCP
   defaults to Chrome and the cached WebKit build didn't match; Safari is re-checked in M11.
 - 2026-10-01 - (Superseded in M5, see below.) Section order: Header, Hero, Projects, Experience &
