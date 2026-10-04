@@ -62,7 +62,7 @@ const icons = {
   // One path per bar, short to tall.
   'bar-chart': { viewBox: '0 0 24 24', fill: false, d: ['M6.5 19v-5', 'M12 19V9', 'M17.5 19V5'] },
   // The pulse ring (a copy of the dot, which the metrics scale up and fade out), then the dot over it.
-  'live-dot': { viewBox: '0 0 24 24', fill: true, d: ['M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'] },
+  'live-dot': { viewBox: '0 0 24 24', fill: true, d: ['M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z', 'M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z'] },
 } as const satisfies Record<string, { viewBox: string; fill: boolean; d: string | readonly string[] }>;
 
 export type IconName = keyof typeof icons;

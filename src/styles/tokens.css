@@ -38,13 +38,15 @@
   --color-accent-2: #18a0fb;
   --color-accent-3: #17f1d1;
   --color-accent-4: #ee46d3;
-  /* Impact numbers only: yellow always means "a number". */
+  /* Project metrics only (M10a; impact numbers until then): yellow always means "a number". */
   --color-metric: #ffd074;
   --color-link-hover: var(--color-accent-2);
   --color-cta: var(--color-accent-2);
   --color-on-cta: #0e100f;
   --color-status: #0ae448;
-  /* --color-live is reserved for M10a's green users dot. */
+  /* The users metric's dot (M10a): the status green, the hero's old status dot, 10.4:1 on a card at
+     rest and 9.27:1 on surface-hover (3:1 needed: the text beside it carries the meaning). */
+  --color-live: var(--color-status);
 
   /* Project accents (DESIGN.md 8.15): the `accent` field of a project. A card's accent tints only its
      glare, ring and tags, never its links. Each is >= 3:1 on the card. No greens (GitHub, the M10a
@@ -322,6 +324,10 @@
     --card-delay-tags: 160ms;
     /* The title shimmer's sweep (8.15): 1.5x --dur-slow (M9c; it was --dur-slow), so it's easy to see. */
     --dur-shimmer: 630ms;
+    /* The users metric's live dot (M10a): a soft ping, three times when its card appears, 4.8 s in
+       all, so it stops within WCAG 2.2.2's five seconds. Not at all under reduced motion. */
+    --dur-live-pulse: 1600ms;
+    --live-pulse-count: 3;
   }
 
   @media (width >= 40rem) {

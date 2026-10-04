@@ -4,6 +4,10 @@
  * its type (src/data/metric-types.ts; `auto` is detected from the text here, at build time) and the
  * text. The icon is decorative; screen readers get the type's label before the text instead ("Users:
  * 120 weekly active users").
+ *
+ * Every metric looks the same: `small` text in the metric yellow, a 14 px icon in the same color,
+ * centered on the first line. Only the users dot is green (--color-live), and it pings softly three
+ * times when its card appears (4.8 s, within WCAG 2.2.2's five seconds), never under reduced motion.
  */
 import type { CollectionEntry } from 'astro:content';
 import Icon from '../ui/Icon.astro';
@@ -25,9 +29,9 @@ const items = metrics.map(({ text, type }) => {
   items.length > 0 && (
     <ul role="list" class:list={['flex flex-wrap gap-x-4 gap-y-1', className]}>
       {items.map(({ text, icon, label }) => (
-        <li class="flex gap-1.5 type-small text-metric" data-icon={icon}>
+        <li class="metric flex gap-1.5 type-small text-metric" data-icon={icon}>
           <!-- The icon box is the text's line height, so the icon centers on the first line. -->
-          <span class="flex h-5 shrink-0 items-center">
+          <span class="metric-glyph flex h-5 shrink-0 items-center">
             <Icon name={icon} class="size-3.5" />
           </span>
           <span>
@@ -39,3 +43,53 @@ const items = metrics.map(({ text, type }) => {
     </ul>
   )
 }
+
+<style>
+  /* The users dot: green, with its pulse ring (the icon's first path, a copy of the dot) hidden at
+     rest and scaled from the dot's own center. */
+  .metric[data-icon='live-dot'] .metric-glyph {
+    color: var(--color-live);
+  }
+
+  .metric[data-icon='live-dot'] :global(path:first-child) {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+  }
+
+  /* The ring grows to 2.5x the dot (ease-out) while it fades (linear, so it stays visible as it
+     spreads), --live-pulse-count times. It starts when the dot is drawn: on load for a card already in
+     view, when a hidden card is revealed (ScrollReveal), and when All projects opens (a closed dialog
+     draws nothing). */
+  @media (prefers-reduced-motion: no-preference) {
+    .metric[data-icon='live-dot'] :global(path:first-child) {
+      animation:
+        metric-live-grow var(--dur-live-pulse) var(--ease-out) var(--live-pulse-count),
+        metric-live-fade var(--dur-live-pulse) linear var(--live-pulse-count);
+    }
+
+    :global([data-reveal-state='hidden']) .metric[data-icon='live-dot'] :global(path:first-child) {
+      animation: none;
+    }
+  }
+
+  @keyframes metric-live-grow {
+    from {
+      scale: 1;
+    }
+
+    to {
+      scale: 2.5;
+    }
+  }
+
+  @keyframes metric-live-fade {
+    from {
+      opacity: 0.6;
+    }
+
+    to {
+      opacity: 0;
+    }
+  }
+</style>
