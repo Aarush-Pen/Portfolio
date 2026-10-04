@@ -18,7 +18,6 @@ export const metricTypes = {
   speed: { icon: 'zap', label: 'Speed' },
   time: { icon: 'clock', label: 'Time' },
   money: { icon: 'dollar', label: 'Money' },
-  stars: { icon: 'star', label: 'Stars' },
   downloads: { icon: 'download', label: 'Downloads' },
   other: { icon: 'bar-chart', label: 'Result' },
 } as const satisfies Record<string, { icon: IconName; label: string }>;
@@ -45,7 +44,6 @@ export const detectionRules: readonly { type: MetricType; match: RegExp }[] = [
   // Before time, so "$1,200 a year saved" is money.
   { type: 'money', match: /[$€£]/ },
   { type: 'time', match: words('hours?', 'hrs?', 'minutes?', 'mins?', 'saved') },
-  { type: 'stars', match: words('stars?') },
   { type: 'downloads', match: words('downloads?', 'installs?') },
 ];
 
