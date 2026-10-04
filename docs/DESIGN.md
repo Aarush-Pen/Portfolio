@@ -514,7 +514,7 @@ reduced motion.
   when one is missing.
 - Metrics (M10a, 8.23; `ProjectMetrics.astro`): `metrics` is a list of 0-3 rows, each `text` (what the
   card shows, a number where possible) and an optional `type` (`auto`, the default, or `users`,
-  `percent`, `speed`, `time`, `money`, `stars`, `downloads`, `other`). `auto` is detected from the text
+  `percent`, `speed`, `time`, `money`, `downloads`, `other`). `auto` is detected from the text
   at build time; an explicit type always wins. Each type maps to an icon and an accessible label in
   `src/data/metric-types.ts`, one line per type.
   - Look: 12 px under the summary, a row that wraps (16 px between metrics, 4 px between lines). Each is
@@ -526,8 +526,8 @@ reduced motion.
     text always carries the meaning, so the icon and its color are never the only signal.
   - The users dot is still at rest; it pulses only while the card is hovered or keyboard-focused
     (Aarush, after the PR; it first pinged three times as the card appeared).
-  - Placeholders 1-4 show seven of the eight types; `stars` moved to its own field (next bullet), and
-    the type stays for other star counts (a rating, say).
+  - Placeholders 1-4 show all seven types. An eighth, `stars`, was dropped after the PR (Aarush):
+    GitHub stars have their own field (next bullet), and a metric about stars now reads as `other`.
 - GitHub stars (M10a, after the PR; `ProjectStars.astro`): an optional `stars` number on the project,
   shown on the right of the title row: the count, short ("1.2k", "86"; `src/lib/count.ts`, rounded down,
   plain arithmetic), then a 14 px star, in `small` and `text-subtle`, so it reads after the title. Its
@@ -1384,7 +1384,7 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
 | C11 | Arrow nudge | same | 2 px up and right (8.10) | 0 | fast | fast-out |
 | C12 | Magnet | fine pointer within 8 px of a link | the link `translate`s toward the pointer by a quarter of the offset, at most 4 px across and 3 px down | continuous | lerp .2 per 60 Hz frame | eases back the same way |
 | C13 | Press | tap on a card (touch) | surface `scale .98` | 0 | fast | fast-out |
-| C14 | Metric icons (M10a, 8.23) | hover or focus | each icon's own move: the dot pulses (again and again while on), the trend arrow nudges up, the bolt flickers, the clock's hands sweep, the dollar flips, the star twinkles, the download arrow drops, the bars dip | 160 ms + 40 ms per metric | held: fast; one-shots: slow; the pulse `--dur-live-pulse`, repeating | held: fast-out, together; one-shots and the pulse removed at once |
+| C14 | Metric icons (M10a, 8.23) | hover or focus | each icon's own move: the dot pulses (again and again while on), the trend arrow nudges up, the bolt flickers, the clock's hands sweep, the dollar flips, the download arrow drops, the bars dip | 160 ms + 40 ms per metric | held: fast; one-shots: slow; the pulse `--dur-live-pulse`, repeating | held: fast-out, together; one-shots and the pulse removed at once |
 | C15 | GitHub stars (M10a, 4.4) | hover or focus | the grey star twinkles: `scale` to 1.25 and `rotate` 72° | 60 ms (with the title) | slow, `--ease-in-out`, once | removed at once |
 
 - Keyboard focus plays C1-C4, C6-C9, C14 and C15 (the glare at its resting spot), no tilt or magnet. Touch gets C13 and
@@ -1950,7 +1950,6 @@ works there; the motion belongs to the icon (`ProjectMetrics.astro`), so it come
 | `speed` | `zap` | Speed | flicker: opacity 1, .25, 1, .55, 1 |
 | `time` | `clock` | Time | tick: the hands sweep once around |
 | `money` | `dollar` | Money | flip: a coin turn (`rotate: y 360deg`) |
-| `stars` | `star` | Stars | twinkle: swells to 1.25 and turns one point (72°), so it ends as it began. GitHub stars have their own field since the PR (4.4); this type is for other star counts |
 | `downloads` | `download` | Downloads | drop: the arrow drops 3 grid units into the tray, held |
 | `other` | `bar-chart` | Result | bars: each dips to half height and back, 40 ms apart |
 | (any other icon) | | | lift: 2 px up, held, like the tags |
@@ -1968,8 +1967,7 @@ first rule that matches the text picks the type, and none means `other`. An expl
 3. speed: `ms` after a digit or as a word, lowercase only so "MS" isn't one; faster, latency
 4. money: `$`, `€`, `£`
 5. time: hour(s), hr(s), minute(s), min(s), saved
-6. stars: star(s)
-7. downloads: download(s), install(s)
+6. downloads: download(s), install(s)
 
 The brief listed them in type order; the one change is money ahead of time, so "$1,200 a year saved"
 is money. "40% faster load time" is `percent` (the `%` rule comes first); `type: speed` gives it the
@@ -1995,7 +1993,7 @@ asked for the pulse on hover only. A pulse the visitor starts and stops by hover
 each icon's motion with the tags at `--card-delay-tags` (160 ms), one `--stagger` (40 ms) per metric.
 - Held (rise, drop, lift) follow the card's `--on` and in/out timing like the tags: `--card-fast` in
   after the delay, fast-out back with no delay.
-- One-shots (flicker, tick, flip, twinkle, bars) run `--dur-slow` (420 ms), linear for the flicker and
+- One-shots (flicker, tick, flip, bars) run `--dur-slow` (420 ms), linear for the flicker and
   `--ease-in-out` for the rest. Their keyframes are named by `--metric-anim`, which the on state copies
   from each metric's `--metric-motion` and is `none` at rest, so leaving drops them at once, like the
   title shimmer.

@@ -32,7 +32,6 @@ const motions: Partial<Record<IconName, string>> = {
   zap: 'flicker', // flickers twice
   clock: 'tick', // the hands sweep once around
   dollar: 'flip', // flips like a coin
-  star: 'twinkle', // swells and turns one point
   download: 'drop', // the arrow drops into the tray, and stays
   'bar-chart': 'bars', // the bars dip and grow back, left to right
 };
@@ -107,11 +106,6 @@ const items = metrics.map(({ text, type }) => {
     transform-origin: 50% 19px;
   }
 
-  /* The star turns around its own center (12, 12.89 of 24). */
-  .metric[data-motion='twinkle'] :global(svg) {
-    transform-origin: 50% 53.7%;
-  }
-
   .metric[data-motion='pulse'] {
     --metric-motion: metric-pulse-grow, metric-pulse-fade;
   }
@@ -126,10 +120,6 @@ const items = metrics.map(({ text, type }) => {
 
   .metric[data-motion='flip'] {
     --metric-motion: metric-flip;
-  }
-
-  .metric[data-motion='twinkle'] {
-    --metric-motion: metric-twinkle;
   }
 
   .metric[data-motion='bars'] {
@@ -179,8 +169,7 @@ const items = metrics.map(({ text, type }) => {
     }
 
     .metric[data-motion='tick'] :global(path:last-child),
-    .metric[data-motion='flip'] :global(svg),
-    .metric[data-motion='twinkle'] :global(svg) {
+    .metric[data-motion='flip'] :global(svg) {
       animation: var(--metric-anim) var(--dur-slow) var(--ease-in-out) var(--metric-delay);
     }
 
@@ -245,17 +234,6 @@ const items = metrics.map(({ text, type }) => {
   @keyframes metric-flip {
     to {
       rotate: y 360deg;
-    }
-  }
-
-  /* Swells, then settles one point (72 degrees) round, which looks the same as where it started. */
-  @keyframes metric-twinkle {
-    50% {
-      scale: 1.25;
-    }
-
-    to {
-      rotate: 72deg;
     }
   }
 
