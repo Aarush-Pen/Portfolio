@@ -19,6 +19,18 @@
 - [ ] 10 GitHub data refresh (chore/github-refresh)
 - [ ] 11 QA loop and launch (chore/qa)
 
+## Tweaks backlog
+Small polish items, worked in batches (one branch per batch, one commit per tweak).
+
+Polish batch 1 (chore/polish-1):
+- [ ] Nav, all widths and the mobile menu: remove the Contact link; the other links stay evenly
+  spaced, Resume stays. Nothing else may link to a removed nav item.
+- [ ] Hero: replace the "Open to Summer 2027 internships" status line with a map pin and "Virginia"
+  (muted text, status line size, visually hidden "Location:"), stored as `location` in site.ts.
+- [ ] Hero: the name moves to the right of the photo, vertically centered on it, same type; the photo
+  grows so the row keeps its height; the title stays within 2 px of where it was. Virginia sits under
+  the name (Aarush's pick).
+
 ## Decisions
 (date - decision - why)
 - 2026-10-01 - Reference captures use Chromium (Playwright MCP + Chrome), not WebKit - the MCP
