@@ -590,6 +590,7 @@ reduced motion.
   `border-strong`, `surface` → `surface-hover`, title → accent and a 2 px lift.
 - Tech to projects (M9d, 8.19): a tech tile or a card's tag moves the projects built with it to the
   top, nothing hidden; a pill by the heading clears it; the URL keeps it (`#projects?tech=<slug>`).
+  Since polish 2b tiles and tags are buttons, not links, so hovering one shows no link preview.
   Since M9e it pulls from every visible project: matching ones that aren't featured join the grid
   (after the matching featured ones) until the choice is cleared (8.21).
   Until M9d (8.17): chips and tags hid the other cards, with a view transition. Cards rise into place
@@ -619,9 +620,11 @@ reduced motion.
   chip (rule in 2.2) sits on a 20 px white plate (`radius-sm`) at 14 px.
 - Layout: chips wrap with an 8 px gap. Heading → chips 8; groups 16 apart, so the groups read as one
   section. At 1440 and 768 each group is one row; at 390 Frameworks wraps to two.
-- Interactions (M9d, 8.19): a chip that a visible project uses is a link to the projects
-  (`#projects?tech=<slug>`; `#projects` without JS) that moves the projects built with it to the
-  top. Only those chips get a hover and focus state: the border takes the section's cyan (70% into the
+- Interactions (M9d, 8.19): a chip that a visible project uses leads to the projects and moves the
+  projects built with it to the top (`#projects?tech=<slug>`). Since polish 2b it's a
+  `<button type="button">` (no `href`, no `title`, so no link preview and no tooltip on hover); the
+  HTML has a plain link to `#projects` (or `/projects`) that the script swaps for the button on load,
+  so it still works without JS. Only those chips get a hover and focus state, and a pointer cursor: the border takes the section's cyan (70% into the
   border) and the name turns `text`, at the in/out timing, with the `.98` press and a 44 px hit
   area. Below 768 (the mobile layout, mostly touch, where hover can't show which chips link; Aarush's
   call) linked chips also carry the link arrow at rest: `arrow-up-right`, 12 px, `text-subtle`, 2 px
@@ -1307,7 +1310,8 @@ hover or keyboard focus of its own link:
 - In: `--dur-fast`, `--ease-out`. Out: `--dur-fast-out`, `--ease-in-out`.
 - It plays together with the link's own fill (Resume sweep, brand fill, ghost color).
 - One rule in `global.css` on `.link-arrow`, used by Button, ResumeButton (both arrows, so the dark
-  copy stays aligned), SocialLink and the menu's Resume link. The footer's text links have none.
+  copy stays aligned), SocialLink, the menu's Resume link and the linked tech chips below 768 (buttons
+  since polish 2b, so the rule matches `a` and `button`). The footer's text links have none.
 - ProjectCard's card-level 4 px nudge is removed.
 - Reduced motion: no movement.
 
@@ -1366,7 +1370,7 @@ hover or keyboard focus of its own link:
 | Grid extras (M9e, 8.21) | a non-featured project joining or leaving the grid | arriving: `opacity`, `translateY(16px → 0)` (WAAPI); leaving: `opacity` where it was, out of the flow | slow, ease-out, from half of base, 40 ms apart | base-out, ease-in-out |
 | All projects open (M9e) | the overlay (8.21) | frost `opacity`; panel `opacity` + `translate: 0 24px → 0`; the first screen's cards `opacity` + `translate: 0 16px → 0`, 40 ms apart | frost and panel fade base, rise slow, cards slow, ease-out | everything together, base-out, ease-in-out |
 | Lite card (M9e) | the overlay's cards | lift, ring, glare `opacity` (resting spot), link fills, arrows | base / slow / fast, as the grid's | -out partners |
-| Tech tile (M9d) | tech chips that link to projects | border → cyan mix, name → `text`; press `.98` | fast, ease-out | fast-out, ease-in-out |
+| Tech tile (M9d) | tech chips that lead to projects (buttons since polish 2b) | border → cyan mix, name → `text`; press `.98` | fast, ease-out | fast-out, ease-in-out |
 | Hero intro | hero (8.11) | `opacity`, `translateY(12px → 0)` | base, 60 ms apart | — |
 | Glass tint | header | tint layer `opacity` | base, ease-out | base-out, ease-in-out |
 | Menu open / close | `<dialog>` | panel `opacity`; links `opacity` + `translateY(16px)` | panel base; links slow, 40 ms apart | panel base-out |
@@ -1733,20 +1737,36 @@ hidden any more.
   matching projects from every visible project into the grid, so every tile reorders the grid and none
   opens the overlay. `TechLink.featured` now only says whether a featured project uses it: without JS
   such a tile links to `#projects`, the others to `/projects` (8.21).
-- Tech chips (4.5) whose name has a link are `<a>`s, with the link arrow at rest below 768; the rest
-  stay static. Today: Python, TypeScript,
+- Tech chips (4.5) whose name has a link are buttons (polish 2b; `<a>`s until then, and still in the
+  HTML for no JS), with the link arrow at rest below 768; the rest stay static. Today: Python, TypeScript,
   Java, React, FastAPI, Spring Boot, PyTorch, PostgreSQL and Docker link; since M9e Astro and Tailwind
   CSS too (Project Five, not featured); Git doesn't.
-- A card's tags all link (the card uses them). Experience tags stay text.
+- A card's tags all link (the card uses them), as buttons. Experience tags stay text.
 
-**Links and URL.**
-- With JS, tiles and tags link to `#projects?tech=<slug>`; without JS, tiles link to `#projects` and
-  tags are text. Both are described as "Moves the projects built with it to the top".
-- They're ordinary fragment links: each slug has an empty `aria-hidden` anchor
-  `id="projects?tech=<slug>"` at the section's top, so the browser scrolls there like `#projects`
-  (smooth, or instant under reduced motion), adds the history entry, restores the scroll on back and
-  forward, and moves the sequential focus starting point there (Tab after a tile goes to the pill's
-  clear button, then the cards). Copy link and open in a new tab give the shareable URL.
+**Buttons and URL** (polish 2b; M9d made them fragment links).
+- Tiles and tags are `<button type="button">`s with `data-tech-link="<slug>"`, no `href` and no
+  `title`: hovering one shows neither the browser's link preview (the URL in the window's corner) nor a
+  tooltip. Both are described as "Moves the projects built with it to the top".
+- Without JS, tiles are plain links to `#projects` (`/projects` when no featured project uses the
+  technology, 8.21) and tags are text. On load the script swaps each tile's link for a button with the
+  same attributes (classes, Astro's scope attribute, `data-tech-link`) and contents, minus `href`, so
+  the look and every hover and focus state are unchanged (the screenshots match main's pixel for
+  pixel); each tag's text goes inside a button. Buttons get `cursor: pointer` (Tailwind 4 gives buttons
+  the default arrow).
+- A press does what following the old link did:
+  - `history.pushState` to `#projects?tech=<slug>` with `history.state.tech`, before the scroll, so
+    the entry being left keeps its scroll position for Back. Only when the URL changes: the same
+    technology again adds no entry.
+  - Scrolls to the slug's empty `aria-hidden` anchor (`id="projects?tech=<slug>"`) at the section's
+    top with `scrollIntoView()`: smooth, or instant under reduced motion (the page's
+    `scroll-behavior`), under the header like `#projects`. The anchors stay for shared links.
+  - When the button has focus (keyboard, or a click in Chrome), focus moves to the Projects `h2`
+    (`tabindex="-1"`, `preventScroll`), so Tab goes on to the pill's clear button, then the cards, as
+    the link's fragment did. Unlike the link, which left focus on `<body>`, keyboard users see the
+    ring on the heading (the clear button already did this); a mouse click shows no ring. Focusing and
+    blurring the heading at once would hide it, but WebKit then loses the Tab starting point.
+  - Copy link, open in a new tab and the link preview are gone with the `href`; the URL bar still has
+    the shareable link.
 - The script waits for the scroll to end before reordering, so the visitor sees the cards move: until
   the section reaches its landing spot under the header, the page stops moving for 8 frames, or
   1.5 s. Only the latest choice applies.
@@ -1799,7 +1819,7 @@ featured ones; the code moved to `src/scripts/tech-order.ts`, 8.21.)
 one) and "Projects back in the usual order". Nothing on load.
 
 **Reduced motion**: instant scroll, reorder and pill; the highlight switches on and off. **Without
-JS**: tiles link to `#projects`, tags are text, cards in `order`, no pill.
+JS**: tiles link to `#projects` (or `/projects`), tags are text, cards in `order`, no pill.
 
 ### 8.20 Measured (M9d)
 - **Stress test** (`qa/m9d/stress.mjs`): 9c's (8.18), headed Chrome 1440 × 900 at 2x, 4x CPU over CDP, a
@@ -1926,8 +1946,10 @@ the touch press. No tilt, magnet, title grow or shimmer, image zoom, tag lift, m
 (M10a), parallax or hover blur, and no script. Keyboard focus inside plays the same. Ids are prefixed `all-`.
 
 **Technologies.**
-- Inside the overlay, a card's tag (`#all-projects?tech=<slug>`) puts that technology's projects first
-  there: the URL is replaced, not pushed (Back still closes the overlay), the overlay scrolls to its top
+- Inside the overlay, a card's tag (a button since polish 2b, `data-all-tech-link`; it was a
+  `#all-projects?tech=<slug>` link) puts that technology's projects first there: the URL is replaced
+  with `#all-projects?tech=<slug>`, not pushed (Back still closes the overlay; Aarush kept this in
+  polish 2b), the overlay scrolls to its top
   (smooth; instant under reduced motion), then the cards glide (FLIP) and light up, the pill shows on
   the bar and the dialog's own live region speaks ("Showing 2 Python projects first"). Clearing puts
   the order back and moves focus to the title when the button had it.
@@ -2160,3 +2182,33 @@ each icon's motion with the tags at `--card-delay-tags` (160 ms), one `--stagger
   and 390): `edu-rest`, `edu-grid` (the pointer on the tile), `cards-rest`, `cards-hover` (the first card),
   `cards-grid` (the pointer in the gap beside the first card, nothing hovered), `overlay-rest`,
   `overlay-hover`; `webkit-grid-{on,off}-1440.png` (video frames).
+
+### 8.26 Measured (polish 2b: tech tiles without link previews)
+Chrome and WebKit, local production build. Scripts in `qa/polish-2b/`.
+- **Functional** (`check.mjs`, Chrome 1440 and 390, WebKit 1440, all pass):
+  - 11 tile buttons and 13 tag buttons, `type="button"`, no `href`, no `title`, no `<a>` left,
+    `cursor: pointer`, described by the hint.
+  - React from the Stack section adds one history entry and lands at the section's top (64 px). The
+    cards come first in the DOM and on screen alike, and the pill shows.
+  - React again adds no entry, scrolls back and lights the cards up again.
+  - A tag on a card works the same way.
+  - Back, Back, Forward, Forward restore each choice, and the second Back restores the Stack scroll
+    position.
+  - Clear goes to `#projects`.
+  - Enter and Space on a focused tile: focus goes to the heading, then Tab goes to "Clear <Tech> first".
+  - An overlay tag replaces the URL (history length unchanged), and Back closes the overlay.
+  - No console errors.
+- **JavaScript off** (`nojs.mjs`, Chrome and WebKit): 11 tile links (9 to `#projects`, Astro and
+  Tailwind CSS to `/projects`), no buttons, tags plain text, no `title`; a tile click lands on
+  `#projects` at 64 px. **Reduced motion**: the scroll is instant, and the order applies within
+  250 ms with no glide.
+- **Focus** (`focus.mjs`, `mouse-ring.mjs`): tiles keep the 2 px ring and the cyan border, and the
+  arrow nudges 2 px below 768. A tag's ring is on the chip. A mouse click leaves no ring anywhere.
+- **Break tests**: 9d's grid tests (`m9e-break-9d.mjs`, M9e's with the selectors loosened from
+  `a[data-tech-link]` to `[data-tech-link]`) all pass in Chrome and WebKit. The overlay's
+  (`m9e-break.mjs`) pass 38/39 in Chrome and 35/36 in WebKit. The one failure is the known test bug
+  from 8.25: it looks for `h3` titles on `/projects`.
+- **Screenshots** (`shots.mjs`, `before-` from main, `after-` from this branch; 1440 and 390):
+  `tiles-rest`, `tiles-hover` (React), `tags-rest`, `tags-hover` (the first card's second tag).
+  `diff.mjs`: all eight pairs are identical (max channel difference 0). Plus `after-tile-focus-*`,
+  `after-tags-focus-*` and `after-heading-focus-1440`.

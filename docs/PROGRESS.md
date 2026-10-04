@@ -40,6 +40,14 @@ Polish 2a: frosted-glass cards (chore/polish-2a):
   2%), grain at 3.5%, a 1 px edge with a top-left glint, a soft drop shadow. The UVA ring, the accent
   glare, every hover motion, the sizes and the layout are unchanged; all text keeps AA (8.25).
 
+Polish 2b: tech tiles without link previews (chore/polish-2b):
+- [x] Tech stack tiles and project-card tags (the grid's and the All projects overlay's) are
+  `<button type="button">`s with no `href` or `title`, so hovering one shows no link preview and no
+  tooltip at any width. The tiles' plain `#projects` / `/projects` links stay in the HTML for no JS, and
+  the script swaps them for buttons on load. A press pushes `#projects?tech=<slug>`, scrolls and
+  reorders as in 9d. Back and Forward, the pill and clear, keyboard and focus, and the look and hover
+  are unchanged (the screenshots match main's pixel for pixel; DESIGN.md 8.19, 8.26).
+
 ## Decisions
 (date - decision - why)
 - 2026-10-01 - Reference captures use Chromium (Playwright MCP + Chrome), not WebKit - the MCP
@@ -872,6 +880,17 @@ Polish 2a: frosted-glass cards (chore/polish-2a):
 - 2026-10-04 - Polish 2a: the tech chips keep the faux `frost` - not part of the request.
 - 2026-10-04 - Polish 2a: the build's shimmer check models the glass (sheen at its corner, white
   grain, the cursor's lit lines as the 15 px blur leaves them); it's stricter than what renders.
+- 2026-10-04 - Polish 2b: without JS, card tags stay plain text and only tiles get the link fallback
+  (`#projects`, or `/projects` for technologies only non-featured projects use) - Aarush's pick; a
+  `#projects` link inside the section would only jump to its top.
+- 2026-10-04 - Polish 2b: overlay tags are buttons too but keep `replaceState` - Aarush's pick, so Back
+  still closes the overlay (8.21).
+- 2026-10-04 - Polish 2b: a keyboard press on a tile or tag moves focus to the Projects heading, so Tab
+  goes on to the clear button as the fragment link did - the link left focus on `<body>` with no ring;
+  the heading now shows the ring (as after clear). Focus-then-blur would hide it, but WebKit then loses
+  the Tab starting point. Mouse clicks show no ring.
+- 2026-10-04 - Polish 2b: the link-arrow nudge rule matches `button` as well as `a`, and linked chips get
+  `cursor-pointer` - Tailwind 4 gives buttons the default cursor.
 
 ## Decided after 9c, not built yet
 Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built in M9d):
