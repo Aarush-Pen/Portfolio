@@ -18,6 +18,7 @@
 - [x] 9e All projects overlay (feat/all-projects)
 - [ ] 10 GitHub data refresh (chore/github-refresh)
 - [x] 10a Project metrics (feat/project-metrics)
+- [x] 10b Pages CMS (feat/cms)
 - [ ] 11 QA loop and launch (chore/qa)
 
 ## Tweaks backlog
@@ -758,11 +759,81 @@ Polish batch 1 (chore/polish-1):
   for other star counts. Lighthouse unchanged (99/100/100/100); home page 58.6 KB gzipped.
 - 2026-10-03 - After 10a (Aarush's answers): the `stars` metric type is gone, so stars only show by the
   title; a metric about stars now reads as `other` (seven types, all on the placeholders). M10 will
-  fill each project's `stars` from its repo at build time (below, not built yet).
+  fill each project's `stars` from its repo at build time (done in M10b, below).
 
-## Decided after 10a, not built yet
-- M10 (GitHub data refresh): fill each project's `stars` from its repo at build time instead of typing
-  it, once the projects link real repos (Aarush: yes, handled later).
+- 2026-10-04 - M10b (Aarush's picks in the plan): simple-icons ^16.34, devicon ^2.17 and yaml ^2.9 are
+  devDependencies, read at build time only (nothing reaches the browser). devicon unpacks to 135 MB
+  (mostly .eps sources and CI tools; only its SVGs are read); Vercel's build cache is now 149 MB and a
+  preview build still takes ~16 s. yaml was already installed through Vite.
+- 2026-10-04 - M10b: all content is YAML in src/content/: settings/site.yml (Settings), settings/sections.yml
+  (Sections), and one file per entry in projects/, technologies/, experience/, education/, with strict
+  schemas. src/data/site.ts and src/data/tech.ts are gone; components read settings through
+  src/lib/site.ts. Steps 1, 4, 5 and 6 measured pixel-identical at 1440/768/390.
+- 2026-10-04 - M10b: a technology's id is its file name (`python.yml`, a custom glob `generateId`),
+  because a Pages CMS reference can only store the file's path, its name or a field value, never a bare
+  id. Reference fields store `{name}`, so the value is exactly what Astro's reference() looks up. The CMS
+  can't rename technology files (references would break); renaming the Name field is safe.
+- 2026-10-04 - M10b: media live in src/assets/media/ (images: projects/, logos/, site/) and
+  src/assets/documents/ (PDF), written into content as `../../assets/...`. Checked by running Pages CMS's
+  own path functions (swapPrefix, normalizePath) on the config: uploads write that path and read back to
+  the repo path. The placeholder images, the avatar and og.png moved there (public/placeholders is gone).
+- 2026-10-04 - M10b (Aarush's pick): logos are looked up in Devicon first, then Simple Icons, so every
+  chip keeps M6's full-color look (the package files are byte-identical to the vendored ones, which are
+  gone). Near spellings match (Vue → vuejs, HTML → html5, Postgres → postgresql). The override is a
+  Simple Icons slug or `devicon:<name>` (Spring Boot: `devicon:spring`). No match: a neutral code glyph
+  in text-subtle and a build warning; a file with <script>/<style>/<foreignObject> shows the glyph too
+  instead of failing a CMS-triggered build. `npm run icons:check` exits 1 when any technology falls back.
+- 2026-10-04 - M10b: categories are Languages / Frontend / Backend / Tools (Frameworks split). Placeholder
+  mapping (mine): Frontend React, Astro, Tailwind CSS; Backend FastAPI, Spring Boot, PostgreSQL; Tools
+  PyTorch, Git, Docker. The Tech stack gains a group: +78 px at every width.
+- 2026-10-04 - M10b (Aarush's picks): the technology descriptor is stored, not shown (M6's chips have
+  none); the Settings bio isn't shown either: it's the Person structured data's description.
+- 2026-10-04 - M10b: GitHub stars are fetched, never typed (the M10 item decided after 10a): a second
+  GraphQL request asks for each repo's stargazerCount; a repo it can't read keeps its last good count.
+  Verified with withastro/astro (63k), Aarush-Pen/SnapAsk (0, so nothing shows), a missing repo (kept its
+  previous 7) and a bad token (the whole last file kept). The placeholders link to the profile, not a
+  repo, so Project One's 1.2k and Three's 86 are gone and every build warns 5 times until real repos
+  land. The seed has no counts: Vercel shows no stars until GITHUB_TOKEN is set there.
+- 2026-10-04 - M10b: project images are a <Picture> (AVIF, WebP, the source format as fallback) at
+  360/720/1080 px, cropped to 16:10 at build time around `imageFocus`, which also sets object-position
+  (Astro doesn't enlarge a source smaller than a width, so CSS crops those) and the hover zoom's origin.
+  SVG placeholders stay one <Image> (sharp won't convert SVG). Verified with a 1200x2000 PNG (top and
+  bottom focus) and a 500x200 JPG written in the exact Pages CMS path format, then removed.
+- 2026-10-04 - M10b: a project button shows when its toggle is on and its URL is filled; a hidden or empty
+  one still needs `linkNote` (hireability item 5). The form also has `role` and `linkNote`, which the
+  brief's field list left out but the cards show. Links must be http(s).
+- 2026-10-04 - M10b: Settings beyond the brief's list, all shown today: photo + alt, affiliation (the role
+  line's "UVA '28"), footer text and credits (`[label](url)` links, http(s) or mailto only), link-preview
+  alt text. The OG image is a Settings image cropped to 1200 x 630 at build time; the contact line moved
+  to Sections, Contact. The hero photo is an astro:assets image now (eager, 1x-3x for photos).
+- 2026-10-04 - M10b: /resume.pdf is a prerendered endpoint (src/pages/resume.pdf.ts) serving the PDF chosen
+  in Settings (import.meta.glob with ?inline), byte-identical; a renamed upload was tested. /resume.pdf
+  404'd before (there was no public/resume.pdf), so a placeholder PDF (Chrome print) stands in.
+- 2026-10-04 - M10b: Sections hold each section's visible toggle, eyebrow, heading and (Experience, Projects,
+  Stack) nav label. Hiding a section drops its nav link; hiding Projects also unlinks the tech chips and
+  drops the 404's "See projects", and /projects' back link goes home. The brief said Tech stack has no nav
+  link; it does (Stack), and the same rule covers it. Tested with Projects and Stack hidden.
+- 2026-10-04 - M10b: roles use `role`/`organization`, month dates (Pages CMS's date field with format
+  yyyy-MM), a `current` toggle instead of `end: present`, 1-3 bullets, visible and order (999 keeps date
+  order). Education: school, degree, graduation ("Expected" until the month passes at build time),
+  coursework, visible, order, and M5a's logo fields.
+- 2026-10-04 - M10b: the GitHub username is a Settings field; scripts/fetch-github.mjs reads it. Data for
+  another login is left out with a warning instead of failing the build (M7 failed it), since a CMS
+  change could otherwise block every deploy until the seed is regenerated.
+- 2026-10-04 - M10b: `npm run cms:check` runs first in prebuild and fails on select options that differ
+  from the code (metric types, categories, accents, shimmer colors, image focus, logo options), a default
+  outside its options, a reference to a missing technology, a content key .pages.yml lacks (a CMS save
+  would delete it) and a missing media file. Schema errors go through `friendly()` in
+  src/content.config.ts: one plain sentence per field instead of Astro's doubled Zod text.
+- 2026-10-04 - M10b: .pages.yml keeps Pages CMS's default save (no merge), so clearing a field really
+  clears it; cms:check guarantees no key would be dropped. It passes Pages CMS's own config schema
+  (lib/config-schema.ts run with zod/v3), and rewriting all 22 files the way a CMS save does (same yaml
+  library, empty fields as "" or null) builds pixel-identical.
+- 2026-10-04 - M10b: `engines` is >=22.18.0: the scripts import .ts files directly (Node strips types by
+  default from 22.18); Vercel runs 24.x.
+- 2026-10-04 - M10b: measured: the only visible changes from main are the Tech stack's fourth group (+78 px)
+  and the two typed star counts; Lighthouse mobile 99/100/100/100, FCP 1.2 s, LCP 1.9 s, CLS 0 (as in
+  M10a); home page 59.3 KB gzipped (58.6). Captures: qa/m10b/1440.png, 768.png, 390.png.
 
 ## Decided after 9c, not built yet
 Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built in M9d):
@@ -776,21 +847,25 @@ Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built i
 - GITHUB_TOKEN: there was no .env in the repo, and the Vercel project has no environment variables,
   so preview and production builds show the 2026-10-01 seed. Create a classic token with no scopes
   (or fine-grained, public read-only), put it in .env, and add it in Vercel for Production and
-  Preview.
+  Preview. Since M10b it also matters for the project cards: without it they show no GitHub stars (the
+  seed has none).
 - Pinned repos: your profile has 0. Hireability item 8 wants them to match the projects on the page:
   pin those repos once the projects are real. Want them listed under the calendar too (data is
   already fetched)?
+- Pages CMS: install the GitHub App on Aarush-Pen/Portfolio only and sign in (docs/CMS.md, "Signing in").
+- M10b placeholder categories: PyTorch is under Tools and PostgreSQL under Backend. Move any in the CMS.
+- M10b: /resume.pdf serves a placeholder PDF until you upload yours (Settings, Resume).
 - Degree and major for the Education entry (BRIEF says FILL IN; it shows "Degree and major (TODO)").
 - Relevant coursework: 3-5 real courses, or drop the line (placeholder "Course One, Two, Three").
 - Experience entries, or keep 2 placeholders?
-- Tech stack: your real list per group, Languages / Frameworks / Tools (a placeholder set is in
-  src/data/tech.ts).
+- Tech stack: your real list per group, Languages / Frontend / Backend / Tools (a placeholder set is in
+  Pages CMS, Technologies).
 - Hero avatar: send a photo (the placeholder SVG shows for now).
 - Dark only for v1, or do you want a light theme later?
 - Contact line: keep "Hiring an intern, or building something interesting? Email is the fastest way
-  to reach me." or send your own (src/data/site.ts `contact`).
-- OG image: regenerate public/og.png with the photo once it arrives, if you want it on the card
-  (polish 1 regenerated it with the location line).
+  to reach me." or write your own (Pages CMS, Sections, Contact).
+- OG image: regenerate src/assets/media/site/og.png with the photo once it arrives, if you want it on
+  the card (polish 1 regenerated it with the location line), or upload one in Settings.
 - Real org logos for the roles (and UVA, if you want one in the tile)?
 - Activity link: it reads "View profile" (aria "View profile on GitHub"). Rename it to "View activity
   on GitHub", as the M9 brief called it?
@@ -806,11 +881,9 @@ Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built i
   project's accent when the content lands (M10b's CMS form).
 - Safari: Playwright's WebKit showed the glass, glow, wave and arrows like Chrome; check the header's
   backdrop blur in real Safari in M11.
-- M9d: a tech chip links only when a project's tags spell it the same way (by slug). When the real
-  projects land, tag them with the stack's names (and add Astro / Tailwind CSS / Git to a project if
-  you want those chips to link).
-- Pages CMS (M10b): commit to a branch, not main, so each logo edit gets a Vercel preview build with
-  /preview/logos (production builds don't have it)?
+- M9d: a tech chip links when a visible project uses it (since M10b projects pick technologies from the
+  list, so the spelling always matches). Add Astro / Tailwind CSS / Git to a project if you want those
+  chips to link.
 - M9e: the first open of All projects on a fresh page is a ~51-53 ms task at 4x CPU in some runs, just
   over the 50 ms rule, almost all of it showModal(). Accept it, or should I try warming the dialog up
   in idle time (a hidden render after load; it would fetch the lazy images early)?
@@ -823,16 +896,15 @@ Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built i
 ## Still placeholder
 - GitHub activity on Vercel: the 2026-10-01 seed until GITHUB_TOKEN is set there (M10 adds the daily
   refresh)
-- Bio
-- Projects (5: four featured, Project Five not), including their metrics and GitHub stars (made-up
-  numbers chosen to show every type)
-- Experience: 2 placeholder roles (one is ongoing, so "Present" shows), the degree and coursework
-- public/resume.pdf
-- Photos and project images (hero avatar is public/placeholders/avatar.svg; project images are
-  src/assets/projects/project-1..5.svg)
-- Contact line wording (site.contact)
-- Experience logos: src/assets/logos/placeholder-square.png and placeholder-wide.png
-- Tech stack set (src/data/tech.ts)
+- Projects (5: four featured, Project Five not), including their metrics (made-up numbers chosen to show
+  every type); their GitHub URLs are the profile, so no stars show
+- Experience: 2 placeholder roles (one is current, so "Present" shows), the degree and coursework
+- The resume (src/assets/documents/resume.pdf, a placeholder page)
+- Photos and project images (src/assets/media/site/avatar.svg and src/assets/media/projects/project-1..5.svg)
+- Contact line wording (Sections, Contact)
+- Experience logos: src/assets/media/logos/placeholder-square.png and placeholder-wide.png
+- Tech stack set (src/content/technologies/)
+- Bio (Settings; search data only)
 
 ## Remove or exclude before launch
 - /styleguide (src/pages/styleguide.astro, noindex): filtered out of the sitemap (M8); delete in M11.
