@@ -1,6 +1,7 @@
 import { defineCollection, reference, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { imageFocusOptions, logoBackgroundOptions, logoFitOptions } from './data/content-options';
 import { metricTypeOptions } from './data/metric-types';
 import { techCategories } from './data/tech-categories';
 import { fromSettings } from './lib/content-paths';
@@ -13,6 +14,42 @@ import { projectAccents, shimmerNames } from './lib/project-colors';
  * path from the entry (../../assets/media/...), so astro:assets resizes them. Objects are strict: a
  * misspelled or unknown field fails the build, naming the file and the field.
  */
+
+/**
+ * Build errors a content editor can act on. Astro already names the file and each field, but its own
+ * messages repeat the field name and read like Zod ("expected string, received undefined"). This
+ * wraps a collection's schema: it checks the entry itself and hands Astro one plain sentence per
+ * problem, e.g. "**title**: Required: this field is empty or missing."
+ */
+function friendly<T extends z.ZodType>(schema: T) {
+  return z.unknown().transform(async (data, ctx): Promise<z.output<T>> => {
+    const result = await schema.safeParseAsync(data, { reportInput: true });
+    if (result.success) return result.data;
+    for (const issue of result.error.issues) {
+      const input = (issue as { input?: unknown }).input;
+      if (issue.code === 'unrecognized_keys') {
+        for (const key of issue.keys) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [...issue.path, key],
+            message: 'Unknown field (misspelled, or not in .pages.yml): fix the name or remove it.',
+          });
+        }
+        continue;
+      }
+      const message =
+        issue.code === 'invalid_type' && (input === undefined || input === null)
+          ? 'Required: this field is empty or missing.'
+          : issue.code === 'invalid_type'
+            ? `Expected ${issue.expected}, but it's ${JSON.stringify(input)}.`
+            : issue.code === 'invalid_value'
+              ? `Must be one of: ${issue.values.map(String).join(', ')} (it's ${JSON.stringify(input)}).`
+              : issue.message;
+      ctx.addIssue({ code: 'custom', path: issue.path, message });
+    }
+    return z.NEVER;
+  });
+}
 
 /**
  * A month, stored as ISO 8601 "YYYY-MM" (Pages CMS's date field writes that format). Kept as a string
@@ -63,70 +100,69 @@ const metrics = z.preprocess(
 /** A web link: https (or http) only, so a typo or a javascript: URL can't become a link. */
 const webUrl = z.url({ protocol: /^https?$/, error: 'Use a full link starting with https://' });
 
-/** How a project image is cropped to the card's 16:10 frame: the part that stays in view. */
-export const imageFocusOptions = ['center', 'top', 'bottom'] as const;
-
 const projects = defineCollection({
   loader: glob({ pattern: '*.yml', base: './src/content/projects' }),
   schema: ({ image }) =>
-    z
-      .object({
-        title: z.string().trim().min(1),
-        /** One line: what it is and why it exists. */
-        summary: z.string().trim().min(1).max(140, 'Keep the summary to 140 characters or fewer'),
-        /** My part in it, e.g. "Solo" or "Backend lead, team of 3". */
-        role: blank(z.string().trim().optional()),
-        /**
-         * Any size or shape, in src/assets/media/ (../../assets/media/x.png from the entry). The build
-         * crops it to 16:10 around `imageFocus` and serves AVIF and WebP at 360, 720 and 1080 px.
-         */
-        image: image(),
-        imageAlt: z.string().trim().min(1, 'Describe the image for screen readers'),
-        /** The part of the image kept when it's cropped to the card (CSS object-position too). */
-        imageFocus: blank(z.enum(imageFocusOptions).default('center')),
-        /** The technologies on its card, in order: entries of the technologies collection, by file name. */
-        technologies: z.array(reference('technologies')).min(1).max(6, 'At most 6 technologies'),
-        /** The repo (or profile) on GitHub. Its stars are fetched at build time when it's a repo. */
-        github: blank(webUrl.optional()),
-        /** The GitHub button shows when this is on and `github` is filled. */
-        showGithub: blank(z.boolean().default(true)),
-        demo: blank(webUrl.optional()),
-        /** The Live demo button shows when this is on and `demo` is filled. */
-        showDemo: blank(z.boolean().default(true)),
-        /**
-         * The repo's star count beside the title, whenever `github` is a repo URL; independent of
-         * `showGithub`. The build warns when it's on and `github` isn't a repo.
-         */
-        showStars: blank(z.boolean().default(true)),
-        /** Required when the GitHub or demo button doesn't show: one line saying why. */
-        linkNote: blank(z.string().trim().optional()),
-        /** Results, in a row under the summary: `text` and an optional `type` each (above). */
-        metrics,
-        /** Shown on the site at all (the grid, All projects, /projects). Empty or missing: shown. */
-        visible: blank(z.boolean().default(true)),
-        /**
-         * In the Projects section's grid. Every visible project is in All projects; a technology also
-         * pulls the others built with it into the grid (DESIGN.md 8.21). Empty or missing: not featured.
-         */
-        featured: blank(z.boolean().default(false)),
-        /** Position in the grid, lower first. Empty or missing: allOrder's place. */
-        featuredOrder: blank(z.number().optional()),
-        /** Position in All projects, lower first. Empty or missing: after the numbered ones, by title. */
-        allOrder: blank(z.number().optional()),
-        /** Card accent: tints its glare, ring and tags (DESIGN.md 8.15). Empty or missing: violet. */
-        accent: blank(z.enum(projectAccents).default('violet')),
-        /**
-         * The title shimmer's band, from one palette color to another (DESIGN.md 8.15). Empty or
-         * missing: violet -> pink. The build warns if a pair drops under 4.5:1 on the card.
-         */
-        shimmerFrom: blank(z.enum(shimmerNames).default('violet')),
-        shimmerTo: blank(z.enum(shimmerNames).default('pink')),
-      })
-      .strict()
-      .refine((p) => (p.showGithub && p.github && p.showDemo && p.demo) || p.linkNote, {
-        message: 'Add a link note (one line on why) when the GitHub or demo button is hidden or has no URL',
-        path: ['linkNote'],
-      }),
+    friendly(
+      z
+        .object({
+          title: z.string().trim().min(1),
+          /** One line: what it is and why it exists. */
+          summary: z.string().trim().min(1).max(140, 'Keep the summary to 140 characters or fewer'),
+          /** My part in it, e.g. "Solo" or "Backend lead, team of 3". */
+          role: blank(z.string().trim().optional()),
+          /**
+           * Any size or shape, in src/assets/media/ (../../assets/media/x.png from the entry). The build
+           * crops it to 16:10 around `imageFocus` and serves AVIF and WebP at 360, 720 and 1080 px.
+           */
+          image: image(),
+          imageAlt: z.string().trim().min(1, 'Describe the image for screen readers'),
+          /** The part of the image kept when it's cropped to the card (CSS object-position too). */
+          imageFocus: blank(z.enum(imageFocusOptions).default('center')),
+          /** The technologies on its card, in order: entries of the technologies collection, by file name. */
+          technologies: z.array(reference('technologies')).min(1).max(6, 'At most 6 technologies'),
+          /** The repo (or profile) on GitHub. Its stars are fetched at build time when it's a repo. */
+          github: blank(webUrl.optional()),
+          /** The GitHub button shows when this is on and `github` is filled. */
+          showGithub: blank(z.boolean().default(true)),
+          demo: blank(webUrl.optional()),
+          /** The Live demo button shows when this is on and `demo` is filled. */
+          showDemo: blank(z.boolean().default(true)),
+          /**
+           * The repo's star count beside the title, whenever `github` is a repo URL; independent of
+           * `showGithub`. The build warns when it's on and `github` isn't a repo.
+           */
+          showStars: blank(z.boolean().default(true)),
+          /** Required when the GitHub or demo button doesn't show: one line saying why. */
+          linkNote: blank(z.string().trim().optional()),
+          /** Results, in a row under the summary: `text` and an optional `type` each (above). */
+          metrics,
+          /** Shown on the site at all (the grid, All projects, /projects). Empty or missing: shown. */
+          visible: blank(z.boolean().default(true)),
+          /**
+           * In the Projects section's grid. Every visible project is in All projects; a technology also
+           * pulls the others built with it into the grid (DESIGN.md 8.21). Empty or missing: not featured.
+           */
+          featured: blank(z.boolean().default(false)),
+          /** Position in the grid, lower first. Empty or missing: allOrder's place. */
+          featuredOrder: blank(z.number().optional()),
+          /** Position in All projects, lower first. Empty or missing: after the numbered ones, by title. */
+          allOrder: blank(z.number().optional()),
+          /** Card accent: tints its glare, ring and tags (DESIGN.md 8.15). Empty or missing: violet. */
+          accent: blank(z.enum(projectAccents).default('violet')),
+          /**
+           * The title shimmer's band, from one palette color to another (DESIGN.md 8.15). Empty or
+           * missing: violet -> pink. The build warns if a pair drops under 4.5:1 on the card.
+           */
+          shimmerFrom: blank(z.enum(shimmerNames).default('violet')),
+          shimmerTo: blank(z.enum(shimmerNames).default('pink')),
+        })
+        .strict()
+        .refine((p) => (p.showGithub && p.github && p.showDemo && p.demo) || p.linkNote, {
+          message: 'Add a link note (one line on why) when the GitHub or demo button is hidden or has no URL',
+          path: ['linkNote'],
+        }),
+    ),
 });
 
 /**
@@ -150,14 +186,14 @@ const logoFields = (image: SchemaContext['image']) => ({
    * auto: trims empty or single-color borders, centers the logo and fits it in the circle.
    * manual: logoZoom and the offsets place the image as uploaded, untrimmed.
    */
-  logoFit: blank(z.enum(['auto', 'manual']).default('auto')),
+  logoFit: blank(z.enum(logoFitOptions).default('auto')),
   /** Manual only. Percent; 100 = the image's longer side matches the circle's width. */
   logoZoom: blank(z.number().min(50).max(300).default(100)),
   /** Manual only. Moves the image by a percent of the circle's width; + is right / down. */
   logoOffsetX: blank(z.number().min(-50).max(50).default(0)),
   logoOffsetY: blank(z.number().min(-50).max(50).default(0)),
   /** Plate behind the logo. auto: white if the image has transparency, none otherwise. */
-  logoBackground: blank(z.enum(['auto', 'white', 'dark', 'none']).default('auto')),
+  logoBackground: blank(z.enum(logoBackgroundOptions).default('auto')),
 });
 
 /** "Lower numbers show first": a position in a list. New entries default to the end (999). */
@@ -167,63 +203,67 @@ const order = blank(z.number().default(999));
 const experience = defineCollection({
   loader: glob({ pattern: '*.yml', base: './src/content/experience' }),
   schema: ({ image }) =>
-    z
-      .object({
-        role: z.string().trim().min(1),
-        organization: z.string().trim().min(1),
-        location: blank(z.string().trim().optional()),
-        start: month,
-        /** Empty while the role is current. */
-        end: blank(month.optional()),
-        /** Still in this role: shown as "<start> – Present", and the end date is ignored. */
-        current: blank(z.boolean().default(false)),
-        /** One to three impact bullets, with a number where possible. Empty rows are dropped. */
-        bullets: z.preprocess(
-          (list) => (Array.isArray(list) ? list.filter((item) => String(item ?? '').trim() !== '') : list),
-          z.array(z.string().trim()).min(1, 'Add at least one bullet').max(3, 'At most 3 bullets'),
-        ),
-        /** Tech used in the role, shown as chips (hireability item 6: skills backed by evidence). */
-        technologies: blank(z.array(reference('technologies')).default([])),
-        /** Shown on the timeline. */
-        visible: blank(z.boolean().default(true)),
-        /** Lower numbers show first; equal numbers (999 by default) go newest first. */
-        order,
-        ...logoFields(image),
-      })
-      .strict()
-      .refine((e) => e.current || e.end, {
-        message: 'Add an end month, or turn on "Current role"',
-        path: ['end'],
-      })
-      .refine((e) => e.current || !e.end || e.end >= e.start, {
-        message: 'The end month is before the start month',
-        path: ['end'],
-      }),
+    friendly(
+      z
+        .object({
+          role: z.string().trim().min(1),
+          organization: z.string().trim().min(1),
+          location: blank(z.string().trim().optional()),
+          start: month,
+          /** Empty while the role is current. */
+          end: blank(month.optional()),
+          /** Still in this role: shown as "<start> – Present", and the end date is ignored. */
+          current: blank(z.boolean().default(false)),
+          /** One to three impact bullets, with a number where possible. Empty rows are dropped. */
+          bullets: z.preprocess(
+            (list) => (Array.isArray(list) ? list.filter((item) => String(item ?? '').trim() !== '') : list),
+            z.array(z.string().trim()).min(1, 'Add at least one bullet').max(3, 'At most 3 bullets'),
+          ),
+          /** Tech used in the role, shown as chips (hireability item 6: skills backed by evidence). */
+          technologies: blank(z.array(reference('technologies')).default([])),
+          /** Shown on the timeline. */
+          visible: blank(z.boolean().default(true)),
+          /** Lower numbers show first; equal numbers (999 by default) go newest first. */
+          order,
+          ...logoFields(image),
+        })
+        .strict()
+        .refine((e) => e.current || e.end, {
+          message: 'Add an end month, or turn on "Current role"',
+          path: ['end'],
+        })
+        .refine((e) => e.current || !e.end || e.end >= e.start, {
+          message: 'The end month is before the start month',
+          path: ['end'],
+        }),
+    ),
 });
 
 /** A degree, in its own tile after the roles. */
 const education = defineCollection({
   loader: glob({ pattern: '*.yml', base: './src/content/education' }),
   schema: ({ image }) =>
-    z
-      .object({
-        school: z.string().trim().min(1),
-        degree: z.string().trim().min(1),
-        location: blank(z.string().trim().optional()),
-        /** Shown as "Expected May 2028" until that month has passed, then "May 2028". */
-        graduation: month,
-        /** Course names for the optional "Relevant coursework" line. Empty rows are dropped. */
-        coursework: z.preprocess(
-          (list) => (Array.isArray(list) ? list.filter((item) => String(item ?? '').trim() !== '') : list === '' || list === null ? undefined : list),
-          z.array(z.string().trim()).default([]),
-        ),
-        /** Shown on the page. */
-        visible: blank(z.boolean().default(true)),
-        /** Lower numbers show first; equal numbers (999 by default) go newest first. */
-        order,
-        ...logoFields(image),
-      })
-      .strict(),
+    friendly(
+      z
+        .object({
+          school: z.string().trim().min(1),
+          degree: z.string().trim().min(1),
+          location: blank(z.string().trim().optional()),
+          /** Shown as "Expected May 2028" until that month has passed, then "May 2028". */
+          graduation: month,
+          /** Course names for the optional "Relevant coursework" line. Empty rows are dropped. */
+          coursework: z.preprocess(
+            (list) => (Array.isArray(list) ? list.filter((item) => String(item ?? '').trim() !== '') : list === '' || list === null ? undefined : list),
+            z.array(z.string().trim()).default([]),
+          ),
+          /** Shown on the page. */
+          visible: blank(z.boolean().default(true)),
+          /** Lower numbers show first; equal numbers (999 by default) go newest first. */
+          order,
+          ...logoFields(image),
+        })
+        .strict(),
+    ),
 });
 
 /**
@@ -232,29 +272,31 @@ const education = defineCollection({
  */
 const technologies = defineCollection({
   loader: glob({ pattern: '*.yml', base: './src/content/technologies', generateId: ({ entry }) => entry }),
-  schema: z
-    .object({
-      name: z.string().trim().min(1),
-      /** 2-4 words, e.g. "Relational database". Kept with the entry; the chips don't show it (M6). */
-      descriptor: blank(
-        z
-          .string()
-          .trim()
-          .refine((text) => /^\S+(\s+\S+){1,3}$/.test(text), 'Use 2-4 words, e.g. "Relational database"')
-          .optional(),
-      ),
-      category: z.enum(techCategories),
-      /**
-       * The logo is found by name (src/lib/tech-icons.ts). This overrides it: a Simple Icons slug
-       * ("springboot", simpleicons.org), or "devicon:<name>" for Devicon (devicon.dev).
-       */
-      icon: blank(z.string().trim().optional()),
-      /** Shown in the Tech stack. Projects and roles that use it list it either way. */
-      visible: blank(z.boolean().default(true)),
-      /** Position in its group: lower first, ties by name. */
-      order,
-    })
-    .strict(),
+  schema: friendly(
+    z
+      .object({
+        name: z.string().trim().min(1),
+        /** 2-4 words, e.g. "Relational database". Kept with the entry; the chips don't show it (M6). */
+        descriptor: blank(
+          z
+            .string()
+            .trim()
+            .refine((text) => /^\S+(\s+\S+){1,3}$/.test(text), 'Use 2-4 words, e.g. "Relational database"')
+            .optional(),
+        ),
+        category: z.enum(techCategories),
+        /**
+         * The logo is found by name (src/lib/tech-icons.ts). This overrides it: a Simple Icons slug
+         * ("springboot", simpleicons.org), or "devicon:<name>" for Devicon (devicon.dev).
+         */
+        icon: blank(z.string().trim().optional()),
+        /** Shown in the Tech stack. Projects and roles that use it list it either way. */
+        visible: blank(z.boolean().default(true)),
+        /** Position in its group: lower first, ties by name. */
+        order,
+      })
+      .strict(),
+  ),
 });
 
 /** One section's toggle and headings. */
@@ -276,32 +318,34 @@ const linkedSection = {
 /** Per-section content: src/content/settings/sections.yml, the one entry ("sections"). The hero always shows. */
 const sections = defineCollection({
   loader: glob({ pattern: 'sections.yml', base: './src/content/settings' }),
-  schema: z
-    .object({
-      experience: z.object(linkedSection).strict(),
-      projects: z.object(linkedSection).strict(),
-      stack: z
-        .object({
-          ...linkedSection,
-          /** The Tech stack's groups, in display order: each category exactly once. */
-          categoryOrder: z
-            .array(z.enum(techCategories))
-            .refine(
-              (list) => list.length === techCategories.length && new Set(list).size === list.length,
-              `List each category once: ${techCategories.join(', ')}`,
-            ),
-        })
-        .strict(),
-      activity: z.object(section).strict(),
-      contact: z
-        .object({
-          ...section,
-          /** The line under the heading. */
-          text: z.string().trim().min(1),
-        })
-        .strict(),
-    })
-    .strict(),
+  schema: friendly(
+    z
+      .object({
+        experience: z.object(linkedSection).strict(),
+        projects: z.object(linkedSection).strict(),
+        stack: z
+          .object({
+            ...linkedSection,
+            /** The Tech stack's groups, in display order: each category exactly once. */
+            categoryOrder: z
+              .array(z.enum(techCategories))
+              .refine(
+                (list) => list.length === techCategories.length && new Set(list).size === list.length,
+                `List each category once: ${techCategories.join(', ')}`,
+              ),
+          })
+          .strict(),
+        activity: z.object(section).strict(),
+        contact: z
+          .object({
+            ...section,
+            /** The line under the heading. */
+            text: z.string().trim().min(1),
+          })
+          .strict(),
+      })
+      .strict(),
+  ),
 });
 
 /** The resume PDFs on disk (src/assets/documents/), so a settings path to a missing file fails here. */
@@ -321,54 +365,56 @@ const linkedLine = z
 const settings = defineCollection({
   loader: glob({ pattern: 'site.yml', base: './src/content/settings' }),
   schema: ({ image }) =>
-    z
-      .object({
-        name: z.string().trim().min(1),
-        /** "Software Engineer": the role line, the page title and the search data. */
-        title: z.string().trim().min(1),
-        /** After the title in the role line ("Software Engineer · UVA '28"). Empty: the title alone. */
-        affiliation: blank(z.string().trim().optional()),
-        /** The hero's location line, after a map pin. Empty: no line. */
-        location: blank(z.string().trim().optional()),
-        oneLiner: z.string().trim().min(1),
-        /** The meta description (search results, link previews). */
-        seoDescription: z.string().trim().min(1).max(160, 'Keep the description to 160 characters or fewer'),
-        /** The hero photo, 128 px. */
-        photo: image(),
-        /** Empty is fine: the name sits right next to the photo. */
-        photoAlt: blank(z.string().trim().default('')),
-        email: z.email(),
-        /** GitHub login: profile links and the Activity calendar (scripts/fetch-github.mjs). */
-        githubUsername: z.string().regex(/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/, 'Use a GitHub username, e.g. Aarush-Pen'),
-        linkedin: webUrl,
-        /** 2-3 sentences. Not shown on the page: the search data's description (Person structured data). */
-        bio: blank(z.string().trim().optional()),
-        /**
-         * The resume, a PDF in src/assets/documents/ (../../assets/documents/x.pdf). Always served at
-         * /resume.pdf (src/pages/resume.pdf.ts), whatever the file is called.
-         */
-        resume: z
-          .string()
-          .trim()
-          .regex(/\.pdf$/i, 'Pick a PDF')
-          .refine((path) => documents.includes(fromSettings(path)), {
-            error: (issue) => `${fromSettings(String(issue.input))} doesn't exist: upload the PDF again`,
-          }),
-        /** The link-preview image (Open Graph). Cropped to 1200 x 630; PNG, JPG or WebP, not SVG. */
-        ogImage: z.preprocess((path, ctx) => {
-          if (typeof path === 'string' && /\.svg$/i.test(path)) {
-            ctx.addIssue({ code: 'custom', message: 'Link previews need a PNG, JPG or WebP, not an SVG' });
-          }
-          return path;
-        }, image()),
-        /** Describes the preview image. Empty: "<name>, <role line>. <one-liner>" (the default card's text). */
-        ogImageAlt: blank(z.string().trim().optional()),
-        /** After "© <year> <name> · " in the footer. */
-        footerText: blank(linkedLine.optional()),
-        /** The footer's second, smaller line. Empty: no line. */
-        footerCredits: blank(linkedLine.optional()),
-      })
-      .strict(),
+    friendly(
+      z
+        .object({
+          name: z.string().trim().min(1),
+          /** "Software Engineer": the role line, the page title and the search data. */
+          title: z.string().trim().min(1),
+          /** After the title in the role line ("Software Engineer · UVA '28"). Empty: the title alone. */
+          affiliation: blank(z.string().trim().optional()),
+          /** The hero's location line, after a map pin. Empty: no line. */
+          location: blank(z.string().trim().optional()),
+          oneLiner: z.string().trim().min(1),
+          /** The meta description (search results, link previews). */
+          seoDescription: z.string().trim().min(1).max(160, 'Keep the description to 160 characters or fewer'),
+          /** The hero photo, 128 px. */
+          photo: image(),
+          /** Empty is fine: the name sits right next to the photo. */
+          photoAlt: blank(z.string().trim().default('')),
+          email: z.email(),
+          /** GitHub login: profile links and the Activity calendar (scripts/fetch-github.mjs). */
+          githubUsername: z.string().regex(/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/, 'Use a GitHub username, e.g. Aarush-Pen'),
+          linkedin: webUrl,
+          /** 2-3 sentences. Not shown on the page: the search data's description (Person structured data). */
+          bio: blank(z.string().trim().optional()),
+          /**
+           * The resume, a PDF in src/assets/documents/ (../../assets/documents/x.pdf). Always served at
+           * /resume.pdf (src/pages/resume.pdf.ts), whatever the file is called.
+           */
+          resume: z
+            .string()
+            .trim()
+            .regex(/\.pdf$/i, 'Pick a PDF')
+            .refine((path) => documents.includes(fromSettings(path)), {
+              error: (issue) => `${fromSettings(String(issue.input))} doesn't exist: upload the PDF again`,
+            }),
+          /** The link-preview image (Open Graph). Cropped to 1200 x 630; PNG, JPG or WebP, not SVG. */
+          ogImage: z.preprocess((path, ctx) => {
+            if (typeof path === 'string' && /\.svg$/i.test(path)) {
+              ctx.addIssue({ code: 'custom', message: 'Link previews need a PNG, JPG or WebP, not an SVG' });
+            }
+            return path;
+          }, image()),
+          /** Describes the preview image. Empty: "<name>, <role line>. <one-liner>" (the default card's text). */
+          ogImageAlt: blank(z.string().trim().optional()),
+          /** After "© <year> <name> · " in the footer. */
+          footerText: blank(linkedLine.optional()),
+          /** The footer's second, smaller line. Empty: no line. */
+          footerCredits: blank(linkedLine.optional()),
+        })
+        .strict(),
+    ),
 });
 
 export const collections = { settings, sections, technologies, projects, experience, education };
