@@ -1,0 +1,5 @@
+name: Docker
+descriptor: Container platform
+category: Tools
+visible: true
+order: 30

@@ -3,7 +3,6 @@
  * src/data/github.json before every build; this turns it into the calendar's columns, month labels
  * and summary. Build time only: nothing here reaches the browser.
  */
-import { site } from '../data/site';
 import { formatDay, formatMonth, shortMonth } from './dates';
 
 export type Level = 0 | 1 | 2 | 3 | 4;
@@ -33,6 +32,8 @@ export interface GitHubData {
   weeks: Day[][];
   /** Fetched, not shown yet: site 1 has no pinned repos (DESIGN.md 6). */
   pinned: PinnedRepo[];
+  /** Stars of each project's repo, by "owner/name" in lowercase (src/lib/github-repo.ts). The seed has none. */
+  stars?: Record<string, number>;
 }
 
 // github.json is git-ignored and written by the prebuild script. Until that script has run (a dev
@@ -42,14 +43,25 @@ const files = import.meta.glob<GitHubData>(['../data/github.json', '../data/gith
   import: 'default',
 });
 
-/** The latest data, or undefined if neither file exists. */
-export function getGitHubData(): GitHubData | undefined {
+let warned = false;
+
+/**
+ * The latest data for `login` (Settings' GitHub username), or undefined if there is none. Data for
+ * another login (the username changed in Settings, and this build couldn't fetch, so only the old
+ * cache or the seed is there) is never shown: the calendar is left out and the build warns.
+ */
+export function getGitHubData(login: string): GitHubData | undefined {
   const data = files['../data/github.json'] ?? files['../data/github.seed.json'];
-  if (data && data.login !== site.github.username) {
-    throw new Error(
-      `GitHub data is for "${data.login}", but src/data/site.ts says "${site.github.username}". ` +
-        'Update LOGIN in scripts/fetch-github.mjs, run `npm run github`, and copy the result to src/data/github.seed.json.',
-    );
+  if (data && data.login.toLowerCase() !== login.toLowerCase()) {
+    if (!warned) {
+      warned = true;
+      console.warn(
+        `[github] warning: the cached GitHub data is for "${data.login}", but Settings says "${login}", so the ` +
+          'Activity calendar is left out. It comes back once a build can fetch (GITHUB_TOKEN set); to update the ' +
+          'fallback, run `npm run github` and copy src/data/github.json to src/data/github.seed.json.',
+      );
+    }
+    return undefined;
   }
   return data;
 }

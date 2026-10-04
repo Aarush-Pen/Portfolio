@@ -34,6 +34,9 @@ Personal portfolio. Astro + Tailwind CSS, static output, deployed on Vercel from
 - npm run build: production build
 - npm run preview: serve the production build
 - npx astro check: type and template checks
+- npm run cms:check: .pages.yml vs the code (select options, references, unknown fields, media); runs in prebuild
+- npm run icons:check: every technology and the logo it resolves to
+- npm run github: fetch GitHub activity and project stars into src/data/github.json (also in prebuild)
 
 ## Screenshots
 - Widths: 1440, 768, 390.
@@ -44,7 +47,15 @@ Personal portfolio. Astro + Tailwind CSS, static output, deployed on Vercel from
 
 ## Code layout
 - src/components/<Section>/ per page section; shared pieces in src/components/ui/
-- src/content/projects/ and src/content/experience/: one file per entry
-- src/data/site.ts (name, links), src/data/tech.ts (stack), src/data/github.json (generated)
+- All content is YAML in src/content/, edited in Pages CMS (forms in .pages.yml, guide in docs/CMS.md):
+  settings/site.yml (name, links, resume, SEO, footer), settings/sections.yml (section toggles,
+  headings, nav labels), and one file per entry in projects/, technologies/, experience/, education/.
+  Strict schemas in src/content.config.ts; components read settings through src/lib/site.ts.
+- Media: src/assets/media/ (images, resized by astro:assets), src/assets/documents/ (resume PDF,
+  served at /resume.pdf by src/pages/resume.pdf.ts). Content stores them as ../../assets/...
+- src/data/: option lists shared by the schemas and .pages.yml (metric-types.ts, tech-categories.ts,
+  content-options.ts; cms:check compares them) and github.json (generated, git-ignored)
+- Adding a content field: the schema, .pages.yml (same name) and the content files; run cms:check.
+- Tech logos come from the devicon and simple-icons packages at build time (src/lib/tech-icons.ts).
 - Tokens only in src/styles/tokens.css + the Tailwind theme. No raw hex values in components.
 - Zero client JS by default; interactions are small vanilla <script> blocks in components.

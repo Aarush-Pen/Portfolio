@@ -3,8 +3,46 @@
  * Every component reads projects through here, so a field change touches one place.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { getGitHubData } from './github';
+import { repoFromUrl } from './github-repo';
+import { getSite } from './site';
+import { techNames } from './technologies';
 
-export type Project = CollectionEntry<'projects'>;
+/** A project entry, with what the card needs resolved from elsewhere. */
+export type Project = CollectionEntry<'projects'> & {
+  /** Its technologies' names (the tags on its card), in order. */
+  tech: readonly string[];
+  /** Its repo's GitHub stars, from src/data/github.json (scripts/fetch-github.mjs); undefined: none shown. */
+  stars?: number;
+  /** The buttons it shows: on in the content file and the URL filled. */
+  links: { github?: string; demo?: string };
+};
+
+const warned = new Set<string>();
+function warnOnce(message: string) {
+  if (warned.has(message)) return;
+  warned.add(message);
+  console.warn(`[projects] warning: ${message}`);
+}
+
+/**
+ * The repo's star count, when "Show GitHub stars" is on and the GitHub URL is a repo. Stars don't
+ * depend on the GitHub button: hiding the button keeps them.
+ */
+function starsFor(entry: CollectionEntry<'projects'>, cached: Record<string, number>): number | undefined {
+  const { github, showStars, title } = entry.data;
+  if (!showStars) return undefined;
+  const repo = repoFromUrl(github);
+  if (!repo) {
+    warnOnce(
+      `"${title}" (src/content/projects/${entry.id}.yml): "Show GitHub stars" is on, but ${
+        github ? `${github} isn't a repo URL (https://github.com/<owner>/<repo>)` : 'there is no GitHub URL'
+      }, so no stars show. Add the repo URL or turn the toggle off.`,
+    );
+    return undefined;
+  }
+  return cached[repo.key] || undefined;
+}
 
 /** Numbers first, smallest first; a missing number after every set one. */
 const byNumber = (a: number | undefined, b: number | undefined) =>
@@ -12,9 +50,22 @@ const byNumber = (a: number | undefined, b: number | undefined) =>
 
 /** Every visible project, in All projects order: by `allOrder` (missing ones last), then by title. */
 export async function getProjects(): Promise<Project[]> {
-  return (await getCollection('projects'))
-    .filter((project) => project.data.visible)
-    .sort((a, b) => byNumber(a.data.allOrder, b.data.allOrder) || a.data.title.localeCompare(b.data.title));
+  const entries = (await getCollection('projects')).filter((project) => project.data.visible);
+  const cached = getGitHubData((await getSite()).github.username)?.stars ?? {};
+  const projects = await Promise.all(
+    entries.map(async (entry): Promise<Project> => {
+      const { github, showGithub, demo, showDemo } = entry.data;
+      return {
+        ...entry,
+        tech: await techNames(entry.data.technologies, `Project "${entry.data.title}" (src/content/projects/${entry.id}.yml)`),
+        stars: starsFor(entry, cached),
+        links: { github: showGithub ? github : undefined, demo: showDemo ? demo : undefined },
+      };
+    }),
+  );
+  return projects.sort(
+    (a, b) => byNumber(a.data.allOrder, b.data.allOrder) || a.data.title.localeCompare(b.data.title),
+  );
 }
 
 /**
@@ -28,8 +79,8 @@ export function featuredProjects(projects: readonly Project[]): Project[] {
     .sort((a, b) => byNumber(place(a), place(b)) || a.data.title.localeCompare(b.data.title));
 }
 
-/** A project's technologies: the tags on its card. */
-export const projectTech = (project: Project): readonly string[] => project.data.tags;
+/** A project's technologies' names: the tags on its card. */
+export const projectTech = (project: Project): readonly string[] => project.tech;
 
 /** A technology's slug for the URL (#projects?tech=<slug>) and the build's CSS: lowercase letters, digits and dashes. */
 export function techSlug(name: string): string {

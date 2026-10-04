@@ -8,7 +8,11 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header/Header.astro';
 import Footer from '../components/Footer/Footer.astro';
 import Button from '../components/ui/Button.astro';
-import { site } from '../data/site';
+import { getSections, getSite } from '../lib/site';
+
+const site = await getSite();
+// "See projects" only while the Projects section shows.
+const projectsShown = (await getSections()).projects.visible;
 ---
 
 <Base
@@ -29,7 +33,7 @@ import { site } from '../data/site';
     </p>
     <div class="mt-6 flex flex-wrap gap-3 md:mt-8">
       <Button href="/" label="Back to home" variant="primary" />
-      <Button href="/#projects" label="See projects" />
+      {projectsShown && <Button href="/#projects" label="See projects" />}
     </div>
   </section>
 

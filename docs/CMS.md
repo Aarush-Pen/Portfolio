@@ -1,0 +1,284 @@
+# Editing the site with Pages CMS
+
+Every piece of content on the site (your name and links, projects, technologies, roles, education,
+section headings, the resume) is editable in [Pages CMS](https://pagescms.org). Pages CMS is a form editor for
+files in this repo: each save is a commit to GitHub, and Vercel rebuilds the site from it. There is
+no database and nothing runs in the browser. Design (colors, fonts, spacing, layout, motion) stays
+in code.
+
+What the CMS edits:
+
+| CMS entry | File(s) | Shows up |
+|---|---|---|
+| Settings | `src/content/settings/site.yml` | Header, hero, Contact, footer, search and link-preview text, /resume.pdf |
+| Projects | `src/content/projects/<title>.yml` | Project cards, View all projects, /projects |
+| Technologies | `src/content/technologies/<name>.yml` | Tech stack chips; the tags on projects and roles |
+| Experience | `src/content/experience/<org>-<role>.yml` | Experience timeline |
+| Education | `src/content/education/<school>.yml` | Education tile |
+| Sections | `src/content/settings/sections.yml` | Which sections show, their headings, the nav labels |
+| Images (media) | `src/assets/media/` | Photo, project images, logos, link-preview image |
+| Documents (media) | `src/assets/documents/` | The resume PDF |
+
+The forms are defined in `.pages.yml`; the rules each field must follow are in
+`src/content.config.ts`.
+
+## Signing in (once)
+
+1. Go to [app.pagescms.org](https://app.pagescms.org) and choose **Sign in with GitHub**, as
+   Aarush-Pen.
+2. Install the Pages CMS GitHub App when it asks (or from the repository list). On GitHub's install
+   page pick your account, then **Only select repositories** and choose **Aarush-Pen/Portfolio**.
+   Don't pick "All repositories": the app needs write access, and only to this repo. You can change
+   this later at github.com/settings/installations (Pages CMS, Configure).
+3. Back in Pages CMS, open **Aarush-Pen/Portfolio**. It opens on the `main` branch, with the six
+   entries above in the sidebar plus **Images** and **Documents**.
+
+## Editing on main
+
+Edit a form and press **Save**. Pages CMS commits the change straight to `main` with a message like
+`content: update src/content/projects/project-one.yml`, and Vercel deploys `main` to production
+(www.aarushpenmetsa.com). There is no pull request or merge step.
+
+To try something out before it goes live, use a branch. Open the repository menu at the top of
+the sidebar, choose **Manage branches**, type a new branch name and press **Create**. Edit there,
+and Vercel builds a preview of that branch at
+`portfolio-git-<branch>-aarushpenmetsa.vercel.app` (it asks you to log in to Vercel). Preview builds
+include **/preview/logos** for checking logo crops, which production doesn't have. When you're
+happy, merge the branch into `main` on GitHub.
+
+## How long until the site updates
+
+Vercel starts building within seconds of the commit, and a build takes about 15 seconds (10-13 s
+measured on this repo). Expect the change on www.aarushpenmetsa.com within about a minute of
+pressing Save. If you still see the old version, reload without the cache (Cmd+Shift+R).
+
+Two things refresh on their own schedule:
+- **GitHub stars and the Activity calendar** are fetched while the site builds, so they update on the
+  next build: any content save, or the daily rebuild (Milestone 10).
+- **Link previews** (LinkedIn, Slack, iMessage) cache the image and text for days. LinkedIn's
+  [Post Inspector](https://www.linkedin.com/post-inspector/) refreshes its copy.
+
+## When a build fails
+
+A failed build never breaks the site: www.aarushpenmetsa.com keeps showing the last version that
+built. The failed change just doesn't go live until it's fixed.
+
+To see why: the commit gets a red ✗ on GitHub, and Vercel's dashboard lists the deployment as Error.
+Open it (Vercel, portfolio, Deployments, the failed one, Build Logs). The message names the file and
+the field, for example:
+
+```
+cms:check found 1 problem:
+  - src/content/projects/project-one.yml → technologies: "python.yml" doesn't exist in src/content/technologies/ (deleted or renamed?).
+```
+
+```
+[InvalidContentEntryDataError] projects → project-one data does not match collection schema.
+  summary: Keep the summary to 140 characters or fewer
+  imageAlt: Required: this field is empty or missing.
+```
+
+Fix that field in Pages CMS and save again: the new commit starts a new build.
+
+Common causes:
+
+| Message | Fix |
+|---|---|
+| `Required: this field is empty or missing.` | Fill in the field (they're marked required in the form). |
+| `Add a link note ...` | A project's GitHub or demo button is off or has no URL: write one line on why in Missing link note. |
+| `... doesn't exist in src/content/technologies/` | A project or role lists a technology that was deleted. Pick its technologies again. |
+| `Add an end month, or turn on "Current role"` | A role has neither. |
+| `... doesn't exist ... Upload it again.` | An image or the resume points at a file that's gone (deleted from Images or Documents). |
+| `Unknown field ...` / `isn't a field in .pages.yml` | Someone edited the file by hand. Remove or rename that line. |
+| `List each category once` | Sections, Tech stack, Category order needs all four categories, once each. |
+
+The build also prints warnings that don't stop it: a technology with no logo, a "Show GitHub stars"
+toggle on without a repo URL, a repo whose stars couldn't be read.
+
+## Fields
+
+Required fields are marked in the forms. "Lower numbers show first" fields work like page numbers:
+use steps of 10 (10, 20, 30) so a new item can go between two others (15). New entries default to
+999, the end.
+
+### Settings
+
+| Field | What it does |
+|---|---|
+| Name | Your full name: header, hero, page titles, footer, the footer wordmark (first name). |
+| Title | Your role, e.g. Software Engineer. The role line under your name, page titles, search data. |
+| Affiliation | After the title in the role line: "Software Engineer · UVA '28". Empty: the title alone. |
+| Location | Under your name, after a map pin. Empty hides the line. |
+| One-liner | The sentence under the role line. Also the default link-preview alt text. |
+| Bio | 2-3 sentences. Not shown on the page: search engines read it (the Person structured data). |
+| SEO description | The description in search results and link previews, 160 characters at most. |
+| Photo | The hero photo, cropped to a 128 px circle (images below). |
+| Photo alt text | Usually empty: your name sits right beside the photo. |
+| Email | The address the copy-email buttons show and copy (hero, Contact, mobile menu). |
+| GitHub username | Profile links ("View all repos", GitHub buttons) and whose Activity calendar shows. |
+| LinkedIn URL | The LinkedIn buttons. |
+| Resume (PDF) | Served at /resume.pdf, whatever the file is called (below). |
+| Link preview image | The picture in link previews, cropped to 1200 x 630. PNG, JPG or WebP. |
+| Link preview alt text | Describes that picture. Empty: "<name>, <role line>. <one-liner>", which describes the default image. |
+| Footer text | After "© <year> <name> · " in the footer. Links are written `[label](https://...)`. |
+| Footer credits | The footer's second, smaller line, with `[label](https://...)` links. Empty hides it. |
+
+### Projects
+
+| Field | What it does |
+|---|---|
+| Title | The card's heading. Also names the file when the project is created. |
+| Summary | One line on what it is and why, 140 characters at most. |
+| Your role | Under the title, e.g. "Solo" or "Backend lead, team of 3". |
+| Image | Any size or shape; upload at least 1600 px wide (images below). |
+| Image alt text | Required. Describes the image for screen readers. |
+| Image focus | Center, Top or Bottom: the part kept when the image is cropped to the card's 16:10 frame. |
+| Technologies used | 1-6 technologies, shown as tags in this order. Each tag also filters the projects. New technologies are added under Technologies first. |
+| GitHub URL | The repo. Used by the GitHub button and the stars. |
+| Show GitHub link | The GitHub button shows when this is on and the URL is filled. |
+| Show GitHub stars | The star count beside the title shows when this is on and the GitHub URL is a repo (`https://github.com/owner/repo`), whether or not the GitHub button shows. Counts are fetched at build time, never typed in; the build warns if this is on without a repo URL. |
+| Live demo URL | The live site. |
+| Show live demo link | The Live demo button shows when this is on and the URL is filled. |
+| Missing link note | Required whenever a button doesn't show: one line on why ("No live demo: it needs a local GPU."). |
+| Metrics | Up to 3 results under the summary, each a Text ("120 weekly active users") and an Icon. Icon "Auto" picks it from the text: users/active → users, % → percentage, ms/faster/latency → speed, $ → money, hours/minutes/saved → time, downloads/installs → downloads, anything else → other. |
+| Featured | In the Projects section's grid. Every visible project is in View all projects either way, and picking a technology pulls its projects into the grid. |
+| Featured order | Position in the grid. Empty: uses the all-projects order. |
+| All-projects order | Position in View all projects and on /projects. |
+| Visible | Off hides the project everywhere. |
+| Accent | The card's color: its glow, hover ring and tags. |
+| Shimmer start / Shimmer end | Colors of the title animation when this card is hovered. Defaults violet → pink. The build warns if a pair would make the title hard to read. |
+
+### Technologies
+
+| Field | What it does |
+|---|---|
+| Name | The chip's text, e.g. PostgreSQL. The logo is found from it (below). Renaming here is safe. |
+| Descriptor | 2-4 words, e.g. "Relational database". Kept with the entry; the current chips don't show it. |
+| Category | Languages, Frontend, Backend or Tools. The groups' order is in Sections, Tech stack. |
+| Icon override | Empty: the logo is found from the name. Otherwise a slug from [simpleicons.org](https://simpleicons.org) (e.g. `springboot`) or `devicon:<name>` from [devicon.dev](https://devicon.dev) (e.g. `devicon:spring`). |
+| Visible | Shows the chip in the Tech stack. Projects and roles that use it list it either way. |
+| Order | Position in its group. Equal numbers sort by name. |
+
+How the logo is found: at build time the name is looked up in [Devicon](https://devicon.dev)
+(full-color logos) and then in [Simple Icons](https://simpleicons.org) (one-color brand logos), so
+adding "PostgreSQL" just works. Near spellings match too (Vue → Vue.js, HTML → HTML5, Postgres →
+PostgreSQL). With no match the chip shows a plain `</>` glyph and the build warns; set an icon
+override then. Logos too dark for the chip get a small white plate automatically. Chips that a
+visible project uses link to those projects. `npm run icons:check` lists every technology and the
+logo it resolves to.
+
+Projects and roles refer to a technology by its file name (`postgresql.yml`), which is why the CMS
+doesn't offer renaming the file (change the Name instead). Deleting a technology that a project or
+role still lists fails the build until you remove it from them.
+
+### Experience
+
+| Field | What it does |
+|---|---|
+| Role | Your title in the role (the entry's heading). |
+| Organization | Under the role. |
+| Location | After the organization. Empty hides it. |
+| Start | The month you started (only month and year show). |
+| End | The month you finished. Empty while Current role is on. |
+| Current role | Shows "<start> – Present" and ignores End. |
+| Bullets | 1-3 impact bullets, with a number where possible. |
+| Technologies | Shown as tags under the bullets. |
+| Visible | Off hides the role. |
+| Order | Lower first; equal numbers go newest first (current roles, then the latest end). Leave 999 for date order. |
+| Logo, Logo fit, zoom, offsets, background | The organization's logo in place of the timeline dot (logos below). |
+
+### Education
+
+| Field | What it does |
+|---|---|
+| School | Bold, under the degree. |
+| Degree | The tile's heading, e.g. "B.S. in Computer Science". |
+| Location | After the school. Empty hides it. |
+| Expected graduation | Shows "Expected May 2028" until that month has passed, then "May 2028". |
+| Relevant coursework | Course names for the "Relevant coursework" line. Empty hides it. |
+| Visible, Order | As for roles. |
+| Logo fields | Optional: a logo left of the degree (logos below). |
+
+### Sections
+
+The hero always shows. Each other section has:
+
+| Field | What it does |
+|---|---|
+| Show this section | Off hides the section. Experience, Projects and Tech stack also lose their link in the header and the mobile menu. Hiding Projects also stops the tech chips from linking and drops "See projects" from the 404 page. |
+| Eyebrow | The small colored line above the heading. Empty: none. |
+| Heading | The section's heading. |
+| Nav label | Experience, Projects and Tech stack: the link text in the header and menu. |
+| Category order | Tech stack: the four categories in display order, each once. |
+| Text | Contact: the line under the heading. |
+
+## Images
+
+Uploads go to `src/assets/media/` (Images in the sidebar), inside the site's source, so the build
+resizes them. File names are made safe on upload ("My Screenshot.PNG" becomes
+`my-screenshot.png`). PNG, JPG, WebP, AVIF and SVG are accepted, except where noted.
+
+- **Project images**: upload at least 1600 px wide, any shape. The build crops each to the card's
+  16:10 frame around the Image focus, then writes AVIF and WebP (with the original format as a
+  fallback) at 360, 720 and 1080 px; browsers download the smallest that fits. An image smaller
+  than that isn't enlarged at build time; the browser crops it the same way, but it will look soft.
+  SVGs are used as they are.
+- **Photo**: shown in a 128 px circle, cropped to a square from the center; files at 1x-3x. Use a
+  square photo at least 400 px wide.
+- **Link preview image**: cropped to 1200 x 630 from the center. Not SVG (link previews don't read it).
+  The default is a screenshot of /preview/og (`src/previews/og.astro` says how to regenerate it).
+- **Logos**: PNG, JPG or WebP, 256 px or more, not SVG. See below.
+
+Every image has explicit dimensions, so nothing shifts while the page loads.
+
+## Logos (Experience and Education)
+
+A logo sits in a small circle beside the title. **Logo fit** decides how it's placed:
+
+- **Auto** (the default) looks at the image's edges. A transparent edge is trimmed; an edge of one
+  solid color is trimmed and that color fills the circle; a busy edge (a photo, a gradient) isn't
+  trimmed and the image covers the circle. What's left is centered and scaled so its farthest
+  pixel sits 10% inside the circle: round marks fill it, square marks fit by their corners, wide
+  wordmarks by their width. Zoom and offsets are ignored.
+- **Manual** places the image as uploaded, untrimmed: **zoom** 100 means the image's longer side
+  matches the circle (50-300), **offset X/Y** move it by a percent of the circle (-50 to 50; + is
+  right or down).
+
+**Logo background** is the plate behind it: Auto (white when the image has transparency, none
+otherwise), White, Dark or None.
+
+Check the crop at **/preview/logos** on a Vercel preview (a branch, see Editing on main) or with
+`npm run dev`: it shows every logo at actual size and at 4x with the circle drawn over it, plus the
+numbers Auto chose, which make a good starting point for Manual.
+
+## Replacing the resume
+
+1. Settings, **Resume (PDF)**: upload the new PDF (or pick one already in Documents) and Save.
+2. About a minute later www.aarushpenmetsa.com/resume.pdf serves the new file, whatever it's called.
+   Every Resume button links there, so nothing else changes.
+
+Older PDFs stay in Documents until you delete them there. Don't delete the one Settings points at:
+the build fails until you pick another.
+
+## GitHub stars and activity
+
+`scripts/fetch-github.mjs` runs before every build. With `GITHUB_TOKEN` set (in `.env` locally, in
+Vercel's environment variables for Production and Preview) it fetches the Activity calendar and
+the star count of every project's repo into `src/data/github.json`. If GitHub can't be reached it
+keeps the last good data; a repo that can't be read (renamed, private, deleted) keeps its last good
+count. Without a token, Vercel builds use `src/data/github.seed.json`, a snapshot with no star
+counts, so no stars show until the token is set.
+
+## For developers
+
+- `npm run cms:check` (also the first step of `npm run build`): fails when `.pages.yml` and the code
+  disagree (select options, references, fields Pages CMS doesn't know, missing media). See the
+  comment at the top of `scripts/cms-check.mjs`.
+- `npm run icons:check`: every technology and the logo it resolves to; exits 1 if one has no logo.
+- Adding a field: add it to the schema in `src/content.config.ts` and to `.pages.yml` (same name),
+  then to the content files that need it. Schemas are strict, so a file with a field the schema
+  doesn't know fails the build; cms:check fails on a field `.pages.yml` doesn't know.
+- A new select: add its source list to `selectSources` in `scripts/cms-check.mjs`.
+- Media paths in content are relative to the file (`../../assets/media/...`), which is what Pages CMS
+  writes for the media `output` in `.pages.yml`; every content folder sits at the same depth, so the
+  same path works from each.

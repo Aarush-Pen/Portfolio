@@ -8,7 +8,10 @@
  */
 import CopyEmailButton from '../ui/CopyEmailButton.astro';
 import Icon from '../ui/Icon.astro';
-import { site } from '../../data/site';
+import { getSite } from '../../lib/site';
+
+const site = await getSite();
+
 ---
 
 <dialog

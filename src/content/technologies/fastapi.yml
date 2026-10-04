@@ -1,0 +1,5 @@
+name: FastAPI
+descriptor: Python web APIs
+category: Backend
+visible: true
+order: 10

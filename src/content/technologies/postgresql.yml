@@ -1,0 +1,5 @@
+name: PostgreSQL
+descriptor: Relational database
+category: Backend
+visible: true
+order: 30

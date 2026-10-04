@@ -1,0 +1,5 @@
+name: Astro
+descriptor: Static sites
+category: Frontend
+visible: true
+order: 20

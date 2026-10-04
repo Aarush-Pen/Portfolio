@@ -1,0 +1,5 @@
+name: Tailwind CSS
+descriptor: Utility-first CSS
+category: Frontend
+visible: true
+order: 30

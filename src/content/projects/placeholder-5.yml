@@ -1,0 +1,21 @@
+# TODO: placeholder. Replace with a real project. Not featured: it shows in All projects, and in the
+# grid while one of its technologies is chosen.
+title: Project Five
+summary: Placeholder. One line on what it is and why it exists.
+role: Solo
+image: ../../assets/media/projects/project-5.svg
+imageAlt: Placeholder image for Project Five
+imageFocus: center
+metrics:
+  - text: 100 Lighthouse performance score on mobile
+    # An explicit type: auto finds no keyword here and would show the "other" icon.
+    type: speed
+technologies: [typescript.yml, astro.yml, tailwind-css.yml]
+github: https://github.com/Aarush-Pen
+showGithub: true
+showStars: true
+demo: https://example.com
+showDemo: true
+accent: rose
+allOrder: 5
+visible: true

@@ -9,7 +9,10 @@ import Activity from '../components/Activity/Activity.astro';
 import Contact from '../components/Contact/Contact.astro';
 import Footer from '../components/Footer/Footer.astro';
 import ScrollReveal from '../components/ui/ScrollReveal.astro';
-import { site } from '../data/site';
+import { getSections, getSite } from '../lib/site';
+
+const site = await getSite();
+const sections = await getSections();
 
 // Person structured data, so search engines tie the page to the GitHub and LinkedIn profiles.
 const person = {
@@ -17,14 +20,15 @@ const person = {
   '@type': 'Person',
   name: site.name,
   jobTitle: site.title,
+  description: site.bio,
   url: Astro.site?.href,
-  sameAs: [site.github.url, site.linkedin.url],
+  sameAs: [site.github.url, site.linkedin],
 };
 // "<" escaped so no value can close the script element.
 const personJson = JSON.stringify(person).replaceAll('<', '\\u003c');
 ---
 
-<Base title={`${site.name} · ${site.title}`} description={site.description} intro>
+<Base title={`${site.name} · ${site.title}`} description={site.seoDescription} intro>
   <script is:inline slot="head" type="application/ld+json" set:html={personJson} />
   <!-- A shared #projects?tech=<slug> or #all-projects?tech=<slug> link (DESIGN.md 8.19, 8.21): that
        technology's projects are first from the first paint, so the cards never jump. Projects.astro
@@ -37,13 +41,13 @@ const personJson = JSON.stringify(person).replaceAll('<', '\\u003c');
   </script>
   <Header slot="header" />
 
-  <!-- Section order: DESIGN.md section 4. -->
+  <!-- Section order: DESIGN.md section 4. The hero always shows; the others follow Sections' toggles. -->
   <Hero />
-  <Experience />
-  <Projects />
-  <TechStack />
-  <Activity />
-  <Contact />
+  {sections.experience.visible && <Experience />}
+  {sections.projects.visible && <Projects />}
+  {sections.stack.visible && <TechStack />}
+  {sections.activity.visible && <Activity />}
+  {sections.contact.visible && <Contact />}
   <ScrollReveal />
 
   <Footer slot="footer" />

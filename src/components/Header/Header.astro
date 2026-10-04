@@ -8,7 +8,9 @@ import ColorWaveLabel from '../ui/ColorWaveLabel.astro';
 import Icon from '../ui/Icon.astro';
 import MobileMenu from './MobileMenu.astro';
 import ResumeButton from '../ui/ResumeButton.astro';
-import { site } from '../../data/site';
+import { getSite } from '../../lib/site';
+
+const site = await getSite();
 
 const initials = site.name
   .split(' ')

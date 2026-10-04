@@ -1,0 +1,8 @@
+# TODO: degree and major (BRIEF.md says FILL IN), and 3-5 real courses (or delete coursework).
+school: University of Virginia
+degree: Degree and major (TODO)
+location: Charlottesville, VA
+graduation: '2028-05'
+coursework: [Course One, Course Two, Course Three]
+visible: true
+order: 999

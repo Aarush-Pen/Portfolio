@@ -1,0 +1,19 @@
+# TODO: placeholder. Replace with a real role.
+role: Software Engineering Intern
+organization: Company Name
+location: City, ST
+start: '2026-05'
+end: '2026-08'
+current: false
+bullets:
+  - Placeholder. What you built and its impact, with a number (e.g. cut build time 30%).
+  - Placeholder. A second outcome, also with a number.
+technologies: [typescript.yml, react.yml, postgresql.yml]
+visible: true
+order: 999
+logo: ../../assets/media/logos/placeholder-wide.png
+logoFit: auto
+logoZoom: 100
+logoOffsetX: 0
+logoOffsetY: 0
+logoBackground: auto

@@ -1,0 +1,5 @@
+name: PyTorch
+descriptor: Deep learning framework
+category: Tools
+visible: true
+order: 10

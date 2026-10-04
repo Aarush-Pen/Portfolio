@@ -3,12 +3,14 @@
   "type": "module",
   "version": "0.0.1",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.18.0"
   },
   "scripts": {
     "dev": "astro dev",
     "github": "node scripts/fetch-github.mjs",
-    "prebuild": "node scripts/fetch-github.mjs",
+    "cms:check": "node scripts/cms-check.mjs",
+    "icons:check": "node scripts/icons-check.mjs",
+    "prebuild": "node scripts/cms-check.mjs && node scripts/fetch-github.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
@@ -26,6 +28,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
-    "typescript": "^6.0.3"
+    "devicon": "^2.17.0",
+    "simple-icons": "^16.34.0",
+    "typescript": "^6.0.3",
+    "yaml": "^2.9.1"
   }
 }

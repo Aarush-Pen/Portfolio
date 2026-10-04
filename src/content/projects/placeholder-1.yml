@@ -1,0 +1,20 @@
+# TODO: placeholder. Replace with a real project.
+title: Project One
+summary: Placeholder. One line on what it is and why it exists.
+role: Solo
+image: ../../assets/media/projects/project-1.svg
+imageAlt: Placeholder image for Project One
+imageFocus: center
+metrics:
+  - text: 120 weekly active users
+  - text: 40% faster load time
+technologies: [typescript.yml, react.yml, postgresql.yml]
+github: https://github.com/Aarush-Pen
+showGithub: true
+showStars: true
+demo: https://example.com
+showDemo: true
+featured: true
+featuredOrder: 1
+allOrder: 1
+visible: true

@@ -1,0 +1,5 @@
+name: React
+descriptor: UI components
+category: Frontend
+visible: true
+order: 10

@@ -1,9 +1,12 @@
 ---
+import { getImage } from 'astro:assets';
 import '../styles/global.css';
 import Background from '../components/Background/Background.astro';
 import { color } from '../lib/tokens';
 import { iconVersion } from '../lib/favicon';
-import { roleLine, site } from '../data/site';
+import { getSite } from '../lib/site';
+
+const site = await getSite();
 
 interface Props {
   title: string;
@@ -17,9 +20,19 @@ interface Props {
 const { title, description, noindex = false, intro = false } = Astro.props;
 // `site` in astro.config.mjs, so preview deployments still point at production.
 const canonical = new URL(Astro.url.pathname, Astro.site);
-// 1200 x 630, a screenshot of /preview/og (src/previews/og.astro says how to regenerate it).
-const ogImage = new URL('/og.png', Astro.site);
-const ogImageAlt = `${site.name}, ${roleLine}. ${site.oneLiner}`;
+// Settings' preview image, cropped to 1200 x 630 at build time (PNG stays PNG, anything else becomes
+// JPG, which every link preview reads). The default is a screenshot of /preview/og
+// (src/previews/og.astro says how to regenerate it).
+const og = await getImage({
+  src: site.ogImage,
+  width: 1200,
+  height: 630,
+  fit: 'cover',
+  format: site.ogImage.format === 'png' ? 'png' : 'jpg',
+});
+const ogImage = new URL(og.src, Astro.site);
+const ogImageType = `image/${og.options.format === 'png' ? 'png' : 'jpeg'}`;
+const ogImageAlt = site.ogAlt;
 ---
 
 <!doctype html>
@@ -63,7 +76,7 @@ const ogImageAlt = `${site.name}, ${roleLine}. ${site.oneLiner}`;
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:type" content={ogImageType} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={ogImageAlt} />

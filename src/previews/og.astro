@@ -1,17 +1,21 @@
 ---
 /**
- * Source of public/og.png, the 1200 x 630 link-preview image (DESIGN.md 4.9). Injected at
- * /preview/og outside production (astro.config.mjs), noindex, not linked.
+ * Source of the default link-preview image (DESIGN.md 4.9), src/assets/media/site/og.png, which
+ * Settings' "Link preview image" points at (the build crops it to 1200 x 630). Injected at /preview/og
+ * outside production (astro.config.mjs), noindex, not linked.
  *
  * To regenerate after the name, location or one-liner changes: run `npm run dev`, open /preview/og in
  * Chrome at a 1200 x 630 viewport, device scale 1, hide the Astro dev toolbar
- * (`astro-dev-toolbar { display: none }`), and save a screenshot of the page as public/og.png (any
- * headless Chrome works; M8 and M9a used Playwright).
+ * (`astro-dev-toolbar { display: none }`), and save a screenshot of the page as
+ * src/assets/media/site/og.png (any headless Chrome works; M8 and M9a used Playwright), or upload it
+ * in Pages CMS (Settings, Link preview image).
  */
 import '../styles/global.css';
 import Icon from '../components/ui/Icon.astro';
 import { iconSvg } from '../lib/favicon';
-import { roleLine, site } from '../data/site';
+import { getSite } from '../lib/site';
+
+const site = await getSite();
 
 const domain = Astro.site?.hostname.replace(/^www\./, '') ?? '';
 ---
@@ -31,7 +35,7 @@ const domain = Astro.site?.hostname.replace(/^www\./, '') ?? '';
         {site.location}
       </p>
       <h1 class="mt-8 font-display text-[96px] leading-[100px] font-bold text-text">{site.name}</h1>
-      <p class="mt-4 font-display text-[40px] leading-[52px] text-text">{roleLine}</p>
+      <p class="mt-4 font-display text-[40px] leading-[52px] text-text">{site.roleLine}</p>
       <p class="mt-5 max-w-[920px] font-display text-[30px] leading-[42px] text-pretty text-text-muted">
         {site.oneLiner}
       </p>

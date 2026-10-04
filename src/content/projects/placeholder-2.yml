@@ -1,0 +1,21 @@
+# TODO: placeholder. Replace with a real project.
+title: Project Two
+summary: Placeholder. One line on what it is and why it exists.
+role: Backend lead, team of 3
+image: ../../assets/media/projects/project-2.svg
+imageAlt: Placeholder image for Project Two
+imageFocus: center
+metrics:
+  - text: p95 latency down to 80 ms
+  - text: $1,200 a year saved on hosting
+technologies: [python.yml, fastapi.yml, docker.yml]
+github: https://github.com/Aarush-Pen
+showGithub: true
+showStars: true
+demo: https://example.com
+showDemo: true
+accent: pink
+featured: true
+featuredOrder: 2
+allOrder: 2
+visible: true

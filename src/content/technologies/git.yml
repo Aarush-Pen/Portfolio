@@ -1,0 +1,5 @@
+name: Git
+descriptor: Version control
+category: Tools
+visible: true
+order: 20

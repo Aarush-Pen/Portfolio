@@ -16,7 +16,7 @@
  * amount. Every letter is light over the page or dark over violet at every frame.
  */
 import Icon from './Icon.astro';
-import { site } from '../../data/site';
+import { RESUME_URL } from '../../lib/site';
 
 interface Props {
   variant?: 'filled' | 'outline';
@@ -28,7 +28,7 @@ const label = 'Resume';
 ---
 
 <a
-  href={site.resume}
+  href={RESUME_URL}
   target="_blank"
   rel="noopener noreferrer"
   class:list={[

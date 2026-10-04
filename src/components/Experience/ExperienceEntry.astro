@@ -3,17 +3,16 @@
  * One role or degree (DESIGN.md 4.3), in F-pattern order (hireability item 7): bold title, org,
  * dates, then one or two impact bullets and the tech used (or coursework for education).
  */
-import type { CollectionEntry } from 'astro:content';
 import TagList from '../ui/TagList.astro';
 import { formatDateRange } from '../../lib/dates';
+import type { EntryView } from '../../lib/experience';
 
 interface Props {
-  entry: CollectionEntry<'experience'>;
+  entry: EntryView;
 }
 
-const { kind, title, org, location, start, end, expected, bullets, tags, coursework } = Astro.props.entry.data;
 // The education tile bolds the school and keeps coursework small, so the degree reads first.
-const isEducation = kind === 'education';
+const { title, org, location, start, end, expected, bullets, tech, coursework, education: isEducation } = Astro.props.entry;
 const { from, to } = formatDateRange(start, end, expected);
 ---
 
@@ -58,4 +57,4 @@ const { from, to } = formatDateRange(start, end, expected);
   )
 }
 
-{tags.length > 0 && <TagList tags={tags} label="Tech used" class="mt-3" />}
+{tech.length > 0 && <TagList tags={tech} label="Tech used" class="mt-3" />}

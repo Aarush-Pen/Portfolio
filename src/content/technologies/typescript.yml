@@ -1,0 +1,5 @@
+name: TypeScript
+descriptor: Typed JavaScript
+category: Languages
+visible: true
+order: 20

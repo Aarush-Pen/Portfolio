@@ -1,0 +1,189 @@
+/**
+ * `npm run cms:check`, also the first step of every build (npm "prebuild"). Fails the build, naming the
+ * file and field, when the Pages CMS forms (.pages.yml) and the site disagree:
+ * 1. A select's options differ from the list the code uses: metric types (src/data/metric-types.ts),
+ *    technology categories (src/data/tech-categories.ts), card colors (src/lib/project-colors.ts),
+ *    image focus and logo options (src/data/content-options.ts). A select's default isn't an option.
+ * 2. A reference points at a technology file that doesn't exist (a deleted technology still listed
+ *    on a project or role), or a reference field doesn't store the file name.
+ * 3. A content file has a field .pages.yml doesn't (the next save in the CMS would delete it).
+ * 4. An image or file field points at a file that isn't there.
+ * The content schemas themselves (src/content.config.ts) are checked by the build that follows.
+ */
+import { access, readdir, readFile } from 'node:fs/promises';
+import { parse } from 'yaml';
+import { imageFocusOptions, logoBackgroundOptions, logoFitOptions } from '../src/data/content-options.ts';
+import { metricTypeOptions } from '../src/data/metric-types.ts';
+import { techCategories } from '../src/data/tech-categories.ts';
+import { projectAccents, shimmerNames } from '../src/lib/project-colors.ts';
+
+const root = new URL('../', import.meta.url);
+const problems = [];
+const problem = (where, message) => problems.push(`${where}: ${message}`);
+
+const config = parse(await readFile(new URL('.pages.yml', root), 'utf8'));
+const components = config.components ?? {};
+/** A field with its component's settings filled in (the field's own keys win, as in Pages CMS). */
+const resolve = (field) => (field.component ? { ...components[field.component], ...field } : field);
+const entries = (config.content ?? []).flatMap(function flat(entry) {
+  return entry.type === 'group' ? entry.items.flatMap(flat) : [entry];
+});
+const entryByName = new Map(entries.map((entry) => [entry.name, entry]));
+
+// 1. Selects: the options must be exactly the code's list.
+const selectSources = {
+  'projects.metrics.type': [metricTypeOptions, 'src/data/metric-types.ts'],
+  'projects.imageFocus': [imageFocusOptions, 'src/data/content-options.ts'],
+  'projects.accent': [projectAccents, 'src/lib/project-colors.ts (projectAccents)'],
+  'projects.shimmerFrom': [shimmerNames, 'src/lib/project-colors.ts (shimmerTokens)'],
+  'projects.shimmerTo': [shimmerNames, 'src/lib/project-colors.ts (shimmerTokens)'],
+  'technologies.category': [techCategories, 'src/data/tech-categories.ts'],
+  'sections.stack.categoryOrder': [techCategories, 'src/data/tech-categories.ts'],
+  'experience.logoFit': [logoFitOptions, 'src/data/content-options.ts'],
+  'experience.logoBackground': [logoBackgroundOptions, 'src/data/content-options.ts'],
+  'education.logoFit': [logoFitOptions, 'src/data/content-options.ts'],
+  'education.logoBackground': [logoBackgroundOptions, 'src/data/content-options.ts'],
+};
+const optionName = (value) => (typeof value === 'object' && value !== null ? value.name : value);
+
+/** Every field of an entry with its dotted path ("projects.metrics.type"). */
+function* walk(fields, path) {
+  for (const raw of fields ?? []) {
+    const field = resolve(raw);
+    const here = `${path}.${field.name}`;
+    yield [here, field];
+    if (field.type === 'object') yield* walk(field.fields, here);
+  }
+}
+
+const seenSelects = new Set();
+for (const entry of entries) {
+  for (const [path, field] of walk(entry.fields, entry.name)) {
+    if (field.type !== 'select') continue;
+    const options = (field.options?.values ?? []).map(optionName);
+    if (field.default !== undefined && !options.includes(field.default)) {
+      problem(`.pages.yml ${path}`, `the default "${field.default}" isn't one of its options`);
+    }
+    const source = selectSources[path];
+    if (!source) {
+      problem(`.pages.yml ${path}`, 'a select cms:check has no source list for; add it to selectSources in scripts/cms-check.mjs');
+      continue;
+    }
+    seenSelects.add(path);
+    const [expected, from] = source;
+    const missing = expected.filter((value) => !options.includes(value));
+    const extra = options.filter((value) => !expected.includes(value));
+    if (missing.length || extra.length) {
+      problem(
+        `.pages.yml ${path}`,
+        `options differ from ${from}:${missing.length ? ` missing ${missing.join(', ')};` : ''}${extra.length ? ` not in the code: ${extra.join(', ')};` : ''} expected ${expected.join(', ')}`,
+      );
+    }
+  }
+}
+for (const path of Object.keys(selectSources)) {
+  if (!seenSelects.has(path)) problem(`.pages.yml ${path}`, 'expected a select field here (scripts/cms-check.mjs lists it)');
+}
+
+// The content files behind each entry.
+async function exists(url) {
+  try {
+    await access(url);
+    return true;
+  } catch {
+    return false;
+  }
+}
+async function filesOf(entry) {
+  if (entry.type === 'file') return [entry.path];
+  const dir = new URL(`${entry.path}/`, root);
+  if (!(await exists(dir))) {
+    problem(`.pages.yml ${entry.name}`, `the folder ${entry.path} doesn't exist`);
+    return [];
+  }
+  return (await readdir(dir)).filter((file) => file.endsWith('.yml')).sort().map((file) => `${entry.path}/${file}`);
+}
+
+const mediaByName = new Map((Array.isArray(config.media) ? config.media : []).map((media) => [media.name, media]));
+let fileCount = 0;
+let referenceCount = 0;
+
+/** Checks one value against its field: references, media files, unknown keys inside objects. */
+async function checkValue(file, path, field, value, targets) {
+  if (value === undefined || value === null || value === '') return;
+  if (field.list && Array.isArray(value)) {
+    for (const [i, item] of value.entries()) await checkValue(file, `${path}[${i}]`, { ...field, list: undefined }, item, targets);
+    return;
+  }
+  if (field.type === 'object' && typeof value === 'object') {
+    await checkKeys(file, path, field.fields, value, targets);
+    return;
+  }
+  if (field.type === 'reference') {
+    const target = entryByName.get(field.options?.collection);
+    if (!target) return problem(`.pages.yml ${path}`, `references a content entry "${field.options?.collection}" that isn't defined`);
+    if (field.options?.value !== '{name}') {
+      return problem(`.pages.yml ${path}`, 'must store the file name (options.value: "{name}"): Astro\'s reference() looks entries up by it');
+    }
+    const ids = targets.get(target.name);
+    for (const id of Array.isArray(value) ? value : [value]) {
+      referenceCount++;
+      if (!ids.has(String(id))) {
+        problem(`${file} → ${path}`, `"${id}" doesn't exist in ${target.path}/ (deleted or renamed?). Pick it again in the CMS, or recreate it.`);
+      }
+    }
+    return;
+  }
+  if (field.type === 'image' || field.type === 'file') {
+    const media = mediaByName.get(field.options?.media) ?? [...mediaByName.values()][0];
+    const url = new URL(String(value), new URL(file, root));
+    const repoPath = decodeURIComponent(url.pathname.slice(new URL(root).pathname.length));
+    if (media && !repoPath.startsWith(`${media.input}/`)) {
+      problem(`${file} → ${path}`, `${value} is outside the ${media.name} folder (${media.input}/), so the CMS can't show or replace it`);
+    }
+    if (!(await exists(url))) problem(`${file} → ${path}`, `${value} doesn't exist (${repoPath}). Upload it again.`);
+  }
+}
+
+/** Every key in `data` must be a field (else a save in the CMS drops it); then each value is checked. */
+async function checkKeys(file, path, fields, data, targets) {
+  const byName = new Map((fields ?? []).map((raw) => [raw.name, resolve(raw)]));
+  for (const [key, value] of Object.entries(data ?? {})) {
+    const field = byName.get(key);
+    if (!field) {
+      problem(`${file} → ${path ? `${path}.` : ''}${key}`, "isn't a field in .pages.yml, so the next save in Pages CMS would delete it");
+      continue;
+    }
+    await checkValue(file, path ? `${path}.${key}` : key, field, value, targets);
+  }
+}
+
+// File names per collection, for references (a reference stores the file name: "python.yml").
+const targets = new Map();
+for (const entry of entries) {
+  if (entry.type === 'collection') targets.set(entry.name, new Set((await filesOf(entry)).map((file) => file.split('/').pop())));
+}
+
+// 2-4. Every content file.
+for (const entry of entries) {
+  for (const file of await filesOf(entry)) {
+    fileCount++;
+    let data;
+    try {
+      data = parse(await readFile(new URL(file, root), 'utf8'));
+    } catch (error) {
+      problem(file, `isn't valid YAML (${error.message.split('\n')[0]})`);
+      continue;
+    }
+    await checkKeys(file, '', entry.fields, data, targets);
+  }
+}
+
+if (problems.length) {
+  console.error(`cms:check found ${problems.length} problem${problems.length === 1 ? '' : 's'}:`);
+  for (const line of problems) console.error(`  - ${line}`);
+  console.error('Fix them in Pages CMS (or the files), then build again. docs/CMS.md explains each field.');
+  process.exitCode = 1;
+} else {
+  console.log(`cms:check: .pages.yml matches the code; ${fileCount} content files, ${referenceCount} references and every media path are good.`);
+}

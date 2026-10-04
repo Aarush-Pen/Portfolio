@@ -6,11 +6,17 @@
  * under reduced motion) nothing is hidden or moves. Its own 64 px grid sits behind it (grid-backdrop);
  * the cursor window lights its lines (DESIGN.md 8.6).
  */
+import { Image } from 'astro:assets';
 import CopyEmailButton from '../ui/CopyEmailButton.astro';
 import Icon from '../ui/Icon.astro';
 import ResumeButton from '../ui/ResumeButton.astro';
 import SocialLink from '../ui/SocialLink.astro';
-import { roleLine, site } from '../../data/site';
+import { getSite } from '../../lib/site';
+
+const site = await getSite();
+// A photo gets 1x-3x files; an SVG scales on its own, so one file is enough.
+const densities = site.photo.format === 'svg' ? {} : { densities: [1, 2, 3] };
+
 ---
 
 <section id="hero" aria-labelledby="hero-title" class="grid-backdrop pt-section pb-8 md:pb-10">
@@ -18,25 +24,33 @@ import { roleLine, site } from '../../data/site';
        line hasn't moved. The name is centered on the photo; the location hangs below it (absolute),
        so it never pulls the name off center. On phones under ~410 px the name wraps at its one space. -->
   <div class="flex items-center gap-4">
-    <img
-      src={site.avatar.src}
-      alt={site.avatar.alt}
-      width="128"
-      height="128"
+    <!-- Above the fold: loaded eagerly. 128 px from 768 (124 below); a photo is cropped square. -->
+    <Image
+      src={site.photo}
+      alt={site.photoAlt}
+      width={128}
+      height={128}
+      {...densities}
+      fit="cover"
+      loading="eager"
       class="intro-item size-31 shrink-0 rounded-full border border-border md:size-32"
       style="--n: 0"
     />
     <div class="intro-item relative min-w-0" style="--n: 1">
       <h1 id="hero-title" class="type-h1">{site.name}</h1>
-      <p data-location class="absolute top-full left-0 mt-1 inline-flex items-center gap-1.5 type-small whitespace-nowrap text-text-muted">
-        <Icon name="map-pin" />
-        <span class="sr-only">Location: </span>
-        {site.location}
-      </p>
+      {
+        site.location && (
+          <p data-location class="absolute top-full left-0 mt-1 inline-flex items-center gap-1.5 type-small whitespace-nowrap text-text-muted">
+            <Icon name="map-pin" />
+            <span class="sr-only">Location: </span>
+            {site.location}
+          </p>
+        )
+      }
     </div>
   </div>
 
-  <p class="intro-item mt-2 type-lead text-text" style="--n: 2">{roleLine}</p>
+  <p class="intro-item mt-2 type-lead text-text" style="--n: 2">{site.roleLine}</p>
   <p class="intro-item mt-3 max-w-measure type-lead text-text-muted" style="--n: 3">{site.oneLiner}</p>
 
   <!-- The email pill comes last, so the room it keeps for growing on hover (copy icon) never sits

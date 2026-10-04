@@ -26,18 +26,24 @@ Never copy any reference's text, images, logos, illustrations, videos or bundled
 Tech logos come from an open-licensed set (Simple Icons or Devicon), not from site 2.
 
 ## My content
+Since M10b every item below is edited in Pages CMS (Settings, Projects, Technologies, Experience,
+Education, Sections); the files are YAML in src/content/ and docs/CMS.md describes every field.
 - Name: Aarush Penmetsa
 - Title: Software Engineer
 - Location: Virginia (hero, under the name, after a map pin; it replaced the "open to internships"
   status line in polish 1)
 - Hero one-liner: [FILL IN, e.g. "CS student at UVA building full-stack and ML projects".
   If left blank, propose 2 options.]
-- Education: University of Virginia, [FILL IN degree/major], expected May 2028
-- Bio: 2-3 sentence placeholder, marked TODO
-- Experience: [FILL IN roles, or "2 placeholder entries"]
+- Education: University of Virginia, [FILL IN degree/major], expected May 2028. Fields: school,
+  degree, location, graduation month ("Expected May 2028" until it passes), optional coursework,
+  visible, order.
+- Bio: 2-3 sentence placeholder, marked TODO. Not shown on the page: it's the search data's
+  description (Person structured data), Aarush's pick in M10b.
+- Experience: [FILL IN roles, or "2 placeholder entries"]. Fields: role, organization, location,
+  start month, end month or "current", 1-3 bullets, technologies (references), visible, order.
   Each entry (role or education) can show its organization's logo in a circle next to the title,
   in place of the timeline dot. Flat fields, so the Pages CMS form can edit them (M10b):
-  - `logo`: PNG, JPG or WebP in src/assets/logos/, as `../../assets/logos/<file>` (not SVG: export
+  - `logo`: PNG, JPG or WebP in src/assets/media/, as `../../assets/media/<file>` (not SVG: export
     a PNG, 256 px or more). Optional; no logo keeps the dot. Decorative (alt=""): the org name next
     to it is the text.
   - `logoFit`: `auto` (default) trims empty or single-color borders, centers the logo and fits it
@@ -49,9 +55,13 @@ Tech logos come from an open-licensed set (Simple Icons or Devicon), not from si
   - `logoBackground`: `auto` (default: white behind logos with transparency, none otherwise),
     `white`, `dark` or `none`.
   Check crops at /preview/logos on a local or Vercel preview build (never built in production).
-- Projects: 4 placeholders. Each has a title, a one-line what-and-why, tech tags, GitHub URL,
-  live demo URL, image, and up to three metrics (M10a; it was one optional impact line), each with a
-  number where possible. Simple fields, so the Pages CMS form can edit them (M10b):
+- Projects: 4 placeholders (plus Project Five, not featured). Each has a title, a one-line
+  what-and-why (140 characters at most), my role, technologies (1-6 references to the technologies),
+  a GitHub URL and a live demo URL each with a show toggle (a button shows only when its toggle is on
+  and its URL is filled; otherwise a one-line note says why), an image with alt text and a focus
+  (center / top / bottom) for the 16:10 crop, and up to three metrics (M10a; it was one optional
+  impact line), each with a number where possible. Featured, featured order, all-projects order,
+  visible, accent and the title shimmer's two colors complete the form (M10b). Simple fields:
   - `metrics`: a list of 0-3 rows; a row left empty is skipped.
     - `text`: what the card shows, e.g. "120 weekly active users" or "40% faster load time".
     - `type`: the icon. `auto` (the default, also when empty) picks it from the text at build time:
@@ -60,18 +70,27 @@ Tech logos come from an open-licensed set (Simple Icons or Devicon), not from si
       it: `users` (a green live dot), `percent` (trending-up arrow), `speed` (lightning bolt), `time`
       (clock), `money` (dollar sign), `downloads` (download arrow), `other` (small bar chart). An explicit type always wins. The users dot pulses only while the
       card is hovered or focused.
-  - `stars`: the repo's GitHub stars, a whole number (e.g. 1200). Shown small and grey on the right of
-    the title row as "1.2k" and a star; empty or 0 shows nothing. (GitHub stars were a metric at
-    first; the metrics have no stars type any more.) Typed by hand for now; M10 will fill it from the
-    project's repo.
+  - GitHub stars: shown small and grey on the right of the title row as "1.2k" and a star, whenever the
+    GitHub URL is a repo and "Show GitHub stars" is on (independent of the GitHub button); 0 shows
+    nothing. Never typed in (M10b): the build fetches each repo's count with GITHUB_TOKEN into
+    src/data/github.json and keeps the last good count if GitHub fails. (GitHub stars were a metric
+    at first, then a typed `stars` field until M10b.)
   Icons, screen-reader labels and the detection rules live in src/data/metric-types.ts; changing a
   type's icon is one line there.
-- Tech stack: [FILL IN, grouped as Languages / Frameworks / Tools, or "placeholder set"]
-- Resume: /resume.pdf (I'll add the file). Resume button in the nav and the hero.
+- Tech stack: [FILL IN, or "placeholder set"], grouped as Languages / Frontend / Backend / Tools
+  (M10b; Frameworks until then), groups in the order Sections sets. One file per technology: name, a
+  2-4 word descriptor (kept, not shown on the chips), category, an optional icon override, visible
+  and order (lower first, ties by name). Logos are found by name at build time, in Devicon first,
+  then Simple Icons, else a neutral glyph and a build warning; `npm run icons:check` lists them.
+- Resume: /resume.pdf always serves the PDF chosen in Settings, whatever it's called (a placeholder
+  PDF until I add mine). Resume button in the nav and the hero.
+- Sections: each section (not the hero) can be hidden, which also removes its nav link, and has an
+  editable eyebrow, heading and, for the linked ones, nav label; the contact line lives there too.
 - Email: penmetsa.aarush@gmail.com. One shared copy button (no mailto): envelope icon and the address; hover/focus expands it and reveals a copy icon; pressing it copies, animates to "Copied!" and back. Used in the hero, Contact, the footer and the mobile menu (M9).
 - LinkedIn: https://www.linkedin.com/in/aarushpen/
 - GitHub: https://github.com/Aarush-Pen (username Aarush-Pen)
-- Images: neutral placeholders in public/placeholders/ until I add mine.
+- Images: neutral placeholders in src/assets/media/ until I add mine, uploaded through Pages CMS
+  (the build resizes them; project images to AVIF/WebP at 360/720/1080 px).
 
 ## Stack
 Astro + Tailwind CSS, static output, deployed to Vercel from GitHub. Zero client JS by
