@@ -1,8 +1,11 @@
 ---
-# TODO: placeholder. Replace with a real project. Shows the "no impact line" case.
+# TODO: placeholder. Replace with a real project.
 title: Project Four
 summary: Placeholder. One line on what it is and why it exists.
 role: Team of 4
+metrics:
+  - text: Saves TAs 6 hours a week
+  - text: Used in 3 courses
 tags: [Java, Spring Boot]
 github: https://github.com/Aarush-Pen
 demo: https://example.com
