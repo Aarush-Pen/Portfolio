@@ -16,7 +16,7 @@
 - [x] 9c Scroll reveals and project filters (feat/project-filters)
 - [x] 9d Footer cleanup and tech-to-projects (feat/tech-to-projects)
 - [x] 9e All projects overlay (feat/all-projects)
-- [ ] 10 GitHub data refresh (chore/github-refresh)
+- [x] 10 GitHub data refresh (chore/github-refresh)
 - [x] 10a Project metrics (feat/project-metrics)
 - [x] 10b Pages CMS (feat/cms)
 - [ ] 11 QA loop and launch (chore/qa)
@@ -835,6 +835,27 @@ Polish batch 1 (chore/polish-1):
   and the two typed star counts; Lighthouse mobile 99/100/100/100, FCP 1.2 s, LCP 1.9 s, CLS 0 (as in
   M10a); home page 59.3 KB gzipped (58.6). Captures: qa/m10b/1440.png, 768.png, 390.png.
 
+- 2026-10-04 - M10: .github/workflows/refresh-github-data.yml runs daily at 10:17 UTC (6:17 am EDT, 5:17 am
+  EST) and on demand (`workflow_dispatch`). It POSTs to the Vercel deploy hook in the repo secret
+  VERCEL_DEPLOY_HOOK (`curl -fsS -X POST`), so Vercel rebuilds main and prebuild refetches github.json:
+  the calendar, total, pinned repos and every project's stars. One step, no checkout,
+  `permissions: contents: read`, a 5-minute timeout. The URL reaches the shell only through `env`
+  (never `${{ }}` inside the script) and is never echoed. curl's errors name only the host or the HTTP
+  status (checked locally against a 501 and a refused port). An empty secret fails with an `::error::`
+  line. The repo is private, so GitHub's 60-day schedule shutoff doesn't apply; each run is ~1 Actions
+  minute.
+- 2026-10-04 - M10: the workflow can't run before merge: `workflow_dispatch` (button and API) needs the file
+  on the default branch, and schedules only run from main.
+- 2026-10-04 - M10: "Updated October 4, 2026" sits under the Activity footer row in `caption` subtle
+  (6.70:1), as a `<time>` carrying fetchedAt's full timestamp. The label is fetchedAt's UTC day
+  (formatDay, no Intl); the daily build lands on the same day in Virginia. A build that falls back shows
+  the fallback's own date (the seed's is October 1, 2026), so the line never claims fresher data than
+  the page has. It shows only with the calendar. No margin: it sits 12 px under the text at every width,
+  with no horizontal scroll from 320 to 1440. Captures: qa/m10/activity-1440.png, 768, 390, 360.
+- 2026-10-04 - M10: GITHUB_TOKEN is in Vercel for Production and Preview (set 2026-10-04). The production
+  build of 2f563ef and this branch's preview both logged "[github] 230 contributions in the last year",
+  a live fetch, and the preview shows "Updated October 4, 2026".
+
 ## Decided after 9c, not built yet
 Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built in M9d):
 - Raise the glow's lit-line alphas to "strong" (above). Solve them exactly with
@@ -844,11 +865,11 @@ Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built i
 - Re-run the stress test, break tests (Chrome and WebKit), contrast and Lighthouse.
 
 ## Open questions for Aarush
-- GITHUB_TOKEN: there was no .env in the repo, and the Vercel project has no environment variables,
-  so preview and production builds show the 2026-10-01 seed. Create a classic token with no scopes
-  (or fine-grained, public read-only), put it in .env, and add it in Vercel for Production and
-  Preview. Since M10b it also matters for the project cards: without it they show no GitHub stars (the
-  seed has none).
+- GITHUB_TOKEN: set in Vercel for Production and Preview, and builds there fetch live data. There's
+  still no local .env, so `npm run dev` and local builds keep the 2026-10-01 github.json ("Updated
+  October 1, 2026"). Add the token to .env if you want fresh data locally.
+- M10: after merging, run the workflow once by hand to confirm the deploy hook works (the PR
+  explains how). The first scheduled run is the next 10:17 UTC.
 - Pinned repos: your profile has 0. Hireability item 8 wants them to match the projects on the page:
   pin those repos once the projects are real. Want them listed under the calendar too (data is
   already fetched)?
@@ -894,8 +915,6 @@ Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built i
   any (Percentage, Result)?
 
 ## Still placeholder
-- GitHub activity on Vercel: the 2026-10-01 seed until GITHUB_TOKEN is set there (M10 adds the daily
-  refresh)
 - Projects (5: four featured, Project Five not), including their metrics (made-up numbers chosen to show
   every type); their GitHub URLs are the profile, so no stars show
 - Experience: 2 placeholder roles (one is current, so "Present" shows), the degree and coursework

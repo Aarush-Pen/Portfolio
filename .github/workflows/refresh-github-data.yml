@@ -1,0 +1,35 @@
+# Rebuilds the production site once a day so the GitHub data stays fresh. This workflow only asks
+# Vercel to build main; the build's prebuild step (scripts/fetch-github.mjs) fetches the contribution
+# calendar and every project's star count into src/data/github.json.
+#
+# VERCEL_DEPLOY_HOOK (Settings > Secrets and variables > Actions): the URL of the deploy hook made in
+# Vercel, Project Settings > Git > Deploy Hooks, for the main branch. Anyone holding the URL can start
+# a production build, so it's a secret: it reaches the shell only through `env` and is never printed.
+name: Refresh GitHub data
+
+on:
+  schedule:
+    - cron: '17 10 * * *' # daily at 10:17 UTC, off the hour when GitHub's scheduler is busiest
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    name: Rebuild production
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the Vercel deploy hook
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$VERCEL_DEPLOY_HOOK" ]; then
+            echo "::error::The VERCEL_DEPLOY_HOOK secret is not set (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          # Vercel answers {"job":{"id":...,"state":"PENDING",...}}; on failure curl names only the
+          # host or the HTTP status, never the hook's path.
+          curl -fsS -X POST "$VERCEL_DEPLOY_HOOK"
+          echo

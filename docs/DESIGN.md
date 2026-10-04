@@ -635,7 +635,10 @@ reduced motion.
 - Content: eyebrow "On GitHub" + `h2` "Activity" · contribution calendar · "N contributions in the
   last year" (`small`, muted; a visually hidden ", most active in <Month YYYY>" follows) · Less→More
   legend (`caption` subtle, the five level colors, `aria-hidden`) · "View profile ↗", a GitHub
-  SocialLink (M9: the icon fills green from the bottom and the label turns green, 5.94:1).
+  SocialLink (M9: the icon fills green from the bottom and the label turns green, 5.94:1) ·
+  "Updated October 4, 2026" (M10; `caption` subtle, 6.70:1): the UTC day of github.json's `fetchedAt`
+  in a `<time>` carrying the full timestamp. Shown with the calendar only. A build that falls back to
+  the seed shows the seed's own date.
 - Layout: cells 10 px + 3 px gap, radius 2 (`radius-xs`), one column per week, Sunday on top, colored
   `--color-gh-0` … `--color-gh-4`. ≥768: the whole year, 53 weeks (686 px; 54 if GitHub sends 54).
   <768: the latest 26 weeks (335 px). <368: the latest 22 (283 px), because 26 weeks need a 367 px
@@ -646,6 +649,8 @@ reduced motion.
 - Footer row: as wide as the calendar (`w-min`), so the legend ends on its right edge. ≥768: one row,
   total · View profile · legend (pushed right); 12 px from the cells to the text. <768: total on the
   first line; the link (pulled 12 px left onto the column edge) and the legend share the second.
+  "Updated" sits on its own line under the row at every width, left-aligned with the total, with no
+  margin: the 44 px link row already leaves 12 px under the text above it.
 - Interactions (M7): the calendar is an ARIA grid (week rows named "Week of March 1, 2026", day
   cells named "3 contributions on March 4, 2026") with one Tab stop, the newest day. Arrow keys move
   by day (up/down) and week (left/right), Home/End jump to the first/last day shown. Hovering,
@@ -927,8 +932,12 @@ total line, a Less/More legend and per-day hover tooltips. No pinned repos, no s
 - Secrets: `.env` locally (git-ignored; `.env.example` lists the variable); Vercel env var
   `GITHUB_TOKEN` for Production and Preview. A real environment variable wins over `.env`, so
   `GITHUB_TOKEN= npm run build` forces the fallback.
-- Freshness (M10): a daily scheduled GitHub Action calls a Vercel deploy hook (URL kept in Actions
-  secrets).
+- Freshness (M10): `.github/workflows/refresh-github-data.yml` runs daily at 10:17 UTC (and from
+  the Actions tab, `workflow_dispatch`) and POSTs to the Vercel deploy hook in the repo secret
+  `VERCEL_DEPLOY_HOOK` (`curl -fsS -X POST`), so Vercel rebuilds main and prebuild refetches the
+  calendar and the star counts. Token permissions are `contents: read`; there's no checkout. The URL
+  reaches the shell only through `env` and is never printed. The Activity section's "Updated" line
+  shows the date of the data it was built with.
 - Differences from site 1, on purpose: no third-party API, no client-side fetch, violet levels
   instead of gray, a 26-week view on phones (22 below 368 px) instead of a clipped full year, and
   tooltips that work from the keyboard and on touch.

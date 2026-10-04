@@ -1,8 +1,9 @@
 ---
 /**
  * GitHub activity (DESIGN.md 4.6): the last year's contribution calendar from src/data/github.json,
- * the total, a Less-More legend and a link to the profile. All static; the calendar's small script
- * only adds arrow-key navigation.
+ * the total, a Less-More legend, a link to the profile and the day the data was fetched (the daily
+ * rebuild, .github/workflows/refresh-github-data.yml, keeps it current). All static; the calendar's
+ * small script only adds arrow-key navigation.
  */
 import SocialLink from '../ui/SocialLink.astro';
 import ContributionCalendar from './ContributionCalendar.astro';
@@ -59,5 +60,12 @@ const section = (await getSections()).activity;
         )
       }
     </div>
+    {
+      calendar && (
+        <p class="type-caption text-text-subtle">
+          Updated <time datetime={calendar.updated.datetime}>{calendar.updated.label}</time>
+        </p>
+      )
+    }
   </div>
 </section>
