@@ -178,6 +178,11 @@
   --card-tilt: 6deg;
   --card-perspective: 62.5rem;
   --shimmer-size: 280%;
+  /* Project metrics' hover motions (M10a, 8.15 C14): the trending arrow nudges up (and half as far
+     right) as far as the tags lift; the download arrow drops into its tray by 3 of the icon's 24 grid
+     units (about 1.75 px at 14 px). */
+  --metric-nudge: 0.125rem;
+  --metric-drop: 0.1875rem;
 
   /* Scroll reveals (DESIGN.md 8.17, M9c): blocks rise 20 px and grow from .98 as they fade in; project
      cards rise 16 px. The featured project's image is drawn 10% larger so its scroll parallax (4% of
