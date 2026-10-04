@@ -333,7 +333,10 @@
     --stagger-intro: 60ms;
     /* Project cards revealing on scroll, one after another (8.17). */
     --stagger-card: 60ms;
+    /* The nav hover preview's per-letter step, and the time the nav color wave's front takes to cross
+       the whole bar, first letter to last (8.9): one speed, so the longest wave ends by 400 ms. */
     --wave-step: 20ms;
+    --wave-sweep: 250ms;
     /* A project card's hover sequence (8.15): the title, the image, then the tags (one --stagger
        apart), after the lift, frost, ring and glare at 0. */
     --card-delay-title: 60ms;
@@ -383,6 +386,7 @@
       --stagger-intro: 0ms;
       --stagger-card: 0ms;
       --wave-step: 0ms;
+      --wave-sweep: 0ms;
       --card-delay-title: 0ms;
       --card-delay-image: 0ms;
       --card-delay-tags: 0ms;

@@ -154,13 +154,14 @@ const initials = site.name
   }
 
   // Active section (DESIGN.md 3.3, 8.9): the nav item (header and menu) for the section being read
-  // gets aria-current; in the header the purple then travels letter by letter from the old item to
-  // the new one (color-wave.ts). A section is being read while it crosses a thin band 30% of the way
-  // down the screen. Sections without a nav item (Activity) keep the nearest linked section above
-  // them current, in both scroll directions; the hero has none. At the very bottom of the page the
-  // last linked section is current, in case the last sections are too short to reach the band. A
-  // followed nav link stays current until the visitor scrolls on their own, because on tall screens
-  // the page can end before its section reaches the band.
+  // gets aria-current; in the header the purple then slides along the bar from the old item to the
+  // new one (color-wave.ts). A section is being read once its top has crossed a line 40% of the way
+  // down the screen, with a buffer either side so a boundary resting on the line doesn't flicker.
+  // Sections without a nav item (Activity) keep the nearest linked section above them current, in
+  // both scroll directions; the hero has none. At the very bottom of the page the last linked section
+  // is current, in case the last sections are too short to reach the line. A followed nav link stays
+  // current (one wave, none for the sections the smooth scroll passes) until the visitor scrolls on
+  // their own, because on tall screens the page can end before its section reaches the line.
   const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-nav]')];
   const headerLinks = links.filter((link) => link.closest('header'));
   const linked = new Set(links.map((link) => link.hash.slice(1)));
@@ -177,33 +178,48 @@ const initials = site.name
   const lastLinked = previous;
 
   if (lastLinked !== null) {
-    let inBand: string | null = null;
+    let reading = -1;
     let atEnd = false;
     let followed: string | null = null;
     let current: string | null = null;
 
     const update = () => {
-      const next = followed ?? (atEnd ? lastLinked : inBand && (target.get(inBand) ?? null));
+      const inView = sections[reading]?.id;
+      const next = followed ?? (atEnd ? lastLinked : inView ? (target.get(inView) ?? null) : null);
       if (next === current) return;
       const linkFor = (id: string | null) => headerLinks.find((link) => link.hash.slice(1) === id) ?? null;
-      wave(headerLinks, linkFor(current), linkFor(next));
+      wave(headerLinks, linkFor(current), linkFor(next), () => {
+        for (const link of links) {
+          if (link.hash.slice(1) === next) link.setAttribute('aria-current', 'true');
+          else link.removeAttribute('aria-current');
+        }
+      });
       current = next;
-      for (const link of links) {
-        if (link.hash.slice(1) === current) link.setAttribute('aria-current', 'true');
-        else link.removeAttribute('aria-current');
-      }
     };
 
-    // Only entries coming in move the band, so the gap below the last section (the footer) keeps the
-    // last one.
-    const band = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) if (entry.isIntersecting) inBand = entry.target.id;
-        update();
-      },
-      { rootMargin: '-30% 0px -69% 0px' },
-    );
-    for (const section of sections) band.observe(section);
+    // The section being read moves on only once the next one's top is a buffer above the line, and
+    // back only once its own top is a buffer below it. The gap below the last section (the footer)
+    // keeps the last one.
+    const LINE = 0.4;
+    const BUFFER = 24;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const line = innerHeight * LINE;
+      const tops = sections.map((section) => section.getBoundingClientRect().top);
+      let i = reading;
+      while (i + 1 < sections.length && tops[i + 1] <= line - BUFFER) i++;
+      while (i >= 0 && tops[i] > line + BUFFER) i--;
+      reading = i;
+      update();
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    // Also when the page's height changes (fonts, the projects reordering), and once at load.
+    new ResizeObserver(schedule).observe(document.body);
 
     for (const link of links) {
       link.addEventListener('click', () => {
@@ -212,7 +228,7 @@ const initials = site.name
       });
     }
 
-    // Scrolling by wheel, touch or keys hands control back to the band. The smooth scroll a nav
+    // Scrolling by wheel, touch or keys hands control back to the line. The smooth scroll a nav
     // link starts fires none of these.
     const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
     const release = () => {
