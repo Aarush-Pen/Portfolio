@@ -48,6 +48,14 @@ Polish 2b: tech tiles without link previews (chore/polish-2b):
   reorders as in 9d. Back and Forward, the pill and clear, keyboard and focus, and the look and hover
   are unchanged (the screenshots match main's pixel for pixel; DESIGN.md 8.19, 8.26).
 
+Polish 2b2: reload scroll jump fix (chore/polish-2b2):
+- [x] A reload always opens at the top, however fast or often (it landed halfway down, at the URL's
+  stale `#projects` fragment, and stayed there). A `?tech=` filter in the URL survives a reload without
+  scrolling; only a fresh visit to a shared link lands on the projects (at once, under the header);
+  `#all-projects` reopens the overlay with the page behind at the top. Back/Forward still return to
+  where each entry was left. Scroll-spy and the nav wave never write to the URL. Inter is preloaded and
+  both fonts are `optional`, so no font swap moves the page (DESIGN.md 2.4, 8.27, 8.28).
+
 ## Decisions
 (date - decision - why)
 - 2026-10-01 - Reference captures use Chromium (Playwright MCP + Chrome), not WebKit - the MCP
@@ -891,6 +899,15 @@ Polish 2b: tech tiles without link previews (chore/polish-2b):
   the Tab starting point. Mouse clicks show no ring.
 - 2026-10-04 - Polish 2b: the link-arrow nudge rule matches `button` as well as `a`, and linked chips get
   `cursor-pointer` - Tailwind 4 gives buttons the default cursor.
+- 2026-10-04 - Polish 2b2: `history.scrollRestoration` is `manual` for good, and each entry's position
+  lives in `history.state.scrollY` (plus `sessionStorage` by URL for WebKit's Back from another page) -
+  Chrome decides a reload's restoration from the entry before the reload, so a `manual` set on
+  `pagehide` or on load comes too late (measured: it still restored, or partly restored 2 px).
+- 2026-10-04 - Polish 2b2: Inter preloaded, both fonts `font-display: optional` - Aarush's pick (my
+  recommendation). Inter's fallback wrapped an Experience bullet, moving the page below it 24 px on swap.
+  A slow first visit shows the fallbacks for that view. Lighthouse mobile stays 100/100/100/100.
+- 2026-10-04 - Polish 2b2: shared `#fragment` links land at once instead of the smooth glide from the
+  top - Aarush's pick; the glide aimed before the font swap and could miss by 24 px.
 
 ## Decided after 9c, not built yet
 Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built in M9d):
