@@ -1,14 +1,19 @@
 ---
 /**
- * Footer (DESIGN.md 4.8): copyright, "Built with Astro", a design-credits line for the three
- * reference sites, and the decorative "Aarush" wordmark cropped by the bottom of the page (sites 1
- * and 3 both end this way). The year is the build year; the daily rebuild (M10) keeps it current.
+ * Footer (DESIGN.md 4.8): copyright and the footer text ("Built with Astro"), a design-credits line for
+ * the three reference sites, and the decorative "Aarush" wordmark cropped by the bottom of the page
+ * (sites 1 and 3 both end this way). Both lines come from Settings, with [label](url) links. The year is the build year; the daily rebuild (M10) keeps it current.
  * No contact controls: Contact ("Let's talk") sits right above with all of them (M9d).
  */
-import { site } from '../../data/site';
+import { parseLinks } from '../../lib/inline-links';
+import { getSite } from '../../lib/site';
+
+const site = await getSite();
 
 const year = new Date().getFullYear();
 const firstName = site.name.split(' ')[0];
+const text = site.footerText ? parseLinks(site.footerText) : [];
+const credits = site.footerCredits ? parseLinks(site.footerCredits) : [];
 
 // Inline links in running text: underlined, since they share the text's color (WCAG 1.4.1).
 const link =
@@ -19,19 +24,15 @@ const link =
 <footer class="page-column mt-section">
   <div class="border-t border-border pt-6">
     <p data-reveal class="type-small text-text-subtle">
-      © {year} {site.name} · Built with <a href="https://astro.build" class={link}>Astro</a>
+      © {year} {site.name}{text.length > 0 && ' · '}{text.map((part) => (part.href ? <a href={part.href} class={link}>{part.text}</a> : part.text))}
     </p>
-    <p data-reveal class="mt-1 type-caption text-pretty text-text-subtle">
-      Design inspired by{' '}
-      {
-        site.credits.map((credit, i) => (
-          <>
-            {i > 0 && (i === site.credits.length - 1 ? ' and ' : ', ')}
-            <a href={credit.url} class={link}>{credit.label}</a>
-          </>
-        ))
-      }.
-    </p>
+    {
+      credits.length > 0 && (
+        <p data-reveal class="mt-1 type-caption text-pretty text-text-subtle">
+          {credits.map((part) => (part.href ? <a href={part.href} class={link}>{part.text}</a> : part.text))}
+        </p>
+      )
+    }
   </div>
 
   <!-- Shows the top two thirds of the letters (cap top at 0.16em, baseline at 0.88em with

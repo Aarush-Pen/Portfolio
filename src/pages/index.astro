@@ -9,7 +9,9 @@ import Activity from '../components/Activity/Activity.astro';
 import Contact from '../components/Contact/Contact.astro';
 import Footer from '../components/Footer/Footer.astro';
 import ScrollReveal from '../components/ui/ScrollReveal.astro';
-import { site } from '../data/site';
+import { getSite } from '../lib/site';
+
+const site = await getSite();
 
 // Person structured data, so search engines tie the page to the GitHub and LinkedIn profiles.
 const person = {
@@ -18,13 +20,13 @@ const person = {
   name: site.name,
   jobTitle: site.title,
   url: Astro.site?.href,
-  sameAs: [site.github.url, site.linkedin.url],
+  sameAs: [site.github.url, site.linkedin],
 };
 // "<" escaped so no value can close the script element.
 const personJson = JSON.stringify(person).replaceAll('<', '\\u003c');
 ---
 
-<Base title={`${site.name} · ${site.title}`} description={site.description} intro>
+<Base title={`${site.name} · ${site.title}`} description={site.seoDescription} intro>
   <script is:inline slot="head" type="application/ld+json" set:html={personJson} />
   <!-- A shared #projects?tech=<slug> or #all-projects?tech=<slug> link (DESIGN.md 8.19, 8.21): that
        technology's projects are first from the first paint, so the cards never jump. Projects.astro

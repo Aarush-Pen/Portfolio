@@ -7,8 +7,11 @@
 import SocialLink from '../ui/SocialLink.astro';
 import ContributionCalendar from './ContributionCalendar.astro';
 import { getCalendar, getGitHubData } from '../../lib/github';
+import { getSite } from '../../lib/site';
 
-const data = getGitHubData();
+const site = await getSite();
+
+const data = getGitHubData(site.github.username);
 const calendar = data && getCalendar(data);
 
 // Same colors as the calendar's cells, lowest level first.

@@ -1,13 +1,22 @@
 /**
- * The tech stack in page order (DESIGN.md 4.5). Each logo is a full-color SVG in src/assets/tech/,
+ * The tech stack in page order (DESIGN.md 4.5), from src/content/technologies/. Each logo is a full-color SVG in src/assets/tech/,
  * inlined at build time in its own colors; nothing ships to the browser.
  *
  * Logos: Devicon 2.17.0 "original" SVGs (MIT, src/assets/tech/LICENSE-devicon.txt),
  * https://devicon.dev. The marks themselves belong to their owners.
  */
 import sharp from 'sharp';
-import { tech, techCategories, type Tech, type TechCategory } from '../data/tech';
+import { techCategories, type TechCategory } from '../data/tech-categories';
+import { getTechnologies } from './technologies';
 import { color, contrast } from './tokens';
+
+/** One technology's fields (src/content/technologies/<file>.yml). */
+interface Tech {
+  name: string;
+  category: TechCategory;
+  icon: string;
+  order: number;
+}
 
 const files = import.meta.glob<string>('../assets/tech/*.svg', {
   query: '?raw',
@@ -98,9 +107,13 @@ export interface TechGroup {
   items: TechEntry[];
 }
 
-/** Groups in category order, chips in file order. Empty groups are left out. */
+/** Chips in a group: by `order`, then by name. */
+const byOrder = (a: Tech, b: Tech) => a.order - b.order || a.name.localeCompare(b.name, 'en');
+
+/** Groups in category order, chips by `order`. Empty groups are left out. */
 export async function getTechGroups(): Promise<TechGroup[]> {
-  const entries = await Promise.all(tech.map(resolve));
+  const all = [...(await getTechnologies()).values()].map((entry) => entry.data);
+  const entries = await Promise.all(all.sort(byOrder).map(resolve));
   return techCategories
     .map((category) => ({ category, items: entries.filter((e) => e.category === category) }))
     .filter((group) => group.items.length > 0);

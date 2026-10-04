@@ -4,8 +4,9 @@
  * Every value is read from src/styles/tokens.css; nothing here is hard-coded.
  */
 import Base from '../layouts/Base.astro';
-import { site } from '../data/site';
+import { getSite } from '../lib/site';
 import {
+
   breakpoints,
   color,
   colors,
@@ -21,6 +22,8 @@ import {
   typeStyles,
   type Responsive,
 } from '../lib/tokens';
+
+const site = await getSite();
 
 const ratio = (fg: string, bg: string) => contrast(color(fg), color(bg));
 const grade = (r: number) => (r >= 4.5 ? 'AA' : r >= 3 ? 'UI' : '–');

@@ -2,8 +2,8 @@
  * Fetches GitHub activity for the Activity section (DESIGN.md 4.6 and 6) into src/data/github.json:
  * the last year's contribution calendar and total, and the pinned repos.
  *
- * Runs before every build (npm "prebuild") and on demand with `npm run github`. Reads GITHUB_TOKEN
- * from the environment or .env (a classic token with no scopes, or a fine-grained one with public
+ * Runs before every build (npm "prebuild") and on demand with `npm run github`. The login is Settings'
+ * GitHub username (src/content/settings/site.yml). Reads GITHUB_TOKEN from the environment or .env (a classic token with no scopes, or a fine-grained one with public
  * read-only access). The token is only sent to api.github.com: never logged, never written.
  *
  * Never fails the build. With no token, a network error or timeout, a non-200, GraphQL errors or data
@@ -14,15 +14,19 @@
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
+import { parse } from 'yaml';
 
-/** Same as site.github.username in src/data/site.ts; src/lib/github.ts checks that they match. */
-const LOGIN = 'Aarush-Pen';
 const ENDPOINT = 'https://api.github.com/graphql';
 const TIMEOUT_MS = 15_000;
 
 const root = new URL('../', import.meta.url);
 const OUT = { url: new URL('src/data/github.json', root), name: 'src/data/github.json' };
 const SEED = { url: new URL('src/data/github.seed.json', root), name: 'src/data/github.seed.json' };
+const SETTINGS = { url: new URL('src/content/settings/site.yml', root), name: 'src/content/settings/site.yml' };
+
+/** Settings' GitHub username; src/lib/github.ts shows data only when its login matches. */
+let LOGIN = '';
+const sameLogin = (a, b) => typeof a === 'string' && a.toLowerCase() === b.toLowerCase();
 
 const QUERY = `query ($login: String!) {
   user(login: $login) {
@@ -116,7 +120,7 @@ const isTextOrNull = (s) => s === null || typeof s === 'string';
  */
 function problem(data) {
   if (typeof data !== 'object' || data === null) return 'not an object';
-  if (data.login !== LOGIN) return `it's for ${JSON.stringify(data.login)}, not "${LOGIN}"`;
+  if (!sameLogin(data.login, LOGIN)) return `it's for ${JSON.stringify(data.login)}, not "${LOGIN}"`;
   if (Number.isNaN(Date.parse(data.fetchedAt))) return 'fetchedAt is not a date';
   if (!isCount(data.total)) return 'total is not a whole number';
 
@@ -195,8 +199,22 @@ async function fallback(reason) {
   warn(`no last good ${OUT.name}; copied ${SEED.name} (fetched ${seed.fetchedAt})`);
 }
 
+/** The GitHub username from Settings, or null (with a warning) if it can't be read. */
+async function readLogin() {
+  try {
+    const login = parse(await readFile(SETTINGS.url, 'utf8'))?.githubUsername;
+    if (typeof login === 'string' && /^[A-Za-z0-9-]{1,39}$/.test(login)) return login;
+    warn(`${SETTINGS.name}: githubUsername is missing or not a GitHub username`);
+  } catch (error) {
+    warn(`couldn't read ${SETTINGS.name} (${error?.code ?? error?.message})`);
+  }
+  return null;
+}
+
 async function main() {
   loadDotEnv();
+  LOGIN = (await readLogin()) ?? '';
+  if (!LOGIN) return fallback('no GitHub username to fetch');
   const token = process.env.GITHUB_TOKEN?.trim();
   if (!token) return fallback('GITHUB_TOKEN is not set');
 

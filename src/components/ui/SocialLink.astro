@@ -5,7 +5,9 @@
  * color or underline are FillLink's.
  */
 import FillLink from './FillLink.astro';
-import { site } from '../../data/site';
+import { getSite } from '../../lib/site';
+
+const site = await getSite();
 
 interface Props {
   network: 'github' | 'linkedin';
@@ -22,7 +24,7 @@ interface Props {
 
 const networks = {
   github: { name: 'GitHub', href: site.github.url },
-  linkedin: { name: 'LinkedIn', href: site.linkedin.url },
+  linkedin: { name: 'LinkedIn', href: site.linkedin },
 } as const;
 
 const { network, label = networks[network].name, ariaLabel, labels, class: className } = Astro.props;

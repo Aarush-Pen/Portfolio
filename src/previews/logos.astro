@@ -6,11 +6,13 @@
  */
 import { getImage } from 'astro:assets';
 import OrgLogo from '../components/Experience/OrgLogo.astro';
-import { site } from '../data/site';
 import Base from '../layouts/Base.astro';
 import { getExperience } from '../lib/experience';
 import { AUTO_INSET, logoImageOptions, resolveLogo, type ResolvedLogo } from '../lib/logo';
+import { getSite } from '../lib/site';
 import { layoutSpacing, px } from '../lib/tokens';
+
+const site = await getSite();
 
 const { roles, education } = await getExperience();
 const items = await Promise.all(
@@ -70,10 +72,10 @@ const plateNote = (logo: ResolvedLogo) =>
         return (
           <li aria-labelledby={`logo-${entry.id}`}>
             <h2 id={`logo-${entry.id}`} class="type-h2">
-              {entry.data.org}
+              {entry.org}
             </h2>
             <p class="type-small text-text-subtle">
-              src/content/experience/{entry.id}.md · {entry.data.kind === 'work' ? 'role' : 'education'}
+              {entry.file} · {entry.education ? 'education' : 'role'}
             </p>
 
             {logo && placement ? (
@@ -94,7 +96,7 @@ const plateNote = (logo: ResolvedLogo) =>
             ) : (
               <p class="mt-3 type-small text-text-muted">
                 No logo:{' '}
-                {entry.data.kind === 'work' ? 'the timeline shows the dot.' : 'the tile has no circle.'}
+                {entry.education ? 'the tile has no circle.' : 'the timeline shows the dot.'}
               </p>
             )}
 
@@ -106,15 +108,15 @@ const plateNote = (logo: ResolvedLogo) =>
                   <!-- Actual size, laid out as on the page: a logo's top at the title's cap top, a
                        dot centered on its first line. A tile without a logo has no marker, so its
                        title isn't indented. -->
-                  {logo || entry.data.kind === 'work' ? (
+                  {logo || !entry.education ? (
                     <div class="sample mt-3">
                       <span class:list={['sample-marker', logo && 'is-logo']}>
                         {logo ? <OrgLogo logo={logo} /> : <span class="sample-dot" />}
                       </span>
-                      <p class="type-h3">{entry.data.title}</p>
+                      <p class="type-h3">{entry.title}</p>
                     </div>
                   ) : (
-                    <p class="mt-3 type-h3">{entry.data.title}</p>
+                    <p class="mt-3 type-h3">{entry.title}</p>
                   )}
 
                   {logo && square && (

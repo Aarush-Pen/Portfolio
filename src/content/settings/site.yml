@@ -1,0 +1,18 @@
+# Site-wide content (Pages CMS: Settings). Every name, link and contact detail on the site comes from here.
+name: Aarush Penmetsa
+title: Software Engineer
+# Shown after the title under the name: "Software Engineer · UVA '28".
+affiliation: UVA '28
+location: Virginia
+oneLiner: Computer science student at UVA who builds full-stack web apps and ML projects end to end.
+seoDescription: Aarush Penmetsa, Software Engineer. Computer science student at UVA who builds full-stack web apps and ML projects end to end.
+# TODO: real photo. alt stays empty: the name sits right next to it.
+photo: ../../assets/media/site/avatar.svg
+photoAlt: ''
+email: penmetsa.aarush@gmail.com
+githubUsername: Aarush-Pen
+linkedin: https://www.linkedin.com/in/aarushpen/
+# TODO: confirm the wording.
+contactLine: Hiring an intern, or building something interesting? Email is the fastest way to reach me.
+footerText: Built with [Astro](https://astro.build)
+footerCredits: Design inspired by [prasoon-mahawar.dev](https://prasoon-mahawar.dev/), [andrijaweb.vercel.app](https://andrijaweb.vercel.app/) and [thegr8binil.me](https://www.thegr8binil.me/).

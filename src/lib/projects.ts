@@ -3,8 +3,10 @@
  * Every component reads projects through here, so a field change touches one place.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { techNames } from './technologies';
 
-export type Project = CollectionEntry<'projects'>;
+/** A project entry, with its technologies' names (the tags on its card) resolved, in order. */
+export type Project = CollectionEntry<'projects'> & { tech: readonly string[] };
 
 /** Numbers first, smallest first; a missing number after every set one. */
 const byNumber = (a: number | undefined, b: number | undefined) =>
@@ -12,9 +14,16 @@ const byNumber = (a: number | undefined, b: number | undefined) =>
 
 /** Every visible project, in All projects order: by `allOrder` (missing ones last), then by title. */
 export async function getProjects(): Promise<Project[]> {
-  return (await getCollection('projects'))
-    .filter((project) => project.data.visible)
-    .sort((a, b) => byNumber(a.data.allOrder, b.data.allOrder) || a.data.title.localeCompare(b.data.title));
+  const entries = (await getCollection('projects')).filter((project) => project.data.visible);
+  const projects = await Promise.all(
+    entries.map(async (entry) => ({
+      ...entry,
+      tech: await techNames(entry.data.technologies, `Project "${entry.data.title}" (src/content/projects/${entry.id}.yml)`),
+    })),
+  );
+  return projects.sort(
+    (a, b) => byNumber(a.data.allOrder, b.data.allOrder) || a.data.title.localeCompare(b.data.title),
+  );
 }
 
 /**
@@ -28,8 +37,8 @@ export function featuredProjects(projects: readonly Project[]): Project[] {
     .sort((a, b) => byNumber(place(a), place(b)) || a.data.title.localeCompare(b.data.title));
 }
 
-/** A project's technologies: the tags on its card. */
-export const projectTech = (project: Project): readonly string[] => project.data.tags;
+/** A project's technologies' names: the tags on its card. */
+export const projectTech = (project: Project): readonly string[] => project.tech;
 
 /** A technology's slug for the URL (#projects?tech=<slug>) and the build's CSS: lowercase letters, digits and dashes. */
 export function techSlug(name: string): string {

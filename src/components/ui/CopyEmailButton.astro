@@ -17,7 +17,9 @@
  * Without JS nothing can copy, so it's the address as plain text in the same pill.
  */
 import Icon from './Icon.astro';
-import { site } from '../../data/site';
+import { getSite } from '../../lib/site';
+
+const site = await getSite();
 
 interface Props {
   /** Fill the row below 640 px. The pill is then as wide as it gets; the copy icon still grows. */

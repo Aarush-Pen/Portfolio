@@ -26,8 +26,10 @@ import FillLink from '../ui/FillLink.astro';
 import AllProjects from './AllProjects.astro';
 import ProjectCard from './ProjectCard.astro';
 import TechPill from './TechPill.astro';
-import { site } from '../../data/site';
+import { getSite } from '../../lib/site';
 import { featuredProjects, getProjects, projectTech, techLinks, techSlug } from '../../lib/projects';
+
+const site = await getSite();
 
 const visible = await getProjects();
 const featured = featuredProjects(visible);

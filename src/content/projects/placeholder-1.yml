@@ -1,4 +1,3 @@
----
 # TODO: placeholder. Replace with a real project.
 title: Project One
 summary: Placeholder. One line on what it is and why it exists.
@@ -6,14 +5,13 @@ role: Solo
 metrics:
   - text: 120 weekly active users
   - text: 40% faster load time
-tags: [TypeScript, React, PostgreSQL]
+technologies: [typescript.yml, react.yml, postgresql.yml]
 github: https://github.com/Aarush-Pen
 stars: 1200
 demo: https://example.com
 image:
-  src: ../../assets/projects/project-1.svg
+  src: ../../assets/media/projects/project-1.svg
   alt: Placeholder image for Project One
 featured: true
 featuredOrder: 1
 allOrder: 1
----

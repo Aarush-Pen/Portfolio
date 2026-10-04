@@ -1,8 +1,17 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { metricTypeOptions } from './data/metric-types';
+import { techCategories } from './data/tech-categories';
+import { unsafeLinks } from './lib/inline-links';
 import { projectAccents, shimmerNames } from './lib/project-colors';
+
+/*
+ * Every piece of content on the site lives in src/content/ as YAML, one file per entry (Pages CMS
+ * edits these files; .pages.yml describes the forms). Images are in src/assets/media/, written as a
+ * path from the entry (../../assets/media/...), so astro:assets resizes them. Objects are strict: a
+ * misspelled or unknown field fails the build, naming the file and the field.
+ */
 
 /**
  * ISO 8601 year and month, e.g. "2026-05". Kept as a string so dates never shift with the time
@@ -48,7 +57,7 @@ const metrics = z.preprocess(
 );
 
 const projects = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
+  loader: glob({ pattern: '*.yml', base: './src/content/projects' }),
   schema: ({ image }) =>
     z
       .object({
@@ -59,7 +68,8 @@ const projects = defineCollection({
         role: z.string().optional(),
         /** Results, in a row under the summary: `text` and an optional `type` each (above). */
         metrics,
-        tags: z.array(z.string()).min(1),
+        /** The technologies on its card, in order: entries of the technologies collection, by file name. */
+        technologies: z.array(reference('technologies')).min(1),
         github: z.url().optional(),
         /**
          * The repo's GitHub stars, shown small and grey beside the title ("1.2k" and a star). Empty,
@@ -70,7 +80,7 @@ const projects = defineCollection({
         /** Required when GitHub or the demo is missing: one line saying why. */
         linkNote: z.string().optional(),
         /**
-         * 16:10 image in src/assets/projects/, as a path from the entry: ../../assets/projects/x.png.
+         * 16:10 image in src/assets/media/, as a path from the entry: ../../assets/media/x.png.
          * Astro resizes it and serves webp. Other ratios are shown cropped to 16:10.
          */
         image: z.object({ src: image(), alt: z.string() }),
@@ -94,75 +104,152 @@ const projects = defineCollection({
         shimmerFrom: blank(z.enum(shimmerNames).default('violet')),
         shimmerTo: blank(z.enum(shimmerNames).default('pink')),
       })
+      .strict()
       .refine((p) => (p.github && p.demo) || p.linkNote, {
         message: 'Add linkNote when the GitHub or demo link is missing',
         path: ['linkNote'],
       }),
 });
 
+/**
+ * A logo: a circle next to the title, in place of the timeline dot (DESIGN.md 4.3). Flat fields so a
+ * CMS form can edit them. Decorative: the org name next to it is the text.
+ */
+const logoFields = (image: SchemaContext['image']) => ({
+  /**
+   * PNG, JPG or WebP in src/assets/media/, as a path from the entry: ../../assets/media/x.png.
+   * Not SVG: Astro turns an SVG into a component with no file to read and fit.
+   */
+  logo: blank(
+    z.preprocess((path, ctx) => {
+      if (typeof path === 'string' && /\.svg$/i.test(path)) {
+        ctx.addIssue({ code: 'custom', message: 'SVG logos are not supported: export a PNG' });
+      }
+      return path;
+    }, image().optional()),
+  ),
+  /**
+   * auto: trims empty or single-color borders, centers the logo and fits it in the circle.
+   * manual: logoZoom and the offsets place the image as uploaded, untrimmed.
+   */
+  logoFit: blank(z.enum(['auto', 'manual']).default('auto')),
+  /** Manual only. Percent; 100 = the image's longer side matches the circle's width. */
+  logoZoom: blank(z.number().min(50).max(300).default(100)),
+  /** Manual only. Moves the image by a percent of the circle's width; + is right / down. */
+  logoOffsetX: blank(z.number().min(-50).max(50).default(0)),
+  logoOffsetY: blank(z.number().min(-50).max(50).default(0)),
+  /** Plate behind the logo. auto: white if the image has transparency, none otherwise. */
+  logoBackground: blank(z.enum(['auto', 'white', 'dark', 'none']).default('auto')),
+});
+
+/** A role on the Experience timeline. */
 const experience = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/experience' }),
+  loader: glob({ pattern: '*.yml', base: './src/content/experience' }),
   schema: ({ image }) =>
     z
       .object({
-        kind: z.enum(['work', 'education']),
-        /** Role, or degree for education. */
         title: z.string(),
         org: z.string(),
         location: z.string().optional(),
         start: yearMonth,
         /** "present" while the role is ongoing. */
         end: endDate,
-        /** The end date is a future, expected date (graduation): shown as "Expected May 2028". */
-        expected: z.boolean().default(false),
         /** One or two impact bullets, with a number where possible. */
         bullets: z.array(z.string()).max(2).default([]),
         /** Tech used in the role, shown as chips (hireability item 6: skills backed by evidence). */
-        tags: z.array(z.string()).default([]),
-        /** Education only: course names for the optional "Relevant coursework" line. */
-        coursework: z.array(z.string()).default([]),
-
-        /*
-         * Logo: a circle next to the title, in place of the timeline dot (DESIGN.md 4.3). Flat fields
-         * so a CMS form can edit them. Decorative: the org name next to it is the text.
-         */
-        /**
-         * PNG, JPG or WebP in src/assets/logos/, as a path from the entry: ../../assets/logos/x.png.
-         * Not SVG: Astro turns an SVG into a component with no file to read and fit.
-         */
-        logo: blank(
-          z.preprocess((path, ctx) => {
-            if (typeof path === 'string' && /\.svg$/i.test(path)) {
-              ctx.addIssue({ code: 'custom', message: 'SVG logos are not supported: export a PNG' });
-            }
-            return path;
-          }, image().optional()),
-        ),
-        /**
-         * auto: trims empty or single-color borders, centers the logo and fits it in the circle.
-         * manual: logoZoom and the offsets place the image as uploaded, untrimmed.
-         */
-        logoFit: blank(z.enum(['auto', 'manual']).default('auto')),
-        /** Manual only. Percent; 100 = the image's longer side matches the circle's width. */
-        logoZoom: blank(z.number().min(50).max(300).default(100)),
-        /** Manual only. Moves the image by a percent of the circle's width; + is right / down. */
-        logoOffsetX: blank(z.number().min(-50).max(50).default(0)),
-        logoOffsetY: blank(z.number().min(-50).max(50).default(0)),
-        /** Plate behind the logo. auto: white if the image has transparency, none otherwise. */
-        logoBackground: blank(z.enum(['auto', 'white', 'dark', 'none']).default('auto')),
+        technologies: z.array(reference('technologies')).default([]),
+        ...logoFields(image),
       })
+      .strict()
       .refine((e) => e.end === 'present' || e.end >= e.start, {
         message: 'end is before start',
         path: ['end'],
-      })
-      .refine((e) => !(e.expected && e.end === 'present'), {
-        message: 'An expected end needs a date (YYYY-MM)',
-        path: ['expected'],
-      })
-      .refine((e) => e.kind === 'education' || e.coursework.length === 0, {
-        message: 'coursework is for education entries',
-        path: ['coursework'],
       }),
 });
 
-export const collections = { projects, experience };
+/** A degree, in its own tile after the roles. */
+const education = defineCollection({
+  loader: glob({ pattern: '*.yml', base: './src/content/education' }),
+  schema: ({ image }) =>
+    z
+      .object({
+        /** The degree. */
+        title: z.string(),
+        /** The school. */
+        org: z.string(),
+        location: z.string().optional(),
+        start: yearMonth,
+        end: yearMonth,
+        /** The end date is a future, expected date (graduation): shown as "Expected May 2028". */
+        expected: z.boolean().default(false),
+        /** Course names for the optional "Relevant coursework" line. */
+        coursework: z.array(z.string()).default([]),
+        ...logoFields(image),
+      })
+      .strict()
+      .refine((e) => e.end >= e.start, { message: 'end is before start', path: ['end'] }),
+});
+
+/**
+ * A technology (DESIGN.md 4.5): a chip in the Tech stack, and what projects and roles reference. The
+ * entry's id is its file name ("python.yml"), which is what a Pages CMS reference field stores.
+ */
+const technologies = defineCollection({
+  loader: glob({ pattern: '*.yml', base: './src/content/technologies', generateId: ({ entry }) => entry }),
+  schema: z
+    .object({
+      name: z.string().trim().min(1),
+      category: z.enum(techCategories),
+      /** Logo file in src/assets/tech/, without ".svg" (Devicon's "original" SVG). */
+      icon: z.string(),
+      /** Position in its group, smallest first. */
+      order: z.number(),
+    })
+    .strict(),
+});
+
+/** A footer line: plain text with optional [label](https://...) links (src/lib/inline-links.ts). */
+const linkedLine = z
+  .string()
+  .trim()
+  .superRefine((line, ctx) => {
+    for (const href of unsafeLinks(line)) {
+      ctx.addIssue({ code: 'custom', message: `"${href}" isn't a web or mail link (use https://... or mailto:...)` });
+    }
+  });
+
+/** Site-wide content: src/content/settings/site.yml, the one entry ("site"). */
+const settings = defineCollection({
+  loader: glob({ pattern: 'site.yml', base: './src/content/settings' }),
+  schema: ({ image }) =>
+    z
+      .object({
+        name: z.string().trim().min(1),
+        /** "Software Engineer": the role line, the page title and the search data. */
+        title: z.string().trim().min(1),
+        /** After the title in the role line ("Software Engineer · UVA '28"). Empty: the title alone. */
+        affiliation: blank(z.string().trim().optional()),
+        /** The hero's location line, after a map pin. Empty: no line. */
+        location: blank(z.string().trim().optional()),
+        oneLiner: z.string().trim().min(1),
+        /** The meta description (search results, link previews). */
+        seoDescription: z.string().trim().min(1),
+        /** The hero photo, 128 px. */
+        photo: image(),
+        /** Empty is fine: the name sits right next to the photo. */
+        photoAlt: blank(z.string().trim().default('')),
+        email: z.email(),
+        /** GitHub login: profile links and the Activity calendar (scripts/fetch-github.mjs). */
+        githubUsername: z.string().regex(/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/, 'Use a GitHub username, e.g. Aarush-Pen'),
+        linkedin: z.url(),
+        /** The line under Contact's heading. */
+        contactLine: z.string().trim().min(1),
+        /** After "© <year> <name> · " in the footer. */
+        footerText: blank(linkedLine.optional()),
+        /** The footer's second, smaller line. Empty: no line. */
+        footerCredits: blank(linkedLine.optional()),
+      })
+      .strict(),
+});
+
+export const collections = { settings, technologies, projects, experience, education };

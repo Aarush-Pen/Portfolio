@@ -18,17 +18,16 @@
  * lift, and no script.
  */
 import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
 import FillLink from '../ui/FillLink.astro';
 import TagList from '../ui/TagList.astro';
 import ProjectMetrics from './ProjectMetrics.astro';
 import ProjectStars from './ProjectStars.astro';
 import { shimmerTokens } from '../../lib/project-colors';
-import { techSlug } from '../../lib/projects';
+import { techSlug, type Project } from '../../lib/projects';
 import { checkShimmer } from '../../lib/shimmer';
 
 interface Props {
-  project: CollectionEntry<'projects'>;
+  project: Project;
   /** The grid's first card: its image gets a gentle scroll parallax (8.17). */
   parallax?: boolean;
   /** All projects (8.21): the lighter hover, no script. */
@@ -42,7 +41,8 @@ interface Props {
 }
 
 const { project, parallax = false, lite = false, idPrefix = '', sizes, heading: Heading = 'h3' } = Astro.props;
-const { title, role, summary, metrics, tags, github, stars, demo, linkNote, image, accent, shimmerFrom, shimmerTo } = project.data;
+const { title, role, summary, metrics, github, stars, demo, linkNote, image, accent, shimmerFrom, shimmerTo } = project.data;
+const tags = project.tech;
 const titleId = `${idPrefix}project-${project.id}`;
 checkShimmer(title, shimmerFrom, shimmerTo, accent);
 // The card's colors, all from its data: the accent (glare, ring, tags) and the shimmer's band.

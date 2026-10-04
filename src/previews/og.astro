@@ -11,7 +11,9 @@
 import '../styles/global.css';
 import Icon from '../components/ui/Icon.astro';
 import { iconSvg } from '../lib/favicon';
-import { roleLine, site } from '../data/site';
+import { getSite } from '../lib/site';
+
+const site = await getSite();
 
 const domain = Astro.site?.hostname.replace(/^www\./, '') ?? '';
 ---
@@ -31,7 +33,7 @@ const domain = Astro.site?.hostname.replace(/^www\./, '') ?? '';
         {site.location}
       </p>
       <h1 class="mt-8 font-display text-[96px] leading-[100px] font-bold text-text">{site.name}</h1>
-      <p class="mt-4 font-display text-[40px] leading-[52px] text-text">{roleLine}</p>
+      <p class="mt-4 font-display text-[40px] leading-[52px] text-text">{site.roleLine}</p>
       <p class="mt-5 max-w-[920px] font-display text-[30px] leading-[42px] text-pretty text-text-muted">
         {site.oneLiner}
       </p>

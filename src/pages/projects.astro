@@ -9,8 +9,10 @@ import Header from '../components/Header/Header.astro';
 import Footer from '../components/Footer/Footer.astro';
 import AllProjectsGrid from '../components/Projects/AllProjectsGrid.astro';
 import Button from '../components/ui/Button.astro';
-import { site } from '../data/site';
+import { getSite } from '../lib/site';
 import { getProjects } from '../lib/projects';
+
+const site = await getSite();
 
 const projects = await getProjects();
 ---
