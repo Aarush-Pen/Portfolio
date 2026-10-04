@@ -310,7 +310,7 @@ M9 timings were the 2.8 tokens: fast 150, base 200, slow 300, reveal 500 ms, sta
 | Interaction | Where | What moves | Duration / easing | Site 3 source |
 |---|---|---|---|---|
 | Link color | nav, menu, footer, text links | `color` → `link-hover` | 150 standard | #1, #2 |
-| Active section | header nav, menu (small script, IntersectionObserver) | `aria-current="true"` + `color` → accent for the section crossing a band 30% down the screen; the last linked section at the page's end; a clicked nav link stays current until the visitor scrolls by wheel, touch or keys | 150 standard | #17 menu's active item |
+| Active section | header nav, menu (small script, IntersectionObserver) | `aria-current="true"` + `color` → accent for the section crossing a band 30% down the screen (a line at 40% with a 24 px buffer since polish 2c, 8.9); the last linked section at the page's end; a clicked nav link stays current until the visitor scrolls by wheel, touch or keys | 150 standard | #17 menu's active item |
 | Copy-email hover/focus | CopyEmailButton | accent stroke drawn clockwise from the top left (`stroke-dashoffset` 1 → 0); right end slides out 24 px; copy icon `scale(0 → 1)` + 12 px outward | stroke 300 standard, 40 ms after the grow; end and icon 150 standard. Leave: icon shrinks at once, stroke un-draws 300, end returns after 150 | #5 (CTA), shortened |
 | Copy-email press | CopyEmailButton (small script) | envelope fill rises bottom → top (`clip-path`); check draws (`stroke-dashoffset`); address rolls up and out, "Copied!" rolls up in (`translateY`) | fill + roll 300 standard, then check 200 standard; holds 1500; back in reverse (check 200, then fill drain + roll 300) | #5 |
 | Copy-email fallback | CopyEmailButton | "Press Ctrl/Cmd+C" tag slides up 8 px and fades in above the pill; address selected | 150 standard; 5 s or until copied | n/a |
@@ -1097,7 +1097,8 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 | `--stagger` | 40 ms | Menu links, email stroke start |
 | `--stagger-intro` | 60 ms | Hero intro |
 | `--stagger-card` | 60 ms | Project cards revealing on scroll (M9c, 8.17) |
-| `--wave-step` | 20 ms | Nav color wave, per letter |
+| `--wave-step` | 20 ms | Nav hover preview, per letter (the color wave's step until polish 2c) |
+| `--wave-sweep` | 250 ms | Nav color wave (polish 2c, 8.9): the front's time across the whole bar, first letter to last; one speed |
 | `--dur-shimmer` | 630 ms | Project title shimmer (M9c: 1.5 × `--dur-slow`, was `--dur-slow`) |
 | `--dur-live-pulse` | 1600 ms | The users metric's dot (M10a, 8.23): one ring per 1.6 s while its card is hovered or focused |
 | `--ease-sweep` | `cubic-bezier(0.37, 0, 0.63, 1)` | A sweep the eye should follow (the title shimmer, M9c): its middle runs at 1.6× the average speed, `--ease-in-out`'s at 2.9× |
@@ -1279,36 +1280,65 @@ while either is open the page is inert, and the other can't open.
   - No motion: nothing on the glass animates. Reduced motion changes nothing here.
 
 ### 8.9 Nav color wave (`ui/ColorWaveLabel`)
+Rewritten in polish 2c: the purple slides along the bar like one color, in the direction of travel.
 - Markup, at build time: each label's letters are spans (`aria-hidden`, `--i` = index, `--n` =
   length) next to a visually hidden copy of the whole label, so screen readers and voice control get
   the word. `aria-current="true"` marks the active item. The letters themselves change color: no
   pill, underline or overlay.
-- Colors: rest `text-muted`, active `accent`, hover/focus preview `#b6a1ed` (8.7).
-- Activation (click, or the scroll-spy):
-  - `src/scripts/color-wave.ts` sets two custom properties on the old and new items, `--rtl`
-    (direction) and `--wave-start` (delay).
-  - Each letter transitions its own `color` over `--dur-fast` (`--ease-out`), delayed
-    `--wave-start + k × --wave-step`, where k counts from the item's starting side.
-  - The old item drains starting from its side nearest the new item (as the brief words it; the
-    preview also showed "tail first", like a block sliding, and Aarush kept the brief's).
-  - The new item fills from its side nearest the old one, starting once half the old label has
-    drained.
-  - The longest wave (Experience → Projects) ends at ~380 ms.
+- Colors: rest `text-muted`, active `accent`, hover/focus preview `#b6a1ed` (8.7). They stay in
+  ColorWaveLabel's CSS; the script only animates between them.
+- Activation (click, or the scroll-spy), `src/scripts/color-wave.ts`:
+  - **Direction follows travel along the bar.** Moving to an item on the right, the old item drains
+    left to right (its leftmost letter empties first) and the new one fills left to right. Moving
+    left, both run right to left.
+  - **One continuous wave.** One front crosses the bar at one speed: the whole bar, first letter's
+    center to last, in `--wave-sweep` (250 ms; ~0.8 px/ms at the nav's current labels, the speed
+    follows the bar's width if the labels change). Each letter that changes starts when the front
+    reaches its center (delay = distance from where the front starts ÷ speed) and changes over
+    `--dur-fast` (`--ease-out`), so the drain flows straight into the fill across the gap, at the
+    same speed throughout.
+  - The front starts at the trailing end of what changes: the old item's left edge when moving
+    right, its right edge when moving left.
+  - **Jumps across items** (fast scrolling, a click from Experience to Stack): the front travels
+    straight from the old item to the new one; items in between stay unlit.
+  - **The hero** (no item): scrolling down from it, the first item fills left to right at once, as if
+    the color entered at the bar's start; scrolling back up into it, the active item drains right to
+    left, as if it left there.
+  - Timing: Experience ↔ Projects ends in ~265 ms, Projects ↔ Stack ~215, Experience ↔ Stack (the
+    longest) ~350; never more than `--wave-sweep` + `--dur-fast` = 400 ms.
+  - Each letter is a Web Animation from the color it shows at that moment to its new one, held
+    (backwards fill) until the front reaches it. While a host is in a wave its letters' CSS
+    transitions are off (`[data-wave]`; a transition would override the animation), and come back
+    once every letter has arrived.
+- **Interruptions:** when the active item changes mid-wave, every letter restarts from its current
+  color, and the new front starts from the old front's position (or the trailing end of what's lit,
+  if that's further back), heading for the new item. A letter already on its way to its new color
+  carries on at once. Going back to the item the color was leaving reverses the front. Nothing snaps,
+  flickers or sticks half-colored; the end state is always "only the active item is purple".
 - Hover and keyboard focus on a non-active item: the preview color fills left to right
-  (`--dur-fast`, 20 ms apart) and drains back right to left on leave (`--dur-fast-out`,
-  `--ease-in-out`). Fine-pointer hover only.
-- Interruptions: a click mid-wave retargets every letter from its current color (CSS transitions),
-  so nothing sticks half-colored. The end state is always "only the active item is purple".
-- Scroll-spy (Header script, IntersectionObserver on a band 30% down the screen):
-  - The active item is the nearest linked section at or above the band. Activity and Contact (no
+  (`--dur-fast`, `--wave-step` 20 ms apart) and drains back right to left on leave (`--dur-fast-out`,
+  `--ease-in-out`). Fine-pointer hover only. Unchanged in 2c.
+- Scroll-spy (Header script; a rAF-throttled scroll listener since 2c, an IntersectionObserver band
+  30% down the screen before):
+  - A section becomes the one being read once its top crosses a line 40% of the way down the screen,
+    with a 24 px buffer: the next section takes over only once its top is 24 px above the line, and
+    the previous one comes back only once the current one's top is 24 px below it. A boundary resting
+    on the line can't flicker.
+  - The active item is the nearest linked section at or above that one. Activity and Contact (no
     nav items since M9 and polish 1) keep Stack active in both scroll directions; the hero has
     nothing active.
   - At the page's end, the last linked section is active.
-  - A clicked item holds until the visitor scrolls by wheel, touch or keys (M9).
-- Reduced motion: an instant swap. No JS: plain muted links, no current item.
-- The mobile menu keeps its own `aria-current` accent color (vertical list, no wave). M9c's filter
-  chips used the same component with `aria-pressed` until M9d removed them; the label now only
-  follows `aria-current`.
+  - A clicked item becomes active at once (one wave to it) and holds until the visitor scrolls by
+    wheel, touch or keys (M9), so the sections the smooth scroll passes trigger no extra waves.
+- Reduced motion: an instant swap (`--dur-fast` and `--wave-sweep` are ~0, so the script skips the
+  animations). No JS: plain muted links, no current item.
+- The mobile menu keeps its own `aria-current` accent color (vertical list, no wave), and below 768
+  the header nav is hidden, so the swap is instant there. M9c's filter chips used the same component
+  with `aria-pressed` until M9d removed them; the label now only follows `aria-current`.
+- History: 9a's rule was "the old item drains from its side nearest the new item; the new one fills
+  from its side nearest the old one, once half the old label has drained", per label, 20 ms a
+  letter. Moving right, that drained the old item right to left, against the travel, and the two
+  halves didn't line up into one motion (replaced in polish 2c).
 
 ### 8.10 Link arrows
 Every arrow icon next to a link moves 2 px right and 2 px up (it points up-right), on fine-pointer
@@ -1355,7 +1385,7 @@ hover or keyboard focus of its own link:
 | Interaction | Where | What moves | In | Out |
 |---|---|---|---|---|
 | Link color | text links, footer, header name, menu | `color` → accent-2 | fast, ease-out | fast-out, ease-in-out |
-| Nav wave | header nav (8.9) | letter `color` | fast per letter, 20 ms apart, ≤ 400 ms in all | same |
+| Nav wave | header nav (8.9) | letter `color` (Web Animations since polish 2c) | fast per letter, as a front crossing the bar in `--wave-sweep` (250 ms) reaches it; ≤ 400 ms in all | same |
 | Nav hover preview | header nav | letter `color` → `#b6a1ed` | fast, 20 ms apart, left to right | fast-out, right to left |
 | Arrow nudge | every link arrow (8.10) | `translate: 2px -2px` | fast, ease-out | fast-out, ease-in-out |
 | Resume sweep | ResumeButton | strip/window `transform` | slow, ease-out | slow-out, ease-in-out |
@@ -2292,3 +2322,32 @@ Chrome and WebKit, 1440 and 390, local production build. Scripts in `qa/polish-2
   before; the M9e overlay break tests 38/39 (Chrome) and 35/36 (WebKit) and 9d's grid tests all pass,
   as on main (the one failure is the known `h3` test bug, 8.25).
 - **Lighthouse** mobile (two runs): 100 in all four categories, FCP 0.9 s, LCP 1.9 s, CLS 0, TBT 0.
+
+### 8.29 Measured (polish 2c: nav color wave)
+Chrome and WebKit, local production build. Scripts and captures in `qa/polish-2c/` (`before/`, `after/`).
+- **Trace** (`trace.mjs`): every nav letter's color sampled each frame, through a scroll down every
+  section and back up at reading pace, the same at 600 px per 16 ms, and nav clicks both ways (hero →
+  Experience → Stack → Experience → Projects → Stack → Projects → Experience). For each wave: the order
+  letters cross halfway, the speed between the first and last, letters moving the wrong way.
+  - Before: the drains ran against the travel (Experience → hero drained left to right; Experience →
+    Stack drained Experience right to left), 1-2 letters out of order in most waves, and the speed
+    changed from item to item (0.36 px/ms within a label, 1-2.8 across).
+  - After, at 1440 (Chrome and WebKit) and 768: every wave runs in the travel direction, drain then
+    fill, 0 letters out of order, 0 moving the wrong way, 0.77-0.83 px/ms throughout. Settled:
+    Experience ↔ Projects 264-281 ms, Projects ↔ Stack 213-232, Experience ↔ Stack 339-353, the hero
+    in or out 175-186. Fast scrolling: every redirect continues from the letters' current colors
+    (0 moving the wrong way); the items it skips stay unlit.
+- **Space-time plots** (`kymo.mjs`, `kymo-*.png`): letter x across, time down; after, each wave is one
+  straight diagonal edge across both items. **Frames** (`frames.mjs`, `after/frames/`): every wave,
+  animations slowed 20×, the nav clipped every ~7.5 ms of animation. **Videos**: `before/` and
+  `after/*.webm`.
+- **Break tests** (`break.mjs`, all pass in Chrome and WebKit): 9a's ten clicks 12 ms apart (only the
+  last current, every letter on its color, no wave flag, animation or `will-change` left; no letter
+  moves more than 0.54 in a frame); fast wheel scrolling down and up at 1440 and 390 (the current item
+  matches the 40% line); resizing to 700 mid-wave and back; reduced motion (a click and the hero exit
+  swap instantly, the hover preview too); JavaScript off. New: a click Experience → Stack and back plays
+  one wave and Projects never lights (peak 0.000); redirects mid-wave at 0.1× speed move no letter more
+  than 0.072 a frame; a boundary parked on the line and nudged ±16 px twelve times switches nothing, and
+  60 px past it switches once.
+- **Performance** (`perf.mjs`, 4× CPU, wheel sweep and six clicks, A/B against main): p95 frame 9.2 ms
+  on both, the same 3 frames over 20 ms, no long tasks.

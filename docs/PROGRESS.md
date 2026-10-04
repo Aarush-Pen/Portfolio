@@ -56,6 +56,14 @@ Polish 2b2: reload scroll jump fix (chore/polish-2b2):
   where each entry was left. Scroll-spy and the nav wave never write to the URL. Inter is preloaded and
   both fonts are `optional`, so no font swap moves the page (DESIGN.md 2.4, 8.27, 8.28).
 
+Polish 2c: nav color wave in sync with scrolling (chore/polish-2c):
+- [x] The nav's purple slides like one color in the direction of travel: moving right, the old item
+  drains left to right and the new one fills left to right; moving left, both run right to left. One
+  front at one speed carries the drain straight into the fill (`--wave-sweep`, 250 ms across the bar;
+  the longest wave ends at ~350 ms), items in between stay unlit, a nav click plays one wave, a change
+  mid-wave redirects from the letters' current colors, and scrolling up into the hero drains toward the
+  bar's start. The scroll-spy switches at 40% of the viewport with a 24 px buffer (DESIGN.md 8.9, 8.29).
+
 ## Decisions
 (date - decision - why)
 - 2026-10-01 - Reference captures use Chromium (Playwright MCP + Chrome), not WebKit - the MCP
@@ -908,6 +916,20 @@ Polish 2b2: reload scroll jump fix (chore/polish-2b2):
   A slow first visit shows the fallbacks for that view. Lighthouse mobile stays 100/100/100/100.
 - 2026-10-04 - Polish 2b2: shared `#fragment` links land at once instead of the smooth glide from the
   top - Aarush's pick; the glide aimed before the font swap and could miss by 24 px.
+- 2026-10-04 - Polish 2c: the nav wave's letters are Web Animations (from each letter's current color),
+  not CSS transitions with per-host delays - a redirect mid-wave has to reschedule letters whose target
+  doesn't change (a pending drain reversing direction), which a transition can't do without snapping.
+  Colors stay in ColorWaveLabel's CSS; JS only reads them. 9a's "drain from the side nearest the new
+  item" rule is replaced (Aarush's spec).
+- 2026-10-04 - Polish 2c: the wave's speed is a sweep time (`--wave-sweep`, 250 ms first letter to
+  last), not a per-letter step - one speed across items and gaps, and it keeps the longest wave under
+  400 ms if the nav labels get longer in Pages CMS.
+- 2026-10-04 - Polish 2c: the scroll-spy is a rAF-throttled scroll listener reading five section tops
+  (plus a ResizeObserver on the body), not an IntersectionObserver band - the 24 px buffer needs the
+  current section's position on both sides of the line. Frame times at 4x CPU match main (p95 9.2 ms,
+  no long tasks).
+- 2026-10-04 - Polish 2c: below 768 the header nav is hidden (the mobile menu has no wave), so the wave
+  applies from 768 up; "all widths" there means 768 and 1440.
 
 ## Decided after 9c, not built yet
 Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built in M9d):
