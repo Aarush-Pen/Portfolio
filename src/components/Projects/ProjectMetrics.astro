@@ -1,12 +1,13 @@
 ---
 /**
  * A project's metrics (DESIGN.md 4.4): 0-3 short results in a row under the summary, each an icon for
- * its type (src/data/metric-types.ts) and the text. The icon is decorative; screen readers get the
- * type's label before the text instead ("Users: 120 weekly active users").
+ * its type (src/data/metric-types.ts; `auto` is detected from the text here, at build time) and the
+ * text. The icon is decorative; screen readers get the type's label before the text instead ("Users:
+ * 120 weekly active users").
  */
 import type { CollectionEntry } from 'astro:content';
 import Icon from '../ui/Icon.astro';
-import { metricTypes } from '../../data/metric-types';
+import { metricType, metricTypes } from '../../data/metric-types';
 
 interface Props {
   metrics: CollectionEntry<'projects'>['data']['metrics'];
@@ -15,7 +16,7 @@ interface Props {
 
 const { metrics, class: className } = Astro.props;
 const items = metrics.map(({ text, type }) => {
-  const { icon, label } = metricTypes[type === 'auto' ? 'other' : type];
+  const { icon, label } = metricTypes[metricType(text, type)];
   return { text, icon, label };
 });
 ---
