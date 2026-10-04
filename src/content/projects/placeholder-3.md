@@ -8,6 +8,7 @@ metrics:
   - text: 3,000+ model downloads
 tags: [Python, PyTorch]
 github: https://github.com/Aarush-Pen
+stars: 86
 linkNote: No live demo. TODO, one line on why (e.g. it needs a local GPU).
 image:
   src: ../../assets/projects/project-3.svg

@@ -1,0 +1,55 @@
+---
+/**
+ * A project's GitHub stars (DESIGN.md 4.4), on the right of its title row: the count, short ("1.2k"),
+ * then a star, `small` and grey (text-subtle), so it reads after the title. Screen readers get the
+ * exact count instead ("1,200 GitHub stars").
+ *
+ * Hover (fine pointer) or keyboard focus on the card twinkles the star once, with the title (60 ms).
+ * Not on lite cards (All projects), touch or under reduced motion; only transform moves.
+ */
+import Icon from '../ui/Icon.astro';
+import { fullCount, shortCount } from '../../lib/count';
+
+interface Props {
+  stars: number;
+  class?: string;
+}
+
+const { stars, class: className } = Astro.props;
+---
+
+<p class:list={['stars flex items-center gap-1 type-small text-text-subtle', className]}>
+  <span aria-hidden="true">{shortCount(stars)}</span>
+  <Icon name="star" class="size-3.5" />
+  <span class="sr-only">{fullCount(stars)} GitHub {stars === 1 ? 'star' : 'stars'}</span>
+</p>
+
+<style>
+  /* The star turns around its own center (12, 12.89 of 24). */
+  .stars :global(svg) {
+    transform-origin: 50% 53.7%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.card:not([data-lite]):has(:focus-visible)) .stars :global(svg) {
+      animation: stars-twinkle var(--dur-slow) var(--ease-in-out) var(--card-delay-title);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      :global(.card:not([data-lite]):hover) .stars :global(svg) {
+        animation: stars-twinkle var(--dur-slow) var(--ease-in-out) var(--card-delay-title);
+      }
+    }
+  }
+
+  /* Swells, then settles one point (72 degrees) round, which looks the same as where it started. */
+  @keyframes stars-twinkle {
+    50% {
+      scale: 1.25;
+    }
+
+    to {
+      rotate: 72deg;
+    }
+  }
+</style>

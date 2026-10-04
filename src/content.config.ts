@@ -61,6 +61,11 @@ const projects = defineCollection({
         metrics,
         tags: z.array(z.string()).min(1),
         github: z.url().optional(),
+        /**
+         * The repo's GitHub stars, shown small and grey beside the title ("1.2k" and a star). Empty,
+         * missing or 0: not shown.
+         */
+        stars: blank(z.number().int().nonnegative().optional()),
         demo: z.url().optional(),
         /** Required when GitHub or the demo is missing: one line saying why. */
         linkNote: z.string().optional(),
