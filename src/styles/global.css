@@ -96,9 +96,10 @@
     color: var(--color-on-cta);
   }
 
-  /* Link arrows (DESIGN.md 8.10): every arrow next to a link moves 2 px the way it points (up and
-     right) on fine-pointer hover or keyboard focus of its own link, at the link's in/out timing,
-     together with the link's own fill. None under reduced motion. */
+  /* Link arrows (DESIGN.md 8.10): every arrow next to a link (or a button that leads somewhere: the tech
+     tiles) moves 2 px the way it points (up and right) on fine-pointer hover or keyboard focus of its
+     own link, at the link's in/out timing, together with the link's own fill. None under reduced
+     motion. */
   .link-arrow {
     transition: translate var(--io-fast) var(--io-ease);
   }
