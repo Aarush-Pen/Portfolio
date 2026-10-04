@@ -3,7 +3,7 @@
  *
  * One front slides along the bar, at one speed, in the direction of travel: moving right, the old item
  * drains left to right and the new one fills left to right; moving left, both run right to left. Items
- * in between stay unlit. Each letter animates its own color (Web Animations) from the color it shows
+ * in between light up in passing, as if the selection moved through them. Each letter animates its own color (Web Animations) from the color it shows
  * now to its new one, starting when the front reaches its center, so the drain flows straight into the
  * fill. A change mid-wave starts from the letters' current colors and the front's current position, so
  * nothing snaps or flickers. `null` is "before the first item" (the hero): the color enters and leaves
@@ -104,19 +104,60 @@ export function wave(items: readonly HTMLElement[], from: HTMLElement | null, to
   if (live) points.push(front);
   const origin = points.length ? (dir > 0 ? Math.min(...points) : Math.max(...points)) : 0;
 
+  // Items the front crosses on the way to the new one (a jump across items) light up in passing:
+  // each letter fills as the front reaches it and drains once the front has crossed the whole word
+  // plus a third of --dur-fast, so the purple reads as one selection moving through the words.
+  const lag = new Map<number, number>();
+  if (to) {
+    const near = dir > 0 ? extent(to)[0] : extent(to)[1];
+    items.forEach((item, k) => {
+      if (item === to) return;
+      const [first, last] = extent(item);
+      if (dir > 0 ? first <= origin || last >= near : last >= origin || first <= near) return;
+      for (const letter of groups[k]) {
+        const i = index.get(letter)!;
+        if (!changed[i]) lag.set(i, (last - first) / speed + duration / 3);
+      }
+    });
+  }
+  const accent = to ? after[index.get(groups[items.indexOf(to)][0])!] : '';
+
   const easing = style.getPropertyValue('--ease-out').trim() || 'ease-out';
   let travel = 0;
+  let end = 0;
   letters.forEach((letter, i) => {
-    if (!changed[i]) return;
+    const hold = lag.get(i);
+    if (!changed[i] && hold === undefined) return;
     const distance = continuing[i] ? 0 : Math.max(0, dir * (centers[i] - origin));
     travel = Math.max(travel, distance);
     const delay = distance / speed;
     // Backwards fill: the letter holds its current color until the front reaches it.
-    const animation = letter.animate({ color: [before[i], after[i]] }, { duration, delay, easing, fill: 'backwards' });
+    let animation: Animation;
+    if (hold === undefined) {
+      animation = letter.animate({ color: [before[i], after[i]] }, { duration, delay, easing, fill: 'backwards' });
+      end = Math.max(end, delay + duration);
+    } else {
+      // In passing: up to the accent (within --dur-fast), held until the front has left the word,
+      // then back over --dur-fast.
+      const total = hold + duration;
+      animation = letter.animate(
+        [
+          { color: after[i], easing },
+          { color: accent, offset: Math.min(duration, hold) / total },
+          { color: accent, offset: hold / total, easing },
+          { color: after[i] },
+        ],
+        { duration: total, delay, fill: 'backwards' },
+      );
+      end = Math.max(end, delay + total);
+    }
     running.set(letter, { animation, to: after[i], start: now + delay });
   });
+  items.forEach((item, k) => {
+    if (groups[k].some((letter) => lag.has(index.get(letter)!))) item.dataset.wave = '';
+  });
 
-  flight = { t0: now, origin, dir, travel, speed, from, until: now + travel / speed + duration };
+  flight = { t0: now, origin, dir, travel, speed, from, until: now + end };
   // Hover and focus timing come back once every letter has arrived. A later wave cancels these
   // animations (their promises reject) and waits for its own.
   const mine = ++generation;
