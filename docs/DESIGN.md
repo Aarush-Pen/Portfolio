@@ -369,6 +369,13 @@ Hero → Experience & Education → Projects → Tech stack → Activity → Con
 straight under the hero; Aarush moved them after Experience & Education in M5. The nav follows the
 page order.)
 
+Content (M10b): every word and image below comes from YAML in `src/content/`, edited in Pages CMS
+(`.pages.yml`; field by field in docs/CMS.md). Settings (`settings/site.yml`) holds the name, links,
+resume, SEO text and footer; Sections (`settings/sections.yml`) each section's visible toggle,
+eyebrow, heading and nav label, so the eyebrows and headings quoted below are the defaults. The hero
+always shows; a hidden section leaves no gap (sections are spaced by their own top padding) and drops
+its nav link. Design stays in code.
+
 **0. Scroll progress bar** (site 3, ADAPT). 3 px, fixed top, z above header, gradient
 `--gradient-brand` (accent → accent-2 → accent-3, M9a; it was accent → cyan → yellow). Hidden under
 reduced motion.
@@ -376,8 +383,10 @@ reduced motion.
 **1. Header** (site 1 height + site 3 treatment)
 - Purpose: orientation, and one-click Resume from anywhere.
 - Content: "Aarush Penmetsa" home link · Experience · Projects · Stack · **Resume**
-  (outline pill, opens `/resume.pdf` in a new tab).
-- Nav (M9): Experience, Projects, Stack, in page order, from `site.nav`. Activity was
+  (outline pill, opens `/resume.pdf` in a new tab; since M10b a prerendered endpoint,
+  `src/pages/resume.pdf.ts`, serves the PDF chosen in Settings there, whatever it's called).
+- Nav (M9): Experience, Projects, Stack, in page order; since M10b the labels are Sections' nav labels
+  and a hidden section's link is left out (`src/lib/site.ts`). Activity was
   dropped from the header and the menu (Aarush's call; Stack was dropped too, then put back after
   the preview); the GitHub activity section keeps its id (`#activity`), and nothing else linked to
   it. Contact was dropped the same way in polish 1 (Aarush's call): the section keeps `#contact`,
@@ -399,8 +408,8 @@ reduced motion.
 **2. Hero** (site 1 structure, site 3 color)
 - Purpose: who, what, and the three actions, within 5 seconds.
 - Content: avatar (placeholder until a photo arrives) with `h1` Aarush Penmetsa beside it and the
-  location line (map pin + "Virginia", `site.location`; polish 1 replaced the status pill with it)
-  under the name · role line "Software
+  location line (map pin + "Virginia", Settings' location, none when empty; polish 1 replaced the
+  status pill with it) under the name · role line "Software
   Engineer · UVA '28" · one-liner (`lead`, muted; option 1 below) · [Resume ↗] (filled
   ResumeButton) · GitHub and LinkedIn SocialLinks with visible labels at ≥640 · the
   CopyEmailButton (3.3). M8 replaced M3's Email (mailto) button + icon-only copy button with the
@@ -438,11 +447,16 @@ reduced motion.
   impact bullets (`body`, muted), tech tags (`caption` chips, the same `ui/TagList` as project
   cards) · Education: its own tile after the roles (University of Virginia, degree TODO,
   "Expected May 2028", optional "Relevant coursework:" line).
-- Dates: stored as "YYYY-MM" or "present", formatted at build time: "May – Aug 2026" (same year),
-  "Jun 2024 – Aug 2025", "Sep 2025 – Present", "May 2026" (one month), "Expected May 2028". Screen
-  readers hear the dash as "to".
-- Order: roles newest first (ongoing, then latest end, then latest start), then the education
-  tile(s), same order.
+- Dates: stored as "YYYY-MM" (Pages CMS's month field), formatted at build time: "May – Aug 2026"
+  (same year), "Jun 2024 – Aug 2025", "Sep 2025 – Present" (the role's "current" toggle, M10b; it was
+  `end: present`), "May 2026" (one month), "Expected May 2028" (education: "Expected" until the
+  graduation month has passed at build time, then "May 2028"). Screen readers hear the dash as "to".
+- Order: roles by `order` (lower first; default 999), equal orders newest first (ongoing, then latest
+  end, then latest start); then the education tile(s), the same way. Hidden entries are left out.
+- Data (M10b): roles in `src/content/experience/` (role, organization, location, start, end or
+  current, 1-3 bullets, technologies, visible, order, logo fields); degrees in
+  `src/content/education/` (school, degree, location, graduation, coursework, visible, order, logo
+  fields). Until M10b both were one collection with `kind`.
 - Layout: vertical list with a 1 px dashed `--color-border-strong` rule on the left and 9 px nodes
   (2 px accent ring, bg fill) centered on the first title line; text indented 24 px; entries 24 px
   apart, 32 px at ≥768. ≥640: dates right-aligned on the title row. <640: dates under the org line
@@ -504,9 +518,16 @@ reduced motion.
 - Data (M9e): `visible` (default true; hidden projects show nowhere), `featured` (default false: the
   grid is a curated set), `featuredOrder` (the grid; empty means `allOrder`'s place) and `allOrder` (All
   projects; empty sorts last, then by title). They replace `order`. `src/lib/projects.ts` reads them
-  (`getProjects`: visible, by `allOrder`; `featuredProjects`). M10b puts them in the Pages CMS form.
-- Card: image (16:10, explicit 720 × 450 box, Astro `<Image>`, in a frame that clips it to the card's
-  top corners), `h3` title with the GitHub stars on its right (below), role (`small`, subtle), one-line
+  (`getProjects`: visible, by `allOrder`; `featuredProjects`). M10b puts them in the Pages CMS form,
+  with `technologies` (1-6 references to the technologies collection, by file name; the tags, in
+  order), `showGithub` / `showDemo` (a button shows when its toggle is on and its URL is filled; a
+  missing one needs `linkNote`) and `showStars` (below).
+- Card: image (16:10, explicit 720 × 450 box, in a frame that clips it to the card's top corners).
+  Since M10b a raster image is an Astro `<Picture>`: AVIF and WebP (the source format as the
+  fallback) at 360/720/1080 px, cropped to 16:10 at build time around `imageFocus` (center, top or
+  bottom), which also sets `object-position` (the crop for sources smaller than a width, which aren't
+  enlarged) and the hover zoom's origin. SVG placeholders stay one `<Image>` file (they can't be
+  converted). Then the `h3` title with the GitHub stars on its right (below), role (`small`, subtle), one-line
   what-and-why (`body`, muted), a row of
   0-3 metrics (below; M10a, replacing the impact line), tech tags (`caption` chips, 1 px decorative
   border in the card's accent), then "GitHub ↗" and "Live demo ↗" as FillLinks (GitHub green and
@@ -528,8 +549,11 @@ reduced motion.
     (Aarush, after the PR; it first pinged three times as the card appeared).
   - Placeholders 1-4 show all seven types. An eighth, `stars`, was dropped after the PR (Aarush):
     GitHub stars have their own field (next bullet), and a metric about stars now reads as `other`.
-- GitHub stars (M10a, after the PR; `ProjectStars.astro`): an optional `stars` number on the project,
-  shown on the right of the title row: the count, short ("1.2k", "86"; `src/lib/count.ts`, rounded down,
+- GitHub stars (M10a, after the PR; `ProjectStars.astro`): since M10b fetched, never typed: when
+  `showStars` is on and `github` is a repo URL, scripts/fetch-github.mjs reads the repo's count into
+  src/data/github.json at build time (keeping the last good count when GitHub fails) and the card
+  shows it, with or without the GitHub button; on without a repo URL, the build warns. (Until M10b an
+  optional, hand-typed `stars` number.) Shown on the right of the title row: the count, short ("1.2k", "86"; `src/lib/count.ts`, rounded down,
   plain arithmetic), then a 14 px star, in `small` and `text-subtle`, so it reads after the title. Its
   box is one h3 line tall, so it's centered on the title's first line however the title wraps; 16 px
   between them leaves room for the title's 4% hover growth (at least 14.8 px left at 390). Screen
@@ -568,17 +592,26 @@ reduced motion.
   as they scroll in, 60 ms apart.
 
 **5. Tech stack** (site 2's static idea, compact chips; Aarush's call after the M6 preview)
-- Purpose: skills at a glance, grouped Languages / Frameworks / Tools, as one compact block.
+- Purpose: skills at a glance, grouped Languages / Frontend / Backend / Tools (M10b; Languages /
+  Frameworks / Tools until then), as one compact block.
 - Content: eyebrow "Tools I use" + `h2` · per group, a small `h3` (`small`, subtle) and a wrapping
-  list of chips. Data in `src/data/tech.ts` (name, category, icon file), chips in file order, groups
-  in category order, empty groups left out. No descriptors.
+  list of chips. Data (M10b): one YAML file per technology in `src/content/technologies/` (name,
+  descriptor, category, icon override, visible, order; it was `src/data/tech.ts`). Visible ones only;
+  chips by `order` (lower first), ties by name; groups in Sections' `stack.categoryOrder`; empty groups
+  left out. No descriptors on the chips: the field is kept with the entry (Aarush's pick in M10b).
+  Chips added in the CMS wrap onto the next row when a row is full.
 - Chip: faux frost (M9a, 8.8; it was a `surface` fill), 1 px `--color-border` border, `radius-md`,
   padding 6 × 10, gap 8, 34 px tall:
   logo 20 × 20, then the name (`small`, muted).
-- Logos: Devicon 2.17.0 "original" SVGs in their own colors (MIT; files and license in
-  `src/assets/tech/`), inlined at build time with gradient ids prefixed per logo (Python's and
-  Astro's both use `id="a"`). An SVG with `<script>`, `<style>` or `<foreignObject>`, or a missing
-  file, fails the build. Decorative, `aria-hidden`: the name is the text. A logo too dark for the
+- Logos (M10b): found by name at build time in the `devicon` package (MIT; full color, "original"
+  first, then "plain" and the wordmarks) and then `simple-icons` (CC0; one-color paths filled with the
+  brand color), matching slugs, alternative names, titles, aliases and near spellings (`src/lib/tech-icons.ts`;
+  Aarush's pick: Devicon first, so the chips keep M6's full-color look). An icon override wins (a
+  Simple Icons slug, or `devicon:<name>`; Spring Boot uses `devicon:spring`). No match: a neutral
+  code glyph in `text-subtle` and a build warning. `npm run icons:check` lists every technology's
+  logo. Until M10b: Devicon 2.17.0 files vendored in `src/assets/tech/`. Logos are inlined with
+  gradient ids prefixed per logo (Python's and Astro's both use `id="a"`); an SVG with `<script>`,
+  `<style>` or `<foreignObject>` shows the glyph instead, with a warning. Decorative, `aria-hidden`: the name is the text. A logo too dark for the
   chip (rule in 2.2) sits on a 20 px white plate (`radius-sm`) at 14 px.
 - Layout: chips wrap with an 8 px gap. Heading → chips 8; groups 16 apart, so the groups read as one
   section. At 1440 and 768 each group is one row; at 390 Frameworks wraps to two.
@@ -627,7 +660,7 @@ reduced motion.
 **7. Contact** (site 1 footer CTA, ADAPT; M8)
 - Purpose: make reaching out effortless.
 - Content: eyebrow "Contact" + `h2` "Let's talk" · one short line (`body`, muted, `text-wrap:
-  pretty`; `site.contact`, wording TODO) · the CopyEmailButton · Resume (outline ResumeButton) ·
+  pretty`; Sections' contact text, wording TODO) · the CopyEmailButton · Resume (outline ResumeButton) ·
   GitHub and LinkedIn SocialLinks (M9: the hero's components, email first).
 - Layout: left-aligned. ≥768: one row, pill then Resume, GitHub, LinkedIn (664 px; the pill's box
   always holds its grown size, so hovering never moves anything). 640-767: the links wrap under the
@@ -641,7 +674,8 @@ reduced motion.
   icons, the email pill).
 - Content: "© <build year> Aarush Penmetsa · Built with Astro" (`small`, subtle; "Astro" links to
   astro.build) · a design-credits line (`caption`, subtle; Aarush's call): "Design inspired by
-  prasoon-mahawar.dev, andrijaweb.vercel.app and thegr8binil.me.", each linked (`site.credits`) ·
+  prasoon-mahawar.dev, andrijaweb.vercel.app and thegr8binil.me.", each linked (Settings' footer text
+  and footer credits since M10b, with `[label](url)` links; an empty credits field drops the line) ·
   decorative wordmark "Aarush" (`display`, Manrope 800, `--color-surface-hover`, `aria-hidden`).
   No source link: the repo is private.
 - Layout: a 1 px `border` rule at the top of the column, 24 px above the text; the section gap
@@ -660,7 +694,8 @@ reduced motion.
   description, url, image + type/size/alt) and Twitter (`summary_large_image`, title, description,
   image + alt). Indexable pages get a canonical URL and og:url; `noindex` pages (404, /styleguide,
   /preview/) drop both.
-- Home: Person JSON-LD (name, job title, URL, GitHub and LinkedIn as `sameAs`).
+- Home: Person JSON-LD (name, job title, URL, GitHub and LinkedIn as `sameAs`; since M10b the bio,
+  which the page doesn't show, as its description).
 - `/robots.txt` (endpoint): allow all, sitemap URL from `site`. `@astrojs/sitemap` lists `/` only;
   /styleguide and /preview/ are filtered out and the 404 is left out by the integration.
 - Icons: an "AP" monogram drawn as paths on a 64 px grid (cap height 28, stems 6.5), `text` on a
@@ -668,7 +703,9 @@ reduced motion.
   since M9a). The icon links carry `?v=<hash>` so a cached icon is replaced. `src/lib/favicon.ts` builds it from the tokens and build-time endpoints emit
   `/favicon.svg`, `/favicon.ico` (16/32/48 PNG entries) and a full-bleed 180 px
   `/apple-touch-icon.png`.
-- OG image: `public/og.png`, 1200 × 630, a screenshot of `/preview/og` (dev and preview builds
+- OG image (M10b): Settings' link preview image, cropped to 1200 × 630 at build time (PNG stays PNG,
+  anything else becomes JPG) with its alt text (default "<name>, <role line>. <one-liner>"). The default
+  is `src/assets/media/site/og.png` (it was `public/og.png`), a screenshot of `/preview/og` (dev and preview builds
   only, noindex): the hero's location line (pin + Virginia, 24 px), name (96 px), role line (40), one-liner (30, muted),
   the domain bottom left, the monogram bottom right, a 6 px gradient rule on top and the 64 px grid
   fading in from the right. Regenerate it when the name, location or one-liner changes (steps in
@@ -677,7 +714,8 @@ reduced motion.
 **10. 404** (M8)
 - Header, then the hero's type over the hero's own grid (`grid-backdrop`, 4.2), centered in the space above the footer: eyebrow
   "Error 404", `h1` "Page not found", one `lead` line, [Back to home] (primary) and [See projects]
-  (secondary, `/#projects`), then the footer. `noindex`; Vercel serves it with a 404 status.
+  (secondary, `/#projects`; left out while the Projects section is hidden, M10b), then the footer.
+  `noindex`; Vercel serves it with a 404 status.
 
 ---
 
@@ -863,10 +901,16 @@ total line, a Less/More legend and per-day hover tooltips. No pinned repos, no s
     }
   }
   ```
-  `contributionLevel` (`NONE`, `FIRST_QUARTILE` … `FOURTH_QUARTILE`) maps to 0-4.
+  `contributionLevel` (`NONE`, `FIRST_QUARTILE` … `FOURTH_QUARTILE`) maps to 0-4. The login is
+  Settings' GitHub username (M10b; it was a constant in the script).
+- Project stars (M10b): a second request with one `repository(owner, name) { stargazerCount }` field
+  per project whose GitHub URL is a repo and whose "Show GitHub stars" is on
+  (`src/lib/github-repo.ts` parses the URL). A repo GitHub can't read (renamed, private, deleted)
+  keeps its count from the last good file, with a warning.
 - Output `src/data/github.json`:
   `{ fetchedAt, login, total, weeks: [[{ date, count, level }]], pinned: [{ name, description, url,
-  stars, language }] }`, one day per line. It's validated before writing: 52-54 weeks of consecutive
+  stars, language }], stars: { "owner/repo": count } }`, one day per line (`stars` since M10b; the
+  seed has none, so without a token Vercel builds show no stars). It's validated before writing: 52-54 weeks of consecutive
   days, every week but the first starting on Sunday, whole counts, levels 0-4, the right login.
   Pinned repos are fetched (up to 6) but not shown: site 1 has none (M7; the profile has 0 today).
 - Failure handling, so it never fails the build: no token, network error, 15 s timeout, non-200,
@@ -875,7 +919,8 @@ total line, a Less/More legend and per-day hover tooltips. No pinned repos, no s
   snapshot, committed in M7). `github.json` is git-ignored, so on Vercel the fallback is the seed. If
   neither file exists the section renders without the calendar (just "View profile"). The page loads
   `github.json`, or the seed when the script hasn't run yet (a dev server or `astro check` on a fresh
-  clone); data for a login other than `site.github.username` fails the build with a fix-it message.
+  clone). Data for a login other than Settings' GitHub username is left out with a build warning (M10b,
+  since the username is now a CMS field; until then it failed the build).
 - Rendering: src/lib/github.ts builds the columns, labels and summary at build time;
   src/components/Activity/ renders them as static HTML (4.6). The only script is the grid's arrow-key
   navigation (~40 lines).
