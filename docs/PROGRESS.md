@@ -754,9 +754,15 @@ Polish batch 1 (chore/polish-1):
   arithmetic in src/lib/count.ts (no Intl, same text on any build machine); screen readers get the
   exact count ("1,200 GitHub stars"). Empty or 0 shows nothing. The star twinkles once with the title
   (60 ms) on hover or focus, not on lite cards. Placeholders: Project One 1,200, Project Three 86.
-- 2026-10-03 - M10a (after the PR): the `stars` metric type stays (for other star counts, a rating say);
-  none of the placeholders uses it now. Lighthouse unchanged (99/100/100/100); home page 58.6 KB
-  gzipped.
+- 2026-10-03 - M10a (after the PR): (Superseded by the answers below.) The `stars` metric type stayed,
+  for other star counts. Lighthouse unchanged (99/100/100/100); home page 58.6 KB gzipped.
+- 2026-10-03 - After 10a (Aarush's answers): the `stars` metric type is gone, so stars only show by the
+  title; a metric about stars now reads as `other` (seven types, all on the placeholders). M10 will
+  fill each project's `stars` from its repo at build time (below, not built yet).
+
+## Decided after 10a, not built yet
+- M10 (GitHub data refresh): fill each project's `stars` from its repo at build time instead of typing
+  it, once the projects link real repos (Aarush: yes, handled later).
 
 ## Decided after 9c, not built yet
 Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built in M9d):
@@ -809,10 +815,6 @@ Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built i
   over the 50 ms rule, almost all of it showModal(). Accept it, or should I try warming the dialog up
   in idle time (a hidden render after load; it would fetch the lazy images early)?
 - M9e: Project Five is a placeholder. Keep a non-featured slot when the real projects land, or drop it?
-- M10a: keep the `stars` metric type (for other star counts) now that GitHub stars have their own field,
-  or drop it so stars only ever show by the title?
-- M10a: `stars` is typed by hand. M10 (GitHub data refresh) could fill it from each project's repo at
-  build time instead, once the projects link real repos. Want that?
 - M10a: "40% faster load time" shows the trending arrow (percent), since `%` is checked before
   "faster". Should speed words win over `%`? It's swapping two lines in metric-types.ts.
 - M10a: screen readers hear "Users: 120 weekly active users" and so on. Keep the labels, or reword
