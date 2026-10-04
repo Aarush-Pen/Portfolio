@@ -3,9 +3,9 @@
 title: Project Two
 summary: Placeholder. One line on what it is and why it exists.
 role: Backend lead, team of 3
-impact:
-  metric: 120
-  text: weekly active users
+metrics:
+  - text: p95 latency down to 80 ms
+  - text: $1,200 a year saved on hosting
 tags: [Python, FastAPI, Docker]
 github: https://github.com/Aarush-Pen
 demo: https://example.com

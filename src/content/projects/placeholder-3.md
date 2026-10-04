@@ -3,11 +3,12 @@
 title: Project Three
 summary: Placeholder. One line on what it is and why it exists.
 role: Solo
-impact:
-  metric: 92%
-  text: accuracy on the held-out test set
+metrics:
+  - text: 92% accuracy on the held-out test set
+  - text: 3,000+ model downloads
 tags: [Python, PyTorch]
 github: https://github.com/Aarush-Pen
+stars: 86
 linkNote: No live demo. TODO, one line on why (e.g. it needs a local GPU).
 image:
   src: ../../assets/projects/project-3.svg

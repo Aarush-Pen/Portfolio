@@ -3,11 +3,12 @@
 title: Project One
 summary: Placeholder. One line on what it is and why it exists.
 role: Solo
-impact:
-  metric: 40%
-  text: faster than the version it replaced
+metrics:
+  - text: 120 weekly active users
+  - text: 40% faster load time
 tags: [TypeScript, React, PostgreSQL]
 github: https://github.com/Aarush-Pen
+stars: 1200
 demo: https://example.com
 image:
   src: ../../assets/projects/project-1.svg

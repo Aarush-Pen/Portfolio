@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { metricTypeOptions } from './data/metric-types';
 import { projectAccents, shimmerNames } from './lib/project-colors';
 
 /**
@@ -22,6 +23,30 @@ const endDate = z
 const blank = <T extends z.ZodType>(schema: T) =>
   z.preprocess((value) => (value === '' || value === null ? undefined : value), schema);
 
+/**
+ * A project's results (DESIGN.md 4.4): 0-3 short lines, a number where possible. `type` picks the
+ * icon; `auto` (or empty) detects it from the text at build time (src/data/metric-types.ts). A row
+ * left empty in a form (no text) is dropped instead of failing the build.
+ */
+const metrics = z.preprocess(
+  (list) =>
+    Array.isArray(list)
+      ? list.filter((row) => row !== null && typeof row === 'object' && String(row.text ?? '').trim() !== '')
+      : list === '' || list === null
+        ? undefined
+        : list,
+  z
+    .array(
+      z.object({
+        /** What the card shows, e.g. "120 weekly active users" or "40% faster load time". */
+        text: z.coerce.string().trim(),
+        type: blank(z.enum(metricTypeOptions).default('auto')),
+      }),
+    )
+    .max(3, 'At most 3 metrics')
+    .default([]),
+);
+
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: ({ image }) =>
@@ -32,10 +57,15 @@ const projects = defineCollection({
         summary: z.string(),
         /** My part in it, e.g. "Solo" or "Backend lead, team of 3". */
         role: z.string().optional(),
-        /** Outcome line. `metric` is the number shown in the highlight color. */
-        impact: z.object({ metric: z.coerce.string().optional(), text: z.string() }).optional(),
+        /** Results, in a row under the summary: `text` and an optional `type` each (above). */
+        metrics,
         tags: z.array(z.string()).min(1),
         github: z.url().optional(),
+        /**
+         * The repo's GitHub stars, shown small and grey beside the title ("1.2k" and a star). Empty,
+         * missing or 0: not shown.
+         */
+        stars: blank(z.number().int().nonnegative().optional()),
         demo: z.url().optional(),
         /** Required when GitHub or the demo is missing: one line saying why. */
         linkNote: z.string().optional(),

@@ -1,7 +1,8 @@
 ---
 /**
- * One project (DESIGN.md 4.4, 8.15): image, title, role, what and why, impact, tech tags, and GitHub /
- * live demo links, or a one-line reason when one is missing (hireability items 4-5).
+ * One project (DESIGN.md 4.4, 8.15): image, title (GitHub stars beside it), role, what and why, metrics,
+ * tech tags, and GitHub / live demo links, or a one-line reason when one is missing (hireability items
+ * 4-5).
  *
  * At rest the card is frosted glass with a thin border (M9c). Hover (fine pointer) or keyboard focus
  * inside plays a short sequence: at 0 the card lifts 4 px, the accent ring and the accent glare (a
@@ -20,6 +21,8 @@ import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import FillLink from '../ui/FillLink.astro';
 import TagList from '../ui/TagList.astro';
+import ProjectMetrics from './ProjectMetrics.astro';
+import ProjectStars from './ProjectStars.astro';
 import { shimmerTokens } from '../../lib/project-colors';
 import { techSlug } from '../../lib/projects';
 import { checkShimmer } from '../../lib/shimmer';
@@ -39,7 +42,7 @@ interface Props {
 }
 
 const { project, parallax = false, lite = false, idPrefix = '', sizes, heading: Heading = 'h3' } = Astro.props;
-const { title, role, summary, impact, tags, github, demo, linkNote, image, accent, shimmerFrom, shimmerTo } = project.data;
+const { title, role, summary, metrics, tags, github, stars, demo, linkNote, image, accent, shimmerFrom, shimmerTo } = project.data;
 const titleId = `${idPrefix}project-${project.id}`;
 checkShimmer(title, shimmerFrom, shimmerTo, accent);
 // The card's colors, all from its data: the accent (glare, ring, tags) and the shimmer's band.
@@ -91,19 +94,16 @@ const responsive =
     </div>
 
     <div class="flex flex-1 flex-col p-card">
-      <!-- The heading grows (transform); the text inside carries the shimmer (an inline box, so the
-           band runs through the letters, line by line). -->
-      <Heading id={titleId} class="card-title type-h3"><span class="card-title-text">{title}</span></Heading>
+      <!-- The title row: the title, and the GitHub stars on the right, centered on its first line (the
+           stars' box is an h3 line tall). The heading grows (transform); the text inside carries the
+           shimmer (an inline box, so the band runs through the letters, line by line). -->
+      <div class="flex items-start justify-between gap-4">
+        <Heading id={titleId} class="card-title type-h3"><span class="card-title-text">{title}</span></Heading>
+        {stars ? <ProjectStars stars={stars} class="h-(--type-h3-leading) shrink-0" /> : null}
+      </div>
       {role && <p class="type-small text-text-subtle">{role}</p>}
       <p class="mt-2 text-text-muted">{summary}</p>
-      {
-        impact && (
-          <p class="mt-2 text-text-muted">
-            {impact.metric && <strong class="font-semibold text-metric">{impact.metric}</strong>}{' '}
-            {impact.text}
-          </p>
-        )
-      }
+      <ProjectMetrics metrics={metrics} class="mt-3" />
 
       <TagList tags={tags} slugs={tags.map(techSlug)} class="mt-4" />
 

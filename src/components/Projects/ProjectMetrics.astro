@@ -1,0 +1,268 @@
+---
+/**
+ * A project's metrics (DESIGN.md 4.4): 0-3 short results in a row under the summary, each an icon for
+ * its type (src/data/metric-types.ts; `auto` is detected from the text here, at build time) and the
+ * text. The icon is decorative; screen readers get the type's label before the text instead ("Users:
+ * 120 weekly active users").
+ *
+ * Every metric looks the same: `small` text in the metric yellow, a 14 px icon in the same color,
+ * centered on the first line. Only the users dot is green (--color-live). It's still at rest.
+ *
+ * Hover (fine pointer) or keyboard focus on the card (8.15 C14): each icon makes one small move that
+ * fits it, starting with the tags at --card-delay-tags, one --stagger apart; the users dot pulses for
+ * as long as the card stays on. Lite cards (All projects)
+ * skip it, as they skip the tag lift. Only transform and opacity move; nothing under reduced motion.
+ */
+import type { CollectionEntry } from 'astro:content';
+import Icon, { type IconName } from '../ui/Icon.astro';
+import { metricType, metricTypes } from '../../data/metric-types';
+
+interface Props {
+  metrics: CollectionEntry<'projects'>['data']['metrics'];
+  class?: string;
+}
+
+/**
+ * Each icon's hover motion, keyed by icon, so changing a type's icon in metric-types.ts brings the new
+ * icon's motion along. An icon without one lifts like the tags.
+ */
+const motions: Partial<Record<IconName, string>> = {
+  'live-dot': 'pulse', // a soft ring, again and again until the card turns off
+  'trending-up': 'rise', // nudges up and right, and stays while the card is on
+  zap: 'flicker', // flickers twice
+  clock: 'tick', // the hands sweep once around
+  dollar: 'flip', // flips like a coin
+  star: 'twinkle', // swells and turns one point
+  download: 'drop', // the arrow drops into the tray, and stays
+  'bar-chart': 'bars', // the bars dip and grow back, left to right
+};
+
+const { metrics, class: className } = Astro.props;
+const items = metrics.map(({ text, type }) => {
+  const { icon, label } = metricTypes[metricType(text, type)];
+  return { text, icon, label, motion: motions[icon] ?? 'lift' };
+});
+---
+
+{
+  items.length > 0 && (
+    <ul role="list" class:list={['flex flex-wrap gap-x-4 gap-y-1', className]}>
+      {items.map(({ text, icon, label, motion }, i) => (
+        <li class="metric flex gap-1.5 type-small text-metric" data-icon={icon} data-motion={motion} style={`--i: ${i}`}>
+          <!-- The icon box is the text's line height, so the icon centers on the first line. -->
+          <span class="metric-glyph flex h-5 shrink-0 items-center">
+            <Icon name={icon} class="size-3.5" />
+          </span>
+          <span>
+            <span class="sr-only">{label}: </span>
+            {text}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  /* Hover motions start with the tags (--card-delay-tags), each metric one --stagger after the one
+     before. --metric-anim names the one-shot keyframes while the card is on (set below), none at rest:
+     taking it away stops a one-shot at once, like the title shimmer. */
+  .metric {
+    --metric-delay: calc(var(--card-delay-tags) + var(--i, 0) * var(--stagger));
+    --metric-motion: none;
+    --metric-anim: none;
+  }
+
+  /* The users dot: green, with its pulse ring (the icon's first path, a copy of the dot) hidden at
+     rest and scaled from the dot's own center. */
+  .metric[data-icon='live-dot'] .metric-glyph {
+    color: var(--color-live);
+  }
+
+  .metric[data-icon='live-dot'] :global(path:first-child) {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+  }
+
+  /* Held motions follow the card's --on and in/out timing, like the tags: delayed on the way in, back
+     together on the way out. */
+  .metric-glyph :global(svg),
+  .metric-glyph :global(path) {
+    transition: translate var(--card-fast) var(--card-ease) calc(var(--on, 0) * var(--metric-delay));
+  }
+
+  /* The clock's hands and the chart's bars move inside the icon's 24-unit grid. */
+  .metric[data-motion='tick'] :global(path:last-child),
+  .metric[data-motion='bars'] :global(path) {
+    transform-box: view-box;
+  }
+
+  .metric[data-motion='tick'] :global(path:last-child) {
+    transform-origin: 50% 50%;
+  }
+
+  /* The bars grow from their foot (y 19 of 24). */
+  .metric[data-motion='bars'] :global(path) {
+    transform-origin: 50% 19px;
+  }
+
+  /* The star turns around its own center (12, 12.89 of 24). */
+  .metric[data-motion='twinkle'] :global(svg) {
+    transform-origin: 50% 53.7%;
+  }
+
+  .metric[data-motion='pulse'] {
+    --metric-motion: metric-pulse-grow, metric-pulse-fade;
+  }
+
+  .metric[data-motion='flicker'] {
+    --metric-motion: metric-flicker;
+  }
+
+  .metric[data-motion='tick'] {
+    --metric-motion: metric-tick;
+  }
+
+  .metric[data-motion='flip'] {
+    --metric-motion: metric-flip;
+  }
+
+  .metric[data-motion='twinkle'] {
+    --metric-motion: metric-twinkle;
+  }
+
+  .metric[data-motion='bars'] {
+    --metric-motion: metric-bars;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The users dot pulses only while the card is on: the ring grows to 2.5x the dot (ease-out) while
+       it fades (linear, so it stays visible as it spreads), once every --dur-live-pulse, until the card
+       turns off and the ring is dropped. */
+    .metric[data-motion='pulse'] :global(path:first-child) {
+      animation-name: var(--metric-anim);
+      animation-duration: var(--dur-live-pulse);
+      animation-timing-function: var(--ease-out), linear;
+      animation-iteration-count: infinite;
+      animation-delay: var(--metric-delay);
+    }
+
+    /* On: the card hovered (fine pointer) or a link in it keyboard-focused, never on lite cards. */
+    :global(.card:not([data-lite]):has(:focus-visible)) .metric {
+      --metric-anim: var(--metric-motion);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      :global(.card:not([data-lite]):hover) .metric {
+        --metric-anim: var(--metric-motion);
+      }
+    }
+
+    /* Held: the trending arrow nudges up and right, the download arrow drops into its tray, and an
+       icon without a motion of its own lifts. */
+    :global(.card:not([data-lite])) .metric[data-motion='rise'] :global(svg) {
+      translate: calc(var(--on) * var(--metric-nudge) / 2) calc(var(--on) * var(--metric-nudge) * -1);
+    }
+
+    :global(.card:not([data-lite])) .metric[data-motion='drop'] :global(path:first-child) {
+      translate: 0 calc(var(--on) * var(--metric-drop));
+    }
+
+    :global(.card:not([data-lite])) .metric[data-motion='lift'] :global(svg) {
+      translate: 0 calc(var(--on) * var(--metric-nudge) * -1);
+    }
+
+    /* One-shots, played once each time the card turns on. */
+    .metric[data-motion='flicker'] :global(svg) {
+      animation: var(--metric-anim) var(--dur-slow) linear var(--metric-delay);
+    }
+
+    .metric[data-motion='tick'] :global(path:last-child),
+    .metric[data-motion='flip'] :global(svg),
+    .metric[data-motion='twinkle'] :global(svg) {
+      animation: var(--metric-anim) var(--dur-slow) var(--ease-in-out) var(--metric-delay);
+    }
+
+    .metric[data-motion='bars'] :global(path) {
+      animation: var(--metric-anim) var(--dur-slow) var(--ease-in-out) var(--metric-delay);
+    }
+
+    .metric[data-motion='bars'] :global(path:nth-child(2)) {
+      animation-delay: calc(var(--metric-delay) + var(--stagger));
+    }
+
+    .metric[data-motion='bars'] :global(path:nth-child(3)) {
+      animation-delay: calc(var(--metric-delay) + 2 * var(--stagger));
+    }
+  }
+
+  @keyframes metric-pulse-grow {
+    from {
+      scale: 1;
+    }
+
+    to {
+      scale: 2.5;
+    }
+  }
+
+  @keyframes metric-pulse-fade {
+    from {
+      opacity: 0.6;
+    }
+
+    to {
+      opacity: 0;
+    }
+  }
+
+  /* Two dips, the second softer, like a bulb catching. */
+  @keyframes metric-flicker {
+    20% {
+      opacity: 0.25;
+    }
+
+    40% {
+      opacity: 1;
+    }
+
+    60% {
+      opacity: 0.55;
+    }
+
+    80% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes metric-tick {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @keyframes metric-flip {
+    to {
+      rotate: y 360deg;
+    }
+  }
+
+  /* Swells, then settles one point (72 degrees) round, which looks the same as where it started. */
+  @keyframes metric-twinkle {
+    50% {
+      scale: 1.25;
+    }
+
+    to {
+      rotate: 72deg;
+    }
+  }
+
+  /* Down to half height (lower and the short bar is only its round caps), then back up. */
+  @keyframes metric-bars {
+    35% {
+      scale: 1 0.5;
+    }
+  }
+</style>
