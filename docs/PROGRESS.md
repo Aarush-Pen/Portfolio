@@ -20,16 +20,17 @@
 - [ ] 11 QA loop and launch (chore/qa)
 
 ## Tweaks backlog
-Small polish items, worked in batches (one branch per batch, one commit per tweak).
+Small polish items, worked in batches (one branch per batch, one commit per tweak). Nothing open.
 
+## Done
 Polish batch 1 (chore/polish-1):
-- [ ] Nav, all widths and the mobile menu: remove the Contact link; the other links stay evenly
-  spaced, Resume stays. Nothing else may link to a removed nav item.
-- [ ] Hero: replace the "Open to Summer 2027 internships" status line with a map pin and "Virginia"
-  (muted text, status line size, visually hidden "Location:"), stored as `location` in site.ts.
-- [ ] Hero: the name moves to the right of the photo, vertically centered on it, same type; the photo
-  grows so the row keeps its height; the title stays within 2 px of where it was. Virginia sits under
-  the name (Aarush's pick).
+- [x] Nav, all widths and the mobile menu: removed the Contact link; Experience, Projects and Stack
+  keep their even 20 px spacing, Resume stays. Nothing else linked to #contact.
+- [x] Hero: the status line is now a map pin and "Virginia" (muted, `small`, visually hidden
+  "Location:"), `location` in site.ts; public/og.png regenerated with it.
+- [x] Hero: the name sits right of the photo, centered on it, same type; the photo grew from 72 to
+  124 px (128 from 768) so the row keeps its height; the title moved 0 px at 390, 768 and 1440.
+  Virginia sits under the name (Aarush's pick).
 
 ## Decisions
 (date - decision - why)
@@ -690,6 +691,18 @@ Polish batch 1 (chore/polish-1):
   script. Inline scripts 6.3 → 8.0 KB gzipped; the home page 50.6 → 56.1 KB gzipped.
 - 2026-10-03 - M9e: /projects card titles are h2 (under its h1); Lighthouse's heading-order audit had it at
   98 accessibility.
+- 2026-10-03 - Polish 1: Contact left the nav and the menu (Aarush). The section keeps #contact; while
+  Activity or Contact is read, and at the page's end, Stack is the current item.
+- 2026-10-03 - Polish 1: the status line is gone (Aarush), so hireability item 1 no longer asks for
+  "open to internships" (BRIEF and DESIGN 7). `--color-status` stays: the styleguide uses it.
+- 2026-10-03 - Polish 1: the map pin is a new glyph in ui/Icon, drawn on the set's 24 px grid and
+  1.75 stroke; the set had no pin and no icon package was added.
+- 2026-10-03 - Polish 1: Virginia goes under the name, beside the photo (Aarush's pick, asked in the
+  plan, over "name and location centered together" and "below the buttons"). It's absolutely
+  positioned, so the name stays exactly centered on the photo.
+- 2026-10-03 - Polish 1: at 390 the photo stays 124 px and the name wraps onto two lines ("Aarush /
+  Penmetsa"): one line would need a photo of 87 px or less (the name is 256 px wide; 358 - 16 - 256),
+  which would break the row's height. One line from ~410 px up; at 320 it still fits.
 
 ## Decided after 9c, not built yet
 Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built in M9d):
