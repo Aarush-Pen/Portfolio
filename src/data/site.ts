@@ -3,15 +3,15 @@ export const site = {
   name: 'Aarush Penmetsa',
   title: 'Software Engineer',
   school: { short: 'UVA', classOf: 2028 },
-  /** Hero status line, next to the green dot. TODO: confirm the final wording. */
-  status: 'Open to Summer 2027 internships',
+  /** Hero location line, after a map pin (polish 1; it replaced the status line). */
+  location: 'Virginia',
   /** Hero one-liner (DESIGN.md 4.2, option 1). */
   oneLiner:
     'Computer science student at UVA who builds full-stack web apps and ML projects end to end.',
   /** Meta description. */
   description:
     'Aarush Penmetsa, Software Engineer. Computer science student at UVA who builds full-stack web apps and ML projects end to end.',
-  /** 72 px in the hero. alt is empty because the name sits right next to it. TODO: real photo. */
+  /** 124 px in the hero (128 from 768). alt is empty because the name sits right next to it. TODO: real photo. */
   avatar: { src: '/placeholders/avatar.svg', alt: '' },
   email: 'penmetsa.aarush@gmail.com',
   /** The line under "Let's talk" in Contact. TODO: confirm the wording. */
@@ -34,12 +34,11 @@ export const site = {
     { label: 'thegr8binil.me', url: 'https://www.thegr8binil.me/' },
   ],
   /** Header and menu links, in page order. Each id is a section id in src/pages/index.astro. The
-      GitHub activity section (#activity) has no link (M9). */
+      GitHub activity section (#activity, M9) and Contact (#contact, polish 1) have no link. */
   nav: [
     { id: 'experience', label: 'Experience' },
     { id: 'projects', label: 'Projects' },
     { id: 'stack', label: 'Stack' },
-    { id: 'contact', label: 'Contact' },
   ],
 } as const;
 

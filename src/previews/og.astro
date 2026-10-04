@@ -3,12 +3,13 @@
  * Source of public/og.png, the 1200 x 630 link-preview image (DESIGN.md 4.9). Injected at
  * /preview/og outside production (astro.config.mjs), noindex, not linked.
  *
- * To regenerate after the name, status or one-liner changes: run `npm run dev`, open /preview/og in
+ * To regenerate after the name, location or one-liner changes: run `npm run dev`, open /preview/og in
  * Chrome at a 1200 x 630 viewport, device scale 1, hide the Astro dev toolbar
  * (`astro-dev-toolbar { display: none }`), and save a screenshot of the page as public/og.png (any
  * headless Chrome works; M8 and M9a used Playwright).
  */
 import '../styles/global.css';
+import Icon from '../components/ui/Icon.astro';
 import { iconSvg } from '../lib/favicon';
 import { roleLine, site } from '../data/site';
 
@@ -25,9 +26,9 @@ const domain = Astro.site?.hostname.replace(/^www\./, '') ?? '';
   </head>
   <body>
     <div class="og relative isolate flex h-[630px] w-[1200px] flex-col overflow-hidden bg-bg px-20 pt-[88px] pb-14">
-      <p class="inline-flex items-center gap-3 self-start rounded-full border border-border bg-surface px-5 py-2.5 font-sans text-[24px] leading-[32px] font-medium text-text-muted">
-        <span class="size-3 rounded-full bg-status"></span>
-        {site.status}
+      <p class="inline-flex items-center gap-2.5 self-start font-sans text-[24px] leading-[32px] font-medium text-text-muted">
+        <Icon name="map-pin" class="size-7" />
+        {site.location}
       </p>
       <h1 class="mt-8 font-display text-[96px] leading-[100px] font-bold text-text">{site.name}</h1>
       <p class="mt-4 font-display text-[40px] leading-[52px] text-text">{roleLine}</p>
@@ -37,7 +38,7 @@ const domain = Astro.site?.hostname.replace(/^www\./, '') ?? '';
 
       <div class="mt-auto flex items-end justify-between">
         <p class="font-sans text-[24px] leading-[32px] font-medium text-text-subtle">{domain}</p>
-        <span class="size-16" set:html={iconSvg()} />
+        <span class="og-logo size-16" set:html={iconSvg()} />
       </div>
     </div>
   </body>
@@ -70,7 +71,7 @@ const domain = Astro.site?.hostname.replace(/^www\./, '') ?? '';
     mask-image: radial-gradient(ellipse 60% 80% at 85% 40%, black, transparent);
   }
 
-  .og :global(svg) {
+  .og-logo :global(svg) {
     display: block;
     width: 100%;
     height: 100%;

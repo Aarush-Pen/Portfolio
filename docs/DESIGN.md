@@ -103,7 +103,7 @@ full palette); the rows below are kept current.
 | `--color-cta` | `var(--color-accent-2)` | site 3 CTA circle fill | Primary button hover fill |
 | `--color-on-cta` | `#0e100f` | derived (see fail below) | Text on CTA/accent fills |
 | `--color-metric` | `#ffd074` | site 3 `--accenty` | Impact numbers on project cards (was `highlight-yellow`; M9a renamed it and replaced `highlight-cyan`/`-pink` with accent-3/-4) |
-| `--color-status` | `#0ae448` | site 3 `--bgreen` | "Open to internships" dot |
+| `--color-status` | `#0ae448` | site 3 `--bgreen` | Styleguide pass labels (the hero's status dot until polish 1) |
 | `--color-github` | `#2da44e` | GitHub green (M9) | FillLink icon fill and GitHub label hover (SocialLink, project cards) |
 | `--color-demo` | `#8cc3fc` | derived (M9b, 8.15): OKLCH .80/.10/250 | Live demo icon fill and label hover on project cards |
 | `--color-project-*` | violet `= accent`, pink `= accent-4`, aqua `= accent-3`, orange `#ff8709`, rose `#fe626c` | M9b, 8.15 (orange is site 3 `--borange`) | A project card's accent: glare, ring, tags |
@@ -171,7 +171,7 @@ so on a Mac it renders as system-ui. We self-host Inter so it looks the same eve
 | `small` | 14/20 | 14/20 | Inter 500 | meta, dates 14/20 | Dates, descriptors, buttons |
 | `eyebrow` | 14/20 | 14/20 | Inter 400 | Inter 300 14/20 olive | Section kicker above h2 (300 → 400: thin strokes break up on dark bg) |
 | `caption` | 12/16 | 12/16 | Inter 500 | org names, chips 12/16 | Tags, legend |
-| `menu` | 40/44 | — | Manrope 400 | site 3 menu 48/48 w300 | Mobile menu links (smaller than site 3 so the list fits 390×664; 4 items since M9) |
+| `menu` | 40/44 | — | Manrope 400 | site 3 menu 48/48 w300 | Mobile menu links (smaller than site 3 so the list fits 390×664; 4 items since M9, 3 since polish 1) |
 
 Letter spacing: normal everywhere (site 1 measured normal, except one decorative line at 1 px).
 Measure: body copy max 65ch.
@@ -310,7 +310,7 @@ M9 timings were the 2.8 tokens: fast 150, base 200, slow 300, reveal 500 ms, sta
 | Press | Button, ResumeButton, SocialLink, CopyEmailButton | `scale(.98)` on `:active` | 150 standard (spec said 100; `--dur-fast` is the nearest token) | site 1 |
 | Project card | ProjectCard | `translateY(-2px)`, arrows `translateX(4px)`, plus M4's border, fill and title color (replaced in M9b, 8.15) | 200 standard | #3 shrunk; site 1 row lift |
 | Scroll reveal | sections after the hero (small script, IntersectionObserver, once) | `opacity 0 → 1`, `translateY(16px → 0)` when the top passes 85% of the screen | 500 soft-out | #9 without blur, once |
-| Hero entrance | avatar, status pill | `opacity 0 → 1` | 500 soft-out, 40 ms apart | #8 without blur or rise |
+| Hero entrance | avatar, status pill (M9; replaced by the 8.11 intro, and the pill by the location line in polish 1) | `opacity 0 → 1` | 500 soft-out, 40 ms apart | #8 without blur or rise |
 | Progress bar | page top | `scaleX(progress)` on a CSS scroll timeline | follows scroll, linear | #10 without smoothing |
 | Header shadow | sticky header | `--shadow-overlay` pseudo-element `opacity 0 → 1` over the first 64 px of scroll | follows scroll, linear | 2.7 |
 | Menu open | `<dialog>` | panel `opacity 0 → 1`; links `opacity` + `translateY(16px → 0)` | panel 200 standard; links 300 soft-out, 40 ms apart | #17 |
@@ -373,12 +373,14 @@ reduced motion.
 
 **1. Header** (site 1 height + site 3 treatment)
 - Purpose: orientation, and one-click Resume from anywhere.
-- Content: "Aarush Penmetsa" home link · Experience · Projects · Stack · Contact · **Resume**
+- Content: "Aarush Penmetsa" home link · Experience · Projects · Stack · **Resume**
   (outline pill, opens `/resume.pdf` in a new tab).
-- Nav (M9): Experience, Projects, Stack, Contact, in page order, from `site.nav`. Activity was
+- Nav (M9): Experience, Projects, Stack, in page order, from `site.nav`. Activity was
   dropped from the header and the menu (Aarush's call; Stack was dropped too, then put back after
   the preview); the GitHub activity section keeps its id (`#activity`), and nothing else linked to
-  it. Links keep their even spacing: each is `px-2.5` with no gap, so the space between labels is
+  it. Contact was dropped the same way in polish 1 (Aarush's call): the section keeps `#contact`,
+  nothing links to it, and while it's read Stack stays current (the nearest linked section above).
+  Links keep their even spacing: each is `px-2.5` with no gap, so the space between labels is
   20 px.
 - Layout: sticky, 64 px, aligned to the 768 column, frosted glass (M9a, 8.8; it was `bg/80% +
   blur(12px)`), 1 px bottom border.
@@ -394,8 +396,9 @@ reduced motion.
 
 **2. Hero** (site 1 structure, site 3 color)
 - Purpose: who, what, and the three actions, within 5 seconds.
-- Content: 72 px avatar (placeholder until a photo arrives) + status pill (green dot + "Open to
-  Summer 2027 internships", TODO confirm wording) · `h1` Aarush Penmetsa · role line "Software
+- Content: avatar (placeholder until a photo arrives) with `h1` Aarush Penmetsa beside it and the
+  location line (map pin + "Virginia", `site.location`; polish 1 replaced the status pill with it)
+  under the name · role line "Software
   Engineer · UVA '28" · one-liner (`lead`, muted; option 1 below) · [Resume ↗] (filled
   ResumeButton) · GitHub and LinkedIn SocialLinks with visible labels at ≥640 · the
   CopyEmailButton (3.3). M8 replaced M3's Email (mailto) button + icon-only copy button with the
@@ -410,7 +413,18 @@ reduced motion.
   tap targets). Row 2: the email pill, full width. Visual order is DOM order at every width (Resume,
   GitHub, LinkedIn, email), so the tab order never changes.
 - Interactions: on the first load in a tab, the hero intro (M9a, 8.11; it replaced M9's avatar and
-  status fade); the Resume sweep, icon fills and email trace (3.3). The status pill is faux frost.
+  status fade); the Resume sweep, icon fills and email trace (3.3).
+- Location line (polish 1): the `map-pin` icon (16 px, from `ui/Icon`, drawn for the site like the
+  rest of the set; decorative) + a visually hidden "Location:" + "Virginia", `small` (the status
+  line's size), `text-muted`, no pill or frost. Muted on bg is 12.51:1.
+- Photo and name row (polish 1; until then the avatar was 72 px with the name on its own line 16 px
+  below): the photo is 124 px below 768 and 128 px from 768, the old avatar + gap + name line
+  (72 + 16 + 36 or 40), so the row is as tall as before and the role line sits exactly where it did
+  (measured: 0 px change at 390, 768, 1440). 16 px gap, then the name, vertically centered on the
+  photo, at the h1 type unchanged. The location hangs 4 px under the name (absolutely positioned,
+  so the name stays centered). Below ~410 px the name doesn't fit one line beside a 124 px photo
+  (it needs 256 px; 218 are left at 390), so it wraps at its one space onto two lines ("Aarush /
+  Penmetsa", 72 px) and the photo keeps its size; at 320 "Penmetsa" fits with 1 px to spare.
 - One-liner options (option 1 chosen 2026-10-01):
   1. "Computer science student at UVA who builds full-stack web apps and ML projects end to end."
   2. "I build fast, reliable software at UVA, from full-stack web apps to the ML features inside them."
@@ -626,9 +640,9 @@ reduced motion.
   `/favicon.svg`, `/favicon.ico` (16/32/48 PNG entries) and a full-bleed 180 px
   `/apple-touch-icon.png`.
 - OG image: `public/og.png`, 1200 × 630, a screenshot of `/preview/og` (dev and preview builds
-  only, noindex): the hero's status pill, name (96 px), role line (40), one-liner (30, muted),
+  only, noindex): the hero's location line (pin + Virginia, 24 px), name (96 px), role line (40), one-liner (30, muted),
   the domain bottom left, the monogram bottom right, a 6 px gradient rule on top and the 64 px grid
-  fading in from the right. Regenerate it when the name, status or one-liner changes (steps in
+  fading in from the right. Regenerate it when the name, location or one-liner changes (steps in
   `src/previews/og.astro`).
 
 **10. 404** (M8)
@@ -644,10 +658,12 @@ reduced motion.
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 3px progress      │
-│ Aarush Penmetsa             Experience  Projects  Stack  Contact  (Resume ↗) │ 64 sticky
+│ Aarush Penmetsa                      Experience  Projects  Stack  (Resume ↗) │ 64 sticky
 ├──────────────────────────────────────────────────────────────────────────────┤
-│  (◯) ● Open to Summer 2027 internships                                       │
-│  Aarush Penmetsa                                         (h1 36/40)          │
+│  ╭────╮                                                                      │
+│  │    │  Aarush Penmetsa                                 (h1 36/40)          │
+│  │ ◯  │  ⌖ Virginia                                      (photo 128)         │
+│  ╰────╯                                                                      │
 │  Software Engineer · UVA '28                                                  │
 │  One-liner in lead 20/28, muted, max 65ch ......................             │
 │  [ Resume ↗ ]  ◯ GitHub ↗  ◯ LinkedIn ↗  [ ✉ penmetsa.aarush@gmail.com ]     │
@@ -715,8 +731,9 @@ reduced motion.
 │▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░░░░░░░░░░│ 3px
 │ Aarush P.        (Resume) [Menu] │ 64 sticky
 ├──────────────────────────────────┤
-│ (◯) ● Open to Summer 2027 intern…│
-│ Aarush Penmetsa       (h1 30/36) │
+│ ╭────╮  Aarush                   │
+│ │ ◯  │  Penmetsa      (h1 30/36) │
+│ ╰────╯  ⌖ Virginia   (photo 124) │
 │ Software Engineer · UVA '28      │
 │ One-liner, lead 16/24, muted,    │
 │ wraps to 2-3 lines.              │
@@ -780,7 +797,6 @@ Menu open (<dialog>, full screen):
 │ 01  Experience      (menu 40/44) │
 │ 02  Projects                     │
 │ 03  Stack                        │
-│ 04  Contact                      │
 │ ──────────────────────────────── │
 │ Resume ↗                         │
 │ [ ✉ penmetsa.aarush@gmail.com ]  │ CopyEmailButton (M9)
@@ -847,8 +863,8 @@ total line, a Less/More legend and per-day hover tooltips. No pinned repos, no s
 
 ## 7. Hireability checklist
 (Same list as docs/BRIEF.md; QA checks every milestone against it.)
-1. In 5 seconds a visitor knows who I am, what I build, and that I'm open to internships (name,
-   role, one-liner above the fold at 390 and 1440).
+1. In 5 seconds a visitor knows who I am and what I build (name, role, one-liner above the fold
+   at 390 and 1440). Polish 1 removed the "open to internships" status line (Aarush's call).
 2. Projects are one click from the nav; on the page they follow Experience & Education.
 3. The resume opens in one click from anywhere (sticky header, hero).
 4. 3-4 finished projects, not many half-done ones. Each says what it is and why, my role, the
@@ -938,7 +954,7 @@ through `getComputedStyle`; output and stitched captures in `reference/thegr8bin
 | `--color-accent-4` | `#ee46d3` | site 3 `--accentp` | Glow bottom left, Activity and Contact eyebrows, a wash (was `highlight-pink`, unused) |
 | `--color-metric` | `#ffd074` | site 3 `--accenty` | Impact numbers only (was `highlight-yellow`, value unchanged) |
 | `--color-on-cta` | `#0e100f` | derived | Text on accent fills (unchanged) |
-| `--color-status` | `#0ae448` | site 3 `--bgreen` | Status dot (unchanged) |
+| `--color-status` | `#0ae448` | site 3 `--bgreen` | Status dot (unchanged; the dot went in polish 1, the styleguide still uses it) |
 | `--color-github` / `--color-linkedin` | `#2da44e` / `#0a66c2` | brands | SocialLink (unchanged) |
 | `--color-uva-blue-light` | `#6c7eb1` | Jefferson Blue `#232d4b` lightened in OKLCH (L .60, C .08, h 269) | Education border, left end. Candidates: L .55 `#5e6fa1` (3.88:1), L .60 `#6c7eb1` (4.78:1), L .65 `#7b8dc1` (5.84:1). Replaces `--color-uva-blue` (UVA Cyan `#009fdf`) |
 | `--color-uva-orange` | `#e57200` | Rotunda Orange, exact | Education border, right end (unchanged) |
@@ -1131,7 +1147,7 @@ With the overlay open: the header (under the frost), the frost and the bar.
   page.
 - **Faux frost** (`@utility frost`, no `backdrop-filter`): `surface` at 86%, a top sheen (white 3% →
   0 over the top 40%), a 1 px inner top highlight (white 7%), `0 8px 24px` black 25%, grain at 20%.
-  Used by the education tile, the hero status pill and the tech chips.
+  Used by the education tile and the tech chips (and the hero status pill until polish 1).
 - **Project card frost** (M9c; M9b faded the shared frost in on hover and focus only): the `frost`
   utility with the card's own tokens, on at rest.
   - `--frost-card-*`: `surface` at 90%, a brighter 1 px top highlight (white 12%), very faint grain
@@ -1169,8 +1185,9 @@ With the overlay open: the header (under the frost), the frost and the bar.
 - Interruptions: a click mid-wave retargets every letter from its current color (CSS transitions),
   so nothing sticks half-colored. The end state is always "only the active item is purple".
 - Scroll-spy (Header script, IntersectionObserver on a band 30% down the screen):
-  - The active item is the nearest linked section at or above the band. Activity (no nav item)
-    keeps Stack active in both scroll directions; the hero has nothing active.
+  - The active item is the nearest linked section at or above the band. Activity and Contact (no
+    nav items since M9 and polish 1) keep Stack active in both scroll directions; the hero has
+    nothing active.
   - At the page's end, the last linked section is active.
   - A clicked item holds until the visitor scrolls by wheel, touch or keys (M9).
 - Reduced motion: an instant swap. No JS: plain muted links, no current item.
@@ -1192,9 +1209,9 @@ hover or keyboard focus of its own link:
 - On the first load of the home page in a tab (sessionStorage, read and set by the inline head
   script; never with a `#hash`), `html` gets `.intro`.
 - The hero's five groups rise 12 px and fade in, `--dur-base` `--ease-out`, `--stagger-intro` (60 ms)
-  apart, done at 480 ms. The groups are: the avatar and status row, the name, the role line, the
+  apart, done at 480 ms. The groups are: the photo, the name with the location under it, the role line, the
   one-liner and the button row.
-- The hero has no location line. The avatar/status row stands in for "location" (Aarush).
+- Polish 1 replaced the status line with a location line (pin + "Virginia") in the same spot.
 - CSS only. Everything is in the HTML from the start: without JS there's no `.intro` and nothing is
   hidden. Under reduced motion, no animation.
 - Replaces M9's avatar/status fade. This reverses the M1 decision "no entrance on the h1/lead"; LCP

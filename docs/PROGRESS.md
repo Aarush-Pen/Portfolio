@@ -19,6 +19,19 @@
 - [ ] 10 GitHub data refresh (chore/github-refresh)
 - [ ] 11 QA loop and launch (chore/qa)
 
+## Tweaks backlog
+Small polish items, worked in batches (one branch per batch, one commit per tweak). Nothing open.
+
+## Done
+Polish batch 1 (chore/polish-1):
+- [x] Nav, all widths and the mobile menu: removed the Contact link; Experience, Projects and Stack
+  keep their even 20 px spacing, Resume stays. Nothing else linked to #contact.
+- [x] Hero: the status line is now a map pin and "Virginia" (muted, `small`, visually hidden
+  "Location:"), `location` in site.ts; public/og.png regenerated with it.
+- [x] Hero: the name sits right of the photo, centered on it, same type; the photo grew from 72 to
+  124 px (128 from 768) so the row keeps its height; the title moved 0 px at 390, 768 and 1440.
+  Virginia sits under the name (Aarush's pick).
+
 ## Decisions
 (date - decision - why)
 - 2026-10-01 - Reference captures use Chromium (Playwright MCP + Chrome), not WebKit - the MCP
@@ -678,6 +691,18 @@
   script. Inline scripts 6.3 → 8.0 KB gzipped; the home page 50.6 → 56.1 KB gzipped.
 - 2026-10-03 - M9e: /projects card titles are h2 (under its h1); Lighthouse's heading-order audit had it at
   98 accessibility.
+- 2026-10-03 - Polish 1: Contact left the nav and the menu (Aarush). The section keeps #contact; while
+  Activity or Contact is read, and at the page's end, Stack is the current item.
+- 2026-10-03 - Polish 1: the status line is gone (Aarush), so hireability item 1 no longer asks for
+  "open to internships" (BRIEF and DESIGN 7). `--color-status` stays: the styleguide uses it.
+- 2026-10-03 - Polish 1: the map pin is a new glyph in ui/Icon, drawn on the set's 24 px grid and
+  1.75 stroke; the set had no pin and no icon package was added.
+- 2026-10-03 - Polish 1: Virginia goes under the name, beside the photo (Aarush's pick, asked in the
+  plan, over "name and location centered together" and "below the buttons"). It's absolutely
+  positioned, so the name stays exactly centered on the photo.
+- 2026-10-03 - Polish 1: at 390 the photo stays 124 px and the name wraps onto two lines ("Aarush /
+  Penmetsa"): one line would need a photo of 87 px or less (the name is 256 px wide; 358 - 16 - 256),
+  which would break the row's height. One line from ~410 px up; at 320 it still fits.
 
 ## Decided after 9c, not built yet
 Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built in M9d):
@@ -697,7 +722,6 @@ Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built i
   already fetched)?
 - Degree and major for the Education entry (BRIEF says FILL IN; it shows "Degree and major (TODO)").
 - Relevant coursework: 3-5 real courses, or drop the line (placeholder "Course One, Two, Three").
-- Status line: confirm the final wording (placeholder "Open to Summer 2027 internships").
 - Experience entries, or keep 2 placeholders?
 - Tech stack: your real list per group, Languages / Frameworks / Tools (a placeholder set is in
   src/data/tech.ts).
@@ -705,8 +729,8 @@ Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built i
 - Dark only for v1, or do you want a light theme later?
 - Contact line: keep "Hiring an intern, or building something interesting? Email is the fastest way
   to reach me." or send your own (src/data/site.ts `contact`).
-- OG image: regenerate public/og.png once the status line is final (and with the photo, if you want
-  it on the card).
+- OG image: regenerate public/og.png with the photo once it arrives, if you want it on the card
+  (polish 1 regenerated it with the location line).
 - Real org logos for the roles (and UVA, if you want one in the tile)?
 - Activity link: it reads "View profile" (aria "View profile on GitHub"). Rename it to "View activity
   on GitHub", as the M9 brief called it?
@@ -741,9 +765,7 @@ Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built i
 - public/resume.pdf
 - Photos and project images (hero avatar is public/placeholders/avatar.svg; project images are
   src/assets/projects/project-1..5.svg)
-- Hero status line wording
 - Contact line wording (site.contact)
-- public/og.png shows the placeholder status line
 - Experience logos: src/assets/logos/placeholder-square.png and placeholder-wide.png
 - Tech stack set (src/data/tech.ts)
 

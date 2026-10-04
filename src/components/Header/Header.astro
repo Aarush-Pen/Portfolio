@@ -156,7 +156,7 @@ const initials = site.name
   // the new one (color-wave.ts). A section is being read while it crosses a thin band 30% of the way
   // down the screen. Sections without a nav item (Activity) keep the nearest linked section above
   // them current, in both scroll directions; the hero has none. At the very bottom of the page the
-  // last linked section is current: Contact is too short to reach the band on tall screens. A
+  // last linked section is current, in case the last sections are too short to reach the band. A
   // followed nav link stays current until the visitor scrolls on their own, because on tall screens
   // the page can end before its section reaches the band.
   const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-nav]')];
