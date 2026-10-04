@@ -9,7 +9,8 @@
  * - X, Esc and a click on the backdrop close it through one path: back to the entry before it when a
  *   link opened it, or the hash dropped from the URL when the visitor landed on it.
  * - showModal() makes the page inert and keeps focus inside; it starts on the close button and goes
- *   back to "View all projects" on close. html[data-overlay] tells the cursor glow to fade out.
+ *   back to "View all projects" on close, with its ring only after a keyboard close (polish 2d).
+ *   html[data-overlay] tells the cursor glow to fade out.
  * - Motion is CSS (AllProjects.astro): data-state="open" after the closed state is styled, and removed
  *   on close, which waits for the transitions before close(). Reduced motion: instant.
  * - Tags inside choose a technology here: buttons (polish 2b: no link preview); the URL is replaced
@@ -79,6 +80,41 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
     return r.bottom > 0 && r.top < innerHeight;
   };
 
+  // How the visitor last acted, so focus goes back to "View all projects" with the ring after a keyboard
+  // close (Esc, Enter or Space on the X) and without it after a pointer close (X, backdrop): a ring nobody
+  // asked for looks stuck. Browser Back counts as whatever came last.
+  let lastInput: 'key' | 'pointer' = 'pointer';
+  addEventListener('keydown', () => (lastInput = 'key'), { capture: true, passive: true });
+  addEventListener('pointerdown', () => (lastInput = 'pointer'), { capture: true, passive: true });
+
+  const returnFocus = () => {
+    if (!opener) return;
+    const ring = lastInput === 'key';
+    // close() may have put focus back on it already (Chrome focuses a clicked link) with whatever ring
+    // that had; focusing it again would change nothing.
+    if (document.activeElement === opener) opener.blur();
+    let supported = false;
+    opener.focus({
+      preventScroll: true,
+      // Read only by browsers that know the option.
+      get focusVisible() {
+        supported = true;
+        return ring;
+      },
+    });
+    if (supported || ring) return;
+    // Older browsers (WebKit rings every script focus): data-quiet-focus hides the ring and the focus
+    // style until the next key press or blur (global.css).
+    opener.dataset.quietFocus = '';
+    const done = new AbortController();
+    const end = () => {
+      delete opener.dataset.quietFocus;
+      done.abort();
+    };
+    addEventListener('keydown', end, { capture: true, signal: done.signal });
+    opener.addEventListener('blur', end, { signal: done.signal });
+  };
+
   let closing = false;
   let closeTimer: number | undefined;
   let enterTimer: number | undefined;
@@ -135,7 +171,7 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
     order.finish();
     dialog.removeAttribute('data-state');
     root.removeAttribute('data-overlay');
-    opener?.focus({ preventScroll: true });
+    returnFocus();
   };
 
   const hide = () => {
