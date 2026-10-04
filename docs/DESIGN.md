@@ -325,7 +325,7 @@ M9 timings were the 2.8 tokens: fast 150, base 200, slow 300, reveal 500 ms, sta
 | Header shadow | sticky header | `--shadow-overlay` pseudo-element `opacity 0 → 1` over the first 64 px of scroll | follows scroll, linear | 2.7 |
 | Menu open | `<dialog>` | panel `opacity 0 → 1`; links `opacity` + `translateY(16px → 0)` | panel 200 standard; links 300 soft-out, 40 ms apart | #17 |
 | Menu close | `<dialog>` | panel `opacity 1 → 0`, links still | 200 standard | #18 |
-| Focus ring | every control | 2 px accent outline, 2 px offset | instant | #21 |
+| Focus ring | every control | 2 px accent outline, 2 px offset, `:focus-visible` only (never plain `:focus`) | instant | #21 |
 
 Component notes:
 - **CopyEmailButton** (`ui/CopyEmailButton.astro`): the site's one email control, in the hero,
@@ -1983,6 +1983,14 @@ fetched when it opens except the lazy images.
   overlay has "View all projects" scrolled to the middle of the screen under the fading frost first.
   - Chrome shows the close button's focus ring only after a keyboard open; WebKit shows it after any
     open (its rule for script focus).
+  - The ring on "View all projects" after closing follows how it was closed (polish 2d): a keyboard
+    close (Esc, Enter or Space on the X) shows it, so keyboard users see where they are; a pointer
+    close (click or tap on the X or the backdrop) shows none and the button rests in its normal colors.
+    Browser Back counts as the visitor's last input. Focus returns with `focus({ focusVisible })`
+    after a `blur()` (`close()` may already have put focus there, with Chrome's ring from the X).
+    Browsers that don't read the option (older WebKit rings every script focus) get
+    `data-quiet-focus` instead: no ring (not even the browser's own) and no `interact:` focus style
+    until the next key press or blur.
 
 **Cards (lite).** `ProjectCard lite`: the lift, the accent ring, the glare fading in at its resting spot
 (30% across, 15% down, as keyboard focus shows it), the GitHub and Live demo fills and arrow nudges,
@@ -2365,3 +2373,27 @@ Chrome and WebKit, local production build. Scripts and captures in `qa/polish-2c
   768. Experience → Stack settles at 384-392 ms, Stack → Experience at 337-353. `break.mjs` passes in
   both engines (test 6 now requires the pass; the reduced-motion check looks at the nav only, since the
   header's 0.01 ms glass-tint transition could be caught running). 4× CPU: p95 9.3 ms, no long tasks.
+
+### 8.30 Measured (polish 2d: no stuck outline after closing the overlay)
+- **Cause**: WebKit treats every script `focus()` as `:focus-visible`, so returning focus to "View all
+  projects" after a click or tap on the X or the backdrop drew the 2 px accent ring and the `interact:`
+  accent border and label. Chrome did the same after a keyboard open closed with the mouse, because it
+  carries the X's ring over to the next script focus. Nothing else stuck: every ring was already
+  `:focus-visible` only, and every hover rule on buttons and links already needed `(hover: hover)`
+  (`interact:`, `(hover: hover) and (pointer: fine)`, Tailwind 4's `hover:`). The GitHub calendar's
+  days (section 4, M7) keep their plain `:hover` outline and `:hover`/`:focus` tooltip: they aren't
+  buttons or links, the ring there is `:focus-visible`, and a tap focuses the day and shows its tooltip
+  anyway.
+- **Close tests** (`qa/polish-2d/close-focus.mjs`, 1440/768/390, nine ways to open and close: mouse
+  X, mouse backdrop, mouse then Esc, tap X, tap backdrop, keyboard then Esc, Enter on X, Space on X,
+  keyboard open then mouse X): main 24/27 in Chrome, 12/27 in WebKit; now 27/27 in both, and 27/27 in
+  both with `focusVisible` hidden from `focus()` (`FALLBACK=1`, the `data-quiet-focus` path). Focus is on
+  the button after every close.
+- **After a pointer close** (`qa/polish-2d/after-key.mjs`): Tab moves on to "View all repos" with its
+  ring; a key press on the button itself brings its ring back (natively for non-modifier keys, on any
+  key with the fallback).
+- **M9e's overlay break tests** (`qa/polish-2d/break-9e.mjs`: `qa/m9e/break.mjs` with two stale
+  selectors updated, polish 2b's tag buttons and /projects' `h2` card titles): 39/39 in Chrome, 36/36 in
+  WebKit (keyboard Esc still returns to the opener with its ring).
+- **Screenshots** (`qa/polish-2d/`): `<before|after>-<chrome|webkit>-<scenario>-<width>.png`, the
+  button after each close; `after-fallback-*` for the fallback path.

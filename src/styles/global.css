@@ -7,9 +7,10 @@
 @custom-variant js (&:where(.js *));
 
 /* interact:… is hover with a fine pointer, or keyboard focus (DESIGN.md 8.5): every hover effect plays
-   for keyboard users too (plus the ring), and touch taps don't leave anything stuck on. */
+   for keyboard users too (plus the ring), and touch taps don't leave anything stuck on. Not on an element
+   marked data-quiet-focus (focus returned after a pointer close, in browsers without focusVisible). */
 @custom-variant interact {
-  &:focus-visible {
+  &:focus-visible:where(:not([data-quiet-focus])) {
     @slot;
   }
   @media (hover: hover) and (pointer: fine) {
@@ -58,9 +59,16 @@
     scroll-margin-top: 100000px;
   }
 
+  /* Rings only for keyboard focus, never plain :focus. */
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
+  }
+
+  /* No ring, not even the browser's own, on focus returned after a pointer close in browsers without
+     focus({ focusVisible }) (DESIGN.md 8.21); the mark goes at the next key press. */
+  [data-quiet-focus]:focus-visible {
+    outline: none;
   }
 
   /* Set the ring color before focus, so transition-colors on links and buttons doesn't fade the
