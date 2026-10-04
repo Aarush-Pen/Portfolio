@@ -1,4 +1,5 @@
 name: PyTorch
-category: Frameworks
-icon: pytorch
-order: 60
+descriptor: Deep learning framework
+category: Tools
+visible: true
+order: 10

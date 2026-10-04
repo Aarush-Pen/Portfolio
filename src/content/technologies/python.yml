@@ -1,4 +1,5 @@
 name: Python
+descriptor: Data and ML
 category: Languages
-icon: python
+visible: true
 order: 10

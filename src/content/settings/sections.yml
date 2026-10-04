@@ -1,0 +1,4 @@
+# Per-section content (Pages CMS: Sections).
+stack:
+  # The Tech stack's groups, in display order. Each category once.
+  categoryOrder: [Languages, Frontend, Backend, Tools]

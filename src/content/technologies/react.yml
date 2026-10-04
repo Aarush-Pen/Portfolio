@@ -1,4 +1,5 @@
 name: React
-category: Frameworks
-icon: react
+descriptor: UI components
+category: Frontend
+visible: true
 order: 10

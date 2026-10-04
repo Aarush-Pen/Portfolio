@@ -1,28 +1,18 @@
 /**
- * The tech stack in page order (DESIGN.md 4.5), from src/content/technologies/. Each logo is a full-color SVG in src/assets/tech/,
- * inlined at build time in its own colors; nothing ships to the browser.
- *
- * Logos: Devicon 2.17.0 "original" SVGs (MIT, src/assets/tech/LICENSE-devicon.txt),
- * https://devicon.dev. The marks themselves belong to their owners.
+ * The tech stack in page order (DESIGN.md 4.5), from src/content/technologies/ (visible ones only),
+ * grouped in Sections' category order. Each logo is found in the icon sets at build time
+ * (src/lib/tech-icons.ts: Devicon, then Simple Icons, then a neutral glyph) and inlined in its own
+ * colors; nothing ships to the browser. The marks belong to their owners.
  */
+import { getEntry } from 'astro:content';
 import sharp from 'sharp';
-import { techCategories, type TechCategory } from '../data/tech-categories';
-import { getTechnologies } from './technologies';
+import type { TechCategory } from '../data/tech-categories';
+import { FALLBACK, resolveTechIcon, type IconSet } from './tech-icons';
+import { getTechnologies, type Technology } from './technologies';
 import { color, contrast } from './tokens';
 
 /** One technology's fields (src/content/technologies/<file>.yml). */
-interface Tech {
-  name: string;
-  category: TechCategory;
-  icon: string;
-  order: number;
-}
-
-const files = import.meta.glob<string>('../assets/tech/*.svg', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
+type Tech = Technology['data'];
 
 /**
  * The SVG's viewBox and inner markup, ready to inline. Gradient ids get a per-logo prefix: inlined
@@ -33,11 +23,11 @@ function parse(svg: string, icon: string) {
     svg.replace(/<\?xml[\s\S]*?\?>|<!--[\s\S]*?-->/g, '').trim(),
   );
   const viewBox = root && /\bviewBox="([^"]+)"/.exec(root[1])?.[1];
-  if (!root || !viewBox) throw new Error(`Tech stack: src/assets/tech/${icon}.svg needs an <svg> with a viewBox`);
+  if (!root || !viewBox) throw new Error(`Tech stack: the ${icon} logo needs an <svg> with a viewBox`);
   if (/<(script|style|foreignObject)\b/i.test(root[2])) {
-    throw new Error(`Tech stack: src/assets/tech/${icon}.svg has <script>, <style> or <foreignObject>; use Devicon's file`);
+    throw new Error(`Tech stack: the ${icon} logo has <script>, <style> or <foreignObject>; set another icon override`);
   }
-  const prefix = `tech-${icon}-`;
+  const prefix = `tech-${icon.replace(/[^a-z0-9-]/gi, '-')}-`;
   const body = root[2]
     .replace(/\bid="([^"]+)"/g, `id="${prefix}$1"`)
     .replace(/url\(#([^)]+)\)/g, `url(#${prefix}$1)`)
@@ -81,6 +71,10 @@ async function faintShare(svg: string): Promise<number> {
 
 export interface TechEntry extends Tech {
   logo: {
+    /** Which set the logo came from; "fallback" is the neutral glyph (drawn in the text color). */
+    set: IconSet;
+    /** "devicon:python-original", "simple-icons:springboot" or "fallback" (npm run icons:check). */
+    label: string;
     viewBox: string;
     /** Inner SVG markup, ids prefixed. */
     body: string;
@@ -91,15 +85,38 @@ export interface TechEntry extends Tech {
   };
 }
 
-async function resolve(entry: Tech): Promise<TechEntry> {
-  const svg = files[`../assets/tech/${entry.icon}.svg`];
-  if (svg === undefined) {
-    throw new Error(
-      `Tech stack: "${entry.name}" needs src/assets/tech/${entry.icon}.svg (Devicon's original SVG: https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${entry.icon}/${entry.icon}-original.svg)`,
+const warned = new Set<string>();
+function warnOnce(message: string) {
+  if (warned.has(message)) return;
+  warned.add(message);
+  console.warn(`[tech] warning: ${message}`);
+}
+
+async function resolve(tech: Tech): Promise<TechEntry> {
+  let icon = resolveTechIcon(tech.name, tech.icon);
+  if (icon.overrideMissed) {
+    warnOnce(`"${tech.name}": the icon override "${icon.overrideMissed}" isn't in Simple Icons or Devicon; using ${icon.label}`);
+  }
+  if (icon.set === 'fallback') {
+    warnOnce(
+      `no logo for "${tech.name}" in Devicon or Simple Icons, so it shows the plain code glyph. Set its icon override to a slug from https://simpleicons.org (or devicon:<name> from https://devicon.dev).`,
     );
   }
-  const faint = await faintShare(svg);
-  return { ...entry, logo: { ...parse(svg, entry.icon), plate: faint > PLATE_SHARE, faint } };
+  // An icon file that can't be inlined safely shows the glyph instead of failing the build.
+  let markup: ReturnType<typeof parse>;
+  try {
+    markup = parse(icon.svg, icon.label);
+  } catch (error) {
+    warnOnce(`"${tech.name}": ${(error as Error).message}. Showing the plain code glyph.`);
+    icon = FALLBACK;
+    markup = parse(icon.svg, icon.label);
+  }
+  // The glyph draws in the chip's text color, so it never needs a plate.
+  const faint = icon.set === 'fallback' ? 0 : await faintShare(icon.svg);
+  return {
+    ...tech,
+    logo: { set: icon.set, label: icon.label, ...markup, plate: faint > PLATE_SHARE, faint },
+  };
 }
 
 export interface TechGroup {
@@ -108,13 +125,15 @@ export interface TechGroup {
 }
 
 /** Chips in a group: by `order`, then by name. */
-const byOrder = (a: Tech, b: Tech) => a.order - b.order || a.name.localeCompare(b.name, 'en');
+export const byOrder = (a: Tech, b: Tech) => a.order - b.order || a.name.localeCompare(b.name, 'en');
 
-/** Groups in category order, chips by `order`. Empty groups are left out. */
+/** The Tech stack: visible technologies, groups in Sections' category order, chips by `order`. Empty groups are left out. */
 export async function getTechGroups(): Promise<TechGroup[]> {
-  const all = [...(await getTechnologies()).values()].map((entry) => entry.data);
-  const entries = await Promise.all(all.sort(byOrder).map(resolve));
-  return techCategories
+  const sections = await getEntry('sections', 'sections');
+  if (!sections) throw new Error('Sections: src/content/settings/sections.yml is missing');
+  const visible = [...(await getTechnologies()).values()].map((entry) => entry.data).filter((tech) => tech.visible);
+  const entries = await Promise.all(visible.sort(byOrder).map(resolve));
+  return sections.data.stack.categoryOrder
     .map((category) => ({ category, items: entries.filter((e) => e.category === category) }))
     .filter((group) => group.items.length > 0);
 }

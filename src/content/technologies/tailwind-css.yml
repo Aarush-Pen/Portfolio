@@ -1,4 +1,5 @@
 name: Tailwind CSS
-category: Frameworks
-icon: tailwindcss
+descriptor: Utility-first CSS
+category: Frontend
+visible: true
 order: 30

@@ -1,4 +1,5 @@
 name: Astro
-category: Frameworks
-icon: astro
+descriptor: Static sites
+category: Frontend
+visible: true
 order: 20

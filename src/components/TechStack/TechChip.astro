@@ -34,14 +34,15 @@ const Tag = link ? 'a' : 'div';
   ]}
 >
   <!-- Decorative: the name next to it is the text. A logo too dark for the chip sits on a white plate
-       (src/lib/tech.ts decides). -->
+       (src/lib/tech.ts decides); the fallback glyph (no logo in either icon set) draws in the subtle
+       text color. -->
   <span class:list={['flex size-5 shrink-0 items-center justify-center', logo.plate && 'rounded-sm bg-logo-light']}>
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox={logo.viewBox}
       aria-hidden="true"
       focusable="false"
-      class:list={[logo.plate ? 'size-3.5' : 'size-5']}
+      class:list={[logo.plate ? 'size-3.5' : 'size-5', logo.set === 'fallback' && 'text-text-subtle']}
       set:html={logo.body}
     />
   </span>

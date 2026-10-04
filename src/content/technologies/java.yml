@@ -1,4 +1,5 @@
 name: Java
+descriptor: Object-oriented language
 category: Languages
-icon: java
+visible: true
 order: 30

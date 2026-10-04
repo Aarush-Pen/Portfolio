@@ -190,6 +190,9 @@ const education = defineCollection({
       .refine((e) => e.end >= e.start, { message: 'end is before start', path: ['end'] }),
 });
 
+/** "Lower numbers show first": a position in a list. New entries default to the end (999). */
+const order = blank(z.number().default(999));
+
 /**
  * A technology (DESIGN.md 4.5): a chip in the Tech stack, and what projects and roles reference. The
  * entry's id is its file name ("python.yml"), which is what a Pages CMS reference field stores.
@@ -199,11 +202,44 @@ const technologies = defineCollection({
   schema: z
     .object({
       name: z.string().trim().min(1),
+      /** 2-4 words, e.g. "Relational database". Kept with the entry; the chips don't show it (M6). */
+      descriptor: blank(
+        z
+          .string()
+          .trim()
+          .refine((text) => /^\S+(\s+\S+){1,3}$/.test(text), 'Use 2-4 words, e.g. "Relational database"')
+          .optional(),
+      ),
       category: z.enum(techCategories),
-      /** Logo file in src/assets/tech/, without ".svg" (Devicon's "original" SVG). */
-      icon: z.string(),
-      /** Position in its group, smallest first. */
-      order: z.number(),
+      /**
+       * The logo is found by name (src/lib/tech-icons.ts). This overrides it: a Simple Icons slug
+       * ("springboot", simpleicons.org), or "devicon:<name>" for Devicon (devicon.dev).
+       */
+      icon: blank(z.string().trim().optional()),
+      /** Shown in the Tech stack. Projects and roles that use it list it either way. */
+      visible: blank(z.boolean().default(true)),
+      /** Position in its group: lower first, ties by name. */
+      order,
+    })
+    .strict(),
+});
+
+/** Per-section content: src/content/settings/sections.yml, the one entry ("sections"). */
+const sections = defineCollection({
+  loader: glob({ pattern: 'sections.yml', base: './src/content/settings' }),
+  schema: z
+    .object({
+      stack: z
+        .object({
+          /** The Tech stack's groups, in display order: each category exactly once. */
+          categoryOrder: z
+            .array(z.enum(techCategories))
+            .refine(
+              (list) => list.length === techCategories.length && new Set(list).size === list.length,
+              `List each category once: ${techCategories.join(', ')}`,
+            ),
+        })
+        .strict(),
     })
     .strict(),
 });
@@ -252,4 +288,4 @@ const settings = defineCollection({
       .strict(),
 });
 
-export const collections = { settings, technologies, projects, experience, education };
+export const collections = { settings, sections, technologies, projects, experience, education };

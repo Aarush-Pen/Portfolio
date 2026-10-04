@@ -1,4 +1,5 @@
 name: FastAPI
-category: Frameworks
-icon: fastapi
-order: 40
+descriptor: Python web APIs
+category: Backend
+visible: true
+order: 10

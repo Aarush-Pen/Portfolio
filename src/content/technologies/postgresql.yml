@@ -1,4 +1,5 @@
 name: PostgreSQL
-category: Tools
-icon: postgresql
-order: 10
+descriptor: Relational database
+category: Backend
+visible: true
+order: 30

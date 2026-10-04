@@ -1,4 +1,5 @@
 name: Git
+descriptor: Version control
 category: Tools
-icon: git
+visible: true
 order: 20
