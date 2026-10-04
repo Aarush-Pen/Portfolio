@@ -181,8 +181,8 @@ Measure: body copy max 65ch.
 ### 2.4 Fonts
 | Font | Where seen | License | Plan |
 |---|---|---|---|
-| Manrope (variable 200-800) | site 1 headings, name | SIL OFL 1.1, free | **Use.** Self-host latin woff2 in `public/fonts/`, preload, `font-display: swap`, metric-matched fallback |
-| Inter (variable 100-900) | site 1 UI/meta (declared, not loaded) | SIL OFL 1.1, free | **Use.** Self-host latin woff2, no preload |
+| Manrope (variable 200-800) | site 1 headings, name | SIL OFL 1.1, free | **Use.** Self-host latin woff2 in `public/fonts/`, preload, `font-display: optional` (`swap` until polish 2b2), metric-matched fallback |
+| Inter (variable 100-900) | site 1 UI/meta (declared, not loaded) | SIL OFL 1.1, free | **Use.** Self-host latin woff2, preload and `font-display: optional` (polish 2b2; no preload and `swap` until then) |
 | Clash Display | site 1 footer wordmark | **ITF Free Font License: free for commercial use, but closed-source and not redistributable** | **Not used.** Committing its files to a public repo is a gray area. Wordmark uses Manrope 800. Closest OFL alternative if you want that look: Bricolage Grotesque |
 | Playwrite | site 1 "fun side" only | SIL OFL 1.1 | Not used (section ignored) |
 | Raleway | site 2 | SIL OFL 1.1 | Not used (site 1 owns type) |
@@ -190,6 +190,12 @@ Measure: body copy max 65ch.
 
 No commercial fonts are needed. Font files are downloaded once from the official OFL sources and
 committed (OFL allows this). No font npm package, so nothing to ask about.
+
+Polish 2b2: with `swap`, Inter's metric-matched fallback still wrapped one Experience bullet onto a
+second line at 768 and 1440, so everything below it moved up 24 px when Inter arrived (off screen, so
+CLS read 0, but it moved fragment landings). Both fonts are now preloaded and `optional`: a font that
+isn't there by the first paint (about 100 ms) is skipped for that page view, so text never moves once
+it's on screen. On a slow first visit, that one view shows the fallbacks.
 
 ### 2.5 Spacing
 Site 1 uses the Tailwind 4 px scale (measured frequency: 8 ×107, 4 ×78, 16 ×34, 32 ×19, 12 ×17,
@@ -1614,7 +1620,7 @@ How:
   script never runs, nothing is hidden.
 - Never hidden: anything visible as the page opens; with a `/#link`, the target, everything before
   it and a screen after it (the browser may not have scrolled there yet when the script runs);
-  everything on a reload or back/forward (the browser restores the scroll after the script runs).
+  everything on a reload or back/forward (the scroll is set after the script runs, 8.27).
 - One IntersectionObserver. Blocks arriving in the same callback are sorted into reading order and
   delayed one stagger after another (`--reveal-delay`).
 - After its transition (by time, not `transitionend`, which a block hidden mid-reveal never fires)
@@ -1754,8 +1760,9 @@ hidden any more.
   pixel); each tag's text goes inside a button. Buttons get `cursor: pointer` (Tailwind 4 gives buttons
   the default arrow).
 - A press does what following the old link did:
-  - `history.pushState` to `#projects?tech=<slug>` with `history.state.tech`, before the scroll, so
-    the entry being left keeps its scroll position for Back. Only when the URL changes: the same
+  - `history.pushState` to `#projects?tech=<slug>` with `history.state.tech`, before the scroll. The
+    click has already saved the entry being left's scroll position (`history.state.scrollY`, 8.27), so
+    Back returns there. Only when the URL changes: the same
     technology again adds no entry.
   - Scrolls to the slug's empty `aria-hidden` anchor (`id="projects?tech=<slug>"`) at the section's
     top with `scrollIntoView()`: smooth, or instant under reduced motion (the page's
@@ -2212,3 +2219,76 @@ Chrome and WebKit, local production build. Scripts in `qa/polish-2b/`.
   `tiles-rest`, `tiles-hover` (React), `tags-rest`, `tags-hover` (the first card's second tag).
   `diff.mjs`: all eight pairs are identical (max channel difference 0). Plus `after-tile-focus-*`,
   `after-tags-focus-*` and `after-heading-focus-1440`.
+
+### 8.27 Scroll and URL behavior (polish 2b2)
+Where the page opens, and what the URL and history hold. One inline head script in `Base.astro`
+(every page), plus one rule in `global.css`.
+
+**Restoration is ours.** `history.scrollRestoration` is `manual` for good. Chrome decides a reload's
+restoration from the history entry as it was before the reload, so a `manual` set while leaving or
+loading comes too late. The script saves and restores positions itself instead:
+- Each history entry keeps its scroll position in `history.state.scrollY`, never in the URL. It's saved
+  (`replaceState` with no URL, only when it changed) when scrolling stops (150 ms), on every click
+  (capture phase, so before a tile or link adds an entry) and on `pagehide`.
+- `pagehide` also keeps it in `sessionStorage` (`scroll:<url>`): WebKit can bring an entry's state back
+  empty after a Back from another page.
+- Back/Forward within the page (`popstate`) put the entry's position back at once.
+
+**Where the page opens**, by the Navigation Timing API's `type`:
+
+| Load | Opens at |
+|---|---|
+| Reload (`reload`), with or without a `#fragment`, however fast or often | The top |
+| Fresh visit with a `#fragment` (`navigate`; a shared or nav link from another page) | The target, under the header, at once (no glide) |
+| Back/Forward from another page (`back_forward`) | Where it was left (state, else sessionStorage); from the browser's cache, as it was |
+| Fresh visit without a fragment | The top (the browser's default) |
+
+- The scroll is held on that spot every frame until the page has loaded, fonts aren't loading and it
+  has stayed put for 10 frames (2 s at most after load, 10 s overall). Instant (`behavior: 'instant'`),
+  so the page's smooth `scroll-behavior` doesn't glide it.
+- A wheel, touch, key or pointer press stops the hold at once: the visitor's scroll always wins.
+- A reload never reads anything saved, so a reload mid-hold, or ten in a row, starts over at the top.
+- On a reload, `html[data-scroll-hold]` gives the `:target` a 100000 px `scroll-margin-top` until the
+  hold ends, so the browser's own scroll to the fragment (WebKit starts it ~25 ms after load, smoothly)
+  aims above the page and ends where it starts. No frame shows the page anywhere but the top.
+- A `?tech=` filter in the URL survives a reload: the head script in `index.astro` still applies it
+  from the first paint (8.19), and the pill shows. Only the page's scroll differs: it stays at the
+  top. Only a fresh visit scrolls to the projects.
+- `#all-projects` (with or without `?tech=`) reopens the overlay on reload from the first paint (8.21);
+  the page behind is at the top and never moves.
+
+**The URL** changes only when the visitor asks: a nav link, a tile or tag (push), clear (push), an
+overlay tag or clear (replace), opening and closing the overlay. The scroll-spy and the nav color wave
+(8.9) never write to it; scrolling only saves `scrollY` into the current entry's state.
+
+**Why** (the bug): with the browser's restoration, a stale `#projects` or `#projects?tech=` in the URL
+made WebKit scroll to the fragment on every reload (978 px at 1440, about halfway), and the position
+was then saved and restored on each later reload. A quick double reload could drop Chrome's saved
+position and fall back to that fragment scroll too (inferred; Playwright's Chrome didn't reproduce it).
+The Inter swap above moved those landings 24 px (production WebKit landed at 1002).
+
+### 8.28 Measured (polish 2b2)
+Chrome and WebKit, 1440 and 390, local production build. Scripts in `qa/polish-2b2/`.
+- **Before** (`diagnose.mjs`, `storm.mjs`, logs `diagnose-*.txt`): WebKit landed at 978 on every
+  reload with `#projects`, `#projects?tech=react` or `#experience` (412) in the URL, double reloads at
+  50-600 ms included, and stayed there. Chrome landed at 0 in every case Playwright could drive, but
+  reloading after a nav link (978) lost the position (0), while a reload at 1500 without a hash kept it.
+  No script of ours scrolled or focused on load; the scroll-spy wrote no history in a full sweep; no
+  layout-shift entries; every image has dimensions.
+- **After** (`reload-test.mjs`, all pass in both engines at both widths):
+  - 10 reloads from `#projects?tech=react`, 4 of them interrupted 60-300 ms in, 3 after scrolling down:
+    `scrollY` is 0 in every frame of each settled load, React stays first (URL, first card, pill),
+    CLS 0.
+  - Reloads with `#projects` or no hash after scrolling to 1700: 0 in every frame.
+  - `#all-projects` reloaded twice: the overlay open, the page behind at 0 in every frame.
+  - A fresh visit to `#projects?tech=react` or `?tech=typescript`: the section's top at 64 px (the
+    header), reordered, pill shown, CLS 0.
+  - A wheel during the hold: the page follows it and the hold ends.
+  - Fonts delayed 400 ms: CLS 0 and `#projects` never moves.
+  - Tile, Back, Forward: the Stack position, then the projects. Back from `/projects`: 1500, where it
+    was left.
+  - A wheel sweep down and up: no URL writes.
+- **Regression**: polish 2b's `check.mjs` (Chrome and WebKit, 1440 and 390) all pass; `nojs.mjs` as
+  before; the M9e overlay break tests 38/39 (Chrome) and 35/36 (WebKit) and 9d's grid tests all pass,
+  as on main (the one failure is the known `h3` test bug, 8.25).
+- **Lighthouse** mobile (two runs): 100 in all four categories, FCP 0.9 s, LCP 1.9 s, CLS 0, TBT 0.
