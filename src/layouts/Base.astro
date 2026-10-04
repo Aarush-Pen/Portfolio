@@ -42,27 +42,67 @@ const ogImageAlt = site.ogAlt;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>document.documentElement.classList.add('js');</script>
     {
-      /* Where the page opens (DESIGN.md 8.27), by the Navigation Timing API's type:
-         - reload: always the top. The browser neither restores the old position nor scrolls to the
-           URL's #fragment (it used to land halfway down and stay there on every later reload).
-         - a fresh visit with a #fragment (a shared link): its target, at once, under the header.
-         - back/forward and everything else: the browser's own restoration, untouched.
-         For a reload or a fragment visit, restoration is "manual" while the page loads, and the scroll
-         is held on its spot every frame until the page has loaded and stayed put for 10 frames (2 s at
-         most after load), then handed back ("auto", so Back/Forward restore as before). On a reload,
-         html[data-scroll-hold] meanwhile makes the browser's own scroll to the #fragment a no-op
-         (global.css), so no frame shows the page anywhere but the top. Nothing is
-         stored, so a reload mid-run starts over. A wheel, touch, key or pointer press stops it at once. */
+      /* Where the page opens and Back/Forward land (DESIGN.md 8.27). Restoration is "manual" for good:
+         Chrome decides a reload's restoration from the history entry as it was before the reload, so
+         nothing set while leaving or loading can stop it. The page restores positions itself instead:
+         - Each history entry keeps its scroll position in history.state.scrollY (never in the URL):
+           saved when scrolling stops, on every click (before a tile or link adds an entry) and when
+           the page is left. Back/Forward within the page (popstate) put it back at once. Leaving also
+           keeps it in sessionStorage by URL, since WebKit can bring the state back empty.
+         - On load, by the Navigation Timing API's type: a reload opens at the top (it never reads
+           anything saved, so a reload mid-run starts over); a fresh visit with a #fragment (a shared
+           link) opens on its target, under the header; Back/Forward from another page opens where it
+           was left. The scroll is held there every frame until the page has loaded and stayed put for
+           10 frames (2 s at most after load). On a reload, html[data-scroll-hold] meanwhile makes the
+           browser's own scroll to the #fragment a no-op (global.css). A wheel, touch, key or pointer
+           press stops the hold at once. */
       <script is:inline>
         (function () {
           try {
+            var root = document.documentElement;
+            history.scrollRestoration = 'manual';
+            var save = function () {
+              try {
+                var y = Math.round(scrollY);
+                if (!history.state || history.state.scrollY !== y)
+                  history.replaceState(Object.assign({}, history.state, { scrollY: y }), '');
+              } catch (e) {}
+            };
+            var saveTimer;
+            addEventListener('scroll', function () {
+              clearTimeout(saveTimer);
+              saveTimer = setTimeout(save, 150);
+            }, { passive: true });
+            addEventListener('click', save, true);
+            // WebKit can come back to the page with history.state empty: the URL's last position is
+            // the fallback for Back/Forward from another page.
+            addEventListener('pagehide', function () {
+              save();
+              try {
+                sessionStorage.setItem('scroll:' + location.href, String(Math.round(scrollY)));
+              } catch (e) {}
+            });
+            addEventListener('popstate', function () {
+              var state = history.state;
+              if (state && typeof state.scrollY === 'number') scrollTo({ top: state.scrollY, behavior: 'instant' });
+            });
+
             var nav = performance.getEntriesByType('navigation')[0];
             var type = nav ? nav.type : 'navigate';
             var id = location.hash ? decodeURIComponent(location.hash.slice(1)) : '';
-            if (type !== 'reload' && !(type === 'navigate' && id)) return;
+            var state = history.state;
+            var saved = null;
+            if (type === 'back_forward') {
+              if (state && typeof state.scrollY === 'number') saved = state.scrollY;
+              else {
+                try {
+                  var stored = sessionStorage.getItem('scroll:' + location.href);
+                  if (stored !== null && isFinite(+stored)) saved = +stored;
+                } catch (e) {}
+              }
+            }
             var reload = type === 'reload';
-            history.scrollRestoration = 'manual';
-            var root = document.documentElement;
+            if (!reload && saved === null && !(type === 'navigate' && id)) return;
             if (reload) root.setAttribute('data-scroll-hold', '');
             var started = performance.now();
             var loaded = 0;
@@ -73,18 +113,20 @@ const ogImageAlt = site.ogAlt;
               if (stopped) return;
               stopped = true;
               events.forEach(function (name) { removeEventListener(name, stop, true); });
-              history.scrollRestoration = 'auto';
               root.removeAttribute('data-scroll-hold');
             };
             events.forEach(function (name) { addEventListener(name, stop, { capture: true, passive: true }); });
             addEventListener('load', function () { loaded = performance.now(); });
-            // The spot: the top, or the target's top under the header (its scroll-margin).
+            // The spot: the top, the saved position, or the target's top under the header.
             var spot = function () {
+              var y;
               if (reload) return 0;
-              var el = document.getElementById(id);
-              if (!el) return null;
-              var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-              var y = el.getBoundingClientRect().top + scrollY - margin;
+              if (saved !== null) y = saved;
+              else {
+                var el = document.getElementById(id);
+                if (!el) return null;
+                y = el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
+              }
               return Math.max(0, Math.min(y, root.scrollHeight - innerHeight));
             };
             var tick = function () {
