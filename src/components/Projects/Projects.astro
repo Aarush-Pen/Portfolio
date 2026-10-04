@@ -26,7 +26,7 @@ import FillLink from '../ui/FillLink.astro';
 import AllProjects from './AllProjects.astro';
 import ProjectCard from './ProjectCard.astro';
 import TechPill from './TechPill.astro';
-import { getSite } from '../../lib/site';
+import { getSections, getSite } from '../../lib/site';
 import { featuredProjects, getProjects, projectTech, techLinks, techSlug } from '../../lib/projects';
 
 const site = await getSite();
@@ -48,6 +48,8 @@ const techCss = [
   ...extraSlugs.map((slug) => `html[data-tech="${slug}"] [data-cards]>li[data-extra][data-tags~="${slug}"]{display:list-item}`),
   ...links.map(({ slug }) => `html[data-all-tech="${slug}"] [data-all-cards]>li[data-tags~="${slug}"]{order:-1}`),
 ].join('');
+const section = (await getSections()).projects;
+
 ---
 
 <section
@@ -58,10 +60,10 @@ const techCss = [
   <!-- Targets for #projects?tech=<slug> links: at the section's top, so they land like #projects. -->
   {links.map(({ slug }) => <span id={`projects?tech=${slug}`} aria-hidden="true" class="absolute top-0" />)}
 
-  <p data-reveal class="type-eyebrow text-(--section-accent)">Featured</p>
+  {section.eyebrow && <p data-reveal class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
   <div class="relative">
     <!-- Focus lands here when the pill's clear button goes away under it. -->
-    <h2 data-reveal id="projects-title" tabindex="-1" class="w-fit type-h2">Projects</h2>
+    <h2 data-reveal id="projects-title" tabindex="-1" class="w-fit type-h2">{section.heading}</h2>
     <!-- On the heading's line and out of the flow, so showing it never moves the cards. Hidden until a
          technology is first (data-state, the script below). -->
     <TechPill scope="grid" names={names} class="absolute inset-y-0 right-0 my-auto max-w-[calc(100%-8rem)]" />

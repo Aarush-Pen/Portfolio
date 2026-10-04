@@ -3,6 +3,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { metricTypeOptions } from './data/metric-types';
 import { techCategories } from './data/tech-categories';
+import { fromSettings } from './lib/content-paths';
 import { unsafeLinks } from './lib/inline-links';
 import { projectAccents, shimmerNames } from './lib/project-colors';
 
@@ -14,16 +15,19 @@ import { projectAccents, shimmerNames } from './lib/project-colors';
  */
 
 /**
- * ISO 8601 year and month, e.g. "2026-05". Kept as a string so dates never shift with the time
- * zone; src/lib/dates.ts formats them at build time.
+ * A month, stored as ISO 8601 "YYYY-MM" (Pages CMS's date field writes that format). Kept as a string
+ * so dates never shift with the time zone; src/lib/dates.ts formats them at build time. A full date
+ * typed by hand ("2026-05-14", which YAML may read as a Date) is cut to its month.
  */
-const yearMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use YYYY-MM');
-
-/** An end date: YYYY-MM, or "present" (any case) while the role is ongoing, shown as "Present". */
-const endDate = z
-  .string()
-  .regex(/^(\d{4}-(0[1-9]|1[0-2])|present)$/i, 'Use YYYY-MM or "present"')
-  .transform((value) => value.toLowerCase());
+const month = z.preprocess(
+  (value) =>
+    value instanceof Date
+      ? value.toISOString().slice(0, 7)
+      : typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.trim())
+        ? value.trim().slice(0, 7)
+        : value,
+  z.string().trim().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Pick a month (stored as YYYY-MM, e.g. 2026-05)'),
+);
 
 /**
  * A form field left empty (Pages CMS may write '' or null) counts as not set, so the default
@@ -156,27 +160,43 @@ const logoFields = (image: SchemaContext['image']) => ({
   logoBackground: blank(z.enum(['auto', 'white', 'dark', 'none']).default('auto')),
 });
 
-/** A role on the Experience timeline. */
+/** "Lower numbers show first": a position in a list. New entries default to the end (999). */
+const order = blank(z.number().default(999));
+
+/** A role on the Experience timeline (newest first; `order` can move one up). */
 const experience = defineCollection({
   loader: glob({ pattern: '*.yml', base: './src/content/experience' }),
   schema: ({ image }) =>
     z
       .object({
-        title: z.string(),
-        org: z.string(),
-        location: z.string().optional(),
-        start: yearMonth,
-        /** "present" while the role is ongoing. */
-        end: endDate,
-        /** One or two impact bullets, with a number where possible. */
-        bullets: z.array(z.string()).max(2).default([]),
+        role: z.string().trim().min(1),
+        organization: z.string().trim().min(1),
+        location: blank(z.string().trim().optional()),
+        start: month,
+        /** Empty while the role is current. */
+        end: blank(month.optional()),
+        /** Still in this role: shown as "<start> – Present", and the end date is ignored. */
+        current: blank(z.boolean().default(false)),
+        /** One to three impact bullets, with a number where possible. Empty rows are dropped. */
+        bullets: z.preprocess(
+          (list) => (Array.isArray(list) ? list.filter((item) => String(item ?? '').trim() !== '') : list),
+          z.array(z.string().trim()).min(1, 'Add at least one bullet').max(3, 'At most 3 bullets'),
+        ),
         /** Tech used in the role, shown as chips (hireability item 6: skills backed by evidence). */
-        technologies: z.array(reference('technologies')).default([]),
+        technologies: blank(z.array(reference('technologies')).default([])),
+        /** Shown on the timeline. */
+        visible: blank(z.boolean().default(true)),
+        /** Lower numbers show first; equal numbers (999 by default) go newest first. */
+        order,
         ...logoFields(image),
       })
       .strict()
-      .refine((e) => e.end === 'present' || e.end >= e.start, {
-        message: 'end is before start',
+      .refine((e) => e.current || e.end, {
+        message: 'Add an end month, or turn on "Current role"',
+        path: ['end'],
+      })
+      .refine((e) => e.current || !e.end || e.end >= e.start, {
+        message: 'The end month is before the start month',
         path: ['end'],
       }),
 });
@@ -187,25 +207,20 @@ const education = defineCollection({
   schema: ({ image }) =>
     z
       .object({
-        /** The degree. */
-        title: z.string(),
-        /** The school. */
-        org: z.string(),
-        location: z.string().optional(),
-        start: yearMonth,
-        end: yearMonth,
-        /** The end date is a future, expected date (graduation): shown as "Expected May 2028". */
-        expected: z.boolean().default(false),
-        /** Course names for the optional "Relevant coursework" line. */
-        coursework: z.array(z.string()).default([]),
+        school: z.string().trim().min(1),
+        degree: z.string().trim().min(1),
+        location: blank(z.string().trim().optional()),
+        /** Shown as "Expected May 2028" until that month has passed, then "May 2028". */
+        graduation: month,
+        /** Course names for the optional "Relevant coursework" line. Empty rows are dropped. */
+        coursework: z.preprocess(
+          (list) => (Array.isArray(list) ? list.filter((item) => String(item ?? '').trim() !== '') : list === '' || list === null ? undefined : list),
+          z.array(z.string().trim()).default([]),
+        ),
         ...logoFields(image),
       })
-      .strict()
-      .refine((e) => e.end >= e.start, { message: 'end is before start', path: ['end'] }),
+      .strict(),
 });
-
-/** "Lower numbers show first": a position in a list. New entries default to the end (999). */
-const order = blank(z.number().default(999));
 
 /**
  * A technology (DESIGN.md 4.5): a chip in the Tech stack, and what projects and roles reference. The
@@ -238,13 +253,32 @@ const technologies = defineCollection({
     .strict(),
 });
 
-/** Per-section content: src/content/settings/sections.yml, the one entry ("sections"). */
+/** One section's toggle and headings. */
+const section = {
+  /** Shown on the page. Hiding a section also removes its nav link. */
+  visible: blank(z.boolean().default(true)),
+  /** The small colored line above the heading. Empty: none. */
+  eyebrow: blank(z.string().trim().optional()),
+  heading: z.string().trim().min(1),
+};
+
+/** A section the header and menu link to. */
+const linkedSection = {
+  ...section,
+  /** Its label in the header and the mobile menu. */
+  navLabel: z.string().trim().min(1),
+};
+
+/** Per-section content: src/content/settings/sections.yml, the one entry ("sections"). The hero always shows. */
 const sections = defineCollection({
   loader: glob({ pattern: 'sections.yml', base: './src/content/settings' }),
   schema: z
     .object({
+      experience: z.object(linkedSection).strict(),
+      projects: z.object(linkedSection).strict(),
       stack: z
         .object({
+          ...linkedSection,
           /** The Tech stack's groups, in display order: each category exactly once. */
           categoryOrder: z
             .array(z.enum(techCategories))
@@ -254,9 +288,20 @@ const sections = defineCollection({
             ),
         })
         .strict(),
+      activity: z.object(section).strict(),
+      contact: z
+        .object({
+          ...section,
+          /** The line under the heading. */
+          text: z.string().trim().min(1),
+        })
+        .strict(),
     })
     .strict(),
 });
+
+/** The resume PDFs on disk (src/assets/documents/), so a settings path to a missing file fails here. */
+const documents = Object.keys(import.meta.glob('/src/assets/documents/*.pdf'));
 
 /** A footer line: plain text with optional [label](https://...) links (src/lib/inline-links.ts). */
 const linkedLine = z
@@ -292,8 +337,28 @@ const settings = defineCollection({
         /** GitHub login: profile links and the Activity calendar (scripts/fetch-github.mjs). */
         githubUsername: z.string().regex(/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/, 'Use a GitHub username, e.g. Aarush-Pen'),
         linkedin: webUrl,
-        /** The line under Contact's heading. */
-        contactLine: z.string().trim().min(1),
+        /** 2-3 sentences. Not shown on the page: the search data's description (Person structured data). */
+        bio: blank(z.string().trim().optional()),
+        /**
+         * The resume, a PDF in src/assets/documents/ (../../assets/documents/x.pdf). Always served at
+         * /resume.pdf (src/pages/resume.pdf.ts), whatever the file is called.
+         */
+        resume: z
+          .string()
+          .trim()
+          .regex(/\.pdf$/i, 'Pick a PDF')
+          .refine((path) => documents.includes(fromSettings(path)), {
+            error: (issue) => `${fromSettings(String(issue.input))} doesn't exist: upload the PDF again`,
+          }),
+        /** The link-preview image (Open Graph). Cropped to 1200 x 630; PNG, JPG or WebP, not SVG. */
+        ogImage: z.preprocess((path, ctx) => {
+          if (typeof path === 'string' && /\.svg$/i.test(path)) {
+            ctx.addIssue({ code: 'custom', message: 'Link previews need a PNG, JPG or WebP, not an SVG' });
+          }
+          return path;
+        }, image()),
+        /** Describes the preview image. Empty: "<name>, <role line>. <one-liner>" (the default card's text). */
+        ogImageAlt: blank(z.string().trim().optional()),
         /** After "© <year> <name> · " in the footer. */
         footerText: blank(linkedLine.optional()),
         /** The footer's second, smaller line. Empty: no line. */

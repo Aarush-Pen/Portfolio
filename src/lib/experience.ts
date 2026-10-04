@@ -36,37 +36,46 @@ export interface EntryView {
 const endKey = (e: EntryView) => (e.end === 'present' ? '9999-12' : e.end);
 const newestFirst = (a: EntryView, b: EntryView) => endKey(b).localeCompare(endKey(a)) || b.start.localeCompare(a.start);
 
-/** Roles newest first, then education entries in the same order. */
+/** This month at build time, "YYYY-MM" (UTC). A graduation in it or later is "Expected". */
+const thisMonth = () => new Date().toISOString().slice(0, 7);
+
+/**
+ * Visible roles by `order` (lower first), equal orders newest first; then education entries, newest
+ * first.
+ */
 export async function getExperience(): Promise<{ roles: EntryView[]; education: EntryView[] }> {
+  const roleEntries = (await getCollection('experience')).filter((entry) => entry.data.visible);
   const roles = await Promise.all(
-    (await getCollection('experience')).map(
-      async (entry): Promise<EntryView> => ({
+    roleEntries.map(
+      async (entry): Promise<EntryView & { order: number }> => ({
         id: `experience/${entry.id}`,
         file: `src/content/experience/${entry.id}.yml`,
-        title: entry.data.title,
-        org: entry.data.org,
+        title: entry.data.role,
+        org: entry.data.organization,
         location: entry.data.location,
         start: entry.data.start,
-        end: entry.data.end,
+        end: entry.data.current ? 'present' : entry.data.end!,
         expected: false,
         bullets: entry.data.bullets,
-        tech: await techNames(entry.data.technologies, `Role "${entry.data.title}" (src/content/experience/${entry.id}.yml)`),
+        tech: await techNames(entry.data.technologies, `Role "${entry.data.role}" (src/content/experience/${entry.id}.yml)`),
         coursework: [],
         education: false,
         data: entry.data,
+        order: entry.data.order,
       }),
     ),
   );
+  const now = thisMonth();
   const education = (await getCollection('education')).map(
     (entry): EntryView => ({
       id: `education/${entry.id}`,
       file: `src/content/education/${entry.id}.yml`,
-      title: entry.data.title,
-      org: entry.data.org,
+      title: entry.data.degree,
+      org: entry.data.school,
       location: entry.data.location,
-      start: entry.data.start,
-      end: entry.data.end,
-      expected: entry.data.expected,
+      start: entry.data.graduation,
+      end: entry.data.graduation,
+      expected: entry.data.graduation >= now,
       bullets: [],
       tech: [],
       coursework: entry.data.coursework,
@@ -74,5 +83,8 @@ export async function getExperience(): Promise<{ roles: EntryView[]; education: 
       data: entry.data,
     }),
   );
-  return { roles: roles.sort(newestFirst), education: education.sort(newestFirst) };
+  return {
+    roles: roles.sort((a, b) => a.order - b.order || newestFirst(a, b)),
+    education: education.sort(newestFirst),
+  };
 }

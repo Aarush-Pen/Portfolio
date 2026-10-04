@@ -4,9 +4,9 @@
  * (src/lib/tech-icons.ts: Devicon, then Simple Icons, then a neutral glyph) and inlined in its own
  * colors; nothing ships to the browser. The marks belong to their owners.
  */
-import { getEntry } from 'astro:content';
 import sharp from 'sharp';
 import type { TechCategory } from '../data/tech-categories';
+import { getSections } from './site';
 import { FALLBACK, resolveTechIcon, type IconSet } from './tech-icons';
 import { getTechnologies, type Technology } from './technologies';
 import { color, contrast } from './tokens';
@@ -129,11 +129,10 @@ export const byOrder = (a: Tech, b: Tech) => a.order - b.order || a.name.localeC
 
 /** The Tech stack: visible technologies, groups in Sections' category order, chips by `order`. Empty groups are left out. */
 export async function getTechGroups(): Promise<TechGroup[]> {
-  const sections = await getEntry('sections', 'sections');
-  if (!sections) throw new Error('Sections: src/content/settings/sections.yml is missing');
+  const sections = await getSections();
   const visible = [...(await getTechnologies()).values()].map((entry) => entry.data).filter((tech) => tech.visible);
   const entries = await Promise.all(visible.sort(byOrder).map(resolve));
-  return sections.data.stack.categoryOrder
+  return sections.stack.categoryOrder
     .map((category) => ({ category, items: entries.filter((e) => e.category === category) }))
     .filter((group) => group.items.length > 0);
 }

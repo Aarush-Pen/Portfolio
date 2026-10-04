@@ -7,6 +7,7 @@ import { getExperience } from '../../lib/experience';
 import { resolveLogo } from '../../lib/logo';
 import ExperienceEntry from './ExperienceEntry.astro';
 import OrgLogo from './OrgLogo.astro';
+import { getSections } from '../../lib/site';
 
 const { roles, education } = await getExperience();
 
@@ -17,11 +18,13 @@ const logos = new Map(
   ),
 );
 const rolesHaveLogos = roles.some((e) => logos.get(e.id));
+const section = (await getSections()).experience;
+
 ---
 
 <section id="experience" aria-labelledby="experience-title" class="section-accent pt-section">
-  <p data-reveal class="type-eyebrow text-(--section-accent)">Background</p>
-  <h2 data-reveal id="experience-title" class="type-h2">Experience &amp; Education</h2>
+  {section.eyebrow && <p data-reveal class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
+  <h2 data-reveal id="experience-title" class="type-h2">{section.heading}</h2>
 
   <!-- Vertical timeline: a 9 px accent-ringed node, or the org's logo, on each title, joined by a
        dashed rule. -->

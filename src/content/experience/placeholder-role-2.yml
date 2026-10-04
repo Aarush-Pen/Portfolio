@@ -1,10 +1,17 @@
-# TODO: placeholder. Replace with a real role. An ongoing role ends with `end: present`.
-title: Role Title
-org: Organization
+# TODO: placeholder. Replace with a real role. An ongoing role has `current: true` and no end.
+role: Role Title
+organization: Organization
 location: City, ST
-logo: ../../assets/media/logos/placeholder-square.png
 start: '2025-09'
-end: present
+current: true
 bullets:
   - Placeholder. What you did and what changed because of it.
 technologies: [python.yml]
+visible: true
+order: 999
+logo: ../../assets/media/logos/placeholder-square.png
+logoFit: auto
+logoZoom: 100
+logoOffsetX: 0
+logoOffsetY: 0
+logoBackground: auto

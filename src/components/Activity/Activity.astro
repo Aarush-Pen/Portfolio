@@ -7,7 +7,7 @@
 import SocialLink from '../ui/SocialLink.astro';
 import ContributionCalendar from './ContributionCalendar.astro';
 import { getCalendar, getGitHubData } from '../../lib/github';
-import { getSite } from '../../lib/site';
+import { getSections, getSite } from '../../lib/site';
 
 const site = await getSite();
 
@@ -16,11 +16,13 @@ const calendar = data && getCalendar(data);
 
 // Same colors as the calendar's cells, lowest level first.
 const legend = ['bg-gh-0', 'bg-gh-1', 'bg-gh-2', 'bg-gh-3', 'bg-gh-4'];
+const section = (await getSections()).activity;
+
 ---
 
 <section id="activity" aria-labelledby="activity-title" class="section-accent-4 pt-section">
-  <p data-reveal class="type-eyebrow text-(--section-accent)">On GitHub</p>
-  <h2 data-reveal id="activity-title" class="type-h2">Activity</h2>
+  {section.eyebrow && <p data-reveal class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
+  <h2 data-reveal id="activity-title" class="type-h2">{section.heading}</h2>
 
   <!-- As wide as the calendar, so the legend ends on its right edge. -->
   <div data-reveal class="mt-4 w-min">

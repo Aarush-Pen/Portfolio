@@ -1,4 +1,29 @@
-# Per-section content (Pages CMS: Sections).
+# Per-section content (Pages CMS: Sections). The hero always shows. Hiding a section also removes its
+# nav link (Experience, Projects and Stack have one).
+experience:
+  visible: true
+  eyebrow: Background
+  heading: Experience & Education
+  navLabel: Experience
+projects:
+  visible: true
+  eyebrow: Featured
+  heading: Projects
+  navLabel: Projects
 stack:
-  # The Tech stack's groups, in display order. Each category once.
+  visible: true
+  eyebrow: Tools I use
+  heading: Tech stack
+  navLabel: Stack
+  # The groups, in display order. Each category once.
   categoryOrder: [Languages, Frontend, Backend, Tools]
+activity:
+  visible: true
+  eyebrow: On GitHub
+  heading: Activity
+contact:
+  visible: true
+  eyebrow: Contact
+  heading: Let's talk
+  # TODO: confirm the wording.
+  text: Hiring an intern, or building something interesting? Email is the fastest way to reach me.

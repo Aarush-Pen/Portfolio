@@ -1,12 +1,14 @@
 ---
 /**
- * Source of public/og.png, the 1200 x 630 link-preview image (DESIGN.md 4.9). Injected at
- * /preview/og outside production (astro.config.mjs), noindex, not linked.
+ * Source of the default link-preview image (DESIGN.md 4.9), src/assets/media/site/og.png, which
+ * Settings' "Link preview image" points at (the build crops it to 1200 x 630). Injected at /preview/og
+ * outside production (astro.config.mjs), noindex, not linked.
  *
  * To regenerate after the name, location or one-liner changes: run `npm run dev`, open /preview/og in
  * Chrome at a 1200 x 630 viewport, device scale 1, hide the Astro dev toolbar
- * (`astro-dev-toolbar { display: none }`), and save a screenshot of the page as public/og.png (any
- * headless Chrome works; M8 and M9a used Playwright).
+ * (`astro-dev-toolbar { display: none }`), and save a screenshot of the page as
+ * src/assets/media/site/og.png (any headless Chrome works; M8 and M9a used Playwright), or upload it
+ * in Pages CMS (Settings, Link preview image).
  */
 import '../styles/global.css';
 import Icon from '../components/ui/Icon.astro';
