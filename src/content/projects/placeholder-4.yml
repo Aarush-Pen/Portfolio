@@ -2,18 +2,22 @@
 title: Project Four
 summary: Placeholder. One line on what it is and why it exists.
 role: Team of 4
+image: ../../assets/media/projects/project-4.svg
+imageAlt: Placeholder image for Project Four
+imageFocus: center
 metrics:
   - text: Saves TAs 6 hours a week
   - text: Used in 3 courses
 technologies: [java.yml, spring-boot.yml]
 github: https://github.com/Aarush-Pen
+showGithub: true
+showStars: true
 demo: https://example.com
-image:
-  src: ../../assets/media/projects/project-4.svg
-  alt: Placeholder image for Project Four
+showDemo: true
 accent: orange
 shimmerFrom: orange
 shimmerTo: rose
 featured: true
 featuredOrder: 4
 allOrder: 4
+visible: true

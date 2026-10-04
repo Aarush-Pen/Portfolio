@@ -56,34 +56,48 @@ const metrics = z.preprocess(
     .default([]),
 );
 
+/** A web link: https (or http) only, so a typo or a javascript: URL can't become a link. */
+const webUrl = z.url({ protocol: /^https?$/, error: 'Use a full link starting with https://' });
+
+/** How a project image is cropped to the card's 16:10 frame: the part that stays in view. */
+export const imageFocusOptions = ['center', 'top', 'bottom'] as const;
+
 const projects = defineCollection({
   loader: glob({ pattern: '*.yml', base: './src/content/projects' }),
   schema: ({ image }) =>
     z
       .object({
-        title: z.string(),
+        title: z.string().trim().min(1),
         /** One line: what it is and why it exists. */
-        summary: z.string(),
+        summary: z.string().trim().min(1).max(140, 'Keep the summary to 140 characters or fewer'),
         /** My part in it, e.g. "Solo" or "Backend lead, team of 3". */
-        role: z.string().optional(),
+        role: blank(z.string().trim().optional()),
+        /**
+         * Any size or shape, in src/assets/media/ (../../assets/media/x.png from the entry). The build
+         * crops it to 16:10 around `imageFocus` and serves AVIF and WebP at 360, 720 and 1080 px.
+         */
+        image: image(),
+        imageAlt: z.string().trim().min(1, 'Describe the image for screen readers'),
+        /** The part of the image kept when it's cropped to the card (CSS object-position too). */
+        imageFocus: blank(z.enum(imageFocusOptions).default('center')),
+        /** The technologies on its card, in order: entries of the technologies collection, by file name. */
+        technologies: z.array(reference('technologies')).min(1).max(6, 'At most 6 technologies'),
+        /** The repo (or profile) on GitHub. Its stars are fetched at build time when it's a repo. */
+        github: blank(webUrl.optional()),
+        /** The GitHub button shows when this is on and `github` is filled. */
+        showGithub: blank(z.boolean().default(true)),
+        demo: blank(webUrl.optional()),
+        /** The Live demo button shows when this is on and `demo` is filled. */
+        showDemo: blank(z.boolean().default(true)),
+        /**
+         * The repo's star count beside the title, whenever `github` is a repo URL; independent of
+         * `showGithub`. The build warns when it's on and `github` isn't a repo.
+         */
+        showStars: blank(z.boolean().default(true)),
+        /** Required when the GitHub or demo button doesn't show: one line saying why. */
+        linkNote: blank(z.string().trim().optional()),
         /** Results, in a row under the summary: `text` and an optional `type` each (above). */
         metrics,
-        /** The technologies on its card, in order: entries of the technologies collection, by file name. */
-        technologies: z.array(reference('technologies')).min(1),
-        github: z.url().optional(),
-        /**
-         * The repo's GitHub stars, shown small and grey beside the title ("1.2k" and a star). Empty,
-         * missing or 0: not shown.
-         */
-        stars: blank(z.number().int().nonnegative().optional()),
-        demo: z.url().optional(),
-        /** Required when GitHub or the demo is missing: one line saying why. */
-        linkNote: z.string().optional(),
-        /**
-         * 16:10 image in src/assets/media/, as a path from the entry: ../../assets/media/x.png.
-         * Astro resizes it and serves webp. Other ratios are shown cropped to 16:10.
-         */
-        image: z.object({ src: image(), alt: z.string() }),
         /** Shown on the site at all (the grid, All projects, /projects). Empty or missing: shown. */
         visible: blank(z.boolean().default(true)),
         /**
@@ -91,10 +105,10 @@ const projects = defineCollection({
          * pulls the others built with it into the grid (DESIGN.md 8.21). Empty or missing: not featured.
          */
         featured: blank(z.boolean().default(false)),
-        /** Position in the grid, 1 first. Empty or missing: allOrder's place. */
-        featuredOrder: blank(z.number().int().positive().optional()),
-        /** Position in All projects, 1 first. Empty or missing: after the numbered ones, by title. */
-        allOrder: blank(z.number().int().positive().optional()),
+        /** Position in the grid, lower first. Empty or missing: allOrder's place. */
+        featuredOrder: blank(z.number().optional()),
+        /** Position in All projects, lower first. Empty or missing: after the numbered ones, by title. */
+        allOrder: blank(z.number().optional()),
         /** Card accent: tints its glare, ring and tags (DESIGN.md 8.15). Empty or missing: violet. */
         accent: blank(z.enum(projectAccents).default('violet')),
         /**
@@ -105,8 +119,8 @@ const projects = defineCollection({
         shimmerTo: blank(z.enum(shimmerNames).default('pink')),
       })
       .strict()
-      .refine((p) => (p.github && p.demo) || p.linkNote, {
-        message: 'Add linkNote when the GitHub or demo link is missing',
+      .refine((p) => (p.showGithub && p.github && p.showDemo && p.demo) || p.linkNote, {
+        message: 'Add a link note (one line on why) when the GitHub or demo button is hidden or has no URL',
         path: ['linkNote'],
       }),
 });
@@ -277,7 +291,7 @@ const settings = defineCollection({
         email: z.email(),
         /** GitHub login: profile links and the Activity calendar (scripts/fetch-github.mjs). */
         githubUsername: z.string().regex(/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/, 'Use a GitHub username, e.g. Aarush-Pen'),
-        linkedin: z.url(),
+        linkedin: webUrl,
         /** The line under Contact's heading. */
         contactLine: z.string().trim().min(1),
         /** After "© <year> <name> · " in the footer. */

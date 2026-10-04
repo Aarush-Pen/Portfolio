@@ -17,7 +17,7 @@
  * resting spot) and the links fill; no tilt, magnet, blur, title grow or shimmer, image zoom or tag
  * lift, and no script.
  */
-import { Image } from 'astro:assets';
+import { Image, Picture } from 'astro:assets';
 import FillLink from '../ui/FillLink.astro';
 import TagList from '../ui/TagList.astro';
 import ProjectMetrics from './ProjectMetrics.astro';
@@ -41,8 +41,9 @@ interface Props {
 }
 
 const { project, parallax = false, lite = false, idPrefix = '', sizes, heading: Heading = 'h3' } = Astro.props;
-const { title, role, summary, metrics, github, stars, demo, linkNote, image, accent, shimmerFrom, shimmerTo } = project.data;
-const tags = project.tech;
+const { title, role, summary, metrics, linkNote, image, imageAlt, imageFocus, accent, shimmerFrom, shimmerTo } = project.data;
+const { tech: tags, stars, links } = project;
+const { github, demo } = links;
 const titleId = `${idPrefix}project-${project.id}`;
 checkShimmer(title, shimmerFrom, shimmerTo, accent);
 // The card's colors, all from its data: the accent (glare, ring, tags) and the shimmer's band.
@@ -54,15 +55,28 @@ const colors = [
   `--shimmer-to: var(--color-${shimmerTokens[shimmerTo]})`,
 ].join('; ');
 
-// Screenshots get a srcset. Rendered width: 352 px from 768 up, half the column at 640-767, the
-// full column below 640. SVG placeholders scale on their own, so one file is enough.
-const responsive =
-  image.src.format === 'svg'
-    ? {}
-    : {
-        widths: [360, 720, 1080],
-        sizes: sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(50vw - 2rem), calc(100vw - 2rem)',
-      };
+// Screenshots: cropped to 16:10 around the focus at build time, in AVIF and WebP (with the original
+// format as the fallback), 360/720/1080 px wide. Rendered width: 352 px from 768 up, half the column at
+// 640-767, the full column below 640. A source smaller than a width isn't enlarged (its own width is
+// used), so CSS crops it the same way (object-fit and object-position). SVG placeholders scale on their
+// own and can't be converted, so they stay one file.
+const isSvg = image.format === 'svg';
+const imageProps = {
+  src: image,
+  alt: imageAlt,
+  width: 720,
+  height: 450,
+  loading: 'lazy',
+  class: 'card-image aspect-16/10 w-full object-cover',
+  // The crop's focus, and the point the hover zoom grows from.
+  style: `object-position: ${imageFocus}; --image-focus: ${imageFocus}`,
+} as const;
+const responsive = {
+  widths: [360, 720, 1080],
+  sizes: sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(50vw - 2rem), calc(100vw - 2rem)',
+  fit: 'cover' as const,
+  position: imageFocus,
+};
 ---
 
 <!-- The article never moves, so it's a steady hover target while the surface inside lifts and tilts.
@@ -82,15 +96,13 @@ const responsive =
     <!-- width/height reserve the 16:10 box before the image loads, so nothing shifts. The frame clips
          only the zooming image, so focus rings near the card edge are never cut off. -->
     <div class="card-frame">
-      <Image
-        src={image.src}
-        alt={image.alt}
-        width={720}
-        height={450}
-        {...responsive}
-        loading="lazy"
-        class="card-image aspect-16/10 w-full object-cover"
-      />
+      {
+        isSvg ? (
+          <Image {...imageProps} />
+        ) : (
+          <Picture {...imageProps} {...responsive} formats={['avif', 'webp']} pictureAttributes={{ class: 'block' }} />
+        )
+      }
     </div>
 
     <div class="flex flex-1 flex-col p-card">

@@ -32,6 +32,8 @@ export interface GitHubData {
   weeks: Day[][];
   /** Fetched, not shown yet: site 1 has no pinned repos (DESIGN.md 6). */
   pinned: PinnedRepo[];
+  /** Stars of each project's repo, by "owner/name" in lowercase (src/lib/github-repo.ts). The seed has none. */
+  stars?: Record<string, number>;
 }
 
 // github.json is git-ignored and written by the prebuild script. Until that script has run (a dev
