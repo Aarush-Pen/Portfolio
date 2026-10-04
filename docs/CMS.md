@@ -54,7 +54,8 @@ pressing Save. If you still see the old version, reload without the cache (Cmd+S
 
 Two things refresh on their own schedule:
 - **GitHub stars and the Activity calendar** are fetched while the site builds, so they update on the
-  next build: any content save, or the daily rebuild (Milestone 10).
+  next build: any content save, or the daily rebuild at 10:17 UTC (6:17 am in Virginia in summer, 5:17
+  am in winter). The "Updated" line under the calendar shows the date of the data on the live site.
 - **Link previews** (LinkedIn, Slack, iMessage) cache the image and text for days. LinkedIn's
   [Post Inspector](https://www.linkedin.com/post-inspector/) refreshes its copy.
 
