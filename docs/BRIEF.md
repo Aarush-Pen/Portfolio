@@ -50,7 +50,18 @@ Tech logos come from an open-licensed set (Simple Icons or Devicon), not from si
     `white`, `dark` or `none`.
   Check crops at /preview/logos on a local or Vercel preview build (never built in production).
 - Projects: 4 placeholders. Each has a title, a one-line what-and-why, tech tags, GitHub URL,
-  live demo URL, image, and an optional impact line (a number where possible).
+  live demo URL, image, and up to three metrics (M10a; it was one optional impact line), each with a
+  number where possible. Simple fields, so the Pages CMS form can edit them (M10b):
+  - `metrics`: a list of 0-3 rows; a row left empty is skipped.
+    - `text`: what the card shows, e.g. "120 weekly active users" or "40% faster load time".
+    - `type`: the icon. `auto` (the default, also when empty) picks it from the text at build time:
+      users/active/MAU/DAU -> users; % -> percent; ms/faster/latency -> speed; $ -> money;
+      hours/minutes/saved -> time; stars -> stars; downloads/installs -> downloads; anything else ->
+      other. Or set it: `users` (a green live dot), `percent` (trending-up arrow), `speed` (lightning
+      bolt), `time` (clock), `money` (dollar sign), `stars` (star), `downloads` (download arrow),
+      `other` (small bar chart). An explicit type always wins.
+  Icons, screen-reader labels and the detection rules live in src/data/metric-types.ts; changing a
+  type's icon is one line there.
 - Tech stack: [FILL IN, grouped as Languages / Frameworks / Tools, or "placeholder set"]
 - Resume: /resume.pdf (I'll add the file). Resume button in the nav and the hero.
 - Email: penmetsa.aarush@gmail.com. One shared copy button (no mailto): envelope icon and the address; hover/focus expands it and reveals a copy icon; pressing it copies, animates to "Copied!" and back. Used in the hero, Contact, the footer and the mobile menu (M9).
