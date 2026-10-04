@@ -42,6 +42,70 @@ const ogImageAlt = site.ogAlt;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>document.documentElement.classList.add('js');</script>
     {
+      /* Where the page opens (DESIGN.md 8.27), by the Navigation Timing API's type:
+         - reload: always the top. The browser neither restores the old position nor scrolls to the
+           URL's #fragment (it used to land halfway down and stay there on every later reload).
+         - a fresh visit with a #fragment (a shared link): its target, at once, under the header.
+         - back/forward and everything else: the browser's own restoration, untouched.
+         For a reload or a fragment visit, restoration is "manual" while the page loads, and the scroll
+         is held on its spot every frame until the page has loaded and stayed put for 10 frames (2 s at
+         most after load), then handed back ("auto", so Back/Forward restore as before). On a reload,
+         html[data-scroll-hold] meanwhile makes the browser's own scroll to the #fragment a no-op
+         (global.css), so no frame shows the page anywhere but the top. Nothing is
+         stored, so a reload mid-run starts over. A wheel, touch, key or pointer press stops it at once. */
+      <script is:inline>
+        (function () {
+          try {
+            var nav = performance.getEntriesByType('navigation')[0];
+            var type = nav ? nav.type : 'navigate';
+            var id = location.hash ? decodeURIComponent(location.hash.slice(1)) : '';
+            if (type !== 'reload' && !(type === 'navigate' && id)) return;
+            var reload = type === 'reload';
+            history.scrollRestoration = 'manual';
+            var root = document.documentElement;
+            if (reload) root.setAttribute('data-scroll-hold', '');
+            var started = performance.now();
+            var loaded = 0;
+            var still = 0;
+            var stopped = false;
+            var events = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+            var stop = function () {
+              if (stopped) return;
+              stopped = true;
+              events.forEach(function (name) { removeEventListener(name, stop, true); });
+              history.scrollRestoration = 'auto';
+              root.removeAttribute('data-scroll-hold');
+            };
+            events.forEach(function (name) { addEventListener(name, stop, { capture: true, passive: true }); });
+            addEventListener('load', function () { loaded = performance.now(); });
+            // The spot: the top, or the target's top under the header (its scroll-margin).
+            var spot = function () {
+              if (reload) return 0;
+              var el = document.getElementById(id);
+              if (!el) return null;
+              var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+              var y = el.getBoundingClientRect().top + scrollY - margin;
+              return Math.max(0, Math.min(y, root.scrollHeight - innerHeight));
+            };
+            var tick = function () {
+              if (stopped) return;
+              var y = spot();
+              if (y !== null && Math.abs(scrollY - y) > 1) {
+                scrollTo({ top: y, behavior: 'instant' });
+                still = 0;
+              } else if (document.readyState === 'complete' && !(document.fonts && document.fonts.status === 'loading')) {
+                still += 1;
+              }
+              var now = performance.now();
+              if (still >= 10 || (loaded && now - loaded > 2000) || now - started > 10000) stop();
+              else requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+          } catch (e) {}
+        })();
+      </script>
+    }
+    {
       /* The hero intro, once per tab (sessionStorage) and never when a #link lands further down. If
          storage is blocked, no intro. Without JS there is no class, so nothing is ever hidden. */
       intro && (

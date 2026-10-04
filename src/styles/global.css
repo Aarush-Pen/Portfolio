@@ -52,6 +52,12 @@
     scroll-margin-top: var(--header-height);
   }
 
+  /* While a reload holds the top (Base.astro, DESIGN.md 8.27), the browser's own scroll to the URL's
+     #fragment aims above the page, so it ends where it starts: at the top, with no frame elsewhere. */
+  html[data-scroll-hold] :target {
+    scroll-margin-top: 100000px;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
