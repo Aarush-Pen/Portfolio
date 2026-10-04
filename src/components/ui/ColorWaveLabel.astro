@@ -7,8 +7,8 @@
  * hidden copy of the whole label is what screen readers and voice control get. The colors follow
  * the nearest host with aria-current="true": accent while
  * active, a paler purple while a fine pointer hovers it or it has keyboard focus, text-muted at
- * rest. src/scripts/color-wave.ts sets the direction (--rtl) and start (--wave-start) on the old and
- * new hosts when the active one changes, so the color drains out of one and fills the other.
+ * rest. When the active one changes, src/scripts/color-wave.ts animates each letter between those
+ * colors, so the purple slides along the bar from the old host to the new one.
  */
 interface Props {
   text: string;
@@ -25,11 +25,8 @@ const letters = [...text];
 </span>
 
 <style is:global>
-  /* k counts letters from the side the wave starts on: from the left, or from the right while the
-     host's --rtl is 1. */
   .wave-letter {
-    --k: calc(var(--rtl, 0) * (var(--n) - 1 - var(--i)) + (1 - var(--rtl, 0)) * var(--i));
-    color: var(--wave-rest, var(--color-text-muted));
+    color: var(--color-text-muted);
     /* Back to rest (hover-out): right to left, at the out timing. */
     transition: color var(--dur-fast-out) var(--ease-in-out) calc((var(--n) - 1 - var(--i)) * var(--wave-step));
   }
@@ -51,9 +48,9 @@ const letters = [...text];
     }
   }
 
-  /* While a wave runs through this host (color-wave.ts): every letter starts --wave-step after the
-     one before it, counted from the wave's starting side, after the host's --wave-start. */
+  /* While a wave runs through this host, color-wave.ts animates the letters (Web Animations); a CSS
+     transition would override them. */
   [data-wave] .wave-letter {
-    transition: color var(--dur-fast) var(--ease-out) calc(var(--wave-start, 0ms) + var(--k) * var(--wave-step));
+    transition: none;
   }
 </style>

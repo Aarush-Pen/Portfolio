@@ -154,8 +154,8 @@ const initials = site.name
   }
 
   // Active section (DESIGN.md 3.3, 8.9): the nav item (header and menu) for the section being read
-  // gets aria-current; in the header the purple then travels letter by letter from the old item to
-  // the new one (color-wave.ts). A section is being read while it crosses a thin band 30% of the way
+  // gets aria-current; in the header the purple then slides along the bar from the old item to the
+  // new one (color-wave.ts). A section is being read while it crosses a thin band 30% of the way
   // down the screen. Sections without a nav item (Activity) keep the nearest linked section above
   // them current, in both scroll directions; the hero has none. At the very bottom of the page the
   // last linked section is current, in case the last sections are too short to reach the band. A
@@ -186,12 +186,13 @@ const initials = site.name
       const next = followed ?? (atEnd ? lastLinked : inBand && (target.get(inBand) ?? null));
       if (next === current) return;
       const linkFor = (id: string | null) => headerLinks.find((link) => link.hash.slice(1) === id) ?? null;
-      wave(headerLinks, linkFor(current), linkFor(next));
+      wave(headerLinks, linkFor(current), linkFor(next), () => {
+        for (const link of links) {
+          if (link.hash.slice(1) === next) link.setAttribute('aria-current', 'true');
+          else link.removeAttribute('aria-current');
+        }
+      });
       current = next;
-      for (const link of links) {
-        if (link.hash.slice(1) === current) link.setAttribute('aria-current', 'true');
-        else link.removeAttribute('aria-current');
-      }
     };
 
     // Only entries coming in move the band, so the gap below the last section (the footer) keeps the
