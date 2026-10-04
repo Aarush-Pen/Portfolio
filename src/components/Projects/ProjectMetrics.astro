@@ -1,8 +1,12 @@
 ---
 /**
- * A project's metrics (DESIGN.md 4.4): 0-3 short results in a row under the summary.
+ * A project's metrics (DESIGN.md 4.4): 0-3 short results in a row under the summary, each an icon for
+ * its type (src/data/metric-types.ts) and the text. The icon is decorative; screen readers get the
+ * type's label before the text instead ("Users: 120 weekly active users").
  */
 import type { CollectionEntry } from 'astro:content';
+import Icon from '../ui/Icon.astro';
+import { metricTypes } from '../../data/metric-types';
 
 interface Props {
   metrics: CollectionEntry<'projects'>['data']['metrics'];
@@ -10,13 +14,26 @@ interface Props {
 }
 
 const { metrics, class: className } = Astro.props;
+const items = metrics.map(({ text, type }) => {
+  const { icon, label } = metricTypes[type === 'auto' ? 'other' : type];
+  return { text, icon, label };
+});
 ---
 
 {
-  metrics.length > 0 && (
+  items.length > 0 && (
     <ul role="list" class:list={['flex flex-wrap gap-x-4 gap-y-1', className]}>
-      {metrics.map((metric) => (
-        <li class="type-small text-metric">{metric.text}</li>
+      {items.map(({ text, icon, label }) => (
+        <li class="flex gap-1.5 type-small text-metric" data-icon={icon}>
+          <!-- The icon box is the text's line height, so the icon centers on the first line. -->
+          <span class="flex h-5 shrink-0 items-center">
+            <Icon name={icon} class="size-3.5" />
+          </span>
+          <span>
+            <span class="sr-only">{label}: </span>
+            {text}
+          </span>
+        </li>
       ))}
     </ul>
   )
