@@ -709,7 +709,6 @@ Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built i
   already fetched)?
 - Degree and major for the Education entry (BRIEF says FILL IN; it shows "Degree and major (TODO)").
 - Relevant coursework: 3-5 real courses, or drop the line (placeholder "Course One, Two, Three").
-- Status line: confirm the final wording (placeholder "Open to Summer 2027 internships").
 - Experience entries, or keep 2 placeholders?
 - Tech stack: your real list per group, Languages / Frameworks / Tools (a placeholder set is in
   src/data/tech.ts).
@@ -717,8 +716,8 @@ Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built i
 - Dark only for v1, or do you want a light theme later?
 - Contact line: keep "Hiring an intern, or building something interesting? Email is the fastest way
   to reach me." or send your own (src/data/site.ts `contact`).
-- OG image: regenerate public/og.png once the status line is final (and with the photo, if you want
-  it on the card).
+- OG image: regenerate public/og.png with the photo once it arrives, if you want it on the card
+  (polish 1 regenerated it with the location line).
 - Real org logos for the roles (and UVA, if you want one in the tile)?
 - Activity link: it reads "View profile" (aria "View profile on GitHub"). Rename it to "View activity
   on GitHub", as the M9 brief called it?
@@ -753,9 +752,7 @@ Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built i
 - public/resume.pdf
 - Photos and project images (hero avatar is public/placeholders/avatar.svg; project images are
   src/assets/projects/project-1..5.svg)
-- Hero status line wording
 - Contact line wording (site.contact)
-- public/og.png shows the placeholder status line
 - Experience logos: src/assets/logos/placeholder-square.png and placeholder-wide.png
 - Tech stack set (src/data/tech.ts)
 

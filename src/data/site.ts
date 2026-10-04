@@ -3,8 +3,8 @@ export const site = {
   name: 'Aarush Penmetsa',
   title: 'Software Engineer',
   school: { short: 'UVA', classOf: 2028 },
-  /** Hero status line, next to the green dot. TODO: confirm the final wording. */
-  status: 'Open to Summer 2027 internships',
+  /** Hero location line, after a map pin (polish 1; it replaced the status line). */
+  location: 'Virginia',
   /** Hero one-liner (DESIGN.md 4.2, option 1). */
   oneLiner:
     'Computer science student at UVA who builds full-stack web apps and ML projects end to end.',

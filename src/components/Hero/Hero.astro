@@ -7,6 +7,7 @@
  * the cursor window lights its lines (DESIGN.md 8.6).
  */
 import CopyEmailButton from '../ui/CopyEmailButton.astro';
+import Icon from '../ui/Icon.astro';
 import ResumeButton from '../ui/ResumeButton.astro';
 import SocialLink from '../ui/SocialLink.astro';
 import { roleLine, site } from '../../data/site';
@@ -21,9 +22,10 @@ import { roleLine, site } from '../../data/site';
       height="72"
       class="size-18 rounded-full border border-border"
     />
-    <p class="frost inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 type-small text-text-muted">
-      <span class="size-2 shrink-0 rounded-full bg-status" aria-hidden="true"></span>
-      {site.status}
+    <p data-location class="inline-flex items-center gap-1.5 type-small text-text-muted">
+      <Icon name="map-pin" />
+      <span class="sr-only">Location:</span>
+      {site.location}
     </p>
   </div>
 
