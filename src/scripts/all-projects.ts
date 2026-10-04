@@ -12,8 +12,9 @@
  *   back to "View all projects" on close. html[data-overlay] tells the cursor glow to fade out.
  * - Motion is CSS (AllProjects.astro): data-state="open" after the closed state is styled, and removed
  *   on close, which waits for the transitions before close(). Reduced motion: instant.
- * - Tags inside choose a technology here: the URL is replaced (Back still closes), the overlay scrolls
- *   to its top, then the cards move (tech-order.ts) and light up.
+ * - Tags inside choose a technology here: buttons (polish 2b: no link preview); the URL is replaced
+ *   (Back still closes), the overlay scrolls to its top, then the cards move (tech-order.ts) and light
+ *   up.
  */
 import { createTechOrder, readTiming } from './tech-order';
 
@@ -58,13 +59,13 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
   for (const tag of list.querySelectorAll<HTMLElement>('[data-tag]')) {
     const slug = tag.dataset.tag;
     if (!slug || !order.names.has(slug)) continue;
-    const link = document.createElement('a');
-    link.className = 'tag-filter';
-    link.href = `#all-projects?tech=${slug}`;
-    link.dataset.allTechLink = slug;
-    link.setAttribute('aria-describedby', 'all-tech-link-hint');
-    link.textContent = tag.textContent;
-    tag.replaceChildren(link);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'tag-filter';
+    button.dataset.allTechLink = slug;
+    button.setAttribute('aria-describedby', 'all-tech-link-hint');
+    button.textContent = tag.textContent;
+    tag.replaceChildren(button);
   }
 
   const fromUrl = () => {
@@ -241,10 +242,8 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
     tick();
   };
   list.addEventListener('click', (event) => {
-    const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-all-tech-link]');
-    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    const slug = link.dataset.allTechLink ?? null;
+    const slug = (event.target as Element).closest<HTMLButtonElement>('button[data-all-tech-link]')?.dataset.allTechLink;
+    if (!slug) return;
     history.replaceState(history.state, '', `#all-projects?tech=${slug}`);
     wanted = slug;
     if (dialog.scrollTop > 1) dialog.scrollTo({ top: 0, behavior: reduce.matches ? 'instant' : 'smooth' });

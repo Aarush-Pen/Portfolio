@@ -104,12 +104,12 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    a:focus-visible .link-arrow {
+    :is(a, button):focus-visible .link-arrow {
       translate: calc(var(--spacing) * 0.5) calc(var(--spacing) * -0.5);
     }
 
     @media (hover: hover) and (pointer: fine) {
-      a:hover .link-arrow {
+      :is(a, button):hover .link-arrow {
         translate: calc(var(--spacing) * 0.5) calc(var(--spacing) * -0.5);
       }
     }

@@ -4,22 +4,24 @@
  * (sorted by `featuredOrder`), then "View all projects" (the All projects overlay; /projects without
  * JS) and "View all repos" (GitHub).
  *
- * Tech to projects (M9d, 9e). A tech tile (Tech stack) or a card's tag links to #projects?tech=<slug>:
- * the page scrolls here and the projects built with that technology come first, pulled from every
- * project, not only the featured ones. Clearing it puts the featured projects back on their own.
+ * Tech to projects (M9d, 9e). A tech tile (Tech stack) or a card's tag is a button (polish 2b: no link
+ * preview) that pushes #projects?tech=<slug>: the page scrolls here and the projects built with that
+ * technology come first, pulled from every project, not only the featured ones. Clearing it puts the
+ * featured projects back on their own.
  * - The grid holds every visible project: the featured ones, then the rest (`data-extra`), hidden
  *   until a technology they use is chosen.
  * - The state is one attribute, `html[data-tech="<slug>"]`. The rules below, written at build time,
  *   put those cards first with CSS `order` (and show the extras), and src/scripts/tech-order.ts moves
  *   them in the DOM to match, so the tab order and screen readers follow what's on screen.
- * - Each slug has an empty anchor at the section's top, so the browser scrolls there, adds the history
- *   entry and restores the place on back/forward, as for #projects. A shared link is applied before
- *   the first paint (the head script in index.astro, the pill's inline script below).
+ * - Each slug has an empty anchor at the section's top: the buttons scroll to it, and a shared link
+ *   lands on it like #projects. The browser restores the place on back/forward. A shared link is
+ *   applied before the first paint (the head script in index.astro, the pill's inline script below).
  * - The cards glide to their new places (FLIP), arriving ones rise in and leaving ones fade, the
  *   matching ones light up briefly, a "<Tech> first" pill with a clear button shows on the heading's
  *   line, and a polite live region says what changed.
  * - Reduced motion: instant. Without JS: tiles link to #projects (or /projects when no featured
- *   project uses them), tags are text, the featured cards in order.
+ *   project uses them), tags are text, the featured cards in order. The script swaps those links for
+ *   buttons.
  */
 import Button from '../ui/Button.astro';
 import FillLink from '../ui/FillLink.astro';
@@ -148,8 +150,8 @@ const section = (await getSections()).projects;
     z-index: 1;
   }
 
-  /* A project tag that leads to its technology (made a link by the script below): the whole chip is the
-     target, and the ring and hover go on the chip. Plain text color swap on hover, no transition. */
+  /* A project tag that leads to its technology (a button, made by the script below): the whole chip is
+     the target, and the ring and hover go on the chip. Plain text color swap on hover, no transition. */
   :is([data-cards], [data-all-cards]) [data-tag] {
     position: relative;
   }
@@ -157,6 +159,7 @@ const section = (await getSections()).projects;
   .tag-filter {
     color: inherit;
     text-decoration: none;
+    cursor: pointer;
   }
 
   .tag-filter::after {
@@ -185,9 +188,9 @@ const section = (await getSections()).projects;
   /**
    * Tech to projects (DESIGN.md 8.19, 8.21) and the All projects overlay. The grid's order lives in
    * src/scripts/tech-order.ts and the overlay in src/scripts/all-projects.ts; this script is their only
-   * importer, so they're bundled into it and it stays inline (8.12). The browser does the scrolling and
-   * the history entries (the links are ordinary fragment links); this waits for the scroll to end, then
-   * reorders. Uses ScrollReveal's window.revealNow through window.
+   * importer, so they're bundled into it and it stays inline (8.12). A tile or tag pushes the history
+   * entry and starts the scroll (the browser restores it on back/forward); this waits for the scroll to
+   * end, then reorders. Uses ScrollReveal's window.revealNow through window.
    */
   import { createTechOrder, readTiming } from '../../scripts/tech-order';
   import { setUpAllProjects } from '../../scripts/all-projects';
@@ -270,30 +273,43 @@ const section = (await getSections()).projects;
 
     stamp(order.state);
 
-    // Tech tiles and the cards' tags link to their technology (without JS: tiles to #projects or
-    // /projects, tags are text).
-    for (const tile of document.querySelectorAll<HTMLAnchorElement>('a[data-tech-link]')) {
-      tile.href = `#projects?tech=${tile.dataset.techLink}`;
-      tile.setAttribute('aria-describedby', 'tech-link-hint');
+    // Tech tiles and the cards' tags choose their technology. They're buttons, not links (polish 2b), so
+    // the browser shows no link preview: each tile's no-JS link (#projects, or /projects) is swapped for
+    // a button with the same classes and contents, and each tag's text goes inside one.
+    for (const tile of document.querySelectorAll<HTMLAnchorElement>('#stack a[data-tech-link]')) {
+      const button = document.createElement('button');
+      for (const { name, value } of tile.attributes) if (name !== 'href') button.setAttribute(name, value);
+      button.type = 'button';
+      button.setAttribute('aria-describedby', 'tech-link-hint');
+      button.replaceChildren(...tile.childNodes);
+      tile.replaceWith(button);
     }
     for (const tag of list.querySelectorAll<HTMLElement>('[data-tag]')) {
       const slug = tag.dataset.tag;
       if (!slug || !names.has(slug)) continue;
-      const link = document.createElement('a');
-      link.className = 'tag-filter';
-      link.href = `#projects?tech=${slug}`;
-      link.dataset.techLink = slug;
-      link.setAttribute('aria-describedby', 'tech-link-hint');
-      link.textContent = tag.textContent;
-      tag.replaceChildren(link);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'tag-filter';
+      button.dataset.techLink = slug;
+      button.setAttribute('aria-describedby', 'tech-link-hint');
+      button.textContent = tag.textContent;
+      tag.replaceChildren(button);
     }
 
-    // The same technology again: the URL doesn't change (no hashchange), but the browser scrolls back
-    // here, so the cards light up again once it has.
+    // What following a #projects?tech=<slug> link did: a new history entry (only when the URL changes,
+    // pushed before the scroll, so the old entry keeps its place for Back), the scroll to the section
+    // (smooth, or instant under reduced motion: the page's scroll-behavior), and the keyboard's next
+    // Tab from the section's top (the heading; Tab goes on to the pill's clear button, then the cards).
+    // The same technology again lights the cards up again once the scroll lands.
     document.addEventListener('click', (event) => {
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const slug = (event.target as Element).closest<HTMLElement>('a[data-tech-link]')?.dataset.techLink;
-      if (slug && slug === wanted) request(slug, { flash: true });
+      const button = (event.target as Element).closest<HTMLButtonElement>('button[data-tech-link]');
+      const slug = button?.dataset.techLink;
+      if (!button || !slug || !names.has(slug)) return;
+      const hash = `#projects?tech=${slug}`;
+      if (location.hash !== hash) history.pushState({ ...(history.state ?? {}), tech: slug }, '', hash);
+      (document.getElementById(`projects?tech=${slug}`) ?? section).scrollIntoView();
+      if (document.activeElement === button) heading?.focus({ preventScroll: true });
+      request(slug, { flash: true });
     });
 
     clear?.addEventListener('click', () => {
@@ -304,9 +320,9 @@ const section = (await getSections()).projects;
       if (hadFocus) heading?.focus({ preventScroll: true });
     });
 
-    // Back and forward restore the entry's choice. A followed tile or tag (a new entry) applies its
-    // technology; any other new fragment (a nav link, the overlay) keeps the order and remembers it
-    // there.
+    // Back and forward restore the entry's choice. A new #projects?tech=<slug> entry without one (a
+    // typed or pasted URL) applies its technology; any other new fragment (a nav link, the overlay)
+    // keeps the order and remembers it there.
     const onHistory = () => {
       const saved = (history.state as { tech?: unknown } | null)?.tech;
       if (saved === null || typeof saved === 'string') {
