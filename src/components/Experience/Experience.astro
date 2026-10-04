@@ -55,7 +55,7 @@ const section = (await getSections()).experience;
         {education.map((entry) => {
           const logo = logos.get(entry.id);
           return (
-            <div data-reveal class="edu-tile frost rounded-md border border-transparent p-card">
+            <div data-reveal class="edu-tile glass-card rounded-md border border-transparent p-card">
               {logo ? (
                 <div class="tile-with-logo">
                   <span class="tile-logo">
@@ -153,16 +153,19 @@ const section = (await getSections()).experience;
   }
 
   /* Education tile border (DESIGN.md 8.4): one 1 px ring, a gradient from UVA's light Jefferson Blue
-     on the left to Rotunda Orange on the right, mixed in OKLab so the middle doesn't go muddy. It's a
-     masked pseudo-element over the tile's transparent border (the content box is cut out), so
-     whatever fills the tile shows through only inside the ring. */
+     on the left to Rotunda Orange on the right, mixed in OKLab so the middle doesn't go muddy, under
+     the glass's top-left glint (8.8). It's a masked pseudo-element over the tile's transparent border
+     (the content box is cut out), so whatever fills the tile shows through only inside the ring. It
+     replaces the glass card's own edge. */
   .edu-tile::before {
     content: '';
     position: absolute;
     inset: -1px;
     padding: 1px;
     border-radius: inherit;
-    background-image: linear-gradient(in oklab to right, var(--color-uva-blue-light), var(--color-uva-orange));
+    background-image:
+      var(--glass-card-glint),
+      linear-gradient(in oklab to right, var(--color-uva-blue-light), var(--color-uva-orange));
     pointer-events: none;
     -webkit-mask:
       linear-gradient(black 0 0) content-box,

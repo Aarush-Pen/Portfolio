@@ -219,6 +219,52 @@
   }
 }
 
+/* Frosted-glass cards (DESIGN.md 8.8, polish 2a): the education tile and the project cards. The page
+   behind blurs and saturates under a diagonal white sheen, with faint grain, a 1 px edge brightest at
+   the top-left (::before, a masked ring on the border box, so the element itself has no border color)
+   and a soft drop shadow. The grain (::after) sits behind the content, inside the isolated card. */
+@utility glass-card {
+  position: relative;
+  isolation: isolate;
+  background-image: var(--glass-card-sheen);
+  box-shadow: var(--shadow-glass-card);
+  -webkit-backdrop-filter: blur(var(--glass-card-blur)) saturate(var(--glass-card-saturate));
+  backdrop-filter: blur(var(--glass-card-blur)) saturate(var(--glass-card-saturate));
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background-image: var(--glass-card-glint), linear-gradient(var(--glass-card-edge) 0 0);
+    pointer-events: none;
+    -webkit-mask:
+      linear-gradient(black 0 0) content-box,
+      linear-gradient(black 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(black 0 0) content-box exclude,
+      linear-gradient(black 0 0);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-image: var(--grain-image);
+    background-size: var(--grain-size) var(--grain-size);
+    opacity: var(--glass-card-grain-opacity);
+    pointer-events: none;
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--glass-card-solid);
+  }
+}
+
 /* The hero's own grid (DESIGN.md 4.2, 8.6), as before M9a: 64 px lines in --color-border over the
    column and its gutters, fading out toward the edges. The lines start at the column's center (rounded
    to a pixel), where the cursor window's lines start, and the hero's top sits on a multiple of 64 px.

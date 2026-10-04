@@ -4,18 +4,18 @@
  * tech tags, and GitHub / live demo links, or a one-line reason when one is missing (hireability items
  * 4-5).
  *
- * At rest the card is frosted glass with a thin border (M9c). Hover (fine pointer) or keyboard focus
- * inside plays a short sequence: at 0 the card lifts 4 px, the accent ring and the accent glare (a
- * soft light over the card, the image included) fade in, and a hovered card blurs what's behind it;
- * at 60 ms the title grows 4% and the card's shimmer sweeps through it once; at 120 ms the image
+ * At rest the card is frosted glass (polish 2a): the page behind blurs under a diagonal sheen, with an
+ * edge brightest at the top-left. Hover (fine pointer) or keyboard focus inside plays a short sequence:
+ * at 0 the card lifts 4 px and the accent ring and the accent glare (a soft light over the card, the
+ * image included) fade in; at 60 ms the title grows 4% and the card's shimmer sweeps through it once; at 120 ms the image
  * zooms 4% in its frame; from 160 ms the tags lift, 40 ms apart. The pointer also tilts the card toward it (6° at most) with the glare following, and pulls
  * the links a few px (the script below, on the shared pointer loop). The card's accent tints only the
  * glare, the ring and the tags; the links keep their brand fills. Only transform and opacity move,
  * plus the shimmer's background-position and the link fills, so nothing shifts.
  *
  * Lite (All projects, 8.21): the card lifts, its accent ring and glare fade in (the glare at its
- * resting spot) and the links fill; no tilt, magnet, blur, title grow or shimmer, image zoom or tag
- * lift, and no script.
+ * resting spot) and the links fill; no tilt, magnet, title grow or shimmer, image zoom or tag lift, and
+ * no script. The same glass.
  */
 import { Image, Picture } from 'astro:assets';
 import FillLink from '../ui/FillLink.astro';
@@ -89,58 +89,62 @@ const responsive = {
   class="card h-full"
   style={colors}
 >
-  <div data-card-surface class="card-surface relative isolate flex h-full flex-col rounded-md border border-border">
-    <!-- Behind the content: the frost, on at rest; it blurs what's behind it while hovered. -->
-    <div class="card-frost frost" aria-hidden="true"></div>
+  <div data-card-surface class="card-surface relative isolate flex h-full flex-col rounded-md border border-transparent">
+    <!-- Behind the content: the glass, over the border too, so its edge is the card's border. -->
+    <div class="card-glass glass-card" aria-hidden="true"></div>
 
-    <!-- width/height reserve the 16:10 box before the image loads, so nothing shifts. The frame clips
-         only the zooming image, so focus rings near the card edge are never cut off. -->
-    <div class="card-frame">
-      {
-        isSvg ? (
-          <Image {...imageProps} />
-        ) : (
-          <Picture {...imageProps} {...responsive} formats={['avif', 'webp']} pictureAttributes={{ class: 'block' }} />
-        )
-      }
-    </div>
-
-    <div class="flex flex-1 flex-col p-card">
-      <!-- The title row: the title, and the GitHub stars on the right, centered on its first line (the
-           stars' box is an h3 line tall). The heading grows (transform); the text inside carries the
-           shimmer (an inline box, so the band runs through the letters, line by line). -->
-      <div class="flex items-start justify-between gap-4">
-        <Heading id={titleId} class="card-title type-h3"><span class="card-title-text">{title}</span></Heading>
-        {stars ? <ProjectStars stars={stars} class="h-(--type-h3-leading) shrink-0" /> : null}
-      </div>
-      {role && <p class="type-small text-text-subtle">{role}</p>}
-      <p class="mt-2 text-text-muted">{summary}</p>
-      <ProjectMetrics metrics={metrics} class="mt-3" />
-
-      <TagList tags={tags} slugs={tags.map(techSlug)} class="mt-4" />
-
-      <!-- Pinned to the bottom so links line up across a row. -->
-      <div class="mt-auto pt-4">
+    <!-- The content and the glare in their own isolated group: the glare's blend makes its group a
+         separate layer, and a backdrop-filter inside that layer would see nothing of the page. -->
+    <div class="card-body relative isolate flex flex-1 flex-col">
+      <!-- width/height reserve the 16:10 box before the image loads, so nothing shifts. The frame clips
+           only the zooming image, so focus rings near the card edge are never cut off. -->
+      <div class="card-frame">
         {
-          (github || demo) && (
-            <div class="-mx-3 flex flex-wrap items-center">
-              {github && (
-                <FillLink href={github} label="GitHub" icon="github" brand="github" ariaLabel={`GitHub repo for ${title}`} data-magnet={!lite || undefined} />
-              )}
-              {demo && (
-                <FillLink href={demo} label="Live demo" icon="globe" brand="demo" ariaLabel={`Live demo of ${title}`} data-magnet={!lite || undefined} />
-              )}
-            </div>
+          isSvg ? (
+            <Image {...imageProps} />
+          ) : (
+            <Picture {...imageProps} {...responsive} formats={['avif', 'webp']} pictureAttributes={{ class: 'block' }} />
           )
         }
-        {linkNote && <p class="type-small text-text-subtle">{linkNote}</p>}
       </div>
-    </div>
 
-    <!-- Over the content: the accent glare, screen-blended so it only lightens (the image too), clipped
-         to the card. -->
-    <div class="card-glare-clip" aria-hidden="true">
-      <div data-card-glare class="card-glare"></div>
+      <div class="flex flex-1 flex-col p-card">
+        <!-- The title row: the title, and the GitHub stars on the right, centered on its first line (the
+             stars' box is an h3 line tall). The heading grows (transform); the text inside carries the
+             shimmer (an inline box, so the band runs through the letters, line by line). -->
+        <div class="flex items-start justify-between gap-4">
+          <Heading id={titleId} class="card-title type-h3"><span class="card-title-text">{title}</span></Heading>
+          {stars ? <ProjectStars stars={stars} class="h-(--type-h3-leading) shrink-0" /> : null}
+        </div>
+        {role && <p class="type-small text-text-subtle">{role}</p>}
+        <p class="mt-2 text-text-muted">{summary}</p>
+        <ProjectMetrics metrics={metrics} class="mt-3" />
+
+        <TagList tags={tags} slugs={tags.map(techSlug)} class="mt-4" />
+
+        <!-- Pinned to the bottom so links line up across a row. -->
+        <div class="mt-auto pt-4">
+          {
+            (github || demo) && (
+              <div class="-mx-3 flex flex-wrap items-center">
+                {github && (
+                  <FillLink href={github} label="GitHub" icon="github" brand="github" ariaLabel={`GitHub repo for ${title}`} data-magnet={!lite || undefined} />
+                )}
+                {demo && (
+                  <FillLink href={demo} label="Live demo" icon="globe" brand="demo" ariaLabel={`Live demo of ${title}`} data-magnet={!lite || undefined} />
+                )}
+              </div>
+            )
+          }
+          {linkNote && <p class="type-small text-text-subtle">{linkNote}</p>}
+        </div>
+      </div>
+
+      <!-- Over the content: the accent glare, screen-blended so it only lightens (the image too), clipped
+           to the card. -->
+      <div class="card-glare-clip" aria-hidden="true">
+        <div data-card-glare class="card-glare"></div>
+      </div>
     </div>
 
     <!-- The brief highlight when a technology moves this card to the top (Projects.astro animates its
@@ -180,14 +184,13 @@ const responsive = {
     }
   }
 
-  /* 0 ms: lift (below), frost, ring and glare. */
+  /* 0 ms: lift (below), ring and glare. */
   .card-surface {
     transition:
       translate var(--card-base) var(--card-ease),
       scale var(--card-fast) var(--card-ease);
   }
 
-  .card-frost,
   .card-glare-clip {
     position: absolute;
     inset: 0;
@@ -195,38 +198,13 @@ const responsive = {
     pointer-events: none;
   }
 
-  /* The card's own, stronger frost (tokens --frost-card-*), on at rest. The faint inner edge is a
-     1 px ring (a masked gradient, like the education tile's border), lighter at the top. */
-  .card-frost {
-    --frost-tint: var(--frost-card-tint);
-    --frost-highlight: var(--frost-card-highlight);
-    --frost-grain-opacity: var(--frost-card-grain-opacity);
-    z-index: -1;
-  }
-
-  .card-frost::before {
-    content: '';
+  /* The shared glass (glass-card, 8.8) behind the content, over the surface's transparent border, so
+     the glass's 1 px edge is the card's border. */
+  .card-glass {
     position: absolute;
-    inset: 0;
-    padding: 1px;
-    border-radius: inherit;
-    background-image: var(--frost-card-edge);
-    -webkit-mask:
-      linear-gradient(black 0 0) content-box,
-      linear-gradient(black 0 0);
-    -webkit-mask-composite: xor;
-    mask:
-      linear-gradient(black 0 0) content-box exclude,
-      linear-gradient(black 0 0);
-  }
-
-  /* Hovered (fine pointer only, never focus, so only one card at a time): real glass. It switches
-     instantly; only transform and opacity animate. Not on lite cards. */
-  @media (hover: hover) and (pointer: fine) {
-    .card:not([data-lite]):hover .card-frost {
-      -webkit-backdrop-filter: blur(var(--frost-card-blur));
-      backdrop-filter: blur(var(--frost-card-blur));
-    }
+    inset: -1px;
+    z-index: -1;
+    border-radius: var(--radius-md);
   }
 
   .card-glare-clip {
@@ -321,7 +299,7 @@ const responsive = {
       calc(var(--on) * (var(--card-delay-tags) + min(var(--i, 0), 5) * var(--stagger)));
   }
 
-  /* Movement, none under reduced motion (the frost, ring and glare still appear, instantly). */
+  /* Movement, none under reduced motion (the ring and glare still appear, instantly). */
   @media (prefers-reduced-motion: no-preference) {
     .card-surface {
       translate: 0 calc(var(--on) * var(--card-lift));
