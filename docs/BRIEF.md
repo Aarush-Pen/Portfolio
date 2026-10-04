@@ -59,7 +59,11 @@ Tech logos come from an open-licensed set (Simple Icons or Devicon), not from si
       hours/minutes/saved -> time; stars -> stars; downloads/installs -> downloads; anything else ->
       other. Or set it: `users` (a green live dot), `percent` (trending-up arrow), `speed` (lightning
       bolt), `time` (clock), `money` (dollar sign), `stars` (star), `downloads` (download arrow),
-      `other` (small bar chart). An explicit type always wins.
+      `other` (small bar chart). An explicit type always wins. The users dot pulses only while the
+      card is hovered or focused.
+  - `stars`: the repo's GitHub stars, a whole number (e.g. 1200). Shown small and grey on the right of
+    the title row as "1.2k" and a star; empty or 0 shows nothing. (GitHub stars were a metric at
+    first; the `stars` metric type is still there for other star counts.)
   Icons, screen-reader labels and the detection rules live in src/data/metric-types.ts; changing a
   type's icon is one line there.
 - Tech stack: [FILL IN, grouped as Languages / Frameworks / Tools, or "placeholder set"]

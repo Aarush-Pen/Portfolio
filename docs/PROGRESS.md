@@ -710,7 +710,8 @@ Polish batch 1 (chore/polish-1):
   type means `auto`, a number in `text` reads as text; a fourth row or an unknown type fails the build
   with a plain message. `impact` is gone (no fallback): every placeholder moved over.
 - 2026-10-03 - M10a: placeholders 1-4 cover all eight types (3, 2, 2, 2 metrics; every one detected),
-  and Project Five shows an explicit `type: speed` where auto would say `other`. No placeholder has zero
+  and Project Five shows an explicit `type: speed` where auto would say `other`. (After the PR, Project
+  One's stars moved to the new `stars` field, below, so the cards show seven of the types.) No placeholder has zero
   metrics any more (Project Four showed "no impact line"); with none the row isn't rendered.
 - 2026-10-03 - M10a: the set had none of the eight glyphs, so they're drawn for the site on its 24 px grid
   and 1.75 stroke, like polish 1's map pin; no icon package. `ui/Icon` takes a list of paths so a part
@@ -727,10 +728,9 @@ Polish batch 1 (chore/polish-1):
   caches parsed entries, so a schema-side rule change could leave stale types until the cache clears.
 - 2026-10-03 - M10a: `--color-live` is an alias of `--color-status` (#0ae448, site 3's green, the old hero
   status dot): 10.43:1 on a card at rest, 9.20 at the glare's peak (3:1 asked).
-- 2026-10-03 - M10a: the dot pings three times (4.8 s) when its card appears, then rests, instead of
-  pulsing forever: M1 dropped site 3's endless ping under WCAG 2.2.2 (moving content over five seconds
-  needs a pause control). It starts when the dot is drawn (reveal, All projects opening), and hover or
-  focus adds one more ping. Never under reduced motion. See Open questions.
+- 2026-10-03 - M10a: (Superseded after the PR, see below.) The dot pinged three times (4.8 s) when its
+  card appeared, then rested, instead of pulsing forever: M1 dropped site 3's endless ping under WCAG
+  2.2.2. Hover or focus added one more ping.
 - 2026-10-03 - M10a: hover motions are keyed by icon, not type, so swapping a type's icon brings the
   new icon's motion; an icon without one lifts 2 px like the tags. Held ones (arrow up, arrow into the
   tray, lift) follow the card's `--on` like the tags; one-shots (flicker, hands sweep, coin flip,
@@ -744,6 +744,19 @@ Polish batch 1 (chore/polish-1):
   or long frames at 4x CPU; metric text at least 10.93:1 at the glare's peak; no horizontal scroll at
   320-390, and a long metric wraps under its own text. The headed stress test wasn't re-run (no new
   script; the 4x headless sweep stands in for it).
+- 2026-10-03 - M10a (after the PR, Aarush: "Pulse only on hover"): the users dot is still at rest and
+  pulses, a ring every 1.6 s, only while its card is hovered or keyboard-focused, from 160 ms with the
+  other icons; it stops the moment the card turns off. Hover-started motion isn't covered by WCAG
+  2.2.2. `--live-pulse-count` is gone.
+- 2026-10-03 - M10a (after the PR, Aarush): GitHub stars are their own field, `stars` (a whole number),
+  not a metric: "1.2k" and a star, `small` and `text-subtle`, on the right of the title row, centered on
+  the title's first line however it wraps. Short counts round down (1,999 is "1.9k"), with plain
+  arithmetic in src/lib/count.ts (no Intl, same text on any build machine); screen readers get the
+  exact count ("1,200 GitHub stars"). Empty or 0 shows nothing. The star twinkles once with the title
+  (60 ms) on hover or focus, not on lite cards. Placeholders: Project One 1,200, Project Three 86.
+- 2026-10-03 - M10a (after the PR): the `stars` metric type stays (for other star counts, a rating say);
+  none of the placeholders uses it now. Lighthouse unchanged (99/100/100/100); home page 58.6 KB
+  gzipped.
 
 ## Decided after 9c, not built yet
 Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built in M9d):
@@ -796,9 +809,10 @@ Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built i
   over the 50 ms rule, almost all of it showModal(). Accept it, or should I try warming the dialog up
   in idle time (a hidden render after load; it would fetch the lazy images early)?
 - M9e: Project Five is a placeholder. Keep a non-featured slot when the real projects land, or drop it?
-- M10a: the users dot pings three times (4.8 s) when its card appears and once per hover, then rests,
-  to stay within WCAG 2.2.2. Want it to pulse continuously, like site 3's status dot? It's one token
-  (`--live-pulse-count: infinite`), but then 2.2.2 wants a way to pause it.
+- M10a: keep the `stars` metric type (for other star counts) now that GitHub stars have their own field,
+  or drop it so stars only ever show by the title?
+- M10a: `stars` is typed by hand. M10 (GitHub data refresh) could fill it from each project's repo at
+  build time instead, once the projects link real repos. Want that?
 - M10a: "40% faster load time" shows the trending arrow (percent), since `%` is checked before
   "faster". Should speed words win over `%`? It's swapping two lines in metric-types.ts.
 - M10a: screen readers hear "Users: 120 weekly active users" and so on. Keep the labels, or reword
@@ -808,8 +822,8 @@ Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built i
 - GitHub activity on Vercel: the 2026-10-01 seed until GITHUB_TOKEN is set there (M10 adds the daily
   refresh)
 - Bio
-- Projects (5: four featured, Project Five not), including their metrics (made-up numbers chosen to
-  show every type)
+- Projects (5: four featured, Project Five not), including their metrics and GitHub stars (made-up
+  numbers chosen to show every type)
 - Experience: 2 placeholder roles (one is ongoing, so "Present" shows), the degree and coursework
 - public/resume.pdf
 - Photos and project images (hero avatar is public/placeholders/avatar.svg; project images are

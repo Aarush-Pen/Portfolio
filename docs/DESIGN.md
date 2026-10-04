@@ -506,7 +506,8 @@ reduced motion.
   projects; empty sorts last, then by title). They replace `order`. `src/lib/projects.ts` reads them
   (`getProjects`: visible, by `allOrder`; `featuredProjects`). M10b puts them in the Pages CMS form.
 - Card: image (16:10, explicit 720 × 450 box, Astro `<Image>`, in a frame that clips it to the card's
-  top corners), `h3` title, role (`small`, subtle), one-line what-and-why (`body`, muted), a row of
+  top corners), `h3` title with the GitHub stars on its right (below), role (`small`, subtle), one-line
+  what-and-why (`body`, muted), a row of
   0-3 metrics (below; M10a, replacing the impact line), tech tags (`caption` chips, 1 px decorative
   border in the card's accent), then "GitHub ↗" and "Live demo ↗" as FillLinks (GitHub green and
   `--color-demo` liquid fills, 8.15), pinned to the card bottom, or a short reason (`small`, subtle)
@@ -523,7 +524,19 @@ reduced motion.
   - Accessibility: a `<ul role="list">`; the icon is `aria-hidden` and a visually hidden "<label>: "
     goes before the text ("Users: 120 weekly active users"), as the hero does with "Location:". The
     text always carries the meaning, so the icon and its color are never the only signal.
-  - The users dot pings softly three times when its card appears (4.8 s), never under reduced motion.
+  - The users dot is still at rest; it pulses only while the card is hovered or keyboard-focused
+    (Aarush, after the PR; it first pinged three times as the card appeared).
+  - Placeholders 1-4 show seven of the eight types; `stars` moved to its own field (next bullet), and
+    the type stays for other star counts (a rating, say).
+- GitHub stars (M10a, after the PR; `ProjectStars.astro`): an optional `stars` number on the project,
+  shown on the right of the title row: the count, short ("1.2k", "86"; `src/lib/count.ts`, rounded down,
+  plain arithmetic), then a 14 px star, in `small` and `text-subtle`, so it reads after the title. Its
+  box is one h3 line tall, so it's centered on the title's first line however the title wraps; 16 px
+  between them leaves room for the title's 4% hover growth (at least 14.8 px left at 390). Screen
+  readers get the exact count ("1,200 GitHub stars"); the visible count and the star are hidden from
+  them. Empty, missing or 0: nothing shown. Hover or focus twinkles the star once with the title
+  (60 ms); not on lite cards, touch or under reduced motion. Until then GitHub stars were a metric in
+  the yellow row ("1.2k GitHub stars").
 - At rest (M9c): the card's own faux frost (8.8) inside a 1 px `--color-border` ring. M9b showed a
   bare ring at rest and faded the frost in on hover.
 - Colors as data, each a palette name, so M10b's Pages CMS form can offer them as dropdowns:
@@ -1019,7 +1032,7 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 | `--stagger-card` | 60 ms | Project cards revealing on scroll (M9c, 8.17) |
 | `--wave-step` | 20 ms | Nav color wave, per letter |
 | `--dur-shimmer` | 630 ms | Project title shimmer (M9c: 1.5 × `--dur-slow`, was `--dur-slow`) |
-| `--dur-live-pulse` / `--live-pulse-count` | 1600 ms / 3 | The users metric's dot (M10a, 8.23): three pings, 4.8 s |
+| `--dur-live-pulse` | 1600 ms | The users metric's dot (M10a, 8.23): one ring per 1.6 s while its card is hovered or focused |
 | `--ease-sweep` | `cubic-bezier(0.37, 0, 0.63, 1)` | A sweep the eye should follow (the title shimmer, M9c): its middle runs at 1.6× the average speed, `--ease-in-out`'s at 2.9× |
 
 `--dur-breathe` (8 s) and `--dur-drift-1/2/3` (66 / 78 / 88 s) went with the washes and the breathing
@@ -1031,10 +1044,9 @@ Rules:
   in and the out timing on the way back. Components share it through `--t`/`--e` variables and an
   `interact:` variant (fine-pointer hover, or `:focus-visible`).
 - `--dur-reveal`, `--ease-standard` and `--ease-out-soft` are retired.
-- Only the M10a live dot animates on its own, and only briefly: three soft pings (4.8 s) when its card
-  appears, then still, within WCAG 2.2.2's five seconds (8.23). M9c removed the breathing glow and the
-  wash drift.
-  Everything else moves because the visitor did something, or scrolled.
+- Nothing animates on its own (M9c removed the breathing glow and the wash drift). Even M10a's users dot,
+  planned here as the one exception, pulses only while its card is hovered or focused (8.23).
+  Everything moves because the visitor did something, or scrolled.
 - Reduced motion: every duration and delay is 0.01 ms (global rule), no transform moves (no lift,
   nudge or rise), the cursor glow is **off**, and every state change is an instant swap.
 - Only `transform` and `opacity` animate, plus: the grid glow's mask and color custom properties,
@@ -1372,12 +1384,13 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
 | C11 | Arrow nudge | same | 2 px up and right (8.10) | 0 | fast | fast-out |
 | C12 | Magnet | fine pointer within 8 px of a link | the link `translate`s toward the pointer by a quarter of the offset, at most 4 px across and 3 px down | continuous | lerp .2 per 60 Hz frame | eases back the same way |
 | C13 | Press | tap on a card (touch) | surface `scale .98` | 0 | fast | fast-out |
-| C14 | Metric icons (M10a, 8.23) | hover or focus | each icon's own move: the dot pings, the trend arrow nudges up, the bolt flickers, the clock's hands sweep, the dollar flips, the star twinkles, the download arrow drops, the bars dip | 160 ms + 40 ms per metric | held: fast; one-shots: slow (the ping `--dur-live-pulse`) | held: fast-out, together; one-shots removed at once |
+| C14 | Metric icons (M10a, 8.23) | hover or focus | each icon's own move: the dot pulses (again and again while on), the trend arrow nudges up, the bolt flickers, the clock's hands sweep, the dollar flips, the star twinkles, the download arrow drops, the bars dip | 160 ms + 40 ms per metric | held: fast; one-shots: slow; the pulse `--dur-live-pulse`, repeating | held: fast-out, together; one-shots and the pulse removed at once |
+| C15 | GitHub stars (M10a, 4.4) | hover or focus | the grey star twinkles: `scale` to 1.25 and `rotate` 72° | 60 ms (with the title) | slow, `--ease-in-out`, once | removed at once |
 
-- Keyboard focus plays C1-C4, C6-C9 and C14 (the glare at its resting spot), no tilt or magnet. Touch gets C13 and
+- Keyboard focus plays C1-C4, C6-C9, C14 and C15 (the glare at its resting spot), no tilt or magnet. Touch gets C13 and
   the links' own press; no hover sequence, tilt or magnet.
 - The card's accent tints only the glare, the ring and the tags. Links keep their brand colors.
-- Reduced motion: no grid reveal, tilt, magnet, shimmer, stagger, lift, grow, zoom or metric motion (M10a);
+- Reduced motion: no grid reveal, tilt, magnet, shimmer, stagger, lift, grow, zoom, metric or stars motion (M10a);
   frost, ring, glare (at rest) and link fills swap instantly.
 - Without JS: the whole CSS sequence still plays; no tilt, magnet or glare tracking.
 
@@ -1828,8 +1841,8 @@ fetched when it opens except the lazy images.
 
 **Cards (lite).** `ProjectCard lite`: the lift, the accent ring, the glare fading in at its resting spot
 (30% across, 15% down, as keyboard focus shows it), the GitHub and Live demo fills and arrow nudges,
-the touch press. No tilt, magnet, title grow or shimmer, image zoom, tag lift, metric motion (M10a; the
-users dot still pings when the overlay opens), parallax or hover blur, and no script. Keyboard focus inside plays the same. Ids are prefixed `all-`.
+the touch press. No tilt, magnet, title grow or shimmer, image zoom, tag lift, metric or stars motion
+(M10a), parallax or hover blur, and no script. Keyboard focus inside plays the same. Ids are prefixed `all-`.
 
 **Technologies.**
 - Inside the overlay, a card's tag (`#all-projects?tech=<slug>`) puts that technology's projects first
@@ -1932,12 +1945,12 @@ works there; the motion belongs to the icon (`ProjectMetrics.astro`), so it come
 
 | Type | Icon | Screen-reader label | Hover motion (by icon) |
 |---|---|---|---|
-| `users` | `live-dot`, the only green one | Users | ping: one more pulse ring |
+| `users` | `live-dot`, the only green one | Users | pulse: a ring every 1.6 s for as long as the card is on |
 | `percent` | `trending-up` | Percentage | rise: 1 px right and 2 px up, held |
 | `speed` | `zap` | Speed | flicker: opacity 1, .25, 1, .55, 1 |
 | `time` | `clock` | Time | tick: the hands sweep once around |
 | `money` | `dollar` | Money | flip: a coin turn (`rotate: y 360deg`) |
-| `stars` | `star` | Stars | twinkle: swells to 1.25 and turns one point (72°), so it ends as it began |
+| `stars` | `star` | Stars | twinkle: swells to 1.25 and turns one point (72°), so it ends as it began. GitHub stars have their own field since the PR (4.4); this type is for other star counts |
 | `downloads` | `download` | Downloads | drop: the arrow drops 3 grid units into the tray, held |
 | `other` | `bar-chart` | Result | bars: each dips to half height and back, 40 ms apart |
 | (any other icon) | | | lift: 2 px up, held, like the tags |
@@ -1970,13 +1983,13 @@ role="list">`; the icon is `aria-hidden`, and a visually hidden "<label>: " goes
 ("Users: 120 weekly active users"), as the hero does with "Location:", so the icon and its color are
 never the only signal.
 
-**The live dot's pulse.** The ring (the icon's first path) grows from the dot to 2.5× (`--ease-out`)
-while it fades from 60% to 0 (linear, so it stays visible as it spreads), `--dur-live-pulse` (1.6 s),
-`--live-pulse-count` (3) times: 4.8 s, then the dot is still. That keeps it within WCAG 2.2.2's five
-seconds, the rule M1 dropped site 3's endless ping for (3.1); 8.5 had kept this dot as the one thing
-that moves on its own. It starts when the dot is first drawn: on load if its card is in view, when
-ScrollReveal shows a hidden card (`[data-reveal-state='hidden']` holds it at `animation: none` until
-then), and each time All projects opens (a closed dialog draws nothing). Never under reduced motion.
+**The live dot's pulse.** Still at rest. While its card is on (hover or keyboard focus), the ring (the
+icon's first path) grows from the dot to 2.5× (`--ease-out`) while it fades from 60% to 0 (linear, so
+it stays visible as it spreads), once every `--dur-live-pulse` (1.6 s), from the metric's delay until
+the card turns off, when the ring is dropped at once. Never under reduced motion. The PR's first
+version pinged three times (4.8 s, inside WCAG 2.2.2's five seconds) when the card appeared; Aarush
+asked for the pulse on hover only. A pulse the visitor starts and stops by hovering isn't content that
+"starts automatically", so 2.2.2 doesn't apply.
 
 **Hover motion** (8.15 C14). The card's on state (fine-pointer hover, or keyboard focus inside) starts
 each icon's motion with the tags at `--card-delay-tags` (160 ms), one `--stagger` (40 ms) per metric.
@@ -1986,30 +1999,34 @@ each icon's motion with the tags at `--card-delay-tags` (160 ms), one `--stagger
   `--ease-in-out` for the rest. Their keyframes are named by `--metric-anim`, which the on state copies
   from each metric's `--metric-motion` and is `none` at rest, so leaving drops them at once, like the
   title shimmer.
-- The ping is two more entries after the rest pulse in the ring's animation list, under their own
-  names (`metric-ping-grow`/`-fade`), so adding or removing them never replays the rest pulses.
+- The pulse is the same mechanism with two keyframes (`metric-pulse-grow`, `metric-pulse-fade`, so the
+  grow and the fade can ease differently), repeating.
 - Only transform (`translate`, `rotate`, `scale`) and opacity. Lite cards (All projects), touch and
   reduced motion: no motion.
 
 ### 8.24 Measured (M10a)
 - **Hover timing** (`qa/metrics/hover.mjs`, every frame from `pointerenter`, 1440): the first metric
-  moves at 164-166 ms in Chrome and 170-183 ms in WebKit, the second 33-51 ms later, the third (card 1's
-  star) at 249 / 266 ms. Keyboard focus plays it too. One second after leaving or blurring: no transform
+  moves at 164-166 ms in Chrome and 170-183 ms in WebKit, the second 33-51 ms later (with three metrics,
+  before the stars moved out, the third at 249 / 266 ms). Keyboard focus plays it too. The stars' star
+  (`qa/metrics/stars-twinkle.mjs`) starts at 65 ms in Chrome, 72 in WebKit, and stays still on a lite
+  card and under reduced motion. One second after leaving or blurring: no transform
   and no running animation on any icon. A lite card, reduced motion and a touch tap: nothing moves.
-- **Pulse** (`qa/metrics/pulse.mjs`, Chrome and WebKit): on a fresh page at the top, the hidden card's
-  ring has no animation; 300 ms after scrolling to it, it's running; at 3.3 s it's on its third ping;
-  at 5.3 s it's gone. All projects starts it on open; reduced motion never does. Hovering mid-pulse
-  (`qa/metrics/ping-list.mjs`) adds the ping while the rest pulses keep their time (Chrome 1550 → 1967
-  → 2083 ms; WebKit the same), and leaving removes only the ping.
+- **Pulse** (`qa/metrics/pulse.mjs`, Chrome and WebKit): after the card's reveal, no animation and the
+  ring at opacity 0; hovered 3.6 s it's on its third ring; 100 ms after leaving it's gone; keyboard
+  focus pulses too; All projects and reduced motion: none.
+- **Stars row** (`qa/metrics/stars-row.mjs`, a three-line test title at 320, 390 and 1440): the stars stay
+  centered on the first line (14 px down a 28 px line), 25-33 px from the title at rest and at least
+  14.8 px while it's grown.
 - **Contrast** (`qa/metrics/contrast.mjs`, the glare's peak on the metrics, text and icons hidden,
   brightest 2% behind each): metric text at least 10.93 (Chrome) / 10.96 (WebKit), 4.5 needed; the
   live dot at least 9.20 / 9.31, 3 needed.
 - **4x CPU** (`qa/metrics/cpu.mjs`, headless Chrome, five sweeps over every card): no long tasks and no
   long animation frames, the same as main.
 - **Lighthouse mobile** (local production build, three runs each, same session): main 99 / 100 / 100 /
-  100 (FCP 1.2 s, LCP 1.9 s, TBT 0, CLS 0); M10a the same.
-- **Size**: the home page 56.3 → 58.4 KB gzipped (the icons' inline SVG, twice per metric: the grid
-  and All projects, and the CSS); /projects 22.7 → 24.1. No new JS.
-- **Screenshots** (`qa/metrics/`, 1440 and 390): `grid-rest-*` (every type at rest), `live-dot-*`
-  (the ring mid-ping), `motion-*-t150` / `-t200` (one-shots paused 150 / 200 ms in, held ones landed;
+  100 (FCP 1.2 s, LCP 1.9 s, TBT 0, CLS 0); M10a the same, before and after the stars moved out.
+- **Size**: the home page 56.3 → 58.6 KB gzipped (the icons' inline SVG, twice per metric: the grid
+  and All projects, and the CSS); /projects 22.7 → 24.2. No new JS.
+- **Screenshots** (`qa/metrics/`, 1440 and 390): `grid-rest-*` (the cards at rest, stars by the titles),
+  `stars-long-title-*`, `live-dot-*` (the ring mid-pulse), `motion-*-t150` / `-t200` (before the stars
+  moved out) (one-shots paused 150 / 200 ms in, held ones landed;
   390 by keyboard focus), `card1-on-*`, `icons.png` (the glyphs big and at 14 / 16 px).
