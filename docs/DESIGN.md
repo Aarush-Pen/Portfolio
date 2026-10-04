@@ -223,6 +223,8 @@ Site 1 uses the Tailwind 4 px scale (measured frequency: 8 ×107, 4 ×78, 16 ×3
 Shadows: site 1's are light-theme (`0 1px 3px rgba(0,0,0,.1)`, a 1 px zinc ring) and don't read on
 dark. Elevation comes from surface color and borders instead. One token:
 `--shadow-overlay: 0 8px 24px rgb(0 0 0 / .4)` for the header after scroll and the menu panel.
+Polish 2a adds `--shadow-glass-card` (`0 12px 32px -8px` black 60% plus `0 2px 6px` black 30%) for
+the glass cards (8.8); on black it shows only where something lit sits behind a card's edge.
 
 ### 2.8 Motion
 M9a replaced the motion tokens; section 8.5 is the current set. The M1-M9 values, for the record:
@@ -494,7 +496,7 @@ reduced motion.
   light (`logo-light`) panels, plus the resolved fit and plate. Built for dev, local and Vercel preview
   builds only (an inline integration in astro.config.mjs skips it when `VERCEL_ENV=production`),
   `noindex`.
-- Education tile (Aarush, M5): faux frost since M9a (8.8; it was `--color-surface`), `radius-md`, card padding (16 → 20), full column
+- Education tile (Aarush, M5): frosted glass (`glass-card`, 8.8) since polish 2a (faux frost from M9a, `--color-surface` before), `radius-md`, card padding (16 → 20), full column
   width, 24 px below the last role (32 at ≥768); same inner layout as a role. With no roles it
   follows the heading at 16 px.
   - Border (M9a, 8.4): one 1 px ring, a gradient from `--color-uva-blue-light` on the left to
@@ -561,8 +563,10 @@ reduced motion.
   them. Empty, missing or 0: nothing shown. Hover or focus twinkles the star once with the title
   (60 ms); not on lite cards, touch or under reduced motion. Until then GitHub stars were a metric in
   the yellow row ("1.2k GitHub stars").
-- At rest (M9c): the card's own faux frost (8.8) inside a 1 px `--color-border` ring. M9b showed a
-  bare ring at rest and faded the frost in on hover.
+- At rest (polish 2a): frosted glass (`glass-card`, 8.8): the page behind blurs under a diagonal
+  sheen, and the glass's 1 px edge, brightest at the top-left, is the card's border. M9c had a faux
+  frost (surface at 90%) inside a 1 px `--color-border` ring; M9b showed a bare ring at rest and faded
+  the frost in on hover.
 - Colors as data, each a palette name, so M10b's Pages CMS form can offer them as dropdowns:
   - `accent` (M9b): `violet` (default), `pink`, `aqua`, `orange` or `rose`. Tints the glare, the hover
     ring and the tags; never the links (8.15).
@@ -577,7 +581,7 @@ reduced motion.
 - Layout: 1440/768: 2 × 2 grid, gap 16 px, cards 352 px wide. 640-767: 2 columns. 390: 1 column.
   Cards in a row share a height.
 - Interactions (M9b, 8.15): hover or keyboard focus inside plays a sequence within ~300 ms: lift,
-  frost, accent ring and glare at 0; the title grows 4% and shimmers at 60 ms; the image zooms 4% at
+  accent ring and glare at 0; the title grows 4% and shimmers at 60 ms; the image zooms 4% at
   120 ms; the tags lift 40 ms apart from 160 ms, and each metric icon makes its own small move from
   160 ms, 40 ms apart (M10a, 8.15 C14). A fine pointer also tilts the card (6° at most) and
   pulls the links a few px. Each link fills with its brand color and nudges its arrow on its own
@@ -1065,8 +1069,8 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 - **Scrollbar**: `scrollbar-color: color-mix(accent 40%, border-strong) transparent` (Chrome,
   Firefox; Safari keeps its own). **Caret**: accent (no inputs today; future-proof).
 - **Education tile**: one 1 px ring, `linear-gradient(in oklab to right, uva-blue-light,
-  uva-orange)`, drawn as a masked pseudo-element (`mask-composite: exclude`) so the faux frost can
-  sit inside it. Replaces M5's clip-path split. Straight, left to right (Aarush; the preview also showed 100°).
+  uva-orange)`, drawn as a masked pseudo-element (`mask-composite: exclude`) so the glass (8.8) can
+  sit inside it; since polish 2a the glass's top-left glint is layered over it. Replaces M5's clip-path split. Straight, left to right (Aarush; the preview also showed 100°).
 - **Project cards** (M9b, 8.15): each card's `accent` tints its glare, hover ring and tag borders;
   the links keep GitHub green and `--color-demo`; the metric stays `--color-metric`. (9a only moved
   them onto the renamed tokens.)
@@ -1175,7 +1179,8 @@ the brightest pixel each color can sit on; `qa/m9a/measure-preview.mjs` checked 
 pixels (line maxima within 0.1). M9c re-ran it on black (`qa/m9c/palette-black.mjs`):
 - **Brightest area** `#040306`: the cursor window's soft fill on black (M9a: `#171b26`, a wash's peak
   with the breathing glow's tail and the fill).
-- **Frost card** `#171715`: the project cards' frost (8.8) on black.
+- **Frost card** `#171715`: the project cards' M9c frost on black. Since polish 2a the cards are glass
+  (8.8), darker: `#181818` at the top-left corner to `#0b0b0b` at the bottom-right on black (8.25).
 - **Lit line pixel** `#35162f`: the brightest 1 px line inside the cursor glow (the faint line, then
   the brightest ramp color, pink, over the brightest area).
 
@@ -1212,11 +1217,15 @@ pixels (line maxima within 0.1). M9c re-ran it on black (`qa/m9c/palette-black.m
 - Nav hover preview `color-mix(in oklab, accent 55%, text-muted)` = `#b6a1ed`: 9.31 on black.
 
 ### 8.8 Glass and faux frost
-At most three elements use `backdrop-filter` at once: the header (title bar), the mobile menu panel,
-and since M9c the one hovered project card (kept: Aarush, 2026-10-03, after the after-9c plan to drop
-it). M9e adds the All projects overlay's frost layer and its bar (8.21). The menu and the overlay are
-modal: while either is open the page is inert, so no card can be hovered and the other can't open.
-With the overlay open: the header (under the frost), the frost and the bar.
+Until polish 2a at most three elements used `backdrop-filter` at once: the header (title bar), the
+mobile menu panel, and since M9c the one hovered project card. Polish 2a lifts that cap for the glass
+cards (Aarush's condition: only while 9c's stress test passes, 8.25): the education tile and every
+project card, featured and in All projects, blur at rest, so up to five in view on the home page (the
+header and four cards at 1440) and eight with the overlay open (the header under its frost, the
+frost, its bar and five cards).
+The fallback, real blur only for cards in or near the viewport (an IntersectionObserver), wasn't
+needed. M9e added the overlay's frost layer and its bar (8.21). The menu and the overlay are modal:
+while either is open the page is inert, and the other can't open.
 - **Header**: `backdrop-filter: blur(22px) saturate(180%)` (with `-webkit-`), `bg` tint at 55%, a
   1 px inner top highlight (white 11%), a soft shadow (`0 6px 20px` black 25%), grain at 22%, the 1 px
   bottom border.
@@ -1232,21 +1241,33 @@ With the overlay open: the header (under the frost), the frost and the bar.
   page.
 - **Faux frost** (`@utility frost`, no `backdrop-filter`): `surface` at 86%, a top sheen (white 3% →
   0 over the top 40%), a 1 px inner top highlight (white 7%), `0 8px 24px` black 25%, grain at 20%.
-  Used by the education tile and the tech chips (and the hero status pill until polish 1).
-- **Project card frost** (M9c; M9b faded the shared frost in on hover and focus only): the `frost`
-  utility with the card's own tokens, on at rest.
-  - `--frost-card-*`: `surface` at 90%, a brighter 1 px top highlight (white 12%), very faint grain
-    (8%).
-  - A faint inner edge: a 1 px ring inside the border, white 10% at the top to 3% at the bottom (a
-    masked gradient, like the education tile's ring).
-  - On black the card reads `#171715` (1.17:1 against the page) inside its `--color-border` ring.
-  - While a card is hovered (fine pointer only, never on focus, so only one card at a time) its frost
-    also gets `backdrop-filter: blur(12px)` (`--frost-card-blur`). It switches on and off instantly:
-    only transform and opacity animate.
-  - Measured (`qa/m9c/frost.mjs`): on a black page the only thing behind a card is the faint cursor
-    grid, seen through the frost's 10%, so the blur changes at most 3 of 255 levels on a handful of
-    pixels (5 at 1440, 17 at 390). It's real glass that shows nothing until something sits behind
-    the cards.
+  Used by the tech chips (and the education tile until polish 2a, the hero status pill until polish 1).
+- **Glass cards** (`@utility glass-card`, polish 2a): the education tile and every project card
+  (featured and All projects). Real frosted glass at rest, so the cursor grid behind a card blurs into
+  a soft glow instead of showing through.
+  - `backdrop-filter: blur(15px) saturate(150%)` (`--glass-card-blur`, `--glass-card-saturate`).
+  - Fill: no tint, only a sheen, `linear-gradient(to bottom right)` from white 7% at the top-left
+    corner to white 2% at the bottom-right (`--glass-card-sheen-start/-end`). On black it reads
+    `#181818` → `#121212` mid-card → `#0b0b0b`; the M9c frost was a flat `#191917`.
+  - Grain: the shared tile at 3.5% (`--glass-card-grain-opacity`), plain gray specks (`::after`, behind
+    the content). On a nearly clear fill an overlay blend acts the same, so there's none.
+  - Edge: a 1 px masked ring on the border box (`::before`), white 12% all round
+    (`--glass-card-edge`) under a glint, white 28% at the top-left corner fading out by 35% of the
+    diagonal (`--glass-card-glint`). Rendered: 106 at the corner, 65 mid-top, 41-47 elsewhere (the M9c
+    border was a flat 42-47). The education tile's own UVA ring replaces the edge, with the same glint
+    over its blue end.
+  - `--shadow-glass-card` (2.7).
+  - No `backdrop-filter` support: `--glass-card-solid`, surface at 90% (the M9c frost's fill).
+  - Project cards: a `.card-glass` layer at `inset: -1px` behind the content (`z-index: -1`), so the
+    glass's edge is the card's border (the surface keeps a transparent 1 px border, so nothing moved).
+    It lifts and tilts with the surface; hover changes nothing on it (no blur switch, no fade).
+  - The glare's `mix-blend-mode: screen` makes its stacking context a separate layer, and a
+    `backdrop-filter` inside that layer sees none of the page. So the image, body and glare sit in
+    their own isolated `.card-body`, and the glass is its sibling. The glare now blends with the
+    content only; over the clear areas it's a plain 4.5-7% tint, which on the dark glass is within a
+    level of screen. This also means the M9c hover blur never blurred anything (its "3 of 255 levels"
+    was the blur doing nothing): the frost's 90% fill hid it.
+  - No motion: nothing on the glass animates. Reduced motion changes nothing here.
 
 ### 8.9 Nav color wave (`ui/ColorWaveLabel`)
 - Markup, at build time: each label's letters are spans (`aria-hidden`, `--i` = index, `--n` =
@@ -1333,7 +1354,7 @@ hover or keyboard focus of its own link:
 | Email hover | CopyEmailButton | stroke `stroke-dashoffset` (one stagger late), right end `transform`, copy icon `scale` | slow / fast / fast, ease-out | slow-out / fast-out, after 55% of slow-out (~300 ms, when the stroke has cleared it; measured on its path) / at once |
 | Email press | CopyEmailButton | fill `clip-path`, labels `transform`, then the check `stroke-dashoffset` | slow, then base; holds 1.5 s | reverse: base, then slow |
 | Press | Button, ResumeButton, SocialLink, CopyEmailButton | `scale(.98)` | fast | fast-out |
-| Project card | ProjectCard (M9b, 8.15) | lift, ring, glare, title grow and shimmer, image zoom, tag lift, tilt, magnet (the frost is on at rest since M9c; the hovered card's blur switches instantly) | 0 / 60 / 120 / 160 + 40·i ms, base, slow, fast; shimmer 630 ms `--ease-sweep` (M9c) | -out partners, all at once |
+| Project card | ProjectCard (M9b, 8.15) | lift, ring, glare, title grow and shimmer, image zoom, tag lift, tilt, magnet (the glass is the same at rest and hovered since polish 2a) | 0 / 60 / 120 / 160 + 40·i ms, base, slow, fast; shimmer 630 ms `--ease-sweep` (M9c) | -out partners, all at once |
 | Scroll reveal (M9c, 8.17) | every block after the hero | `opacity`, `translate: 0 20px → 0`, `scale: .98 → 1` | base, ease-out, 40 ms apart (≤ 8 steps), once, 5% before entering | — |
 | Card reveal (M9c) | project cards | `opacity`, `translate: 0 16px → 0` | slow, ease-out, 60 ms apart, once | — |
 | Featured parallax (M9c) | the grid's first card's image (M9e: `data-parallax`) | `translate: 0 -4% → 4%` (image at `scale` 1.1) | follows its time on screen (view timeline) | — |
@@ -1426,7 +1447,7 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
 | B1 | Grid reveal | fine pointer anywhere | the glow window's `transform` (--mx/--my, ~70 ms trail), its line color (--px/--py) | follows | — | — |
 | B2 | Reveal fade | pointer leaves / re-enters the window | window `opacity` | 0 | slow, ease-out | slow-out, ease-in-out |
 | C1 | Lift | card hover (fine pointer) or keyboard focus inside | surface `translate: 0 -4px` | 0 | base | base-out |
-| C2 | Frost blur | card hover (fine pointer) only | the frost's `backdrop-filter: blur(12px)` (M9c; in M9b the frost layer faded in, `opacity 0 → 1`; it's on at rest now) | 0 | instant | instant |
+| C2 | Frost blur (retired in polish 2a) | — | the cards are glass at rest (8.8), so hover has nothing to switch. M9c switched on `blur(12px)` on hover; M9b faded the frost in | — | — | — |
 | C3 | Accent ring | same | ring `opacity 0 → 1` | 0 | base | base-out |
 | C4 | Glare | same | the card-accent spotlight over the card (screen-blended, so it only lightens); `opacity`, and it follows the pointer by `transform` (lerp .12) | 0 | base | base-out |
 | C5 | Tilt | fine pointer over the card | surface `perspective(1000px) rotateX() rotateY()`, at most 6° per axis; the side under the pointer rises toward the viewer | continuous | lerp .12 per 60 Hz frame (dt-corrected) | 99% back within slow-out |
@@ -1445,15 +1466,16 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
   the links' own press; no hover sequence, tilt or magnet.
 - The card's accent tints only the glare, the ring and the tags. Links keep their brand colors.
 - Reduced motion: no grid reveal, tilt, magnet, shimmer, stagger, lift, grow, zoom, metric or stars motion (M10a);
-  frost, ring, glare (at rest) and link fills swap instantly.
+  ring, glare (at rest) and link fills swap instantly.
 - Without JS: the whole CSS sequence still plays; no tilt, magnet or glare tracking.
 
 **How it's built** (`src/components/Projects/ProjectCard.astro`):
 - The `<article data-card>` never moves: it's the steady hover target, so a tilting edge never
   slips out from under the pointer. Inside it `.card-surface` (isolated) takes the lift (`translate`,
-  CSS) and the tilt (`transform`, JS) and holds, bottom to top: the frost layer (the `frost` utility
-  with the card's tokens, on at rest since M9c, `z-index: -1`), the image frame (`overflow: clip`, so only the image is clipped), the body, the glare
-  clip and the ring (`::after`).
+  CSS) and the tilt (`transform`, JS) and holds, bottom to top: the glass (`glass-card`, `inset: -1px`,
+  `z-index: -1`; polish 2a, the M9c frost layer before), then `.card-body` (isolated, so the glare's
+  blend stays inside it, 8.8) with the image frame (`overflow: clip`, so only the image is clipped),
+  the body and the glare clip, then the flash and the ring (`::after`).
 - State: `--on` is 1 on fine-pointer `:hover` or `:has(:focus-visible)` (a mouse click on a link
   doesn't count, M4). Every effect reads it (`opacity: var(--on)`, `translate`, `scale` and the
   delays multiply it), and card-level `--card-fast/-base/-slow/-ease` switch between the in and out
@@ -1479,14 +1501,18 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
 - Shimmer contrast check (M9c, `src/lib/shimmer.ts`):
   - At build time the whole band (text → from → to → text in OKLab, 32 steps each) is checked against
     a model of the brightest background a hovered title can have. The model is: black, the cursor
-    glow's brightest pixel, the card frost, the frost grain's bright specks, then the glare's peak,
-    screen-blended.
+    glow's soft fill plus two crossing lit lines as the glass's blur leaves them (a 1 px line keeps
+    1 / (sqrt(2 pi) 15) = 2.7% of its strength), the glass's sheen at its brightest (7%), the grain
+    taken as white specks at 3.5%, then the glare's peak, screen-blended (polish 2a; the M9c frost
+    before).
   - Under 4.5:1, the build prints `[shimmer] "<title>": <from> -> <to> on a <accent> card drops to
     <ratio>` (a warning, not an error).
-  - The model matches rendered pixels (`qa/m9c/contrast.mjs`, the brightest 2% behind each title)
-    within 0.0001 luminance.
-  - Every pair passes today: the lowest is 4.90:1 (any pair ending at pink, at pink's end of the
-    band), the highest 6.56 (aqua and orange). `qa/m9c/shimmer-matrix.mjs` prints the full table.
+  - Under the M9c frost the model matched rendered pixels (`qa/m9c/contrast.mjs`, the brightest 2%
+    behind each title) within 0.0001 luminance. On the glass it's brighter than what renders (it keeps
+    the sheen's corner value and white grain), so it can only warn early (8.25).
+  - Every pair passes today. Since polish 2a the model errs on the safe side: violet → pink on a
+    violet card models 4.68:1 where 5.09 renders (8.25). Under the M9c frost the lowest was 4.90:1, the
+    highest 6.56. `qa/m9c/shimmer-matrix.mjs` prints the full table.
   - Rendered, Chrome and WebKit, M9c: shimmer colors 4.94-11.08, GitHub label 4.87, every other text
     color higher.
 - Script (1.3 KB gzipped): one pointer-loop subscriber per card. `measure()` caches the card's and
@@ -1686,7 +1712,8 @@ spec is in git history (PR #19).
   4.87 (Chrome) / 4.92 (WebKit), shimmer endpoints 4.94-11.08, subtle 5.56. The build's model
   matches the measured title backgrounds within 0.0001 luminance.
 - **Hovered card's blur** (`qa/m9c/frost.mjs`): blur on vs forced off differs by at most 3 of 255
-  levels on 5 pixels at 1440 (Chrome), 4 levels on 25 pixels (WebKit).
+  levels on 5 pixels at 1440 (Chrome), 4 levels on 25 pixels (WebKit). Polish 2a found why: the
+  glare's blend layer hid the page from the blur, so it never blurred anything (8.8).
 - **New JS**: inline scripts 4.0 → 5.7 KB gzipped (+1.7 KB: reveal, filter, the card's reflow
   listener, the glow ramp). All scripts stay inline. The home page is 45.6 → 49.7 KB gzipped.
 - **Lighthouse mobile** (local production build, three runs each): before 100 / 99 / 99 performance
@@ -1745,7 +1772,7 @@ featured ones; the code moved to `src/scripts/tech-order.ts`, 8.21.)
   (mid-glide included) and glide to their new places: `--dur-slow`, `--ease-out`, cards `--stagger`
   apart in their new reading order (five steps at most), `fill: backwards`.
 - The cards moving to the top pass over the others (`data-lead`, `z-index: 1`, while gliding): the
-  frost is translucent, so crossing cards show through each other.
+  glass blurs whatever is behind it, so crossing cards show softly through each other.
 - A new choice mid-glide starts from where everything is, so rapid clicks and clearing mid-glide need
   no snapping or guard. A resize finishes the glides at once.
 - Off screen (back or forward from elsewhere), or under reduced motion, the change is instant.
@@ -2082,3 +2109,54 @@ each icon's motion with the tags at `--card-delay-tags` (160 ms), one `--stagger
   `stars-long-title-*`, `live-dot-*` (the ring mid-pulse), `motion-*-t150` / `-t200` (before the stars
   moved out) (one-shots paused 150 / 200 ms in, held ones landed;
   390 by keyboard focus), `card1-on-*`, `icons.png` (the glyphs big and at 14 / 16 px).
+
+### 8.25 Measured (polish 2a: glass cards)
+- **The blur works** (`qa/polish-2a/blur-check.mjs`, the card's content hidden so only the glass is
+  sampled, the sharpest 1 px step over the card, glass vs its `backdrop-filter` forced off): featured
+  card with the lit grid behind 3.0 vs 31.3 (1440) and 3.3 vs 26.3 (390); hovered and tilted 2.0 vs
+  32.0 / 36.0; education tile 3.3 vs 27.7 / 3.0 vs 33.0; All projects cards 3.3-3.7 either way (the
+  page behind is already frosted, nothing sharp to blur). Before the `.card-body` split the featured
+  card read 33 with the glass on. WebKit (`webkit-video.mjs`, video frames: its screenshot API leaves
+  out every `backdrop-filter`, not only the top layer's) 4.0 vs 30.7.
+- **Stress test** (`qa/m9e/stress.mjs`, the current form of 9c's: headed Chrome 1440 × 900 at 2x, 4x
+  CPU; main served from a worktree in the same session):
+
+  | Build | Calibration | p95 | max | frames > 20 ms | long tasks > 50 ms |
+  |---|---|---|---|---|---|
+  | main, run 1 | 3.42x | 9.3 ms | 58.2 ms | 22 | 55 (overlay) |
+  | main, run 2 | 3.00x | 9.2 ms | 57.8 ms | 20 | 54, 53, 53 (overlay) |
+  | main, run 3 | 3.33x | 9.2 ms | 58.3 ms | 25 | 55, 50 (overlay) |
+  | polish 2a, run 1 | 4.10x | 9.2 ms | 58.3 ms | 27 | 58 (overlay) |
+  | polish 2a, run 2 | 3.12x | 9.2 ms | 225.1 ms (one sweep frame, no long task) | 19 | 55 (overlay) |
+  | polish 2a, run 3 | 3.46x | 9.2 ms | 66.3 ms | 25 | 59, 52 (overlay) |
+  | polish 2a, run 4 | 3.12x | 9.2 ms | 66.6 ms | 25 | 73, 52 (overlay) |
+
+  p95 stays 9.2 ms, far under 20, in every phase but the reveal scroll (16.3-16.8 on both builds).
+  Every long task is in the overlay phase, on both builds: the overlay's first open on a fresh page
+  (M9e logged it at 52-56 ms). The glass doesn't change it:
+  - `qa/polish-2a/open-ab.mjs` (6 open/close cycles per fresh page, 3 pages, twice per build): the first
+    open is a 50-58 ms task on main (51, 51, 58, 58, 52, 52) and on polish 2a (54, 54, 50, 56, 51, 51);
+    no later open goes over 50 ms on either.
+  - `qa/polish-2a/first-open.mjs`, five fresh pages: polish 2a 50-55 ms, polish 2a with every glass
+    blur forced off 51-56 ms (two under 50).
+
+  So the glass keeps blurring at rest on every card; the IntersectionObserver fallback wasn't
+  needed. The 225 ms frame came once in four runs and didn't come back in run 4's sweep (max 9.4 ms).
+- **Contrast** (rendered pixels, brightest 2% behind each text, text hidden):
+  - Featured cards (`qa/polish-2a/contrast.mjs`, 9c's on the visible grid, the pointer and so the
+    glare's peak and the cursor glow over each text): shimmer colors 5.08-11.46 (main 4.93-11.01),
+    GitHub label 5.20-5.27 (main 4.91-5.00), subtle 5.83-5.94 (main 5.50-5.68), every other text higher.
+  - All projects (`qa/m9e/contrast.mjs`): text 16.26, muted 11.20, subtle 5.95, GitHub 5.37, demo 9.38.
+  - Education tile (`qa/polish-2a/edu-contrast.mjs`, the cursor glow under each text): lowest 6.23
+    (1440) / 6.18 (390), the date in `text-subtle`.
+  - The shimmer model (`qa/polish-2a/model.mjs`): violet → pink 4.68 / 4.66 (violet / pink cards), aqua
+    → blue 5.40, orange → rose 5.27, all under the rendered values.
+- **Layout** (`qa/polish-2a/boxes.mjs`): the education tile's and every card's, surface's, frame's,
+  title's, tag's and link's box, and the page height, are identical to main at 1440, 768 and 390.
+- **Break tests**: `qa/m9e/break.mjs` 38/39 on both builds (the one failure, JavaScript off on
+  /projects, looks for `h3` titles where the page has `h2`: the test, not the site), `break-9d.mjs` all
+  pass.
+- **Screenshots** (`qa/polish-2a/`, Chrome, `shots.mjs`, `before-` from main and `after-`, at 1440, 768
+  and 390): `edu-rest`, `edu-grid` (the pointer on the tile), `cards-rest`, `cards-hover` (the first card),
+  `cards-grid` (the pointer in the gap beside the first card, nothing hovered), `overlay-rest`,
+  `overlay-hover`; `webkit-grid-{on,off}-1440.png` (video frames).

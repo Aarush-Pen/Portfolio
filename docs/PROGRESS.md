@@ -34,6 +34,12 @@ Polish batch 1 (chore/polish-1):
   124 px (128 from 768) so the row keeps its height; the title moved 0 px at 390, 768 and 1440.
   Virginia sits under the name (Aarush's pick).
 
+Polish 2a: frosted-glass cards (chore/polish-2a):
+- [x] The education tile, the featured project cards and the All projects cards share one material,
+  `glass-card` (DESIGN.md 8.8): real blur at rest (15 px, saturate 150%), a diagonal white sheen (7% →
+  2%), grain at 3.5%, a 1 px edge with a top-left glint, a soft drop shadow. The UVA ring, the accent
+  glare, every hover motion, the sizes and the layout are unchanged; all text keeps AA (8.25).
+
 ## Decisions
 (date - decision - why)
 - 2026-10-01 - Reference captures use Chromium (Playwright MCP + Chrome), not WebKit - the MCP
@@ -855,6 +861,17 @@ Polish batch 1 (chore/polish-1):
 - 2026-10-04 - M10: GITHUB_TOKEN is in Vercel for Production and Preview (set 2026-10-04). The production
   build of 2f563ef and this branch's preview both logged "[github] 230 contributions in the last year",
   a live fetch, and the preview shows "Updated October 4, 2026".
+
+- 2026-10-04 - Polish 2a: every glass card blurs at rest, past 9a's three-backdrop-filter cap - the
+  stress test passes on p95 (9.2 ms in every run, 20 allowed). Its only long tasks over 50 ms are the
+  All projects overlay's first open on a fresh page, 50-58 ms on main too; the glass doesn't change it
+  (A/B and blur-off runs, DESIGN.md 8.25), so the IntersectionObserver fallback wasn't built.
+- 2026-10-04 - Polish 2a: the project card's image, body and glare moved into an isolated `.card-body`
+  beside the glass - the glare's `mix-blend-mode` made the surface a separate layer that hid the page
+  from any `backdrop-filter` inside it (so M9c's hover blur never blurred anything).
+- 2026-10-04 - Polish 2a: the tech chips keep the faux `frost` - not part of the request.
+- 2026-10-04 - Polish 2a: the build's shimmer check models the glass (sheen at its corner, white
+  grain, the cursor's lit lines as the 15 px blur leaves them); it's stricter than what renders.
 
 ## Decided after 9c, not built yet
 Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built in M9d):
