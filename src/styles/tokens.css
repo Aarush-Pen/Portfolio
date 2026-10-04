@@ -329,10 +329,9 @@
     --card-delay-tags: 160ms;
     /* The title shimmer's sweep (8.15): 1.5x --dur-slow (M9c; it was --dur-slow), so it's easy to see. */
     --dur-shimmer: 630ms;
-    /* The users metric's live dot (M10a): a soft ping, three times when its card appears, 4.8 s in
-       all, so it stops within WCAG 2.2.2's five seconds. Not at all under reduced motion. */
+    /* The users metric's live dot (M10a): one soft pulse ring every 1.6 s, only while its card is
+       hovered or keyboard-focused. Not at all under reduced motion. */
     --dur-live-pulse: 1600ms;
-    --live-pulse-count: 3;
   }
 
   @media (width >= 40rem) {

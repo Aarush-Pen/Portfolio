@@ -6,11 +6,11 @@
  * 120 weekly active users").
  *
  * Every metric looks the same: `small` text in the metric yellow, a 14 px icon in the same color,
- * centered on the first line. Only the users dot is green (--color-live), and it pings softly three
- * times when its card appears (4.8 s, within WCAG 2.2.2's five seconds), never under reduced motion.
+ * centered on the first line. Only the users dot is green (--color-live). It's still at rest.
  *
  * Hover (fine pointer) or keyboard focus on the card (8.15 C14): each icon makes one small move that
- * fits it, starting with the tags at --card-delay-tags, one --stagger apart. Lite cards (All projects)
+ * fits it, starting with the tags at --card-delay-tags, one --stagger apart; the users dot pulses for
+ * as long as the card stays on. Lite cards (All projects)
  * skip it, as they skip the tag lift. Only transform and opacity move; nothing under reduced motion.
  */
 import type { CollectionEntry } from 'astro:content';
@@ -27,7 +27,7 @@ interface Props {
  * icon's motion along. An icon without one lifts like the tags.
  */
 const motions: Partial<Record<IconName, string>> = {
-  'live-dot': 'ping', // one more pulse ring
+  'live-dot': 'pulse', // a soft ring, again and again until the card turns off
   'trending-up': 'rise', // nudges up and right, and stays while the card is on
   zap: 'flicker', // flickers twice
   clock: 'tick', // the hands sweep once around
@@ -112,8 +112,8 @@ const items = metrics.map(({ text, type }) => {
     transform-origin: 50% 53.7%;
   }
 
-  .metric[data-motion='ping'] {
-    --metric-motion: metric-ping-grow, metric-ping-fade;
+  .metric[data-motion='pulse'] {
+    --metric-motion: metric-pulse-grow, metric-pulse-fade;
   }
 
   .metric[data-motion='flicker'] {
@@ -137,21 +137,15 @@ const items = metrics.map(({ text, type }) => {
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    /* The ring grows to 2.5x the dot (ease-out) while it fades (linear, so it stays visible as it
-       spreads), --live-pulse-count times. It starts when the dot is drawn: on load for a card already
-       in view, when a hidden card is revealed (ScrollReveal), and when All projects opens (a closed
-       dialog draws nothing). While the card is on, --metric-anim adds one more ping after them in the
-       list, so the first two keep their place and never replay. */
-    .metric[data-icon='live-dot'] :global(path:first-child) {
-      animation-name: metric-live-grow, metric-live-fade, var(--metric-anim);
+    /* The users dot pulses only while the card is on: the ring grows to 2.5x the dot (ease-out) while
+       it fades (linear, so it stays visible as it spreads), once every --dur-live-pulse, until the card
+       turns off and the ring is dropped. */
+    .metric[data-motion='pulse'] :global(path:first-child) {
+      animation-name: var(--metric-anim);
       animation-duration: var(--dur-live-pulse);
       animation-timing-function: var(--ease-out), linear;
-      animation-iteration-count: var(--live-pulse-count), var(--live-pulse-count), 1, 1;
-      animation-delay: 0ms, 0ms, var(--metric-delay), var(--metric-delay);
-    }
-
-    :global([data-reveal-state='hidden']) .metric[data-icon='live-dot'] :global(path:first-child) {
-      animation: none;
+      animation-iteration-count: infinite;
+      animation-delay: var(--metric-delay);
     }
 
     /* On: the card hovered (fine pointer) or a link in it keyboard-focused, never on lite cards. */
@@ -203,7 +197,7 @@ const items = metrics.map(({ text, type }) => {
     }
   }
 
-  @keyframes metric-live-grow {
+  @keyframes metric-pulse-grow {
     from {
       scale: 1;
     }
@@ -213,28 +207,7 @@ const items = metrics.map(({ text, type }) => {
     }
   }
 
-  @keyframes metric-live-fade {
-    from {
-      opacity: 0.6;
-    }
-
-    to {
-      opacity: 0;
-    }
-  }
-
-  /* The hover ping: the same ring, under its own names so the rest pulses aren't replayed. */
-  @keyframes metric-ping-grow {
-    from {
-      scale: 1;
-    }
-
-    to {
-      scale: 2.5;
-    }
-  }
-
-  @keyframes metric-ping-fade {
+  @keyframes metric-pulse-fade {
     from {
       opacity: 0.6;
     }
