@@ -5,10 +5,11 @@
  * title can have, and the build warns about any pair under 4.5:1 (WCAG AA for normal text).
  *
  * The background is modeled the way browsers composite, in sRGB, from the tokens: black page, the
- * cursor glow's brightest lit pixel (under the card while it's hovered), the card's frost tint over
- * it, the frost grain's bright specks, then the accent glare's peak, screen-blended. The text itself
- * isn't lightened by the glare here, so the model errs on the safe side. qa/m9c/contrast.mjs checks
- * it against rendered pixels.
+ * cursor glow's brightest spot behind the card while it's hovered (its soft fill, plus two crossing lit
+ * lines as the glass's blur leaves them, below), the glass's sheen at its brightest (the top-left
+ * corner's), the grain's specks taken as white, then the accent glare's peak, screen-blended. The text itself isn't lightened by the
+ * glare here, so the model errs on the safe side. qa/polish-2a/contrast.mjs checks it against rendered
+ * pixels.
  */
 import { color, contrast, token, translucent } from './tokens';
 import { shimmerTokens, type ProjectAccent, type ShimmerName } from './project-colors';
@@ -54,27 +55,30 @@ const over = (base: Rgb, top: Rgb, alpha: number): Rgb => base.map((v, i) => v +
 const screen = (base: Rgb, top: Rgb, alpha: number): Rgb => base.map((v, i) => v + alpha * top[i] * (1 - v)) as Rgb;
 
 /**
- * How much the frost's grain (overlay) lifts a dark pixel at its brightest 2%, per unit of grain
- * opacity: 2 x the speck's value - 1 for overlay on dark colors. Calibrated on rendered pixels
- * (qa/m9c/contrast.mjs).
+ * What's left of a 1 px line under the glass's blur, at its center: a Gaussian with the blur as its
+ * standard deviation (CSS blur()) spreads the line to 1 / (sqrt(2 pi) sigma) of its strength, 2.7% at
+ * 15 px.
  */
-const GRAIN_LIFT = 0.5;
+const blurredLine = () => 1 / (Math.sqrt(2 * Math.PI) * parseFloat(token('glass-card-blur')));
 
 /** The brightest background behind a hovered card's title, as hex. */
 export function titleBackground(accent: ProjectAccent): string {
-  // The page: black, plus the glow's brightest pixel (a lit line over the soft fill), whichever color.
+  // The page: black, plus the glow's brightest spot under the glass (the soft fill and two crossing
+  // lit lines, blurred), whichever color.
   const page = (['pink', 'purple', 'blue', 'cyan'] as const)
     .map((name) => {
       const fill = translucent(`glow-fill-${name}`);
       const line = translucent(`glow-line-${name}`);
-      return over(over(rgb(color('bg')), rgb(fill.hex), fill.alpha), rgb(line.hex), line.alpha);
+      const lit = Math.min(1, 2 * blurredLine()) * line.alpha;
+      return over(over(rgb(color('bg')), rgb(fill.hex), fill.alpha), rgb(line.hex), lit);
     })
     .sort((a, b) => lum(b) - lum(a))[0];
-  const frost = translucent('frost-card-tint');
-  const grain = parseFloat(token('frost-card-grain-opacity'));
+  const white: Rgb = [1, 1, 1];
+  const sheen = parseFloat(token('glass-card-sheen-start'));
+  const grain = parseFloat(token('glass-card-grain-opacity'));
   const glare = translucent(`glare-${accent}`);
-  const frosted = over(page, rgb(frost.hex), frost.alpha).map((v) => v * (1 + GRAIN_LIFT * grain)) as Rgb;
-  return hex(screen(frosted, rgb(glare.hex), glare.alpha));
+  const glass = over(over(page, white, sheen), white, grain);
+  return hex(screen(glass, rgb(glare.hex), glare.alpha));
 }
 
 /** Every color the band puts on the title: text -> from -> to -> text, in OKLab, 32 steps each. */
