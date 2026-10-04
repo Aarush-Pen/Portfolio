@@ -39,10 +39,7 @@ const newestFirst = (a: EntryView, b: EntryView) => endKey(b).localeCompare(endK
 /** This month at build time, "YYYY-MM" (UTC). A graduation in it or later is "Expected". */
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 
-/**
- * Visible roles by `order` (lower first), equal orders newest first; then education entries, newest
- * first.
- */
+/** Visible roles, then visible degrees, each by `order` (lower first), equal orders newest first. */
 export async function getExperience(): Promise<{ roles: EntryView[]; education: EntryView[] }> {
   const roleEntries = (await getCollection('experience')).filter((entry) => entry.data.visible);
   const roles = await Promise.all(
@@ -66,25 +63,28 @@ export async function getExperience(): Promise<{ roles: EntryView[]; education: 
     ),
   );
   const now = thisMonth();
-  const education = (await getCollection('education')).map(
-    (entry): EntryView => ({
-      id: `education/${entry.id}`,
-      file: `src/content/education/${entry.id}.yml`,
-      title: entry.data.degree,
-      org: entry.data.school,
-      location: entry.data.location,
-      start: entry.data.graduation,
-      end: entry.data.graduation,
-      expected: entry.data.graduation >= now,
-      bullets: [],
-      tech: [],
-      coursework: entry.data.coursework,
-      education: true,
-      data: entry.data,
-    }),
-  );
+  const education = (await getCollection('education'))
+    .filter((entry) => entry.data.visible)
+    .map(
+      (entry): EntryView & { order: number } => ({
+        id: `education/${entry.id}`,
+        file: `src/content/education/${entry.id}.yml`,
+        title: entry.data.degree,
+        org: entry.data.school,
+        location: entry.data.location,
+        start: entry.data.graduation,
+        end: entry.data.graduation,
+        expected: entry.data.graduation >= now,
+        bullets: [],
+        tech: [],
+        coursework: entry.data.coursework,
+        education: true,
+        data: entry.data,
+        order: entry.data.order,
+      }),
+    );
   return {
     roles: roles.sort((a, b) => a.order - b.order || newestFirst(a, b)),
-    education: education.sort(newestFirst),
+    education: education.sort((a, b) => a.order - b.order || newestFirst(a, b)),
   };
 }

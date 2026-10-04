@@ -217,6 +217,10 @@ const education = defineCollection({
           (list) => (Array.isArray(list) ? list.filter((item) => String(item ?? '').trim() !== '') : list === '' || list === null ? undefined : list),
           z.array(z.string().trim()).default([]),
         ),
+        /** Shown on the page. */
+        visible: blank(z.boolean().default(true)),
+        /** Lower numbers show first; equal numbers (999 by default) go newest first. */
+        order,
         ...logoFields(image),
       })
       .strict(),
@@ -328,7 +332,7 @@ const settings = defineCollection({
         location: blank(z.string().trim().optional()),
         oneLiner: z.string().trim().min(1),
         /** The meta description (search results, link previews). */
-        seoDescription: z.string().trim().min(1),
+        seoDescription: z.string().trim().min(1).max(160, 'Keep the description to 160 characters or fewer'),
         /** The hero photo, 128 px. */
         photo: image(),
         /** Empty is fine: the name sits right next to the photo. */
