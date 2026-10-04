@@ -28,7 +28,7 @@ Tech logos come from an open-licensed set (Simple Icons or Devicon), not from si
 ## My content
 - Name: Aarush Penmetsa
 - Title: Software Engineer
-- Location: Virginia (hero, after a map pin; it replaced the "open to internships"
+- Location: Virginia (hero, under the name, after a map pin; it replaced the "open to internships"
   status line in polish 1)
 - Hero one-liner: [FILL IN, e.g. "CS student at UVA building full-stack and ML projects".
   If left blank, propose 2 options.]

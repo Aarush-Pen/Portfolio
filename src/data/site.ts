@@ -11,7 +11,7 @@ export const site = {
   /** Meta description. */
   description:
     'Aarush Penmetsa, Software Engineer. Computer science student at UVA who builds full-stack web apps and ML projects end to end.',
-  /** 72 px in the hero. alt is empty because the name sits right next to it. TODO: real photo. */
+  /** 124 px in the hero (128 from 768). alt is empty because the name sits right next to it. TODO: real photo. */
   avatar: { src: '/placeholders/avatar.svg', alt: '' },
   email: 'penmetsa.aarush@gmail.com',
   /** The line under "Let's talk" in Contact. TODO: confirm the wording. */

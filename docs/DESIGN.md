@@ -396,8 +396,9 @@ reduced motion.
 
 **2. Hero** (site 1 structure, site 3 color)
 - Purpose: who, what, and the three actions, within 5 seconds.
-- Content: 72 px avatar (placeholder until a photo arrives) + location line (map pin + "Virginia",
-  `site.location`; polish 1 replaced the status pill with it) · `h1` Aarush Penmetsa · role line "Software
+- Content: avatar (placeholder until a photo arrives) with `h1` Aarush Penmetsa beside it and the
+  location line (map pin + "Virginia", `site.location`; polish 1 replaced the status pill with it)
+  under the name · role line "Software
   Engineer · UVA '28" · one-liner (`lead`, muted; option 1 below) · [Resume ↗] (filled
   ResumeButton) · GitHub and LinkedIn SocialLinks with visible labels at ≥640 · the
   CopyEmailButton (3.3). M8 replaced M3's Email (mailto) button + icon-only copy button with the
@@ -416,6 +417,14 @@ reduced motion.
 - Location line (polish 1): the `map-pin` icon (16 px, from `ui/Icon`, drawn for the site like the
   rest of the set; decorative) + a visually hidden "Location:" + "Virginia", `small` (the status
   line's size), `text-muted`, no pill or frost. Muted on bg is 12.51:1.
+- Photo and name row (polish 1; until then the avatar was 72 px with the name on its own line 16 px
+  below): the photo is 124 px below 768 and 128 px from 768, the old avatar + gap + name line
+  (72 + 16 + 36 or 40), so the row is as tall as before and the role line sits exactly where it did
+  (measured: 0 px change at 390, 768, 1440). 16 px gap, then the name, vertically centered on the
+  photo, at the h1 type unchanged. The location hangs 4 px under the name (absolutely positioned,
+  so the name stays centered). Below ~410 px the name doesn't fit one line beside a 124 px photo
+  (it needs 256 px; 218 are left at 390), so it wraps at its one space onto two lines ("Aarush /
+  Penmetsa", 72 px) and the photo keeps its size; at 320 "Penmetsa" fits with 1 px to spare.
 - One-liner options (option 1 chosen 2026-10-01):
   1. "Computer science student at UVA who builds full-stack web apps and ML projects end to end."
   2. "I build fast, reliable software at UVA, from full-stack web apps to the ML features inside them."
@@ -651,8 +660,10 @@ reduced motion.
 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 3px progress      │
 │ Aarush Penmetsa                      Experience  Projects  Stack  (Resume ↗) │ 64 sticky
 ├──────────────────────────────────────────────────────────────────────────────┤
-│  (◯) ⌖ Virginia                                                              │
-│  Aarush Penmetsa                                         (h1 36/40)          │
+│  ╭────╮                                                                      │
+│  │    │  Aarush Penmetsa                                 (h1 36/40)          │
+│  │ ◯  │  ⌖ Virginia                                      (photo 128)         │
+│  ╰────╯                                                                      │
 │  Software Engineer · UVA '28                                                  │
 │  One-liner in lead 20/28, muted, max 65ch ......................             │
 │  [ Resume ↗ ]  ◯ GitHub ↗  ◯ LinkedIn ↗  [ ✉ penmetsa.aarush@gmail.com ]     │
@@ -720,8 +731,9 @@ reduced motion.
 │▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░░░░░░░░░░│ 3px
 │ Aarush P.        (Resume) [Menu] │ 64 sticky
 ├──────────────────────────────────┤
-│ (◯) ⌖ Virginia                   │
-│ Aarush Penmetsa       (h1 30/36) │
+│ ╭────╮  Aarush                   │
+│ │ ◯  │  Penmetsa      (h1 30/36) │
+│ ╰────╯  ⌖ Virginia   (photo 124) │
 │ Software Engineer · UVA '28      │
 │ One-liner, lead 16/24, muted,    │
 │ wraps to 2-3 lines.              │
@@ -1197,7 +1209,7 @@ hover or keyboard focus of its own link:
 - On the first load of the home page in a tab (sessionStorage, read and set by the inline head
   script; never with a `#hash`), `html` gets `.intro`.
 - The hero's five groups rise 12 px and fade in, `--dur-base` `--ease-out`, `--stagger-intro` (60 ms)
-  apart, done at 480 ms. The groups are: the avatar and location row, the name, the role line, the
+  apart, done at 480 ms. The groups are: the photo, the name with the location under it, the role line, the
   one-liner and the button row.
 - Polish 1 replaced the status line with a location line (pin + "Virginia") in the same spot.
 - CSS only. Everything is in the HTML from the start: without JS there's no `.intro` and nothing is
