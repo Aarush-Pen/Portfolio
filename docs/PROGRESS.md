@@ -60,7 +60,8 @@ Polish 2c: nav color wave in sync with scrolling (chore/polish-2c):
 - [x] The nav's purple slides like one color in the direction of travel: moving right, the old item
   drains left to right and the new one fills left to right; moving left, both run right to left. One
   front at one speed carries the drain straight into the fill (`--wave-sweep`, 250 ms across the bar;
-  the longest wave ends at ~350 ms), items in between stay unlit, a nav click plays one wave, a change
+  the longest wave ends at ~390 ms), items it crosses light up in passing (round 2: the selection moves
+  through the words), a nav click plays one wave, a change
   mid-wave redirects from the letters' current colors, and scrolling up into the hero drains toward the
   bar's start. The scroll-spy switches at 40% of the viewport with a 24 px buffer (DESIGN.md 8.9, 8.29).
 
@@ -928,6 +929,10 @@ Polish 2c: nav color wave in sync with scrolling (chore/polish-2c):
   (plus a ResizeObserver on the body), not an IntersectionObserver band - the 24 px buffer needs the
   current section's position on both sides of the line. Frame times at 4x CPU match main (p95 9.2 ms,
   no long tasks).
+- 2026-10-04 - Polish 2c, round 2: items the wave crosses light up in passing instead of staying unlit -
+  Aarush's request after the first preview, so the selection reads as moving through the words. Their
+  letters hold the accent until the front has crossed the word plus a third of `--dur-fast`; the new
+  item's timing is unchanged.
 - 2026-10-04 - Polish 2c: below 768 the header nav is hidden (the mobile menu has no wave), so the wave
   applies from 768 up; "all widths" there means 768 and 1440.
 

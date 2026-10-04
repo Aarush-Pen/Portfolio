@@ -1098,7 +1098,7 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 | `--stagger-intro` | 60 ms | Hero intro |
 | `--stagger-card` | 60 ms | Project cards revealing on scroll (M9c, 8.17) |
 | `--wave-step` | 20 ms | Nav hover preview, per letter (the color wave's step until polish 2c) |
-| `--wave-sweep` | 250 ms | Nav color wave (polish 2c, 8.9): the front's time across the whole bar, first letter to last; one speed |
+| `--wave-sweep` | 250 ms | Nav color wave (polish 2c, 8.9): the front's time across the whole bar, first letter to last; one speed. Items it crosses light in passing |
 | `--dur-shimmer` | 630 ms | Project title shimmer (M9c: 1.5 × `--dur-slow`, was `--dur-slow`) |
 | `--dur-live-pulse` | 1600 ms | The users metric's dot (M10a, 8.23): one ring per 1.6 s while its card is hovered or focused |
 | `--ease-sweep` | `cubic-bezier(0.37, 0, 0.63, 1)` | A sweep the eye should follow (the title shimmer, M9c): its middle runs at 1.6× the average speed, `--ease-in-out`'s at 2.9× |
@@ -1300,12 +1300,19 @@ Rewritten in polish 2c: the purple slides along the bar like one color, in the d
   - The front starts at the trailing end of what changes: the old item's left edge when moving
     right, its right edge when moving left.
   - **Jumps across items** (fast scrolling, a click from Experience to Stack): the front travels
-    straight from the old item to the new one; items in between stay unlit.
+    straight from the old item to the new one, and the items it crosses light up in passing, so the
+    purple reads as one selection moving through the words (polish 2c, round 2; first built with them
+    unlit). Each of their letters fills as the front reaches it (to the accent within `--dur-fast`),
+    holds until the front has crossed the whole word plus a third of `--dur-fast` (~110 ms for
+    Projects), then drains over `--dur-fast`: the word lights and empties in the travel direction.
+    Only items that lie wholly between the front's start and the new item pass this way; the hero
+    has none (from or to it, the color enters or leaves at the bar's start).
   - **The hero** (no item): scrolling down from it, the first item fills left to right at once, as if
     the color entered at the bar's start; scrolling back up into it, the active item drains right to
     left, as if it left there.
   - Timing: Experience ↔ Projects ends in ~265 ms, Projects ↔ Stack ~215, Experience ↔ Stack (the
-    longest) ~350; never more than `--wave-sweep` + `--dur-fast` = 400 ms.
+    longest) ~340-390 (Projects' drain ends last going right). The new item settles by `--wave-sweep` +
+    `--dur-fast` = 400 ms; a passing item can end up to ~50 ms later, ~450 ms in all.
   - Each letter is a Web Animation from the color it shows at that moment to its new one, held
     (backwards fill) until the front reaches it. While a host is in a wave its letters' CSS
     transitions are off (`[data-wave]`; a transition would override the animation), and come back
@@ -1385,7 +1392,7 @@ hover or keyboard focus of its own link:
 | Interaction | Where | What moves | In | Out |
 |---|---|---|---|---|
 | Link color | text links, footer, header name, menu | `color` → accent-2 | fast, ease-out | fast-out, ease-in-out |
-| Nav wave | header nav (8.9) | letter `color` (Web Animations since polish 2c) | fast per letter, as a front crossing the bar in `--wave-sweep` (250 ms) reaches it; ≤ 400 ms in all | same |
+| Nav wave | header nav (8.9) | letter `color` (Web Animations since polish 2c) | fast per letter, as a front crossing the bar in `--wave-sweep` (250 ms) reaches it; items crossed light in passing; ≤ ~450 ms in all | same |
 | Nav hover preview | header nav | letter `color` → `#b6a1ed` | fast, 20 ms apart, left to right | fast-out, right to left |
 | Arrow nudge | every link arrow (8.10) | `translate: 2px -2px` | fast, ease-out | fast-out, ease-in-out |
 | Resume sweep | ResumeButton | strip/window `transform` | slow, ease-out | slow-out, ease-in-out |
@@ -2351,3 +2358,10 @@ Chrome and WebKit, local production build. Scripts and captures in `qa/polish-2c
   60 px past it switches once.
 - **Performance** (`perf.mjs`, 4× CPU, wheel sweep and six clicks, A/B against main): p95 frame 9.2 ms
   on both, the same 3 frames over 20 ms, no long tasks.
+- **Round 2, items crossed light in passing** (Aarush's request after the first preview; `round2/`:
+  videos, `kymo-*.png`, `frames/`): on Experience ↔ Stack, Projects lights fully (peak 1.00 on every
+  letter), letter by letter in the travel direction, and ends unlit; the trace reads "drain, then
+  pass, then fill" with 0 letters out of order or moving the wrong way in Chrome and WebKit at 1440 and
+  768. Experience → Stack settles at 384-392 ms, Stack → Experience at 337-353. `break.mjs` passes in
+  both engines (test 6 now requires the pass; the reduced-motion check looks at the nav only, since the
+  header's 0.01 ms glass-tint transition could be caught running). 4× CPU: p95 9.3 ms, no long tasks.
