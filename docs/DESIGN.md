@@ -171,7 +171,7 @@ so on a Mac it renders as system-ui. We self-host Inter so it looks the same eve
 | `small` | 14/20 | 14/20 | Inter 500 | meta, dates 14/20 | Dates, descriptors, buttons |
 | `eyebrow` | 14/20 | 14/20 | Inter 400 | Inter 300 14/20 olive | Section kicker above h2 (300 → 400: thin strokes break up on dark bg) |
 | `caption` | 12/16 | 12/16 | Inter 500 | org names, chips 12/16 | Tags, legend |
-| `menu` | 40/44 | — | Manrope 400 | site 3 menu 48/48 w300 | Mobile menu links (smaller than site 3 so the list fits 390×664; 4 items since M9) |
+| `menu` | 40/44 | — | Manrope 400 | site 3 menu 48/48 w300 | Mobile menu links (smaller than site 3 so the list fits 390×664; 4 items since M9, 3 since polish 1) |
 
 Letter spacing: normal everywhere (site 1 measured normal, except one decorative line at 1 px).
 Measure: body copy max 65ch.
@@ -373,12 +373,14 @@ reduced motion.
 
 **1. Header** (site 1 height + site 3 treatment)
 - Purpose: orientation, and one-click Resume from anywhere.
-- Content: "Aarush Penmetsa" home link · Experience · Projects · Stack · Contact · **Resume**
+- Content: "Aarush Penmetsa" home link · Experience · Projects · Stack · **Resume**
   (outline pill, opens `/resume.pdf` in a new tab).
-- Nav (M9): Experience, Projects, Stack, Contact, in page order, from `site.nav`. Activity was
+- Nav (M9): Experience, Projects, Stack, in page order, from `site.nav`. Activity was
   dropped from the header and the menu (Aarush's call; Stack was dropped too, then put back after
   the preview); the GitHub activity section keeps its id (`#activity`), and nothing else linked to
-  it. Links keep their even spacing: each is `px-2.5` with no gap, so the space between labels is
+  it. Contact was dropped the same way in polish 1 (Aarush's call): the section keeps `#contact`,
+  nothing links to it, and while it's read Stack stays current (the nearest linked section above).
+  Links keep their even spacing: each is `px-2.5` with no gap, so the space between labels is
   20 px.
 - Layout: sticky, 64 px, aligned to the 768 column, frosted glass (M9a, 8.8; it was `bg/80% +
   blur(12px)`), 1 px bottom border.
@@ -644,7 +646,7 @@ reduced motion.
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 3px progress      │
-│ Aarush Penmetsa             Experience  Projects  Stack  Contact  (Resume ↗) │ 64 sticky
+│ Aarush Penmetsa                      Experience  Projects  Stack  (Resume ↗) │ 64 sticky
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  (◯) ● Open to Summer 2027 internships                                       │
 │  Aarush Penmetsa                                         (h1 36/40)          │
@@ -780,7 +782,6 @@ Menu open (<dialog>, full screen):
 │ 01  Experience      (menu 40/44) │
 │ 02  Projects                     │
 │ 03  Stack                        │
-│ 04  Contact                      │
 │ ──────────────────────────────── │
 │ Resume ↗                         │
 │ [ ✉ penmetsa.aarush@gmail.com ]  │ CopyEmailButton (M9)
@@ -1169,8 +1170,9 @@ With the overlay open: the header (under the frost), the frost and the bar.
 - Interruptions: a click mid-wave retargets every letter from its current color (CSS transitions),
   so nothing sticks half-colored. The end state is always "only the active item is purple".
 - Scroll-spy (Header script, IntersectionObserver on a band 30% down the screen):
-  - The active item is the nearest linked section at or above the band. Activity (no nav item)
-    keeps Stack active in both scroll directions; the hero has nothing active.
+  - The active item is the nearest linked section at or above the band. Activity and Contact (no
+    nav items since M9 and polish 1) keep Stack active in both scroll directions; the hero has
+    nothing active.
   - At the page's end, the last linked section is active.
   - A clicked item holds until the visitor scrolls by wheel, touch or keys (M9).
 - Reduced motion: an instant swap. No JS: plain muted links, no current item.
