@@ -1,7 +1,7 @@
 /**
  * GitHub activity for the Activity section (DESIGN.md 4.6 and 6). scripts/fetch-github.mjs writes
- * src/data/github.json before every build; this turns it into the calendar's columns, month labels
- * and summary. Build time only: nothing here reaches the browser.
+ * src/data/github.json before every build; this turns it into the calendar's columns, month labels,
+ * summary and "Updated" date. Build time only: nothing here reaches the browser.
  */
 import { formatDay, formatMonth, shortMonth } from './dates';
 
@@ -108,6 +108,8 @@ export interface Calendar {
   busiestMonth?: string;
   /** The newest day, the calendar's one Tab stop. */
   lastDate: string;
+  /** When the data was fetched: `datetime` is fetchedAt, `label` its UTC day ("October 4, 2026"). */
+  updated: { datetime: string; label: string };
 }
 
 /** "1 contribution", "1,204 contributions" */
@@ -179,5 +181,6 @@ export function getCalendar(data: GitHubData): Calendar {
     summary: `${contributions(data.total)} in the last year`,
     busiestMonth: data.total > 0 ? formatMonth(busiest) : undefined,
     lastDate: weeks[last].at(-1)!.date,
+    updated: { datetime: data.fetchedAt, label: formatDay(new Date(data.fetchedAt).toISOString().slice(0, 10)) },
   };
 }
