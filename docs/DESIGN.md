@@ -518,8 +518,10 @@ reduced motion.
 **4. Projects** (site 1 content model, our layout)
 - Purpose: proof of ability, one click from the nav, right after Experience & Education.
 - Content: eyebrow "Featured" + `h2` (with the "<Tech> first ×" pill on its line while a technology is
-  first, M9d) · a card per `featured` project, sorted by `featuredOrder` (4 today; the first one's image
-  has a gentle scroll parallax) · two buttons at the end (site 1's "show all" position, M9e): "View
+  first, M9d) · exactly four cards (polish 2e, 8.33; fewer only when fewer projects are visible): the
+  `featured` projects by `featuredOrder`, filled from `allOrder` when fewer than four are featured (the
+  first one's image has a gentle scroll parallax) · "View all N <Tech> projects ↗" under the grid while
+  more than four use the chosen technology (8.33) · two buttons at the end (site 1's "show all" position, M9e): "View
   all projects" (outline Button, grid icon; opens the All projects overlay, 8.21, or /projects without
   JS) and "View all repos ↗" (an outline FillLink: GitHub's green fill, label and outline, arrow nudge).
   Side by side and centered from 640, stacked full width below. They replace M4's "All repos on GitHub".
@@ -597,8 +599,9 @@ reduced motion.
 - Tech to projects (M9d, 8.19): a tech tile or a card's tag moves the projects built with it to the
   top, nothing hidden; a pill by the heading clears it; the URL keeps it (`#projects?tech=<slug>`).
   Since polish 2b tiles and tags are buttons, not links, so hovering one shows no link preview.
-  Since M9e it pulls from every visible project: matching ones that aren't featured join the grid
-  (after the matching featured ones) until the choice is cleared (8.21).
+  Since M9e it pulls from every visible project. Since polish 2e the grid still shows four: the first
+  four visible projects in `allOrder` with the matching ones moved to the front; clearing brings the
+  featured four back (8.33).
   Until M9d (8.17): chips and tags hid the other cards, with a view transition. Cards rise into place
   as they scroll in, 60 ms apart.
 
@@ -1693,7 +1696,7 @@ spec is in git history (PR #19).
 - Technologies: read through `projectTech`, which reads `tags` today.
 - `order` (M9e: `featuredOrder` in the grid, `allOrder` in All projects): DOM order, which also orders
   the reveal and reorder staggers.
-- `featured` (built in M9e): the grid shows only featured projects (8.21).
+- `featured` (built in M9e): the grid shows only featured projects (8.21); since polish 2e, four (8.33).
 - Image focus: the zoom's and parallax's origin.
 - Metrics (0-3 since M10a) and link toggles: no assumptions.
 - `accent`, `shimmerFrom` and `shimmerTo`: card data (4.4).
@@ -1827,7 +1830,8 @@ hidden any more.
 **Order.** The matching cards first, then the rest, each group in `order` (the CMS order). The script
 moves the `<li>`s in the DOM to match the CSS, so tab order and screen readers follow the screen.
 (M9e: matching featured projects by `featuredOrder`, then matching extras by `allOrder`, then the other
-featured ones; the code moved to `src/scripts/tech-order.ts`, 8.21.)
+featured ones; the code moved to `src/scripts/tech-order.ts`, 8.21. Polish 2e: every visible project in
+`allOrder`, the matching ones first, cut to four, 8.33.)
 - `moveBefore` (Chrome) keeps hover, focus and running transitions on a moved card.
 - Without it (Safari), a moved card leaves the document for a moment: a hovered card would never get
   its `pointerleave` and would stay tilted. So the hovered card stays put and the others move around
@@ -1862,7 +1866,7 @@ featured ones; the code moved to `src/scripts/tech-order.ts`, 8.21.)
   cards.
 
 **Announcements**: a polite live region says "React project moved to the top" (plural for more than
-one) and "Projects back in the usual order". Nothing on load.
+one) and "Projects back in the usual order". Nothing on load. (Polish 2e's wording is in 8.33.)
 
 **Reduced motion**: instant scroll, reorder and pill; the highlight switches on and off. **Without
 JS**: tiles link to `#projects` (or `/projects`), tags are text, cards in `order`, no pill.
@@ -2011,11 +2015,10 @@ the touch press. No tilt, magnet, title grow or shimmer, image zoom, tag lift, m
   the order back and moves focus to the title when the button had it.
 - On the page (Aarush's rule, replacing the brief's "open the overlay"): a tile or tag pulls the matching
   projects from every visible project into the grid. The grid holds every visible project, the
-  featured ones then the rest (`data-extra`, `display: none` until chosen). Order: matching featured
-  (`featuredOrder`), matching extras (`allOrder`), the other featured. Arriving extras rise in;
-  leaving ones fade out where they were (absolute, out of the flow) while the others glide. Clearing
-  shows only the featured projects again. Shared links work from the first paint (build CSS shows the
-  extras for `html[data-tech]`).
+  featured ones then the rest (`data-extra`, `display: none` until chosen). Clearing shows only the
+  featured projects again. Shared links work from the first paint. Since polish 2e the grid shows four,
+  in a different order, and the overlay shares the grid's choice: 8.33 replaces this bullet and the one
+  above (each list choosing on its own).
 - `src/scripts/tech-order.ts` (`createTechOrder`) is the order for both lists: the reorder and DOM moves
   (`moveBefore`, or the Safari pin), the FLIP glides, arrivals and departures, the highlight, the pill
   and the announcement. `html[data-tech]` drives the grid and `html[data-all-tech]` the overlay. Only
@@ -2026,8 +2029,8 @@ the touch press. No tilt, magnet, title grow or shimmer, image zoom, tag lift, m
 outline on hover or focus, arrow nudge; accessible name "View all repos on GitHub (opens in a new
 tab)"). Without JS "View all projects" stays a link to /projects.
 
-**Without JS**: no overlay; "View all projects" and the tiles of technologies only non-featured projects
-use go to /projects; the grid shows the featured projects; tags are text.
+**Without JS**: no overlay; "View all projects" and the tiles of technologies none of the grid's four use go
+to /projects; the grid shows the featured four; tags are text.
 
 ### 8.22 Measured (M9e)
 - **Break tests** (`qa/m9e/break.mjs`): 39/39 in Chrome, 36/36 in WebKit (its Tab skips links, so the
@@ -2488,3 +2491,95 @@ gestures (Chrome), and the toolbar is the viewport going 664 <-> 750 px tall mid
   in order with no wrong-way letters in both. Full-page captures at 1440, 768 and 390 (reduced motion)
   match main's text and boxes exactly; a few anti-aliased edge pixels differ (the 390 ones between two
   runs of main too). The 404 matches pixel for pixel.
+
+### 8.33 The grid always shows four (polish 2e)
+The Projects section shows exactly four cards, filtered or not (fewer only when fewer than four projects
+are visible). One technology choice holds for the grid and the All projects overlay. Replaces 8.21's
+"On the page" bullet and the overlay's choice of its own.
+
+**Which four** (`src/lib/projects.ts`, at build time):
+- No choice (`gridDefault`): the featured projects by `featuredOrder`, filled from the rest in `allOrder`
+  when fewer than four are featured, cut to four.
+- A technology (`gridFor`): every visible project in `allOrder` (the All projects order set in Pages
+  CMS), the ones using it moved to the front, each group keeping `allOrder`; the first four.
+- The grid holds every visible project: the default four, then the rest in `allOrder` (`data-extra`,
+  hidden), each `<li>` numbered (`data-card`). The build writes each technology's four as CSS
+  (`html[data-tech="python"] [data-cards]>li[data-card="5"]{display:list-item;order:2}`, everything else
+  hidden while a technology is chosen) and as JSON on the list (`data-orders`), which the script reads,
+  so the first paint and the script agree.
+- The overlay shows every project: that technology's first, then the rest, both in `allOrder`.
+
+**"View all N <Tech> projects ↗"** while more than four visible projects use the choice:
+- Under the grid, centered: `type-small`, `text-muted`, `ui-link` (a capsule focus ring, 12 px side padding) (link-hover color on hover and focus),
+  the arrow nudging (8.10), a 44 px tall target. 12 px under the grid and 12 px (with the buttons row's
+  24 px) above the buttons, so its text sits centered in the gap. Nothing shows otherwise, so the
+  section's layout is unchanged.
+- A link to `#all-projects?tech=<slug>` (`aria-haspopup="dialog"`): opens the overlay with the choice;
+  focus comes back to it on close (to "View all projects" when it has gone).
+- It rises in like an arriving card and sinks out like a leaving one; the buttons row and everything
+  after glide with the cards (same FLIP). A shared link shows it from the first paint (inline script).
+
+**Swaps** (8.19's FLIP, `tech-order.ts`; not View Transitions, which M9d removed, 8.17):
+- Staying cards glide to their new places (`--dur-slow`, `--ease-out`, `--stagger` apart).
+- Arriving cards rise 16 px (`--reveal-card-rise`) and fade in (`--dur-slow`, `--ease-out`, from half of
+  `--dur-base`).
+- Leaving cards fade out and sink 16 px (`--dur-base-out`, `--ease-in-out`): the reverse of an arrival
+  (Aarush's pick; until 2e they faded in place). They leave the flow first (absolute, where they were),
+  so the grid never holds more than four in its layout, in any frame. A choice mid-sink continues from
+  the card's current opacity and position.
+- Transform and opacity only. Reduced motion: instant swaps, no highlight fade (8.19).
+
+**One choice everywhere** (URL: `#projects?tech=<slug>` for the section, `#all-projects?tech=<slug>` for
+the overlay):
+- Tiles and tags on the page push `#projects?tech=<slug>`, scroll to the section and swap, as in 8.19.
+  Every tile applies its technology to the grid (9e's "a technology only non-featured projects use opens
+  the overlay" rule is gone; with JS no tile opens the overlay). Without JS a tile none of the default four
+  uses still links to /projects.
+- With a choice, "View all projects" links to `#all-projects?tech=<slug>`: the overlay opens with the same
+  order and the "<Tech> first ×" pill next to its X.
+- In the overlay, a tag (URL replaced, as before) or the pill's × changes the choice everywhere: the grid
+  under the frost swaps at once, without motion or announcement (the overlay's own live region speaks).
+- Closing (X, Esc, backdrop, Back) keeps the choice: the page's history entry it returns to takes it,
+  URL included (`#projects?tech=<slug>`, or `#projects` once cleared; `replaceState`, no scroll). A
+  visitor who landed on the overlay gets `#projects?tech=<slug>` instead of a bare URL.
+- Back and Forward: each page entry restores its own choice; an overlay entry opens with its URL's.
+- A shared `#projects?tech=` or `#all-projects?tech=` link sets both lists before the first paint.
+
+**Announcements** (the section's polite live region): "Showing the first 4 Python projects" (more than
+four), "Showing the 4 Docker projects" (exactly four), "Showing 3 Astro projects first" / "Showing 1 React
+project first" (fewer), "Showing the featured projects" (cleared). The overlay keeps "Showing 2 Python
+projects first" and "Projects back in the usual order".
+
+**Kept**: `featuredOrder` and `allOrder`, the pill's look, the cards' glides and highlight, the overlay's
+X, Esc, backdrop and Back, focus (8.21, polish 2d), reduced motion, the no-JS fallbacks.
+
+### 8.34 Measured (polish 2e)
+Local production build, Chrome and Playwright WebKit, 1440 and 390. Scripts in `qa/polish-2e/`. Four
+throwaway projects (`fixtures.sh add|remove`, never committed) give Python 6 projects, Docker 4, Astro 3,
+React 1 and Git 0.
+- **Acceptance** (`check.mjs`, 34 checks per run): 34/34 in Chrome and WebKit at 1440 and 390. Each
+  checks, once settled, that `data-tech` and `data-all-tech`, both lists' DOM and on-screen order, both
+  pills, the "View all N" link, the openers' URLs, the hash, the overlay and the scroll lock agree, with no
+  glide or leaving card left. Cases: the default; Git (static tile; `#projects?tech=git` dropped); tiles
+  for 1, 3, 4 and 6 projects; the grid pill's clear; a swap sampled every frame (never more than four
+  cards in the flow); "View all projects" with Python (overlay reordered, pill shown), X keeps it; the
+  link opens it, the overlay pill clears everywhere, X then shows the featured four; a tag in the overlay,
+  then Esc and the backdrop keep it; Back/Forward through page and overlay entries, then ×4 each way 40 ms
+  apart; 10 tiles 15 ms apart and grid tags mid-glide; shared `#projects?tech=python` and
+  `#all-projects?tech=python` (Esc keeps it); reduced motion (no glides); keyboard (Enter on a tile, Tab
+  to the link, Enter opens, Esc returns focus to the link with its ring).
+- **Leaving in place** (`leave-pos.mjs`): leaving cards and the link start their sink exactly where they
+  were (0.0 px off) in Chrome 1440 and WebKit 390. The first build lost the link at once: Tailwind's base
+  hides `[hidden]` with `!important`, so `hidden` is lifted while it sinks.
+- **Real content** (`before-after.mjs`): the Astro tile (only Project Five, not featured): main showed
+  five cards (Five, One, Two, Three, Four), now four (Five, One, Two, Three); `before-` and
+  `after-astro-1440/390.png`. JavaScript off: the featured four, no link, Astro's tile to /projects,
+  TypeScript's to #projects.
+- **Regression**: polish 2d's `close-focus.mjs` 27/27 in Chrome and WebKit.
+- **First tile click** (`first-click.mjs`, 9d's with the tiles as buttons; 4x CPU, headed Chrome, seven
+  fresh pages): no long task; worst frame 25-41 ms (8.20: 24-34 ms), one run's first click 49 ms; every
+  tile afterwards at most 17 ms.
+- **Screenshots** (1440 and 390): `01-default`, `02-tile-<tech>-<count>`, `03-more-link` (and `-hover`,
+  1440), `04-cleared`, `05-mid-swap-150ms` (glides paused 150 ms into a Python → Docker swap),
+  `06-overlay-python`, `07-closed-kept`, `08-overlay-cleared`, `09-closed-after-clear`,
+  `10-shared-projects-python`, `11-more-link-focus`.
