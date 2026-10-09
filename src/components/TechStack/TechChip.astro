@@ -31,13 +31,13 @@ const Tag = link ? 'a' : 'div';
   class:list={[
     'frost flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5',
     // The arrow's glyph has its own side bearing, so the padding after it is 2 px less (mobile only).
-    link && 'tech-link press cursor-pointer transition-[scale,border-color] press-timing max-md:pr-2',
+    link && 'tech-link press cursor-pointer transition-[scale,border-color,translate] press-timing max-md:pr-2',
   ]}
 >
   <!-- Decorative: the name next to it is the text. A logo too dark for the chip sits on a white plate
        (src/lib/tech.ts decides); the fallback glyph (no logo in either icon set) draws in the subtle
        text color. -->
-  <span class:list={['flex size-5 shrink-0 items-center justify-center', logo.plate && 'rounded-sm bg-logo-light']}>
+  <span class:list={['tech-logo flex size-5 shrink-0 items-center justify-center', logo.plate && 'rounded-sm bg-logo-light']}>
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox={logo.viewBox}
@@ -80,6 +80,33 @@ const Tag = link ? 'a' : 'div';
 
     .tech-link:hover .tech-name {
       color: var(--color-text);
+    }
+  }
+
+  /* And it lifts 2 px while its logo tilts 4° back, on the arrows' bounce (out to ~9°, settling at 4°;
+     polish 2j, DESIGN.md 8.40). Tilted while hovered, upright again on the way out. None under reduced
+     motion. */
+  .tech-link .tech-logo {
+    transition: rotate var(--io-slow) var(--io-bounce);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tech-link:focus-visible {
+      translate: 0 -2px;
+    }
+
+    .tech-link:focus-visible .tech-logo {
+      rotate: -4deg;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .tech-link:hover {
+        translate: 0 -2px;
+      }
+
+      .tech-link:hover .tech-logo {
+        rotate: -4deg;
+      }
     }
   }
 
