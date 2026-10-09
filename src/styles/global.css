@@ -83,13 +83,14 @@
      timing and ease-out. The browser uses the timing of the state it's moving to, so hover-in runs
      at the in timing and hover-out at the out timing. Children inherit them. --io-pop is the curve
      for a small pop inside the control (its arrow, the overlay's X turning, polish 2h): ease-spring
-     on the way in, ease-in-out back. */
+     on the way in, ease-in-out back. --io-bounce is the same for the link arrows, with --ease-bounce. */
   :root {
     --io-fast: var(--dur-fast-out);
     --io-base: var(--dur-base-out);
     --io-slow: var(--dur-slow-out);
     --io-ease: var(--ease-in-out);
     --io-pop: var(--ease-in-out);
+    --io-bounce: var(--ease-in-out);
     /* The press's curve (polish 2h): down on ease-out while pressed, back up on ease-spring. :active
        matches the pressed element's ancestors too, so a pressed card's surface inherits it. */
     --press-ease: var(--ease-spring);
@@ -105,6 +106,7 @@
     --io-slow: var(--dur-slow);
     --io-ease: var(--ease-out);
     --io-pop: var(--ease-spring);
+    --io-bounce: var(--ease-bounce);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -114,6 +116,7 @@
       --io-slow: var(--dur-slow);
       --io-ease: var(--ease-out);
       --io-pop: var(--ease-spring);
+    --io-bounce: var(--ease-bounce);
     }
   }
 
@@ -124,22 +127,22 @@
 
   /* Link arrows (DESIGN.md 8.10): every arrow next to a link (or a button that leads somewhere: the tech
      tiles) moves 2 px the way it points (up and right) on fine-pointer hover or keyboard focus of its
-     own link, at the link's in/out timing, together with the link's own fill: it pops out on
-     ease-spring and eases back on ease-in-out (--io-pop, polish 2h). A link with a fill (FillLink,
-     ResumeButton) sets --arrow-time to the fill's duration, so the arrow and the fill finish together.
-     None under reduced motion. */
+     own link, at the link's in/out timing, together with the link's own fill: it shoots 3 px out,
+     past that by a third, and bounces back (--io-bounce, polish 2h); it eases back on ease-in-out. A
+     link with a fill (FillLink, ResumeButton) sets --arrow-time to 0.8x the fill's duration. None under
+     reduced motion. */
   .link-arrow {
-    transition: translate var(--arrow-time, var(--io-fast)) var(--io-pop);
+    transition: translate var(--arrow-time, var(--io-fast)) var(--io-bounce);
   }
 
   @media (prefers-reduced-motion: no-preference) {
     :is(a, button):focus-visible .link-arrow {
-      translate: calc(var(--spacing) * 0.5) calc(var(--spacing) * -0.5);
+      translate: calc(var(--spacing) * 0.75) calc(var(--spacing) * -0.75);
     }
 
     @media (hover: hover) and (pointer: fine) {
       :is(a, button):hover .link-arrow {
-        translate: calc(var(--spacing) * 0.5) calc(var(--spacing) * -0.5);
+        translate: calc(var(--spacing) * 0.75) calc(var(--spacing) * -0.75);
       }
     }
   }

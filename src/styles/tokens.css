@@ -281,6 +281,9 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* The link arrows' bounce: past its end by a third (at 37% of the time), then back. A 10% spring
+     overshoot is invisible on a 3 px move; this one reads like the overlay X's swing. */
+  --ease-bounce: cubic-bezier(0.25, 2.2, 0.45, 1);
   /* A gentler in-out for a sweep the eye should follow (the title shimmer, M9c): its middle runs at
      1.6x the average speed, where ease-in-out's runs at 2.9x. */
   --ease-sweep: cubic-bezier(0.37, 0, 0.63, 1);

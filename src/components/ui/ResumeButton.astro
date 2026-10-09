@@ -61,8 +61,8 @@ const label = 'Resume';
   .resume {
     /* 1 while hovered or focused. */
     --sweep: 0;
-    /* The arrow moves at the sweep's duration, so both finish together (global.css). */
-    --arrow-time: var(--io-slow);
+    /* The arrow runs at 0.8x the sweep's duration, landing just ahead of it (global.css). */
+    --arrow-time: calc(var(--io-slow) * 0.8);
   }
 
   .resume:focus-visible {

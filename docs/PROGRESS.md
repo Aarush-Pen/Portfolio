@@ -121,9 +121,9 @@ Polish 2h: easing curves on buttons and hovers (chore/polish-2h):
   (`--ease-out`, `--ease-in-out`, and new `--ease-in`, `--ease-spring`). Hover-in ease-out, hover-out
   ease-in-out at 1.3x. Presses go down to .97 (was .98) on ease-out and spring back. The Resume sweep,
   the GitHub/LinkedIn/Live demo icon fills and the email border accelerate and settle (ease-in-out both
-  ways). The email's copy icon, every link arrow's nudge and the All projects X's 90° turn pop on the
-  spring (overshoot, then settle). On the Resume, GitHub, LinkedIn and Live demo links the arrow runs
-  at the fill's duration, so both finish together. The X's turn runs over --dur-slow so its curve shows,
+  ways). The email's copy icon and the All projects X's 90° turn pop on the spring (overshoot, then
+  settle). Every link arrow moves 3 px (was 2), shooting past to ~4 px and bouncing back (new
+  `--ease-bounce`); on the Resume, GitHub, LinkedIn and Live demo links it runs at 0.8x the fill. The X's turn runs over --dur-slow so its curve shows,
   and the X grows to 1.15 (was 1.08) as it turns. The menu close, overlay close, cards leaving the grid, the tech pill
   and the copy hint exit on ease-in. The nav wave's in-passing letters and the metric flicker no longer
   use ease-out or linear. Durations, effects (apart from the press depth), reduced motion and layout are
@@ -140,12 +140,15 @@ Polish 2h: easing curves on buttons and hovers (chore/polish-2h):
 - 2026-10-09 - Polish 2h: the press curve lives in a new `press-timing` utility (scale first in the
   transition list) next to `press`, not in `press` itself - Tailwind emits `press` (it sets `scale`)
   before `transition-[...]`, whose default timing would win; `press-timing` sorts after it like `ui-timing`.
-- 2026-10-09 - Polish 2h: `--ease-spring` is used on the press release, the email's copy icon, the link
-  arrows and the overlay X's turn (Aarush asked for the last two after the first PR) - the brief says
-  sparingly; the GitHub star twinkle keeps its curve. The arrows and the X share `--io-pop` (spring in,
-  ease-in-out back).
-- 2026-10-09 - Polish 2h: on links with a fill the arrow takes the fill's duration (`--arrow-time`), so
-  both finish together (Aarush); links without one keep `--dur-fast`.
+- 2026-10-09 - Polish 2h: `--ease-spring` is used on the press release, the email's copy icon and the
+  overlay X's turn (Aarush asked for the X after the first PR) - the brief says sparingly; the GitHub
+  star twinkle keeps its curve. The X reads `--io-pop` (spring in, ease-in-out back).
+- 2026-10-09 - Polish 2h: link arrows move 3 px (was 2) on a new `--ease-bounce` (peaks 1.33x, ~4 px,
+  then back), read through `--io-bounce` (Aarush: a bounce like the X's, a little farther and faster) -
+  the spring's 10% overshoot is 0.2 px on an arrow and invisible. On links with a fill the arrow runs at
+  0.8x the fill's duration (`--arrow-time`); links without one keep `--dur-fast`. Tried first and
+  dropped (Aarush): the arrow at the fill's full duration on the spring (slow at the end), and a 150 ms
+  pop delayed to the fill's last moment (reverted).
 - 2026-10-09 - Polish 2h: the X's turn and grow moved from `--dur-base` to `--dur-slow` (Aarush: it looked
   linear) and the grow from 1.08 to 1.15 - at 240 ms the spring did 90° in ~90 ms, a snap; the disc, the
   colors and the collapse keep their timing. qa/polish-2f/check.mjs waits longer for the turn.

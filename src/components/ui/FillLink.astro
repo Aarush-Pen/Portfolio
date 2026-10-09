@@ -70,8 +70,8 @@ const iconSize = { always: 'size-4', sm: 'size-4 max-sm:size-5' }[labels];
   .fill-link {
     /* 1 while hovered or focused. */
     --fill: 0;
-    /* The arrow moves at the fill's duration, so both finish together (global.css). */
-    --arrow-time: var(--io-slow);
+    /* The arrow runs at 0.8x the fill's duration, landing just ahead of it (global.css). */
+    --arrow-time: calc(var(--io-slow) * 0.8);
   }
 
   .fill-link:focus-visible {
