@@ -140,8 +140,9 @@ const projects = defineCollection({
           /** Shown on the site at all (the grid, All projects, /projects). Empty or missing: shown. */
           visible: blank(z.boolean().default(true)),
           /**
-           * In the Projects section's grid. Every visible project is in All projects; a technology also
-           * pulls the others built with it into the grid (DESIGN.md 8.21). Empty or missing: not featured.
+           * In the Projects section's grid, which shows four: the first four featured by featuredOrder (filled
+           * from allOrder when fewer are featured). Every visible project is in All projects; a technology
+           * shows its first four in the grid instead (DESIGN.md 8.33). Empty or missing: not featured.
            */
           featured: blank(z.boolean().default(false)),
           /** Position in the grid, lower first. Empty or missing: allOrder's place. */

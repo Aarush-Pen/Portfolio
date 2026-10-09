@@ -1,10 +1,10 @@
 ---
 /**
  * One technology (DESIGN.md 4.5): its logo in full color, then its name. A chip that a visible
- * project uses leads to the projects (M9d). The HTML has a link, to #projects, or to /projects when no
- * featured project uses it (the no-JS fallback); Projects.astro's script swaps it for a button with the
- * same classes and contents (polish 2b: no link preview) that puts the projects built with it first in
- * the grid, pulling in ones that aren't featured (9e), and pushes #projects?tech=<slug>. Only
+ * project uses leads to the projects (M9d). The HTML has a link, to #projects, or to /projects when none
+ * of the grid's featured four uses it (the no-JS fallback); Projects.astro's script swaps it for a button
+ * with the same classes and contents (polish 2b: no link preview) that shows the first four projects
+ * built with it in the grid, from every visible project (polish 2e), and pushes #projects?tech=<slug>. Only
  * those chips get a hover state; the others stay static, since a hover would say they're clickable.
  * Below 768 px (the mobile layout, mostly touch, so no hover to find them by) they also carry the
  * link arrow at rest.

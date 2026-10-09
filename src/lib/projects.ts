@@ -82,6 +82,28 @@ export function featuredProjects(projects: readonly Project[]): Project[] {
 /** A project's technologies' names: the tags on its card. */
 export const projectTech = (project: Project): readonly string[] => project.tech;
 
+/** How many cards the Projects section shows (DESIGN.md 8.33): fewer only when fewer projects are visible. */
+export const GRID_SIZE = 4;
+
+/**
+ * The Projects section's cards with no technology chosen: the featured ones by `featuredOrder`, filled up
+ * from the rest in All projects order when fewer than four are featured, cut to four.
+ */
+export function gridDefault(projects: readonly Project[]): Project[] {
+  const featured = featuredProjects(projects);
+  return [...featured, ...projects.filter((project) => !featured.includes(project))].slice(0, GRID_SIZE);
+}
+
+/**
+ * The Projects section's cards with a technology chosen: every visible project in All projects order
+ * (`projects` comes sorted from getProjects), the ones using it first, each group keeping that order,
+ * cut to four.
+ */
+export function gridFor(projects: readonly Project[], slug: string): Project[] {
+  const uses = (project: Project) => projectTech(project).some((name) => techSlug(name) === slug);
+  return [...projects.filter(uses), ...projects.filter((project) => !uses(project))].slice(0, GRID_SIZE);
+}
+
 /** A technology's slug for the URL (#projects?tech=<slug>) and the build's CSS: lowercase letters, digits and dashes. */
 export function techSlug(name: string): string {
   return name
@@ -100,8 +122,9 @@ export interface TechLink {
   name: string;
   slug: string;
   /**
-   * A featured project uses it, so the grid shows it without JS too: the tile links to #projects.
-   * Otherwise only All projects shows it, and without JS the tile links to /projects.
+   * A project the Projects section shows with no technology chosen (gridDefault: the featured ones) uses
+   * it, so without JS the tile links to #projects. Otherwise it links to /projects, which lists them all.
+   * With JS every tile puts its projects first in the section (DESIGN.md 8.33).
    */
   featured: boolean;
 }
@@ -112,6 +135,7 @@ export interface TechLink {
  */
 export function techLinks(projects: readonly Project[]): Map<string, TechLink> {
   const bySlug = new Map<string, TechLink>();
+  const shown = new Set(gridDefault(projects));
   for (const project of projects) {
     for (const name of new Set(projectTech(project))) {
       const slug = techSlug(name);
@@ -120,7 +144,7 @@ export function techLinks(projects: readonly Project[]): Map<string, TechLink> {
       if (known && known.name !== name) {
         throw new Error(`Projects tag both "${known.name}" and "${name}" (both #projects?tech=${slug}): use one spelling`);
       }
-      bySlug.set(slug, { name, slug, featured: Boolean(known?.featured) || project.data.featured });
+      bySlug.set(slug, { name, slug, featured: Boolean(known?.featured) || shown.has(project) });
     }
   }
   return bySlug;
