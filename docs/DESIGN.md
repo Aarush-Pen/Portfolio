@@ -1098,7 +1098,7 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 | `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Reversals (hover-out), fills both ways (polish 2h: they accelerate and settle), background loops |
 | `--ease-in` | `cubic-bezier(0.55, 0, 1, 0.45)` | Exits (polish 2h): something leaving the page (menu and overlay close, a card leaving the grid, the tech pill and the copy hint hiding) |
 | `--ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Small pops only (polish 2h): a press released, the email's copy icon popping in, the overlay X's turn (via `--io-pop`). Overshoots ~10% |
-| `--ease-bounce` | `cubic-bezier(0.2, 4.4, 0.4, 1)` | The link arrows only (polish 2h, via `--io-bounce`): out to 2.25x the move (~4.5 px for 2 px) at 26% of the time, then a clear snap back. A 10% overshoot doesn't show on a 2 px move |
+| `--ease-bounce` | `linear(0, 0.232 2.5%, … 2.250 37.5%, … 1.005 97.5%, 1)` (41 stops, tokens.css) | The link arrows only (polish 2h, via `--io-bounce`): out to 2.25x the move (~4.5 px for 2 px), decelerating into a rounded peak at 38% of the time, then an S-curve back that slows into the rest. Two sine halves sampled every 2.5%. Without `linear()` (Safari < 17.2) it falls back to `--ease-spring` |
 | `--dur-fast` / `--dur-fast-out` | 150 / 195 ms | Colors, arrows, icon pops, press, nav letters |
 | `--dur-base` / `--dur-base-out` | 240 / 312 ms | Fades, the glass tint, the hero intro, the menu panel |
 | `--dur-slow` / `--dur-slow-out` | 420 / 546 ms | Sweeps, fills, strokes, scroll reveal, menu links |
@@ -2774,7 +2774,12 @@ Durations, effects and reduced motion are unchanged. The one change in effect is
   ~4.5 px and bounces back 2.5 px, like the X's swing; the spring's 10% overshoot was 0.2 px and didn't
   show. On the way: a 3 px rest with a 1.33x, then a 1.65x bounce (~5 px peak); Aarush wanted the
   original rest and only the bounce more pronounced, so the rest is 2 px again and the curve peaks at
-  2.25x. At the 5 px peak nothing clipped it (`qa/polish-2h/arrow-peak.mjs`: both Resume pills, GitHub,
+  2.25x. That was `cubic-bezier(0.2, 4.4, 0.4, 1)` at first, which Aarush found linear and jagged: it
+  moved ~2 px in its first frame and came back at a near-constant 0.25 px a frame. A cubic-bezier can't
+  overshoot that far smoothly, so `--ease-bounce` is a `linear()` curve of two sine halves (out, easing
+  into a rounded peak at 38%; back, an S-curve into the rest). At 60 Hz its first frame is 0.93 px and
+  its per-frame step never changes by more than 0.19 px (`pops.mjs` checks both). At the 5 px peak
+  nothing clipped it (`qa/polish-2h/arrow-peak.mjs`: both Resume pills, GitHub,
   LinkedIn, a card's Live demo). On FillLink and
   ResumeButton the arrow runs at 0.8x the fill (`--arrow-time: calc(var(--io-slow) * 0.8)`: 336 ms in,
   437 ms out), a little quicker than the fill. A link without a fill keeps 150 / 195 ms. (Tried and
@@ -2784,8 +2789,8 @@ Durations, effects and reduced motion are unchanged. The one change in effect is
   ~90 ms and read as linear, so the turn and the grow (now 1.15, was 1.08) share `--x-turn`
   (`--dur-slow` in, `--dur-slow-out` back) and the pop curve. The disc, colors and the collapse keep
   their timing.
-- Measured (`qa/polish-2h/pops.mjs`): the GitHub arrow is past 2 px within 30 ms, peaks at 4.51 px at
-  ~87 ms, is back to 2.9 px at 210 ms and settles at 2 px at 336 ms (the fill ends at 420); the X reaches 61° at 80 ms, 98.8° at 240 ms and settles at 90° at 420 ms.
+- Measured (`qa/polish-2h/pops.mjs`): the GitHub arrow is past 2.5 px at 50 ms, peaks at 4.50 px at
+  ~130 ms, is back to 2.9 px at 250 ms and settles at 2 px at 336 ms (the fill ends at 420); the X reaches 61° at 80 ms, 98.8° at 240 ms and settles at 90° at 420 ms.
 - **Exits**: `--ease-in` for the menu's close fade, the overlay's close (frost, panel, cards, the X's
   collapse), the tech pill and the copy hint hiding, and cards leaving the grid (`tech-order.ts` sink,
   `easeIn` in `readTiming`).

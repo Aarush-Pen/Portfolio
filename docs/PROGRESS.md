@@ -145,7 +145,9 @@ Polish 2h: easing curves on buttons and hovers (chore/polish-2h):
   star twinkle keeps its curve. The X reads `--io-pop` (spring in, ease-in-out back).
 - 2026-10-09 - Polish 2h: link arrows rest at 2 px as before but get there on a new `--ease-bounce`
   (peaks 2.25x, ~4.5 px, then back), read through `--io-bounce` (Aarush: a bounce like the X's, a little
-  faster, more pronounced; a 3 px rest was tried and was too far out) -
+  faster, more pronounced; a 3 px rest was tried and was too far out). It's a `linear()` curve of two
+  sine halves, not a cubic-bezier: a 2.25x cubic-bezier jumped ~2 px in its first frame and came back at
+  a constant speed (Aarush: linear and jagged). Browsers without `linear()` get the spring -
   the spring's 10% overshoot is 0.2 px on an arrow and invisible. On links with a fill the arrow runs at
   0.8x the fill's duration (`--arrow-time`); links without one keep `--dur-fast`. Tried first and
   dropped (Aarush): the arrow at the fill's full duration on the spring (slow at the end), and a 150 ms
