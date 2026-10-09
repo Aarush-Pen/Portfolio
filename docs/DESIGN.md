@@ -107,7 +107,7 @@ full palette); the rows below are kept current.
 | `--color-live` | `var(--color-status)` | M10a | The users metric's dot on project cards (4.4, 8.23) |
 | `--color-github` | `#2da44e` | GitHub green (M9) | FillLink icon fill and GitHub label hover (SocialLink, project cards) |
 | `--color-demo` | `#8cc3fc` | derived (M9b, 8.15): OKLCH .80/.10/250 | Live demo icon fill and label hover on project cards |
-| `--color-project-*` | violet `= accent`, pink `= accent-4`, aqua `= accent-3`, orange `#ff8709`, rose `#fe626c` | M9b, 8.15 (orange is site 3 `--borange`) | A project card's accent: glare, ring, tags |
+| `--color-project-*` | 18 presets: violet `= accent`, blue `= accent-2`, aqua `= accent-3`, pink `= accent-4`, orange `#ff8709`, rose `#fe626c`, and 12 more (8.37) | M9b, 8.15 (orange is site 3 `--borange`); polish 2g | A project card's accent (glare, ring, tags) and title shimmer |
 | `--color-linkedin` | `#0a66c2` | LinkedIn blue (M9) | SocialLink icon fill and LinkedIn label underline |
 | `--color-uva-blue-light` | `#6c7eb1` | Jefferson Blue `#232d4b` (1.41:1 on bg, disappears) lightened in OKLCH, M9a; was UVA Cyan `#009fdf` | Education tile border, blue end |
 | `--color-uva-orange` | `#e57200` | UVA Rotunda Orange | Education tile border, orange part |
@@ -575,15 +575,15 @@ reduced motion.
   sheen, and the glass's 1 px edge, brightest at the top-left, is the card's border. M9c had a faux
   frost (surface at 90%) inside a 1 px `--color-border` ring; M9b showed a bare ring at rest and faded
   the frost in on hover.
-- Colors as data, each a palette name, so M10b's Pages CMS form can offer them as dropdowns:
-  - `accent` (M9b): `violet` (default), `pink`, `aqua`, `orange` or `rose`. Tints the glare, the hover
-    ring and the tags; never the links (8.15).
-  - `shimmerFrom` / `shimmerTo` (M9c): the title shimmer's band, from one color to the other. Any of
-    `violet`, `blue`, `aqua`, `pink`, `orange`, `rose` (the accent names plus blue; violet = accent,
-    blue = accent-2, aqua = accent-3, pink = accent-4). Default `violet` → `pink`. Empty or missing
-    means the default, like `accent`. The build warns when a pair drops under 4.5:1 on its card
-    (8.15); every pair passes today.
-  - Placeholders 3 and 4 show non-default pairs (aqua → blue, orange → rose).
+- Colors as data, dropdowns in Pages CMS (polish 2g, 8.37; M9b-M10b offered five palette names):
+  - `accent`: Auto (the cover image's most vibrant color, the default), Image color 1-5, one of 18
+    presets, or Custom hex (`accentHex`). Tints the glare, the hover ring and the tags; never the
+    links (8.15). Lightened at build time to 3:1 on the card when it needs to be.
+  - `shimmerFrom` / `shimmerTo` (M9c): the title shimmer's band, from one color to the other. The same
+    choices plus Match accent (`accent`), with `shimmerFromHex` / `shimmerToHex`. Default Match accent →
+    Image color 3 (light vibrant). Lightened at build time until every frame of the band has 4.5:1.
+  - Empty or missing means the default. The placeholders keep their colors, written out: violet,
+    pink, aqua (aqua → blue), orange (orange → rose), rose; the others violet → pink.
 - Images all load lazily: the section starts below the first screen at 390, 768 and 1440, so the
   LCP is the hero one-liner (M5).
 - Layout: 1440/768: 2 × 2 grid, gap 16 px, cards 352 px wide. 640-767: 2 columns. 390: 1 column.
@@ -1062,7 +1062,7 @@ through `getComputedStyle`; output and stitched captures in `reference/thegr8bin
 | `--color-logo-light` | `#ffffff` | derived | Logo plates (unchanged) |
 | `--color-live` | `var(--color-status)` (`#0ae448`) | M10a | The users metric's dot (8.23): 10.43:1 on a card at rest, 9.20 at the glare's peak (3:1 needed) |
 | `--color-demo` | `#8cc3fc` | derived (M9b), OKLCH .80/.10/250 | Live demo fills on project cards (8.15) |
-| `--color-project-violet/-pink/-aqua/-orange/-rose` | accent, accent-4, accent-3, `#ff8709`, `#fe626c` | M9b (orange: site 3 `--borange`; rose: between pink and orange in OKLCH) | Project card accents (8.15) |
+| `--color-project-<name>` (18) | violet, indigo, blue, sky, ice, cyan, teal, aqua, mint, lime, sunflower, amber, orange, coral, rose, pink, orchid, lavender (8.37) | M9b (orange: site 3 `--borange`; rose: between pink and orange in OKLCH); polish 2g added 12 colors and blue | Project card accents and shimmer colors (8.15, 8.37) |
 
 Site 3 colors left out (M9a): orange `#ff8709` (sits next to UVA orange and the yellow; M9b brought it
 back as one of the project accents only), `#9d95ff` (a second
@@ -1539,7 +1539,8 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
   the card, moved under the pointer by `transform` (lerp .12). It sits over the content with
   `mix-blend-mode: screen`, so it only lightens (the screenshot too, like a reflection). Its alpha
   per accent (violet 6, pink 7, aqua 4.5, orange 5, rose 6%) is solved on rendered pixels so every
-  text color keeps 4.5:1 at its peak (8.16).
+  text color keeps 4.5:1 at its peak (8.16). Other colors (polish 2g) follow the rule those land on in
+  the model: the largest 0.5% step keeping the GitHub label at 4.75:1, 7% at most (8.37).
 - Title: the `h3` scales from its left edge. The text inside is an inline box carrying the shimmer,
   with `background-clip: text` and its position animated from 100% to 0 once.
   - The gradient is solid text color to 38%, the card's `--shimmer-from` at 46%, `--shimmer-to` at
@@ -1549,23 +1550,24 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
   - It's declared in the card's own rule, not in tokens.css: a `var()` inside a `:root` token resolves
     at `:root`, which would lose the card's colors.
   - The card's inline style sets `--card-accent`, `--card-glare`, `--shimmer-from` and `--shimmer-to`
-    from its data (4.4).
+    from its data (4.4): a preset's tokens when it's used as is, otherwise hex values (polish 2g,
+    `src/lib/card-colors.ts`).
   - Timing (M9c): `--dur-shimmer` 630 ms on `--ease-sweep`, after the 60 ms title delay. Measured
     with `qa/m9c/shimmer-timing.mjs`: in 9b (420 ms, `--ease-in-out`) the band was done ~500 ms after
     the pointer entered the card; now it's done at ~690 ms (WebKit) to ~710 ms (Chrome).
-- Shimmer contrast check (M9c, `src/lib/shimmer.ts`):
+- Shimmer contrast check (M9c, `src/lib/shimmer.ts`; enforced since polish 2g, 8.37):
   - At build time the whole band (text → from → to → text in OKLab, 32 steps each) is checked against
     a model of the brightest background a hovered title can have. The model is: black, the cursor
     glow's soft fill plus two crossing lit lines as the glass's blur leaves them (a 1 px line keeps
     1 / (sqrt(2 pi) 15) = 2.7% of its strength), the glass's sheen at its brightest (7%), the grain
     taken as white specks at 3.5%, then the glare's peak, screen-blended (polish 2a; the M9c frost
     before).
-  - Under 4.5:1, the build prints `[shimmer] "<title>": <from> -> <to> on a <accent> card drops to
-    <ratio>` (a warning, not an error).
+  - Under 4.5:1, the build lightens the pair (8.37) and prints `[colors] warning: "<title>" (<file>)
+    Shimmer start: ...` for a pick that had to change. Until polish 2g it only warned (`[shimmer]`).
   - Under the M9c frost the model matched rendered pixels (`qa/m9c/contrast.mjs`, the brightest 2%
     behind each title) within 0.0001 luminance. On the glass it's brighter than what renders (it keeps
     the sheen's corner value and white grain), so it can only warn early (8.25).
-  - Every pair passes today. Since polish 2a the model errs on the safe side: violet → pink on a
+  - Every placeholder pair passes unchanged. Since polish 2a the model errs on the safe side: violet → pink on a
     violet card models 4.68:1 where 5.09 renders (8.25). Under the M9c frost the lowest was 4.90:1, the
     highest 6.56. `qa/m9c/shimmer-matrix.mjs` prints the full table.
   - Rendered, Chrome and WebKit, M9c: shimmer colors 4.94-11.08, GitHub label 4.87, every other text
@@ -2652,3 +2654,83 @@ Local production build, Chrome and Playwright WebKit. Scripts in `qa/polish-2f/`
   `after-collapse-<40|150|300>-<width>.png` (transitions paused that many ms into the collapse, the
   overlay held open) and `after-collapse-touch-*-390.png` (a tap); `bar-*` are the full bar; `sheet.png`
   puts them side by side.
+
+### 8.37 Project colors (polish 2g)
+A project's Accent, Shimmer start and Shimmer end each pick one of: **Auto: match cover image**, **Image
+color 1-5**, a **preset** by name, or **Custom hex**; the shimmer fields also offer **Match accent**.
+How the card applies the colors (glare, ring, tags, the shimmer's band, 8.15), every animation and the
+GitHub and Live demo fills are unchanged. Any hue is allowed now (Aarush's pick): M9b kept greens,
+blues and yellow out of the accents, but the accent never colors the links or the metrics, so they
+keep their meaning.
+
+**Presets** (`tokens.css`, the one list: the schema, the CMS dropdowns via cms:check and
+/preview/colors read the names from it). 18, round the hue wheel from violet; the 12 new colors
+(blue was already a shimmer color) are OKLCH picks. Each clears 5:1 on the card and 4.7:1 as shimmer text over its own glare, so a preset is
+never adjusted. Nearest pair ΔE OK .064 (orange, coral).
+
+| Preset | Hex | OKLCH | On the card | Glare |
+|---|---|---|---|---|
+| Violet | `#a374ff` (accent) | .67 .20 296 | 5.17 | 6% |
+| Indigo | `#7c8cff` | .68 .17 275 | 5.61 | 6% |
+| Blue | `#18a0fb` (accent-2) | .68 .17 246 | 5.94 | 5.5% |
+| Sky | `#71c8ff` | .80 .12 238 | 9.08 | 4.5% |
+| Ice | `#a8ebfb` | .90 .07 214 | 12.69 | 3.5% |
+| Cyan | `#00d6e7` | .80 .14 205 | 9.37 | 4.5% |
+| Teal | `#31c3b5` | .74 .12 185 | 7.65 | 5% |
+| Aqua | `#17f1d1` (accent-3) | .86 .16 178 | 11.58 | 4.5% |
+| Mint | `#79f29f` | .87 .16 152 | 11.95 | 3.5% |
+| Lime | `#abf051` | .88 .20 130 | 12.19 | 3.5% |
+| Sunflower | `#fbd530` | .88 .17 95 | 11.67 | 3.5% |
+| Amber | `#f9ad26` | .80 .16 75 | 8.78 | 4.5% |
+| Orange | `#ff8709` | .74 .18 56 | 6.94 | 5% |
+| Coral | `#ff8162` | .74 .16 35 | 6.82 | 5.5% |
+| Rose | `#fe626c` | .70 .19 20 | 5.71 | 6% |
+| Pink | `#ee46d3` (accent-4) | .68 .25 335 | 5.14 | 7% |
+| Orchid | `#dc81f0` | .74 .18 320 | 6.72 | 5.5% |
+| Lavender | `#c8b7ff` | .82 .10 295 | 9.29 | 4.5% |
+
+"On the card" is against the model's brightest card background before the glare, `#221c21` (8.15's
+model: black, the glow's brightest spot through the blur, the sheen's 7% corner, white grain).
+Tangerine and Magenta from the brief were left out: orange and pink already are those colors.
+
+**Image colors** (`src/lib/image-palette.ts`, sharp only). `scripts/image-colors.mjs` runs in prebuild
+(and `npm run colors`) and writes five raw colors per cover to `src/data/image-colors.json`
+(git-ignored, keyed by image path with a SHA-1 of the file; `src/lib/card-colors.ts` extracts again
+when an entry is missing or stale). The image is scaled to 100 px, opaque pixels bucketed at 4 bits per
+channel and merged into clusters closer than ΔE .05. Each role scores clusters covering at least 1% of
+the image on OKLCH lightness (weight 6), chroma (3) and share (1), within its range:
+
+| # | Role | L (min, target, max) | C (min, target, max) |
+|---|---|---|---|
+| 1 | Most vibrant (Auto) | .45, .65, .85 | .08, .22, .40 |
+| 2 | Dominant | the biggest cluster | — |
+| 3 | Light vibrant | .70, .84, .97 | .06, .18, .40 |
+| 4 | Dark vibrant | .15, .38, .55 | .06, .18, .40 |
+| 5 | Muted | .30, .60, .85 | .015, .05, .09 |
+
+A role with no cluster in range is derived from color 1 at the role's target lightness, so there are
+always five; 3-5 never repeat 1 or 2. Each is then lightened in OKLCH (hue kept, chroma reduced only
+where the sRGB gamut ends) just enough for 3:1 on the card. The 1% floor keeps antialiased edges (a
+yellow-green fringe between a yellow and a cyan area in testing) from winning a role.
+
+**Contrast, enforced at build time** (`src/lib/card-colors.ts`):
+- Accent: 3:1 on the card (WCAG 1.4.11; it's the ring and the tags' borders). Presets and image colors
+  already have it; a custom hex is lightened if needed.
+- Glare: presets use their tokens; any other color gets the rule the measured glares land on in the
+  model: the largest 0.5% step at which the GitHub label (the darkest fixed text on a card) keeps
+  4.75:1, 7% at most. It reproduces violet 6, pink 7, orange 5 and rose 6% (aqua's measured 4.5% stays).
+- Shimmer: both colors to 4.5:1 on the hovered title's brightest background (with the card's glare),
+  then, while the OKLab band between them still dips, both a little lighter (.05 steps) until every
+  frame has 4.5:1.
+- A pick that changes prints `[colors] warning: "<title>" (src/content/projects/<file>) <field>: <choice>
+  <picked> is <ratio>:1 ...; using <hex>`. Auto and Match accent adjust silently: they mean "this hue, as
+  light as the use needs", and a default shouldn't warn on every build. /preview/colors shows every
+  adjustment as picked → used.
+- cms:check: the three dropdowns' options and labels must match `project-colors.ts` and the presets;
+  a hex must be `#RRGGBB`; Custom hex needs its hex field. The schema repeats the last two.
+
+**/preview/colors** (`src/previews/colors.astro`; dev, local and Vercel preview builds only, noindex,
+not in the sitemap): per project the cover, the five image colors (found → as used, with ratios), the
+three colors in use with their choice, the glare and the band's lowest ratio, and a live sample card
+(the real ProjectCard; hover or focus plays the shimmer); then every preset by name.
+
