@@ -573,7 +573,8 @@ reduced motion.
   (60 ms); not on lite cards, touch or under reduced motion. Until then GitHub stars were a metric in
   the yellow row ("1.2k GitHub stars").
 - At rest (polish 2a): frosted glass (`glass-card`, 8.8): the page behind blurs under a diagonal
-  sheen, and the glass's 1 px edge, brightest at the top-left, is the card's border. M9c had a faux
+  sheen, and the glass's 1 px edge is the card's border: one even `--color-border-card` line since
+  polish 2k (8.41; polish 2a's was brightest at the top-left). M9c had a faux
   frost (surface at 90%) inside a 1 px `--color-border` ring; M9b showed a bare ring at rest and faded
   the frost in on hover.
 - Colors as data, dropdowns in Pages CMS (polish 2g, 8.37; M9b-M10b offered five palette names):
@@ -1047,6 +1048,7 @@ through `getComputedStyle`; output and stitched captures in `reference/thegr8bin
 | `--color-surface-hover` | `#22221f` | derived | Card hover (unchanged) |
 | `--color-border` | `#323228` | site 3 `--bline` | Dividers, the hero grid and the cursor window's faint lines (unchanged) |
 | `--color-border-strong` | `#6b6b5a` | derived, ≥3:1 | Control outlines (unchanged) |
+| `--color-border-card` | `#2e2e2e` | polish 2k, neutral, the M9c card border's level (42-47) | The project cards' resting outline, featured and All projects (8.8, 8.41): 1.55:1 on black, decorative (the card isn't a control) |
 | `--color-text` | `#ffffe3` | site 3 `--primarytext` | Unchanged |
 | `--color-text-muted` | `#d1d1d1` | site 3 `--sectext` | Unchanged |
 | `--color-text-subtle` | `#9a9a8b` | derived (site 3's `#454533` fails) | Unchanged |
@@ -1281,11 +1283,13 @@ while either is open the page is inert, and the other can't open.
     `#181818` → `#121212` mid-card → `#0b0b0b`; the M9c frost was a flat `#191917`.
   - Grain: the shared tile at 3.5% (`--glass-card-grain-opacity`), plain gray specks (`::after`, behind
     the content). On a nearly clear fill an overlay blend acts the same, so there's none.
-  - Edge: a 1 px masked ring on the border box (`::before`), white 12% all round
-    (`--glass-card-edge`) under a glint, white 28% at the top-left corner fading out by 35% of the
-    diagonal (`--glass-card-glint`). Rendered: 106 at the corner, 65 mid-top, 41-47 elsewhere (the M9c
-    border was a flat 42-47). The education tile's own UVA ring replaces the edge, with the same glint
-    over its blue end.
+  - Edge (polish 2k, 8.41): a 1 px masked ring on the border box (`::before`), one opaque
+    `--color-border-card` (`#2e2e2e`) on all four sides and corners, so neither the sheen under it nor the
+    blurred page behind can tint it. Rendered: 46 on every side. Polish 2a's was white 12% (`--glass-card-edge`,
+    gone) under a glint, white 28% at the top-left corner fading out by 35% of the diagonal
+    (`--glass-card-glint`), and see-through, so the sheen brightened it toward the top-left: 106 at the
+    corner, 65 mid-top, 40-47 elsewhere. The education tile's own UVA ring replaces the edge and keeps the
+    glint over its blue end; it's the token's only use now.
   - `--shadow-glass-card` (2.7).
   - No `backdrop-filter` support: `--glass-card-solid`, surface at 90% (the M9c frost's fill).
   - Project cards: a `.card-glass` layer at `inset: -1px` behind the content (`z-index: -1`), so the
@@ -3058,4 +3062,31 @@ change: every group's resting screenshot matches main's at 1440, 390 and 340 (re
   runs; main measured 99-100 with LCP 1803-1956 ms in six runs interleaved with them.
 - Screenshots: `shots/<element>-<width>-rest|hover|focus.png` at 1440 and 390 (the menu at 390, the initials
   at 340).
+
+### 8.41 Uniform project card outline (polish 2k)
+The featured cards and the All projects cards had a partly lit outline: polish 2a's glass edge was white
+12% under a top-left glint, and see-through, so the sheen under it (7% at the top-left, 2% at the
+bottom-right) made the top and left edges brighter than the right and bottom. The resting outline is now
+one 1 px line in a new token, `--color-border-card` (`#2e2e2e`, 8.3), opaque, on all four sides and
+corners. It's the same masked ring on the glass's `::before` (8.8), so the card's size, the glass, its
+sheen, blur, grain and shadow, the accent ring and glare on hover, the 9d highlight and every animation
+are unchanged. The education tile's `::before` sets its own background, so its UVA ring and glint are
+untouched (checked: its computed ring is still the glint over the UVA gradient).
+
+**Measured** (`qa/polish-2k/`, Chrome at 2x, the first visible card of each kind, the pointer away):
+- `edges.mjs`, the ring's rendered level (max channel) along each side, corners left out:
+
+  | Card | Before: top | left | right | bottom | After: every side |
+  |---|---|---|---|---|---|
+  | Featured, 1440 | 68.5 (46-106) | 68.6 (46-106) | 42.1 (39-48) | 43.8 (41-47) | 46 |
+  | All projects, 1440 | 73.4 (57-105) | 68.6 (46-106) | 47.6 (40-58) | 49.7 (44-59) | 46 |
+  | Featured, 390 | 68.5 (47-106) | 68.6 (46-106) | 43.7 (41-50) | 43.5 (41-47) | 46 |
+  | All projects, 390 | 74.4 (52-111) | 73.4 (49-112) | 46.2 (41-52) | 45.6 (41-54) | 46 |
+
+  One exception, not the outline's: from 768 up, the right edge of a card in the left column reads 44,
+  because the card beside it paints its drop shadow (`--shadow-glass-card`, about 24 px sideways) over
+  that edge. With the shadows off (`ab-border.mjs`, `NOSHADOW=1`) it reads 46; a plain `border` instead of
+  the masked ring reads the same 44, so the ring was kept. The old outline had the same dip.
+- Screenshots: `<before|after>-<featured|overlay>-<rest|hover>-<1440|390>.png` (the card) and `…-edges.png`
+  (its four corners and four edge midpoints at 8x). On hover the accent ring covers the outline as before.
 
