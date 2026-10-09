@@ -122,7 +122,7 @@ Polish 2h: easing curves on buttons and hovers (chore/polish-2h):
   ease-in-out at 1.3x. Presses go down to .97 (was .98) on ease-out and spring back. The Resume sweep,
   the GitHub/LinkedIn/Live demo icon fills and the email border accelerate and settle (ease-in-out both
   ways). The email's copy icon and the All projects X's 90° turn pop on the spring (overshoot, then
-  settle). Every link arrow moves 3 px (was 2), shooting past to ~5 px and bouncing back (new
+  settle). Every link arrow shoots out to ~4.5 px and bounces back to its usual 2 px (new
   `--ease-bounce`); on the Resume, GitHub, LinkedIn and Live demo links it runs at 0.8x the fill. The X's turn runs over --dur-slow so its curve shows,
   and the X grows to 1.15 (was 1.08) as it turns. The menu close, overlay close, cards leaving the grid, the tech pill
   and the copy hint exit on ease-in. The nav wave's in-passing letters and the metric flicker no longer
@@ -143,9 +143,9 @@ Polish 2h: easing curves on buttons and hovers (chore/polish-2h):
 - 2026-10-09 - Polish 2h: `--ease-spring` is used on the press release, the email's copy icon and the
   overlay X's turn (Aarush asked for the X after the first PR) - the brief says sparingly; the GitHub
   star twinkle keeps its curve. The X reads `--io-pop` (spring in, ease-in-out back).
-- 2026-10-09 - Polish 2h: link arrows move 3 px (was 2) on a new `--ease-bounce` (peaks 1.65x, ~5 px,
-  then back; 1.33x first, then more pronounced at Aarush's ask), read through `--io-bounce` (Aarush: a
-  bounce like the X's, a little farther and faster) -
+- 2026-10-09 - Polish 2h: link arrows rest at 2 px as before but get there on a new `--ease-bounce`
+  (peaks 2.25x, ~4.5 px, then back), read through `--io-bounce` (Aarush: a bounce like the X's, a little
+  faster, more pronounced; a 3 px rest was tried and was too far out) -
   the spring's 10% overshoot is 0.2 px on an arrow and invisible. On links with a fill the arrow runs at
   0.8x the fill's duration (`--arrow-time`); links without one keep `--dur-fast`. Tried first and
   dropped (Aarush): the arrow at the fill's full duration on the spring (slow at the end), and a 150 ms

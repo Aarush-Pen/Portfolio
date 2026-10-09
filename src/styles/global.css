@@ -127,8 +127,8 @@
 
   /* Link arrows (DESIGN.md 8.10): every arrow next to a link (or a button that leads somewhere: the tech
      tiles) moves 2 px the way it points (up and right) on fine-pointer hover or keyboard focus of its
-     own link, at the link's in/out timing, together with the link's own fill: it shoots 3 px out,
-     past that by two thirds, and bounces back (--io-bounce, polish 2h); it eases back on ease-in-out. A
+     own link, at the link's in/out timing, together with the link's own fill: it shoots out to ~4.5 px
+     and bounces back to 2 px (--io-bounce, polish 2h); it eases back on ease-in-out. A
      link with a fill (FillLink, ResumeButton) sets --arrow-time to 0.8x the fill's duration. None under
      reduced motion. */
   .link-arrow {
@@ -137,12 +137,12 @@
 
   @media (prefers-reduced-motion: no-preference) {
     :is(a, button):focus-visible .link-arrow {
-      translate: calc(var(--spacing) * 0.75) calc(var(--spacing) * -0.75);
+      translate: calc(var(--spacing) * 0.5) calc(var(--spacing) * -0.5);
     }
 
     @media (hover: hover) and (pointer: fine) {
       :is(a, button):hover .link-arrow {
-        translate: calc(var(--spacing) * 0.75) calc(var(--spacing) * -0.75);
+        translate: calc(var(--spacing) * 0.5) calc(var(--spacing) * -0.5);
       }
     }
   }
