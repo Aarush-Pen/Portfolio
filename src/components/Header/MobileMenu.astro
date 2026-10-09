@@ -72,11 +72,6 @@ const site = await getSite();
 </dialog>
 
 <style is:global>
-  /* Scroll lock while the menu is open. */
-  html:has(#site-menu[open]) {
-    overflow: hidden;
-  }
-
   /* Open: the panel fades in (--dur-base, ease-out) as the links rise 16 px and fade in, one stagger
      apart (--dur-slow, ease-out). Close: the panel fades out (--dur-base-out, ease-in-out), links
      still. Each rule's timing belongs to the state it moves toward. allow-discrete keeps the dialog
@@ -122,27 +117,36 @@ const site = await getSite();
   const toggle = document.querySelector<HTMLButtonElement>('[aria-controls="site-menu"]');
 
   if (menu && toggle) {
+    // The page stays locked where it was while the menu is open (scroll lock, Base.astro).
     toggle.addEventListener('click', () => {
+      window.scrollLock?.hold();
       menu.showModal();
       toggle.setAttribute('aria-expanded', 'true');
     });
 
-    // Fires for close(), Esc and form submission alike.
+    // Fires for close(), Esc and form submission alike (a task after the close).
     menu.addEventListener('close', () => {
+      window.scrollLock?.release();
       toggle.setAttribute('aria-expanded', 'false');
       toggle.focus({ preventScroll: true });
     });
 
-    menu.querySelector('[data-menu-close]')?.addEventListener('click', () => menu.close());
+    // Closes and unlocks at once, so a link's scroll starts from the page's real position.
+    const close = () => {
+      menu.close();
+      window.scrollLock?.release();
+    };
+
+    menu.querySelector('[data-menu-close]')?.addEventListener('click', close);
 
     // In-page links: close first, then the browser scrolls to the section.
     for (const link of menu.querySelectorAll('a[href^="/#"]')) {
-      link.addEventListener('click', () => menu.close());
+      link.addEventListener('click', close);
     }
 
     // The inline nav takes over at 768 px; don't leave a stale modal open behind it.
     window.matchMedia('(width >= 48rem)').addEventListener('change', (event) => {
-      if (event.matches && menu.open) menu.close();
+      if (event.matches && menu.open) close();
     });
   }
 </script>

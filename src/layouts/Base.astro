@@ -64,6 +64,52 @@ const ogImageAlt = site.ogAlt;
           try {
             var root = document.documentElement;
             history.scrollRestoration = 'manual';
+            // The scroll lock for the menu and the overlay (DESIGN.md 8.31): html[data-scroll-lock] pins
+            // the body where it was (position: fixed, top: -y; global.css), which iOS Safari respects
+            // where overflow: hidden alone can leak; release() puts the page back at exactly that y in
+            // the same task, so no frame shows it anywhere else. moveTo() moves the page behind while
+            // locked. y is the page's position while locked, null otherwise.
+            // Scroll-driven animations (the progress bar, the parallax image) would jump while the page is
+            // pinned: they're paused first, where they are, and resume on release. The root's own
+            // timeline goes inactive anyway, so the progress bar reads --scroll-lock-progress (Header).
+            var frozen = [];
+            var lock = (window.scrollLock = {
+              y: null,
+              hold: function () {
+                if (lock.y !== null) return;
+                try {
+                  frozen = document.getAnimations().filter(function (a) {
+                    return a.timeline && a.timeline !== document.timeline && a.playState === 'running';
+                  });
+                  frozen.forEach(function (a) { a.pause(); });
+                } catch (e) {}
+                lock.y = scrollY;
+                var range = root.scrollHeight - innerHeight;
+                root.style.setProperty('--scroll-lock-y', lock.y + 'px');
+                root.style.setProperty('--scroll-lock-progress', String(range > 0 ? Math.min(1, lock.y / range) : 0));
+                root.setAttribute('data-scroll-lock', '');
+              },
+              moveTo: function (y) {
+                if (lock.y === null) return;
+                lock.y = Math.max(0, Math.min(y, document.body.offsetHeight - innerHeight));
+                root.style.setProperty('--scroll-lock-y', lock.y + 'px');
+              },
+              release: function () {
+                if (lock.y === null) return;
+                var y = lock.y;
+                lock.y = null;
+                root.removeAttribute('data-scroll-lock');
+                root.style.removeProperty('--scroll-lock-y');
+                root.style.removeProperty('--scroll-lock-progress');
+                scrollTo({ top: y, behavior: 'instant' });
+                frozen.forEach(function (a) { try { a.play(); } catch (e) {} });
+                frozen = [];
+              },
+            });
+            // The page's position, the locked one while the menu or overlay holds it.
+            var pageY = function () {
+              return Math.round(lock.y !== null ? lock.y : scrollY);
+            };
             // Navigation API entry keys (where supported): positions are remembered by entry, in memory,
             // so scrolling never writes to history (polish 2b3: iOS Safari, mid-gesture).
             var entries = window.navigation && window.navigation.currentEntry ? window.navigation : null;
@@ -74,7 +120,7 @@ const ogImageAlt = site.ogAlt;
             try { positions = JSON.parse(sessionStorage.getItem('scroll:entries') || '{}') || {}; } catch (e) {}
             var save = function () {
               try {
-                var y = Math.round(scrollY);
+                var y = pageY();
                 var key = entries && entryKey();
                 if (key) positions[key] = y;
                 if (!history.state || history.state.scrollY !== y)
@@ -91,7 +137,7 @@ const ogImageAlt = site.ogAlt;
             addEventListener('pointerdown', function (event) { if (event.pointerType !== 'touch') touched = false; }, { capture: true, passive: true });
             var settled = function () {
               var key = entries && entryKey();
-              if (key) positions[key] = Math.round(scrollY);
+              if (key) positions[key] = pageY();
               else if (!touched) save();
             };
             var saveTimer;
@@ -105,7 +151,7 @@ const ogImageAlt = site.ogAlt;
             addEventListener('pagehide', function () {
               save();
               try {
-                sessionStorage.setItem('scroll:' + location.href, String(Math.round(scrollY)));
+                sessionStorage.setItem('scroll:' + location.href, String(pageY()));
                 sessionStorage.setItem('scroll:entries', JSON.stringify(positions));
               } catch (e) {}
             });
@@ -117,7 +163,9 @@ const ogImageAlt = site.ogAlt;
             };
             addEventListener('popstate', function () {
               var y = savedFor(history.state);
-              if (y !== null) scrollTo({ top: y, behavior: 'instant' });
+              if (y === null) return;
+              if (lock.y !== null) lock.moveTo(y);
+              else scrollTo({ top: y, behavior: 'instant' });
             });
 
             var nav = performance.getEntriesByType('navigation')[0];

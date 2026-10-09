@@ -8,6 +8,7 @@
  *   opens it from the first paint (the inline script after the dialog).
  * - X, Esc and a click on the backdrop close it through one path: back to the entry before it when a
  *   link opened it, or the hash dropped from the URL when the visitor landed on it.
+ * - The page behind is held by the scroll lock (Base.astro) from open until close() (polish 2b3).
  * - showModal() makes the page inert and keeps focus inside; it starts on the close button and goes
  *   back to "View all projects" on close, with its ring only after a keyboard close (polish 2d).
  *   html[data-overlay] tells the cursor glow to fade out.
@@ -146,6 +147,7 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
     if (!dialog.open) {
       // Fresh: in this order from the start, at the top.
       order.set(slug, { animate: false, announce: false, timing: t });
+      window.scrollLock?.hold();
       dialog.showModal();
       dialog.scrollTop = 0;
       root.toggleAttribute('data-overlay', true);
@@ -171,6 +173,7 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
     order.finish();
     dialog.removeAttribute('data-state');
     root.removeAttribute('data-overlay');
+    window.scrollLock?.release();
     returnFocus();
   };
 
@@ -180,7 +183,13 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
     const t = readTiming();
     // A visitor who landed on the overlay has the page at its top: bring "View all projects" on screen
     // under the fading backdrop, so focus goes back to something they can see.
-    if (opener && !onScreen(opener)) opener.scrollIntoView({ block: 'center', behavior: 'instant' });
+    // The page is locked: move it behind the frost (centered, like scrollIntoView's block: 'center').
+    if (opener && !onScreen(opener)) {
+      const lock = window.scrollLock;
+      const r = opener.getBoundingClientRect();
+      if (lock && lock.y !== null) lock.moveTo(lock.y + r.top + r.height / 2 - innerHeight / 2);
+      else opener.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
     delete dialog.dataset.state;
     closeTimer = window.setTimeout(() => {
       closing = false;

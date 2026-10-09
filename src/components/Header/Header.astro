@@ -100,6 +100,12 @@ const initials = site.name
         animation-fill-mode: both;
         animation-timeline: scroll(root block);
       }
+
+      /* The scroll lock (menu, overlay; polish 2b3) pins the page, so the root can't scroll and its
+         timeline goes inactive: the bar holds the progress it had (Base.astro sets it). */
+      :global(html[data-scroll-lock]) .scroll-progress {
+        transform: scaleX(var(--scroll-lock-progress, 0));
+      }
     }
   }
 
