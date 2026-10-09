@@ -2426,6 +2426,11 @@ scrolls, and the page's height never changes once it has loaded.
   the page and add 16-20 px of scroll height until it lands: its wrapper clips it (`overflow-y: clip`).
   Every image has width and height; both fonts are `optional` (8.27).
 - **History while scrolling**: none. Positions are remembered by Navigation API entry key (8.27).
+- **The reading-progress bar** (4.0) has both keyframes written out (`from { transform: scaleX(0) }`).
+  With only `to`, WebKit (Safari 26) drew the scroll-driven bar from the base value at the square of the
+  progress (36% down showed 13%, 60% showed 36%) and flipped to the right value for single frames as a
+  scroll started: the bar lagged and jumped back, "to random places". Any future scroll-driven keyframes
+  write both ends too (the parallax's already did).
 - **The scroll lock** (menu and overlay, `window.scrollLock` in Base.astro's head script, CSS in
   global.css):
   - `hold()`, just before `showModal()` (and in the inline script that opens a shared `#all-projects`
@@ -2465,6 +2470,14 @@ gestures (Chrome), and the toolbar is the viewport going 664 <-> 750 px tall mid
   no `scrollTo`, `scrollBy`, `scrollIntoView`, `focus`, `replaceState` or `pushState` during any fling.
   All pass in WebKit, in Chrome and in WebKit with the Navigation API hidden (`FALLBACK=1`). Main fails
   16 (WebKit) and 14 (Chrome) of the same checks.
+- **Progress bar** (round 2, after Aarush saw "the scroll bar" still jump at the start of every scroll on
+  his iPhone; `bar-probe.mjs`, `bar-start.mjs`, `bar-variants.mjs`, painted width from screenshots):
+  before, WebKit painted p² at rest (0.361 → 0.131, 0.602 → 0.364, 0.843 → 0.713) and, as a scroll began,
+  flipped between p² and p (0.164 → 0.41 → 0.19); Chrome was exact. An explicit `from` keyframe (or `scale`
+  or `scale3d`) makes WebKit exact; after: within 0.002 of the progress at rest and in every step.
+  `fling-test.mjs` now also checks, every frame of every fling, that the bar sits on the progress (max off
+  0.000) and never moves against the fling between toolbar moves (a toolbar move changes the scroll range,
+  so the progress itself moves): all pass in WebKit, Chrome and `FALLBACK=1`.
 - **Lock** (`lock-probe.mjs`, WebKit and Chrome, 390 and 1440): with the menu (390) or the overlay open,
   every section heading, the header, the progress bar and the parallax image stay where they were;
   X, Esc, a menu link (lands on its section under the header), Back, Forward then Esc give back the exact

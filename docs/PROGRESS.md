@@ -80,11 +80,16 @@ Polish 2b3: mobile Safari scroll jump fix (chore/polish-2b3):
   every pause in a scroll, mid-gesture on touch. The wordmark's rise is clipped (the page height is
   constant), positions are remembered by Navigation API entry key with no history writes while
   scrolling, the body's full height is `svh`, and the menu and the overlay use an iOS-safe scroll lock
-  that gives back the exact position. Reveals, the nav wave, the cursor grid, the hero intro and 2b2's
-  reload behavior are unchanged (DESIGN.md 8.27, 8.31, 8.32).
+  that gives back the exact position. Round 2 (Aarush, on his iPhone: the scroll bar still jumped back at the
+  start of every scroll): the top reading-progress bar was drawn wrong in WebKit (at the square of the
+  progress, flipping to the right value for single frames as a scroll began); both of its keyframes are now
+  written out and it tracks the scroll exactly. Reveals, the nav wave, the cursor grid, the hero intro and
+  2b2's reload behavior are unchanged (DESIGN.md 8.27, 8.31, 8.32).
 
 ## Decisions
 (date - decision - why)
+- 2026-10-09 - Polish 2b3 round 2: scroll-driven keyframes write both ends (`from` and `to`) - with only
+  `to`, WebKit draws them from the base value wrongly (p², flickering to p as a scroll starts).
 - 2026-10-08 - Polish 2b3: the wordmark's reveal is clipped by a wrapper, not the footer - DESIGN.md 4.8
   says the footer doesn't clip its overflow; the wrapper clips only the wordmark's rise at the page bottom.
 - 2026-10-08 - Polish 2b3: one scroll lock for the menu and the overlay (body pinned with `position: fixed`,
