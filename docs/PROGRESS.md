@@ -136,14 +136,21 @@ Polish 2i: first-scroll entrance animations (chore/polish-2i):
   line from behind a mask; Experience's roles rise as the timeline draws down and their circles pop, and a
   UVA light runs once around the education tile; project cards keep 9c's rise, then the View all buttons;
   tech tiles pop group by group (30 ms apart); the calendar wipes in by week columns, then its text; Let's
-  talk staggers like the hero; the footer fades. Every sequence ends by ~940 ms (1.3x the motion tokens,
-  Aarush's follow-up: a little slower, easier to see).
+  talk staggers like the hero; the footer fades. Aarush's follow-ups, so the first scroll is easy to see:
+  entrances run at 1.5x the motion tokens (sequences end by ~1.1 s), move on a new `--ease-entrance` (eases
+  in, runs, lands slowly; each piece appears first, then moves), and start once a piece is 12% of the
+  screen above the bottom edge.
   A fast scroll never leaves anything hidden (a piece passed before it played just appears); a reload
   plays like a fresh visit. Layout, the hero intro, 9c's cards and parallax, hovers and 2b3's scroll fix
   are unchanged (DESIGN.md 8.39).
 
 ## Decisions
 (date - decision - why)
+- 2026-10-09 - Polish 2i follow-up 2: entrances at 1.5x (was 1.3), on `--ease-entrance`
+  `cubic-bezier(0.45, 0, 0.2, 1)`, starting 12% above the bottom edge (was 5% below) - Aarush could barely
+  see them while scrolling. `--ease-out` put half the move in the first 10% of the time; the new curve
+  eases in, runs and lands slowly, with opacity still on `--ease-out` so a piece appears, then moves. The
+  page's last pieces, which can't reach the line, play once 95% on screen.
 - 2026-10-09 - Polish 2i follow-up: the entrances run at 1.3x the motion tokens (`--reveal-pace`) - Aarush
   asked for them slightly slower so they're easier to see. One factor on durations, staggers and starts
   keeps the choreography's shape; 1.3 is the system's in/out ratio. Sequences now end at 700-940 ms (the

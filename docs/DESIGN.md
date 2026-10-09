@@ -1111,6 +1111,7 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 | `--dur-shimmer` | 630 ms | Project title shimmer (M9c: 1.5 × `--dur-slow`, was `--dur-slow`) |
 | `--dur-live-pulse` | 1600 ms | The users metric's dot (M10a, 8.23): one ring per 1.6 s while its card is hovered or focused |
 | `--ease-sweep` | `cubic-bezier(0.37, 0, 0.63, 1)` | A sweep the eye should follow (the title shimmer, M9c): its middle runs at 1.6× the average speed, `--ease-in-out`'s at 2.9× |
+| `--ease-entrance` | `cubic-bezier(0.45, 0, 0.2, 1)` | First-scroll entrances' moves (polish 2i, 8.39): eases in, runs a third of the way through, lands slowly. Their opacity stays on `--ease-out`, so a piece appears, then moves |
 
 `--dur-breathe` (8 s) and `--dur-drift-1/2/3` (66 / 78 / 88 s) went with the washes and the breathing
 glow in M9c.
@@ -2824,35 +2825,49 @@ entrance; a jump to the bottom left 19 blocks hidden above the screen (the educa
 Projects, most of Tech stack), which then played late on the way back up; and nothing played on a
 reload (since 2b2 a reload always opens at the top, 8.27, so the reason for skipping it was gone).
 
-**Pace** (polish 2i follow-up, Aarush: "slightly slower so it's easier to see"): every entrance's
-durations, staggers and start times run at `--reveal-pace` (1.3, the system's in/out ratio). ScrollReveal
-defines `--reveal-fast` / `--reveal-base` / `--reveal-slow` (195 / 312 / 546 ms) and `--reveal-step`
-(78 ms) on each piece, its parts inherit them, and the script stretches each `--reveal-at` by the pace.
-The tokens named below are the unstretched ones; the times are as played. Hovers, the hero intro and
-everything else keep the plain tokens.
+**Pace, curve and trigger** (polish 2i follow-ups; Aarush: "I can barely see the animation when I
+scroll because it's too fast"):
+- **Pace:** every entrance's durations, staggers and start times run at `--reveal-pace` (1.5; 1.3 in the
+  first follow-up). ScrollReveal defines `--reveal-fast` / `--reveal-base` / `--reveal-slow` (225 / 360 /
+  630 ms) and `--reveal-step` (90 ms) on each piece, its parts inherit them, and the script stretches each
+  `--reveal-at` by the pace. The tokens named below are the unstretched ones; the times are as played.
+  Hovers, the hero intro and everything else keep the plain tokens.
+- **Curve:** moves run on a new `--ease-entrance`, `cubic-bezier(0.45, 0, 0.2, 1)`. It eases in (10% of
+  the way at 20% of the time), runs fastest a third of the way through (2.9x the average speed), then
+  lands slowly (the last 13% over the last 40%). `--ease-out` had covered 49% in the first 10% and 88% by
+  30%: the move was over before the eye found it. A piece that moves appears first: its opacity stays on
+  `--ease-out` (75% there at 20% of the time, when it has moved 10%), then it travels and lands. Pure fades
+  (`fade`, `fade-slow`, the calendar's columns) and the heading lines run on `--ease-entrance`. The
+  circles' pop keeps `--ease-spring`, the rule's draw `--ease-in-out`, the UVA light `--ease-sweep`.
+- **Trigger:** a piece starts once its top is 12% of the screen's height above the bottom edge
+  (`rootMargin: 100000px 0px -12% 0px`; it was 5% below it, off screen), so it plays where it can be
+  seen. Measured (`trigger-check.mjs`, 20 px steps): pieces start with their top 13-14% of the screen above
+  the bottom edge. A piece at the very end of the page that can't get that far (its top within the last
+  20% of a screen of the document: the footer's lines at 390, the wordmark) plays once it's 95% on screen
+  (a second observer, for those pieces only); they started 3-6% above the edge.
 
 **Every section opens the same way** (`src/lib/reveal.ts`): the eyebrow at 0, the heading one step
-later (78 ms), the rest from two steps in (156 ms, `BODY`).
-- Eyebrow (`data-reveal="eyebrow"`): fades in over `--dur-base` (312 ms) while its `letter-spacing`
-  eases from `--reveal-tracking` (0.08em) to normal over `--dur-slow` (546), `--ease-out`. Done at 546.
+later (90 ms), the rest from two steps in (180 ms, `BODY`).
+- Eyebrow (`data-reveal="eyebrow"`): fades in over `--dur-base` (360 ms) while its `letter-spacing`
+  eases from `--reveal-tracking` (0.08em) to normal over `--dur-slow` (630). Done at 630.
 - Heading (`data-reveal="heading"`, `ui/RevealLines`): each word is an inline-block (with or without
   JS, so the layout is the same either way) whose inner span slides up from `--reveal-line-drop` (115%,
-  past the line so descenders hide too) behind a `clip-path` mask on the word, over `--dur-slow` (546),
-  `--ease-out`. The script groups the words into lines when the heading plays (by `offsetTop`); each
-  line starts one step (78 ms) after the last. Any heading text from Sections works; a one-line heading
-  is done at 624 ms, two lines at 702.
+  past the line so descenders hide too) behind a `clip-path` mask on the word, over `--dur-slow` (630).
+  The script groups the words into lines when the heading plays (by `offsetTop`); each line starts one
+  step (90 ms) after the last. Any heading text from Sections works; a one-line heading is done at 720 ms,
+  two lines at 810.
 
-**Timings** (ms from the section's start, as played at pace 1.3, current content, the whole section
+**Timings** (ms from the section's start, as played at pace 1.5, current content, the whole section
 arriving together; the first PR's 1x times in brackets):
 
 | Section | Sequence | Ends |
 |---|---|---|
-| Experience | Roles rise (block: 20 px, scale .98, `--dur-base`) two steps apart: 156, 312. Each role's logo circle, or dot, pops from `--reveal-pop-scale` (.8) and fades in with it (`--dur-base`, scale on `--ease-spring`). The dashed rule below a role draws downward (`scale: 1 0` → 1 from its top, `--dur-base`, `--ease-in-out`) one step after its role (234), reaching the next circle as that role lands. The education tile rises one step after the last role (390); a light in UVA's colors (light Jefferson Blue tail, Rotunda Orange head mixed 50% toward the text color) runs once around its ring, clockwise, over `--dur-slow` on `--ease-sweep`, fading in and out (15% / 75%): a conic wedge (120% of the tile's width, square) turning with `rotate` inside a copy of the ring's mask, transform only. | 936 [720] |
-| Projects | 9c's cards: rise 16 px over `--dur-slow`, `--stagger-card` apart: 156, 234, 312, 390. The View all buttons rise one card step after the last card (468, `--dur-base`). | 936 [720] |
-| Tech stack | The group headings fade in together (156, `--dur-base`, opacity only). The tiles pop in reading order, so group by group: from `--reveal-tile-scale` (.94) plus a fade, `--dur-fast`, `--stagger-tile` apart (39 ms as played) from 234; the 12th starts at 663. Past 12 they share the last step. | 858 [660] |
-| Activity | The weeks fade in column by column, left to right (opacity only, `--dur-fast` each): a column starts at its place in the view (`--p`, 0 to 1, the tooltip's) of `--dur-base`, from 156 (the last at 468); its month label goes with it. Then the row under it (total, View profile, legend) and "Updated" fade in (546, `--dur-base`). The brief's diagonal, square by square, was built first and dropped for speed (below; Aarush's pick). | 858 [660] |
-| Let's talk | The line, the email button, Resume, GitHub, LinkedIn rise one step apart, like the hero's intro: 156, 234, 312, 390, 468 (block, `--dur-base`). | 780 [600] |
-| Footer | The © line, the credits and the wordmark fade in (opacity only, `--dur-slow`) at 0, 78, 156. 9c's 20 px rise is gone; the wordmark's clip wrapper (2b3) stays. | 702 [540] |
+| Experience | Roles rise (block: 20 px, scale .98, `--dur-base`) two steps apart: 180, 360. Each role's logo circle, or dot, pops from `--reveal-pop-scale` (.8) and fades in with it (`--dur-base`, scale on `--ease-spring`). The dashed rule below a role draws downward (`scale: 1 0` → 1 from its top, `--dur-base`, `--ease-in-out`) one step after its role (270), reaching the next circle as that role lands. The education tile rises one step after the last role (450); a light in UVA's colors (light Jefferson Blue tail, Rotunda Orange head mixed 50% toward the text color) runs once around its ring, clockwise, over `--dur-slow` on `--ease-sweep`, fading in and out (15% / 75%): a conic wedge (120% of the tile's width, square) turning with `rotate` inside a copy of the ring's mask, transform only. | 1080 [720] |
+| Projects | 9c's cards: rise 16 px over `--dur-slow`, `--stagger-card` apart: 180, 270, 360, 450. The View all buttons rise one card step after the last card (540, `--dur-base`). | 1080 [720] |
+| Tech stack | The group headings fade in together (180, `--dur-base`, opacity only). The tiles pop in reading order, so group by group: from `--reveal-tile-scale` (.94) plus a fade, `--dur-fast`, `--stagger-tile` apart (45 ms as played) from 270; the 12th starts at 765. Past 12 they share the last step. | 990 [660] |
+| Activity | The weeks fade in column by column, left to right (opacity only, `--dur-fast` each): a column starts at its place in the view (`--p`, 0 to 1, the tooltip's) of `--dur-base`, from 180 (the last at 540); its month label goes with it. Then the row under it (total, View profile, legend) and "Updated" fade in (630, `--dur-base`). The brief's diagonal, square by square, was built first and dropped for speed (below; Aarush's pick). | 990 [660] |
+| Let's talk | The line, the email button, Resume, GitHub, LinkedIn rise one step apart, like the hero's intro: 180, 270, 360, 450, 540 (block, `--dur-base`). | 900 [600] |
+| Footer | The © line, the credits and the wordmark fade in (opacity only, `--dur-slow`) at 0, 90, 180. 9c's 20 px rise is gone; the wordmark's clip wrapper (2b3) stays. | 810 [540] |
 
 Experience is on screen at load at 1440x900 and 390x844 (only the education tile plays there); its
 whole sequence plays on shorter screens. More roles or cards add one step each, up to 8 (`MAX_STEPS`).
@@ -2938,3 +2953,10 @@ whole sequence plays on shorter screens. More roles or cards add one step each, 
   fling test pass again. Stress (`RATE=5`): one full run p95 17.3 (1440 steady 17.4, 390 steady 17.1);
   390 fast in nine runs: 17.2-17.3 in eight (6-8 frames over 20 ms, like main), 24.3 in one at the
   heaviest throttle measured (4.59x).
+- **At pace 1.5 with `--ease-entrance` and the later trigger** (the second follow-up): computed timings
+  read 1.5x (`pace-check.mjs`: 360 / 630 ms, 90 ms steps, Contact's pieces at 180-540). Rules (Chrome,
+  WebKit), audit (0 left after a jump), layout (0 box diffs, 0 layout shifts on a full scroll), no replays
+  (1440, 390) and 2b3's fling test pass. Stress (`RATE=5`): a full run p95 17.5 (1440 steady 16.7, 390
+  fast 18.1, 390 steady 17.6); 390 fast in ten valid runs: 17.4-18.1 in nine (10-13 frames over 20 ms;
+  main 6-12), 24.7 in one, the same rate as at 1.3. A/B with each part off (eyebrows, headings, tiles,
+  calendar): all within the runs' noise. Lighthouse 100 / 100 / 100 / 100, CLS 0.

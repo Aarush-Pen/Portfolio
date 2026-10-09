@@ -13,6 +13,9 @@
  * pops from .94; `entry`, `edu` and `calendar` are blocks whose parts the Experience and Activity
  * sections choreograph themselves (the timeline, the UVA sweep, the calendar's column wipe).
  *
+ * A piece starts once it's a little way onto the screen (12% of the screen's height above the bottom
+ * edge); one at the very end of the page that can't get that far plays once it's wholly on screen.
+ *
  * Nothing is hidden by CSS alone: the script hides only pieces below what the visitor sees when it runs,
  * and only while <html> has the `js` class, so without JS everything is simply there. It hides nothing
  * under reduced motion or on back/forward (the scroll is restored after it runs), and never a /#link
@@ -80,14 +83,17 @@
     clip-path: inset(-0.5em -0.25em -0.15em);
   }
 
-  /* Transitions only on the way in: hiding is instant. */
+  /* Transitions only on the way in: hiding is instant. A piece that moves appears first (opacity on
+     --ease-out: three quarters there while it has moved a tenth), then travels on --ease-entrance (eases
+     in, runs, lands slowly). Pure fades run on --ease-entrance too. */
   html.js [data-reveal-state='shown'] {
-    transition-timing-function: var(--ease-out);
+    transition-timing-function: var(--ease-out), var(--ease-entrance);
     transition-delay: var(--reveal-delay, 0ms);
   }
   html.js [data-reveal-state='shown']:is([data-reveal=''], [data-reveal='entry'], [data-reveal='edu']) {
     transition-property: opacity, translate, scale;
     transition-duration: var(--reveal-base);
+    transition-timing-function: var(--ease-out), var(--ease-entrance), var(--ease-entrance);
   }
   html.js [data-reveal-state='shown'][data-reveal='card'] {
     transition-property: opacity, translate;
@@ -101,17 +107,19 @@
   html.js [data-reveal-state='shown'][data-reveal='fade'] {
     transition-property: opacity;
     transition-duration: var(--reveal-base);
+    transition-timing-function: var(--ease-entrance);
   }
   html.js [data-reveal-state='shown'][data-reveal='fade-slow'] {
     transition-property: opacity;
     transition-duration: var(--reveal-slow);
+    transition-timing-function: var(--ease-entrance);
   }
   html.js [data-reveal-state='shown'][data-reveal='tile'] {
     transition-property: opacity, scale;
     transition-duration: var(--reveal-fast);
   }
   html.js [data-reveal-state='shown'] .reveal-word > span {
-    transition: translate var(--reveal-slow) var(--ease-out)
+    transition: translate var(--reveal-slow) var(--ease-entrance)
       calc(var(--reveal-delay, 0ms) + var(--line, 0) * var(--reveal-step));
   }
 
@@ -181,6 +189,7 @@
       block.removeAttribute('data-reveal-state');
       block.style.removeProperty('--reveal-delay');
       observer.unobserve(block);
+      landing.unobserve(block);
     };
 
     /** The section a piece belongs to: its sequence's clock. */
@@ -204,37 +213,45 @@
       return 0;
     };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const arriving: HTMLElement[] = [];
-        for (const entry of entries) {
-          const block = entry.target as HTMLElement;
-          if (!entry.isIntersecting || block.dataset.revealState !== 'hidden') continue;
-          // Scrolled past before it could play: it just appears.
-          if (entry.boundingClientRect.bottom <= 0) done(block);
-          else arriving.push(block);
-        }
-        // Each section's pieces that arrive together play from the earliest one's start.
-        const first = new Map<Element | null, number>();
-        for (const block of arriving) {
-          const section = sectionOf(block);
-          first.set(section, Math.min(first.get(section) ?? Infinity, starts.get(block) ?? 0));
-        }
-        for (const block of arriving) {
-          const delay = (starts.get(block) ?? 0) - (first.get(sectionOf(block)) ?? 0);
-          const total = ms('--reveal-total', block) + prepare(block);
-          block.style.setProperty('--reveal-delay', `${delay}ms`);
-          block.dataset.revealState = 'shown';
-          observer.unobserve(block);
-          // Clean up by time, not transitionend: a piece hidden mid-entrance (a filtered-out card)
-          // never fires one.
-          timers.set(block, window.setTimeout(() => done(block), delay + total + 50));
-        }
-      },
-      // A little before a piece enters the screen. The root reaches far above the screen too, so a
-      // piece flung past in one frame (which never intersects the screen itself) is still reported.
-      { rootMargin: '100000px 0px 5% 0px' },
-    );
+    const play = (entries: IntersectionObserverEntry[]) => {
+      const arriving: HTMLElement[] = [];
+      for (const entry of entries) {
+        const block = entry.target as HTMLElement;
+        if (!entry.isIntersecting || block.dataset.revealState !== 'hidden') continue;
+        // Scrolled past before it could play: it just appears.
+        if (entry.boundingClientRect.bottom <= 0) done(block);
+        else arriving.push(block);
+      }
+      // Each section's pieces that arrive together play from the earliest one's start.
+      const first = new Map<Element | null, number>();
+      for (const block of arriving) {
+        const section = sectionOf(block);
+        first.set(section, Math.min(first.get(section) ?? Infinity, starts.get(block) ?? 0));
+      }
+      for (const block of arriving) {
+        const delay = (starts.get(block) ?? 0) - (first.get(sectionOf(block)) ?? 0);
+        const total = ms('--reveal-total', block) + prepare(block);
+        block.style.setProperty('--reveal-delay', `${delay}ms`);
+        block.dataset.revealState = 'shown';
+        observer.unobserve(block);
+        landing.unobserve(block);
+        // Clean up by time, not transitionend: a piece hidden mid-entrance (a filtered-out card)
+        // never fires one.
+        timers.set(block, window.setTimeout(() => done(block), delay + total + 50));
+      }
+    };
+
+    // Once a piece is a little way onto the screen (its top 12% of the screen's height above the bottom
+    // edge), so the visitor sees it play. The root reaches far above the screen too, so a piece flung
+    // past in one frame (which never intersects the screen itself) is still reported.
+    const observer = new IntersectionObserver(play, { rootMargin: '100000px 0px -12% 0px' });
+    // A piece at the very end of the page (the footer's lines and wordmark at some widths) may never
+    // reach that line: it plays once it's (almost) wholly on screen. Only those pieces, or a short piece
+    // anywhere would play as soon as it entered.
+    const landing = new IntersectionObserver((entries) => play(entries.filter((entry) => entry.intersectionRatio >= 0.95)), {
+      threshold: 0.95,
+    });
+    const endOfPage = () => document.documentElement.scrollHeight - window.innerHeight * 0.2;
 
     // What the visitor sees as the page opens: the screen, or, with a /#link on a fresh visit, the
     // target and a screen after it (the browser may not have scrolled there yet), and everything
@@ -258,6 +275,7 @@
     for (const block of hidden) {
       block.dataset.revealState = 'hidden';
       observer.observe(block);
+      if (block.getBoundingClientRect().top + window.scrollY > endOfPage()) landing.observe(block);
     }
 
     const revealAll = () => document.querySelectorAll<HTMLElement>('[data-reveal-state]').forEach(done);

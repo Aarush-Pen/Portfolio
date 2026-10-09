@@ -163,7 +163,7 @@ const style = ({ position }: CalendarWeek) =>
    * on its own layer pushed a fast phone-width scroll at 4x CPU to a 25 ms p95 frame.
    */
   :global(html.js) [data-reveal-state='shown'] .week {
-    transition: opacity var(--reveal-fast) var(--ease-out) calc(var(--reveal-delay, 0ms) + var(--p, 0) * var(--reveal-base));
+    transition: opacity var(--reveal-fast) var(--ease-entrance) calc(var(--reveal-delay, 0ms) + var(--p, 0) * var(--reveal-base));
   }
 
   @media (prefers-reduced-motion: no-preference) {
