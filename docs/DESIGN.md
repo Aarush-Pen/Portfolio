@@ -1095,7 +1095,9 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 | Token | Value | Use |
 |---|---|---|
 | `--ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | Entrances, hover-in, every state moving toward "on" |
-| `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Reversals (hover-out), background loops |
+| `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Reversals (hover-out), fills both ways (polish 2h: they accelerate and settle), background loops |
+| `--ease-in` | `cubic-bezier(0.55, 0, 1, 0.45)` | Exits (polish 2h): something leaving the page (menu and overlay close, a card leaving the grid, the tech pill and the copy hint hiding) |
+| `--ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Small pops only (polish 2h): a press released, the email's copy icon popping in. Overshoots ~10% |
 | `--dur-fast` / `--dur-fast-out` | 150 / 195 ms | Colors, arrows, icon pops, press, nav letters |
 | `--dur-base` / `--dur-base-out` | 240 / 312 ms | Fades, the glass tint, the hero intro, the menu panel |
 | `--dur-slow` / `--dur-slow-out` | 420 / 546 ms | Sweeps, fills, strokes, scroll reveal, menu links |
@@ -1116,6 +1118,11 @@ Rules:
   state and the in timing on its hovered/focused state, so the browser uses the in timing on the way
   in and the out timing on the way back. Components share it through `--t`/`--e` variables and an
   `interact:` variant (fine-pointer hover, or `:focus-visible`).
+- Curves by role (polish 2h): hover-in `--ease-out`, hover-out `--ease-in-out` at the 1.3x -out duration;
+  a press goes down on `--ease-out` and comes back on `--ease-spring`; fills (Resume sweep, the GitHub,
+  LinkedIn and Live demo icon fills, the email border) `--ease-in-out` both ways; exits `--ease-in`. Web
+  Animations read the same tokens. Pointer-follow effects (cursor glow, tilt, magnet) keep their lerp.
+  Linear only where the time is the scroll (progress bar, parallax) and in the users dot's fade (8.23).
 - `--dur-reveal`, `--ease-standard` and `--ease-out-soft` are retired.
 - Nothing animates on its own (M9c removed the breathing glow and the wash drift). Even M10a's users dot,
   planned here as the one exception, pulses only while its card is hovered or focused (8.23).

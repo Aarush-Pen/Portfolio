@@ -273,10 +273,14 @@
   --shadow-frost: 0 8px 24px rgb(0 0 0 / 0.25);
   --shadow-glass-card: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.3);
 
-  /* Easing (DESIGN.md 8.5): ease-out for entrances and anything moving toward "on" (hover-in),
-     ease-in-out for the way back and for the background's loops. */
+  /* Easing (DESIGN.md 8.5): ease-out for entrances and anything moving toward "on" (hover-in, a
+     press going down), ease-in-out for the way back and for fills (they accelerate and settle), ease-in
+     for exits (something leaving the page: the menu, the overlay, a card leaving the grid), and
+     ease-spring for small pops only (a press released, an icon popping in): it overshoots ~10%. */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   /* A gentler in-out for a sweep the eye should follow (the title shimmer, M9c): its middle runs at
      1.6x the average speed, where ease-in-out's runs at 2.9x. */
   --ease-sweep: cubic-bezier(0.37, 0, 0.63, 1);
