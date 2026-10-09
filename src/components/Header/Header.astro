@@ -30,11 +30,15 @@ const initials = site.name
 <header class="site-header glass sticky top-0 z-40 h-header border-b border-border">
   <div class="page-column flex h-full items-center justify-between gap-4">
     <!-- Below 360 px the full name doesn't fit next to Resume and Menu: show initials, keep the
-         name as the link's accessible text. Hover or keyboard focus: purple wipes through the name from
-         the left (polish 2j, DESIGN.md 8.40); the text itself is untouched. -->
-    <a href="/#top" class="inline-flex min-h-11 min-w-11 items-center type-h3 whitespace-nowrap text-text">
-      <span class="name-fill max-[22.5rem]:sr-only" data-text={site.name}>{site.name}</span>
-      <span class="name-fill hidden max-[22.5rem]:inline" data-text={initials} aria-hidden="true">{initials}</span>
+         name as the link's accessible text. Hover or keyboard focus: the name fades to purple and
+         shrinks a little; a click bounces it (polish 2j, DESIGN.md 8.40). -->
+    <a
+      href="/#top"
+      data-home-link
+      class="inline-flex min-h-11 min-w-11 items-center type-h3 whitespace-nowrap text-text transition-colors ui-timing interact:text-accent"
+    >
+      <span class="name-text max-[22.5rem]:sr-only">{site.name}</span>
+      <span class="name-text hidden max-[22.5rem]:inline" aria-hidden="true">{initials}</span>
     </a>
 
     <div class="flex items-center gap-2 md:gap-3">
@@ -72,37 +76,24 @@ const initials = site.name
 <MobileMenu />
 
 <style>
-  /* The name's fill (polish 2j, DESIGN.md 8.40): a purple copy of the text (data-text) sits exactly on it,
-     clipped away to the left; hover (fine pointer) or keyboard focus wipes it in from the left, and it
-     drains back the same way, --dur-slow on --ease-in-out both ways (-out on the way back), like the
-     link fills. The insets reach past the box so no glyph's edge is cut. Under reduced motion it swaps at
-     once (the global rule). The copy is ::after, at the text's end, so it can't break the kerning. */
-  /* In the components layer, so the full name's sr-only (absolute) still wins below 360 px. */
-  @layer components {
-    .name-fill {
-      position: relative;
+  /* The name (polish 2j, DESIGN.md 8.40): on hover (fine pointer) or keyboard focus it shrinks to .96 from
+     its left edge, so it stays on the column, at --dur-base (ease-out; back at --dur-base-out, ease-in-out)
+     while its color fades to purple at the link timing. A click's bounce (the script) runs on `transform`,
+     on top of this `scale`. No size change under reduced motion. */
+  .name-text {
+    transform-origin: left center;
+    transition: scale var(--io-base) var(--io-ease);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a:focus-visible .name-text {
+      scale: 0.96;
     }
-  }
 
-  .name-fill::after {
-    content: attr(data-text);
-    /* It's already the link's text: screen readers shouldn't read it twice. */
-    content: attr(data-text) / '';
-    position: absolute;
-    inset: 0;
-    color: var(--color-accent);
-    clip-path: inset(-0.5em 100% -0.5em -0.1em);
-    transition: clip-path var(--io-slow) var(--ease-in-out);
-    pointer-events: none;
-  }
-
-  a:focus-visible .name-fill::after {
-    clip-path: inset(-0.5em -0.1em -0.5em -0.1em);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    a:hover .name-fill::after {
-      clip-path: inset(-0.5em -0.1em -0.5em -0.1em);
+    @media (hover: hover) and (pointer: fine) {
+      a:hover .name-text {
+        scale: 0.96;
+      }
     }
   }
 
@@ -190,6 +181,38 @@ const initials = site.name
 
 <script>
   import { wave } from '../../scripts/color-wave';
+
+  // The name's bounce on a click (polish 2j, DESIGN.md 8.40): a damped spring kicked inward, sampled into
+  // keyframes. s(t) = 1 - A·e^(-t/τ)·sin(2πft): it dips to ~.94 at 60 ms, springs past full size to ~1.02
+  // at 190 ms, dips once more (~.99) and settles by 1.5 × --dur-slow (630 ms). On `transform`, so it
+  // multiplies the hover's `scale` and ends where the hover is. Independent of the scroll to the top, which
+  // the link starts as before. None under reduced motion.
+  const homeLink = document.querySelector<HTMLAnchorElement>('[data-home-link]');
+  if (homeLink) {
+    const AMPLITUDE = 0.1;
+    const FREQUENCY = 4; // per second: one squash-and-rebound every 250 ms
+    const DECAY = 125; // ms
+    const bounce = (duration: number): Keyframe[] => {
+      const steps = Math.round(duration / 15);
+      return Array.from({ length: steps + 1 }, (_, i) => {
+        const t = (i / steps) * duration;
+        const s = i === steps ? 1 : 1 - AMPLITUDE * Math.exp(-t / DECAY) * Math.sin(2 * Math.PI * FREQUENCY * (t / 1000));
+        return { transform: `scale(${s.toFixed(4)})`, offset: i / steps };
+      });
+    };
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    homeLink.addEventListener('click', () => {
+      if (reduce.matches) return;
+      // The token, in ms whatever its unit (the build minifies 420ms to .42s).
+      const slow = getComputedStyle(homeLink).getPropertyValue('--dur-slow').trim();
+      const duration = 1.5 * ((slow.endsWith('ms') ? 1 : 1000) * parseFloat(slow) || 420);
+      const keyframes = bounce(duration);
+      for (const text of homeLink.querySelectorAll<HTMLElement>('.name-text')) {
+        text.getAnimations().forEach((a) => a instanceof CSSTransition || a.cancel());
+        text.animate(keyframes, { duration, easing: 'linear' });
+      }
+    });
+  }
 
   // The page is under the header once the top marker leaves the screen (DESIGN.md 8.8).
   const header = document.querySelector<HTMLElement>('.site-header');

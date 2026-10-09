@@ -145,8 +145,8 @@ Polish 2i: first-scroll entrance animations (chore/polish-2i):
   are unchanged (DESIGN.md 8.39).
 
 Polish 2j: subtle interactions on the other elements (chore/polish-2j):
-- [x] Seven small hover and keyboard-focus effects, on the motion tokens and 2h's curves. Purple wipes through
-  the header name from the left; the menu's numbers slide 4 px toward their label; project tags lift
+- [x] Seven small hover and keyboard-focus effects, on the motion tokens and 2h's curves. The header name fades to
+  purple and shrinks a little, and bounces in size when clicked; the menu's numbers slide 4 px toward their label; project tags lift
   1 px with a brighter border; linked tech tiles lift 2 px as their logo tilts on the arrows' bounce;
   contribution days grow to 1.2 while their tooltip shows, and the tooltip fades in; a text-color underline
   draws under Let's talk while any of its links is hovered or focused; footer links grow an accent-2
@@ -164,7 +164,9 @@ Polish 2j: subtle interactions on the other elements (chore/polish-2j):
 - 2026-10-09 - Polish 2j: the header name gets the "AP monogram" effect at every width (the monogram only
   shows below 360 px). Round 2 (Aarush: the letters looked too cramped; keep the original spacing): the
   letters-easing-apart effect (inline-block letters with their kerning put back by a script) is gone and the
-  name is plain text again; purple now wipes through it from the left, a clipped copy laid over the text.
+  name is plain text again. Round 3 (Aarush): no fill wipe either; the color fades to purple as the text
+  shrinks to .96, and a click bounces its size like a damped spring (630 ms, ~.94 → ~1.02 → rest), separate
+  from the scroll to the top.
 - 2026-10-09 - Polish 2j: clicking the header name scrolls to the top every time (Aarush: half the time it
   didn't) - in WebKit a second click on `#top` (or any link to the fragment already in the URL) fired
   popstate on the same entry and the Back/Forward restore scrolled back; popstate during a click is now
