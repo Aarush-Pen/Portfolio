@@ -87,7 +87,9 @@ export interface CardColor {
   choice: string;
   /** The choice's label in the CMS, e.g. "Image color 3". */
   label: string;
-  /** The color the card uses, #rrggbb. */
+  /** What the choice gives before any adjustment (an image color as /preview/colors lists it). */
+  picked: string;
+  /** The color the card uses, #rrggbb: `picked`, lightened when it needed more contrast. */
   hex: string;
   /** The card's CSS for it: the preset's token when it's used as is, otherwise the hex. */
   css: string;
@@ -101,7 +103,12 @@ export interface CardColors {
   glare: Glare & { css: string };
   /** The cover image's five colors. */
   image: ImageColor[];
+  /** The shimmer band's lowest contrast over the sweep (4.5 or more). */
+  bandRatio: number;
 }
+
+/** Shimmer colors are title text: 4.5:1 at every frame of the sweep (WCAG 1.4.3). */
+export const SHIMMER_CONTRAST = 4.5;
 
 const isPreset = (choice: string) => projectPresets.includes(choice);
 const warned = new Set<string>();
@@ -113,38 +120,73 @@ function warn(message: string) {
   console.warn(message);
 }
 
+/** The color as the card uses it: `hex`, and the preset's token only while it's unchanged. */
+const withHex = (c: CardColor, hex: string): CardColor => (hex === c.hex ? c : { ...c, hex, css: hex });
+
+/**
+ * Auto and Match accent mean "the image's (or the accent's) hue, as light as this use needs", so their
+ * adjustments are silent; every other pick that had to change warns, naming the project and the field.
+ */
+const announces = (c: CardColor) => c.choice !== AUTO && c.choice !== MATCH_ACCENT;
+
 async function resolve(project: CollectionEntry<'projects'>): Promise<CardColors> {
   const { data } = project;
+  const where = `"${data.title}" (src/content/projects/${project.id}.yml)`;
   const image = await imageColors(project);
   const choose = (field: (typeof colorFields)[number], accent?: CardColor): CardColor => {
     const choice = data[field.field];
     const label = choiceLabel(choice);
     if (choice === MATCH_ACCENT && accent) return { ...accent, choice, label };
-    if (isPreset(choice)) return { choice, label, hex: color(`project-${choice}`), css: `var(--color-project-${choice})` };
+    if (isPreset(choice)) {
+      const hex = color(`project-${choice}`);
+      return { choice, label, picked: hex, hex, css: `var(--color-project-${choice})` };
+    }
     const hex =
       choice === CUSTOM
         ? data[field.hex]!.toLowerCase()
         : image[choice === AUTO ? 0 : Number(choice.slice('image-'.length)) - 1].hex;
-    return { choice, label, hex, css: hex };
+    return { choice, label, picked: hex, hex, css: hex };
   };
   const [accentField, fromField, toField] = colorFields;
-  const accent = choose(accentField);
-  const glare = isPreset(accent.choice)
+
+  // The accent: 3:1 on the brightest card (presets and image colors already have it).
+  const background = cardBackground();
+  let accent = choose(accentField);
+  accent = withHex(accent, lightenTo(accent.hex, background, CARD_CONTRAST));
+  if (accent.hex !== accent.picked && announces(accent)) {
+    warn(
+      `[colors] warning: ${where} ${accentField.label}: ${accent.label} ${accent.picked} is ` +
+        `${contrast(accent.picked, background).toFixed(2)}:1 on the card (needs ${CARD_CONTRAST}); using ${accent.hex} ` +
+        `(${contrast(accent.hex, background).toFixed(2)}:1), lightened in OKLCH with its hue kept.`,
+    );
+  }
+  const glare = isPreset(accent.choice) && accent.hex === accent.picked
     ? { ...translucent(`glare-${accent.choice}`), css: `var(--glare-${accent.choice})` }
     : (({ hex, alpha }) => ({ hex, alpha, css: `color-mix(in srgb, ${hex} ${+(alpha * 100).toFixed(1)}%, transparent)` }))({
         hex: accent.hex,
         alpha: glareAlpha(accent.hex),
       });
-  const shimmerFrom = choose(fromField, accent);
-  const shimmerTo = choose(toField, accent);
-  const band = shimmerContrast(shimmerFrom.hex, shimmerTo.hex, glare);
-  if (band.ratio < 4.5) {
-    warn(
-      `[colors] "${data.title}": the shimmer ${shimmerFrom.label} -> ${shimmerTo.label} drops to ${band.ratio.toFixed(2)}:1 ` +
-        `(${band.color} on ${band.background}, needs 4.5). Pick lighter shimmer colors (DESIGN.md 8.15).`,
-    );
+
+  // The shimmer: both colors at 4.5:1 on the hovered title's brightest background, then, if the band
+  // between them still dips (it runs through OKLab), both a little lighter until every frame has it.
+  const title = titleBackground(glare);
+  const picks = [choose(fromField, accent), choose(toField, accent)];
+  let [shimmerFrom, shimmerTo] = picks;
+  let band = shimmerContrast(shimmerFrom.hex, shimmerTo.hex, glare);
+  for (let target = SHIMMER_CONTRAST; band.ratio < SHIMMER_CONTRAST && target < 21; target += 0.05) {
+    shimmerFrom = withHex(picks[0], lightenTo(picks[0].hex, title, target));
+    shimmerTo = withHex(picks[1], lightenTo(picks[1].hex, title, target));
+    band = shimmerContrast(shimmerFrom.hex, shimmerTo.hex, glare);
   }
-  return { accent, shimmerFrom, shimmerTo, glare, image };
+  for (const [field, c] of [[fromField, shimmerFrom], [toField, shimmerTo]] as const) {
+    if (c.hex !== c.picked && announces(c)) {
+      warn(
+        `[colors] warning: ${where} ${field.label}: ${c.label} ${c.picked} is ${contrast(c.picked, title).toFixed(2)}:1 ` +
+          `behind a hovered title (needs ${SHIMMER_CONTRAST} at every frame); using ${c.hex}, lightened in OKLCH with its hue kept.`,
+      );
+    }
+  }
+  return { accent, shimmerFrom, shimmerTo, glare, image, bandRatio: band.ratio };
 }
 
 const resolved = new Map<string, Promise<CardColors>>();

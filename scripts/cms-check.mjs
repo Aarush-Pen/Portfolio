@@ -8,6 +8,9 @@
  *    on a project or role), or a reference field doesn't store the file name.
  * 3. A content file has a field .pages.yml doesn't (the next save in the CMS would delete it).
  * 4. An image or file field points at a file that isn't there.
+ * 5. Project colors (polish 2g): a color select's labels differ from the code's (a renamed preset), a
+ *    preset name clashes with a fixed choice, a custom hex isn't # and six hex digits, or a field set to
+ *    Custom hex has no hex.
  * The content schemas themselves (src/content.config.ts) are checked by the build that follows.
  */
 import { access, readdir, readFile } from 'node:fs/promises';
@@ -15,11 +18,14 @@ import { parse } from 'yaml';
 import { imageFocusOptions, logoBackgroundOptions, logoFitOptions } from '../src/data/content-options.ts';
 import { metricTypeOptions } from '../src/data/metric-types.ts';
 import { techCategories } from '../src/data/tech-categories.ts';
-import { accentChoices, presetNames, shimmerChoices } from '../src/lib/project-colors.ts';
+import { CUSTOM, HEX_PATTERN, accentChoices, choiceLabel, colorFields, presetNames, shimmerChoices } from '../src/lib/project-colors.ts';
 
 const root = new URL('../', import.meta.url);
 // The project color presets: the --color-project-<name> tokens (src/lib/project-colors.ts).
 const projectPresets = presetNames(await readFile(new URL('src/styles/tokens.css', root), 'utf8'));
+for (const name of projectPresets.filter((n) => accentChoices([]).concat(shimmerChoices([])).includes(n))) {
+  problems.push(`src/styles/tokens.css: the preset --color-project-${name} clashes with a fixed color choice; rename it`);
+}
 const problems = [];
 const problem = (where, message) => problems.push(`${where}: ${message}`);
 
@@ -72,6 +78,14 @@ for (const entry of entries) {
       continue;
     }
     seenSelects.add(path);
+    if (path.startsWith('projects.') && colorFields.some((c) => path === `projects.${c.field}`)) {
+      for (const value of field.options?.values ?? []) {
+        const label = typeof value === 'object' && value !== null ? value.label : undefined;
+        if (label !== choiceLabel(optionName(value))) {
+          problem(`.pages.yml ${path}`, `option "${optionName(value)}" should be labeled "${choiceLabel(optionName(value))}" (it says "${label}")`);
+        }
+      }
+    }
     const [expected, from] = source;
     const missing = expected.filter((value) => !options.includes(value));
     const extra = options.filter((value) => !expected.includes(value));
@@ -178,6 +192,19 @@ for (const entry of entries) {
       continue;
     }
     await checkKeys(file, '', entry.fields, data, targets);
+    if (entry.name === 'projects') checkColors(file, data ?? {});
+  }
+}
+
+/** 5. A project's custom hex colors: the format, and a hex for every field set to Custom hex. */
+function checkColors(file, data) {
+  for (const { field, hex, label } of colorFields) {
+    const value = data[hex];
+    if (value !== undefined && value !== null && value !== '' && !HEX_PATTERN.test(String(value))) {
+      problem(`${file} → ${hex}`, `${label} hex "${value}" isn't a color: write # and six hex digits, e.g. #ff5a36`);
+    } else if (data[field] === CUSTOM && !value) {
+      problem(`${file} → ${hex}`, `${label} is Custom hex, but ${label} hex is empty: fill it in (e.g. #ff5a36) or pick another ${label}`);
+    }
   }
 }
 

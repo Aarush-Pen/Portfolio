@@ -1,8 +1,9 @@
 /**
- * The project title shimmer's contrast check (DESIGN.md 8.15). The band sweeps text -> shimmerFrom ->
- * shimmerTo -> text through the letters (OKLab), so over the sweep every color of that gradient sits
- * on the title at some frame. Each one is checked against the brightest background a hovered card's
- * title can have, and the build warns about any pair under 4.5:1 (WCAG AA for normal text).
+ * The project card's contrast model (DESIGN.md 8.15, 8.37). The title shimmer's band sweeps text ->
+ * shimmerFrom -> shimmerTo -> text through the letters (OKLab), so over the sweep every color of that
+ * gradient sits on the title at some frame. Each one is checked against the brightest background a
+ * hovered card's title can have; src/lib/card-colors.ts lightens the pair until every frame has 4.5:1
+ * (WCAG AA for normal text), and measures the accent's 3:1 on the card before the glare.
  *
  * The background is modeled the way browsers composite, in sRGB, from the tokens: black page, the
  * cursor glow's brightest spot behind the card while it's hovered (its soft fill, plus two crossing lit

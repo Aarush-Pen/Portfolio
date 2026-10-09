@@ -8,7 +8,7 @@
 import { Image } from 'astro:assets';
 import ProjectCard from '../components/Projects/ProjectCard.astro';
 import Base from '../layouts/Base.astro';
-import { CARD_CONTRAST, cardColors, type CardColor } from '../lib/card-colors';
+import { CARD_CONTRAST, SHIMMER_CONTRAST, cardColors, type CardColor } from '../lib/card-colors';
 import { contrast } from '../lib/color-math';
 import { imageColorRoles } from '../lib/image-palette';
 import { presetLabel } from '../lib/project-colors';
@@ -42,7 +42,9 @@ const inUse = (colors: Awaited<ReturnType<typeof cardColors>>): [string, CardCol
     <p class="mt-2 max-w-measure text-text-muted">
       What each project's Accent, Shimmer start and Shimmer end can be in Pages CMS. Image colors are
       found in the cover image (shown as found → as used: lightened just enough for {CARD_CONTRAST}:1 on
-      the card, hue kept). Hover or focus a sample card to play its shimmer. Ratios are against the
+      the card, hue kept). Under In use, a color the build had to lighten shows as picked → used: the
+      accent needs {CARD_CONTRAST}:1 on the card, the shimmer {SHIMMER_CONTRAST}:1 at every frame behind
+      a hovered title. Hover or focus a sample card to play its shimmer. Card ratios are against the
       brightest card background, <code>{background}</code>.
     </p>
   </div>
@@ -101,14 +103,17 @@ const inUse = (colors: Awaited<ReturnType<typeof cardColors>>): [string, CardCol
                       <span class="type-small">
                         <span class="text-text">{field}</span> <span class="text-text-subtle">· {c.label}</span>
                         <br />
-                        <code class="text-text-muted">{c.hex}</code>{' '}
-                        <span class="text-text-subtle">{ratio(c.hex)}:1</span>
+                        <code class="text-text-muted">{c.picked === c.hex ? c.hex : `${c.picked} → ${c.hex}`}</code>
+                        {field === 'Accent' ? (
+                          <span class="text-text-subtle"> {ratio(c.hex)}:1 on the card</span>
+                        ) : null}
                       </span>
                     </li>
                   ))}
                 </ul>
                 <p class="mt-2 type-small text-text-subtle">
-                  Glare {+(colors.glare.alpha * 100).toFixed(1)}%. The shimmer band:
+                  Glare {+(colors.glare.alpha * 100).toFixed(1)}%. The shimmer band, {colors.bandRatio.toFixed(2)}:1 at
+                  its lowest behind a hovered title:
                 </p>
                 <span
                   class="band mt-1"
