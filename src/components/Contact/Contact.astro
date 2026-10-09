@@ -40,7 +40,8 @@ const section = (await getSections()).contact;
   /* While any of the section's links or buttons is hovered (fine pointer) or has keyboard focus, a 2 px
      underline in the text color draws under the heading from left to right, and goes back the same
      way when it's left: --dur-slow both ways (-out on the way back), ease-in-out, like the link fills.
-     Under reduced motion it appears and goes at once. */
+     Under reduced motion it appears and goes at once. `:has(a:hover, button:hover)`, not
+     `:has(:is(a, button):hover)`: WebKit doesn't update the nested form on hover. */
   .talk-heading {
     position: relative;
     display: inline-block;
@@ -59,13 +60,13 @@ const section = (await getSections()).contact;
     pointer-events: none;
   }
 
-  #contact:has(:is(a, button):focus-visible) .talk-heading::after {
+  #contact:has(a:focus-visible, button:focus-visible) .talk-heading::after {
     transform: scaleX(1);
     transition-duration: var(--dur-slow);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    #contact:has(:is(a, button):hover) .talk-heading::after {
+    #contact:has(a:hover, button:hover) .talk-heading::after {
       transform: scaleX(1);
       transition-duration: var(--dur-slow);
     }
