@@ -130,8 +130,35 @@ Polish 2h: easing curves on buttons and hovers (chore/polish-2h):
   unchanged. No `transition: all` existed. Audit and site 3's measurements: DESIGN.md 8.38; before/after
   frame sheets in qa/polish-2h/.
 
+Polish 2i: first-scroll entrance animations (chore/polish-2i):
+- [x] Each section plays a short entrance the first time it nears the screen, then stays put (no replays
+  until the next page load). Eyebrows fade in as their letter-spacing settles; headings slide up line by
+  line from behind a mask; Experience's roles rise as the timeline draws down and their circles pop, and a
+  UVA light runs once around the education tile; project cards keep 9c's rise, then the View all buttons;
+  tech tiles pop group by group (30 ms apart); the calendar wipes in by week columns, then its text; Let's
+  talk staggers like the hero; the footer fades. Every sequence ends by ~720 ms, from the motion tokens.
+  A fast scroll never leaves anything hidden (a piece passed before it played just appears); a reload
+  plays like a fresh visit. Layout, the hero intro, 9c's cards and parallax, hovers and 2b3's scroll fix
+  are unchanged (DESIGN.md 8.39).
+
 ## Decisions
 (date - decision - why)
+- 2026-10-09 - Polish 2i: the eyebrows animate `letter-spacing` (Aarush's pick) - the brief asked for
+  it, and transform/opacity can't do it without splitting each eyebrow into letters (a hidden copy for
+  screen readers, messy copy-paste). One left-aligned line; a full scroll records no layout shift.
+- 2026-10-09 - Polish 2i: entrances play on a reload (Aarush's pick) - 9c skipped reloads because the
+  browser restored the scroll; since 2b2 a reload always opens at the top. Back/forward still skips them.
+- 2026-10-09 - Polish 2i: new token `--stagger-tile: 30ms` (Aarush's pick) - the brief's 30 ms tile wave
+  matched no existing token.
+- 2026-10-09 - Polish 2i: the UVA border "sweeps around once" as a light running around the ring (Aarush's
+  pick): a conic wedge turning inside the ring's mask, transform only; the ring itself stays.
+- 2026-10-09 - Polish 2i: the calendar wipes in by week columns, not square by square along a diagonal
+  (Aarush's pick) - the diagonal (built, started frame by frame) pushed a fast 390 px scroll at 4x CPU to
+  a 25 ms p95 frame (gate: 20); by columns it's ~17 ms, like main. DESIGN.md 8.39 has the numbers.
+- 2026-10-09 - Polish 2i: final stress runs set CDP's throttle to 5 - this machine read 3.1-3.5x at 4
+  (under 9c's 3.4x rule); at 5 it measured 3.8-4.3x. Runs at 4 pass too.
+- 2026-10-09 - Polish 2i: steps go up to 8 per list (9c's), tiles up to 12 - so a longer list from the CMS
+  never drags past ~700 ms; later items share the last step.
 - 2026-10-09 - Polish 2h: presses go to .97, not .98 (Aarush's pick) - the brief asked for about .97 and
   for unchanged effects; the deeper press is what makes the spring release visible (it overshoots to
   ~1.003).
