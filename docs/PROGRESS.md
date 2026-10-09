@@ -155,8 +155,19 @@ Polish 2j: subtle interactions on the other elements (chore/polish-2j):
   the top every time in Safari (a second click used to bounce back; DESIGN.md 8.27). The experience entries no
   longer show tech tags; the project cards keep theirs (Aarush).
 
+Polish 2k: uniform project card outline (chore/polish-2k):
+- [x] The featured cards and the All projects cards, at every width, rest in one even 1 px outline in a new
+  token, `--color-border-card` (`#2e2e2e`, opaque), on all four sides and corners; polish 2a's top-left glint
+  and see-through edge are gone (it read 106 at the top-left corner and 40-47 elsewhere; now 46 all round).
+  The frosted fill, the accent ring and glare on hover, the education tile's UVA ring, the sizes, focus and
+  every animation are unchanged (DESIGN.md 8.8, 8.41).
+
 ## Decisions
 (date - decision - why)
+- 2026-10-09 - Polish 2k: the card outline is `#2e2e2e`, opaque - the level the old outline already had on
+  its unlit sides and the M9c border's (42-47), so the card doesn't read dimmer; opaque so the sheen and the
+  blur behind can't tint it unevenly. The neighbouring card's drop shadow still darkens a left-column card's
+  right edge by 2 levels (46 to 44) from 768 up; kept, since the shadow stays and the dip was there before.
 - 2026-10-09 - Polish 2j: no new hover effects on things that can't be clicked (Aarush's pick) - the hero
   photo's ring, the location pin's hop, the experience entries, the experience tags and the education
   tile's 180° gradient turn were dropped: a hover would say they're clickable (4.5's rule), and they can't
