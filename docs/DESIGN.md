@@ -1365,8 +1365,8 @@ Every arrow icon next to a link moves 2 px right and 2 px up (it points up-right
 hover or keyboard focus of its own link:
 - In: `--dur-fast`, `--ease-spring` (polish 2h; `--ease-out` until then). Out: `--dur-fast-out`, `--ease-in-out`.
 - It plays together with the link's own fill (Resume sweep, brand fill, ghost color). Since polish 2h a
-  link with a fill (FillLink, ResumeButton) sets `--arrow-time` to the fill's duration (`--dur-slow` in,
-  `--dur-slow-out` back), so the arrow and the fill finish together.
+  link with a fill (FillLink, ResumeButton) sets `--arrow-wait` to the fill's duration minus the arrow's
+  (270 ms in, 351 ms back), so the arrow pops in the fill's last moment and both finish together.
 - One rule in `global.css` on `.link-arrow`, used by Button, ResumeButton (both arrows, so the dark
   copy stays aligned), SocialLink, the menu's Resume link and the linked tech chips below 768 (buttons
   since polish 2b, so the rule matches `a` and `button`). The footer's text links have none.
@@ -1409,7 +1409,7 @@ hover or keyboard focus of its own link:
 | Link color | text links, footer, header name, menu | `color` → accent-2 | fast, ease-out | fast-out, ease-in-out |
 | Nav wave | header nav (8.9) | letter `color` (Web Animations since polish 2c) | fast per letter, as a front crossing the bar in `--wave-sweep` (250 ms) reaches it; items crossed light in passing; ≤ ~450 ms in all | same |
 | Nav hover preview | header nav | letter `color` → `#b6a1ed` | fast, 20 ms apart, left to right | fast-out, right to left |
-| Arrow nudge | every link arrow (8.10) | `translate: 2px -2px` | fast, ease-spring (polish 2h: to ~2.2 px and back; ease-out until then); on a link with a fill, the fill's slow, so they finish together | fast-out, ease-in-out; with a fill, slow-out |
+| Arrow nudge | every link arrow (8.10) | `translate: 2px -2px` | fast, ease-spring (polish 2h: to ~2.2 px and back; ease-out until then); on a link with a fill, after a 270 ms wait, so it lands with the fill | fast-out, ease-in-out; with a fill, after 351 ms, so it lands with the drain |
 | Resume sweep | ResumeButton | strip/window `transform` | slow, ease-in-out (polish 2h; ease-out until then) | slow-out, ease-in-out |
 | Brand icon fill | SocialLink | `clip-path` | slow, ease-in-out (polish 2h; ease-out until then) | slow-out, ease-in-out |
 | Brand label | SocialLink | `color` (GitHub) / underline `scaleX` (LinkedIn) | fast / base, ease-out | fast-out / base-out |
@@ -2767,15 +2767,17 @@ Durations, effects and reduced motion are unchanged. The one change in effect is
   link arrow's nudge and the overlay X's 90° turn and grow. The last two read `--io-pop`, a fifth `--io-*` value:
   `--ease-spring` while the link or button is hovered, focused or pressed, `--ease-in-out` at rest, so
   they pop out and ease back. The X's `[data-x]` states set it to the press and collapse curves.
-- **Arrows finish with their fill** (Aarush, polish 2h follow-up): on FillLink and ResumeButton the arrow
-  runs at the fill's duration (`--arrow-time: var(--io-slow)`: 420 ms in, 546 ms out), not
-  `--dur-fast`; a link without a fill keeps 150 / 195 ms.
+- **Arrows finish with their fill** (Aarush, polish 2h follow-ups): on FillLink and ResumeButton the
+  arrow keeps its quick pop (150 ms in, 195 ms back) but waits `--arrow-wait: calc(var(--io-slow) -
+  var(--io-fast))` (270 / 351 ms), so it lands as the fill does. Stretching the arrow over the fill's
+  420 ms first was tried and read as sluggish: the spring spent its last ~180 ms drifting 0.2 px back.
+  A link without a fill keeps the 150 / 195 ms arrow and no wait.
 - **The X's turn** (Aarush, polish 2h follow-up): at `--dur-base` the spring put 90° into the first
   ~90 ms and read as linear, so the turn and the grow (now 1.15, was 1.08) share `--x-turn`
   (`--dur-slow` in, `--dur-slow-out` back) and the pop curve. The disc, colors and the collapse keep
   their timing.
-- Measured (`qa/polish-2h/pops.mjs`): the GitHub arrow reaches 2.20 px at 240 ms and settles at 2 px at
-  420 ms, with the fill; the X reaches 61° at 80 ms, 98.8° at 240 ms and settles at 90° at 420 ms.
+- Measured (`qa/polish-2h/pops.mjs`): the GitHub arrow holds still to 270 ms, peaks at 2.19 px at 350 ms
+  and settles at 2 px at 420 ms, with the fill (back: still to 351 ms, at rest at 546 ms, with the drain); the X reaches 61° at 80 ms, 98.8° at 240 ms and settles at 90° at 420 ms.
 - **Exits**: `--ease-in` for the menu's close fade, the overlay's close (frost, panel, cards, the X's
   collapse), the tech pill and the copy hint hiding, and cards leaving the grid (`tech-order.ts` sink,
   `easeIn` in `readTiming`).

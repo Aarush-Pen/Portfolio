@@ -126,10 +126,10 @@
      tiles) moves 2 px the way it points (up and right) on fine-pointer hover or keyboard focus of its
      own link, at the link's in/out timing, together with the link's own fill: it pops out on
      ease-spring and eases back on ease-in-out (--io-pop, polish 2h). A link with a fill (FillLink,
-     ResumeButton) sets --arrow-time to the fill's duration, so the arrow and the fill finish together.
-     None under reduced motion. */
+     ResumeButton) sets --arrow-wait to the fill's duration minus the arrow's, so the arrow pops at the
+     end of the fill and both finish together. None under reduced motion. */
   .link-arrow {
-    transition: translate var(--arrow-time, var(--io-fast)) var(--io-pop);
+    transition: translate var(--io-fast) var(--io-pop) var(--arrow-wait, 0s);
   }
 
   @media (prefers-reduced-motion: no-preference) {

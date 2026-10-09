@@ -122,8 +122,8 @@ Polish 2h: easing curves on buttons and hovers (chore/polish-2h):
   ease-in-out at 1.3x. Presses go down to .97 (was .98) on ease-out and spring back. The Resume sweep,
   the GitHub/LinkedIn/Live demo icon fills and the email border accelerate and settle (ease-in-out both
   ways). The email's copy icon, every link arrow's nudge and the All projects X's 90° turn pop on the
-  spring (overshoot, then settle). On the Resume, GitHub, LinkedIn and Live demo links the arrow runs
-  at the fill's duration, so both finish together. The X's turn runs over --dur-slow so its curve shows,
+  spring (overshoot, then settle). On the Resume, GitHub, LinkedIn and Live demo links the arrow pops
+  in the fill's last 150 ms, so both finish together. The X's turn runs over --dur-slow so its curve shows,
   and the X grows to 1.15 (was 1.08) as it turns. The menu close, overlay close, cards leaving the grid, the tech pill
   and the copy hint exit on ease-in. The nav wave's in-passing letters and the metric flicker no longer
   use ease-out or linear. Durations, effects (apart from the press depth), reduced motion and layout are
@@ -144,8 +144,9 @@ Polish 2h: easing curves on buttons and hovers (chore/polish-2h):
   arrows and the overlay X's turn (Aarush asked for the last two after the first PR) - the brief says
   sparingly; the GitHub star twinkle keeps its curve. The arrows and the X share `--io-pop` (spring in,
   ease-in-out back).
-- 2026-10-09 - Polish 2h: on links with a fill the arrow takes the fill's duration (`--arrow-time`), so
-  both finish together (Aarush); links without one keep `--dur-fast`.
+- 2026-10-09 - Polish 2h: on links with a fill the arrow keeps its 150 ms pop but waits until the fill's
+  last 150 ms (`--arrow-wait`), so both finish together (Aarush) - stretching it over the fill's 420 ms
+  looked sluggish at the end; links without a fill keep the pop with no wait.
 - 2026-10-09 - Polish 2h: the X's turn and grow moved from `--dur-base` to `--dur-slow` (Aarush: it looked
   linear) and the grow from 1.08 to 1.15 - at 240 ms the spring did 90° in ~90 ms, a snap; the disc, the
   colors and the collapse keep their timing. qa/polish-2f/check.mjs waits longer for the turn.
