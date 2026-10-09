@@ -152,7 +152,8 @@ Polish 2j: subtle interactions on the other elements (chore/polish-2j):
   draws under Let's talk while any of its links is hovered or focused; footer links grow an accent-2
   underline from the left. Touch gets tap-safe versions only; reduced motion keeps the color changes,
   instant. Layout and every resting pixel unchanged (DESIGN.md 8.40). Also fixed: clicking the name scrolls to
-  the top every time in Safari (a second click used to bounce back; DESIGN.md 8.27).
+  the top every time in Safari (a second click used to bounce back; DESIGN.md 8.27). The experience entries no
+  longer show tech tags; the project cards keep theirs (Aarush).
 
 ## Decisions
 (date - decision - why)
@@ -168,6 +169,9 @@ Polish 2j: subtle interactions on the other elements (chore/polish-2j):
   didn't) - in WebKit a second click on `#top` (or any link to the fragment already in the URL) fired
   popstate on the same entry and the Back/Forward restore scrolled back; popstate during a click is now
   ignored.
+- 2026-10-09 - Polish 2j: the experience entries' tech tags are gone, the project cards keep theirs (Aarush's
+  call). Roles keep their Technologies field in the CMS, marked "not shown on the page", so the data and its
+  reference checks stay and the tags can come back with one line (ExperienceEntry).
 - 2026-10-09 - Polish 2j: contribution days grow to 1.2, not under 1.06 - at 1.06 a 10 px day grows 0.6 px,
   which doesn't show; 1.2 is 12 px and still clear of its neighbors (Aarush: "whatever is best").
 - 2026-10-09 - Polish 2j: the calendar's tooltip now fades in and settles 2 px, reversing M7's "instant"

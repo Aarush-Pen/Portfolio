@@ -585,7 +585,7 @@ content:
       - name: technologies
         label: Technologies
         type: reference
-        description: "Tech used in the role, shown as tags. Add new ones under Technologies."
+        description: "Tech used in the role, for the record: not shown on the page (only projects show tech tags). Add new ones under Technologies."
         options:
           collection: technologies
           multiple: true

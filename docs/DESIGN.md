@@ -453,8 +453,8 @@ reduced motion.
 - Purpose: credibility (dates, orgs, education) in a scannable F-pattern.
 - Content: eyebrow "Background" + `h2` (no resume link: the sticky header and hero have one) ·
   entries: role (`h3`), org (`small`, muted) · location (subtle), dates (`small`, subtle), 1-2
-  impact bullets (`body`, muted), tech tags (`caption` chips, the same `ui/TagList` as project
-  cards) · Education: its own tile after the roles (University of Virginia, degree TODO,
+  impact bullets (`body`, muted); no tech tags since polish 2j (Aarush: only the project cards show
+  them; roles still list their technologies in the CMS) · Education: its own tile after the roles (University of Virginia, degree TODO,
   "Expected May 2028", optional "Relevant coursework:" line).
 - Dates: stored as "YYYY-MM" (Pages CMS's month field), formatted at build time: "May – Aug 2026"
   (same year), "Jun 2024 – Aug 2025", "Sep 2025 – Present" (the role's "current" toggle, M10b; it was
@@ -1077,7 +1077,7 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 - **Section eyebrows** follow the same journey down the page (each section sets `--section-accent`):
   Experience accent, Projects accent-2, Stack accent-3, Activity and Contact accent-4, 404 accent.
   Every one is ≥5.28:1 on the brightest background.
-- **Tags** (`ui/TagList`, experience and projects): border `color-mix(section accent 35%, border)`,
+- **Tags** (`ui/TagList`, projects; experience until polish 2j): border `color-mix(section accent 35%, border)`,
   text stays `text-subtle`. Decorative border.
 - **Active states**: nav and menu active item, GitHub calendar, project title hover: accent.
 - **Focus ring**: accent, unchanged. **`::selection`**: accent with `on-cta` text, unchanged.

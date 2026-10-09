@@ -1,9 +1,9 @@
 ---
 /**
  * One role or degree (DESIGN.md 4.3), in F-pattern order (hireability item 7): bold title, org,
- * dates, then one or two impact bullets and the tech used (or coursework for education).
+ * dates, then one or two impact bullets (or coursework for education). A role's technologies aren't shown
+ * (polish 2j, Aarush's pick): the project cards carry the tech tags.
  */
-import TagList from '../ui/TagList.astro';
 import { formatDateRange } from '../../lib/dates';
 import type { EntryView } from '../../lib/experience';
 
@@ -12,7 +12,7 @@ interface Props {
 }
 
 // The education tile bolds the school and keeps coursework small, so the degree reads first.
-const { title, org, location, start, end, expected, bullets, tech, coursework, education: isEducation } = Astro.props.entry;
+const { title, org, location, start, end, expected, bullets, coursework, education: isEducation } = Astro.props.entry;
 const { from, to } = formatDateRange(start, end, expected);
 ---
 
@@ -56,5 +56,3 @@ const { from, to } = formatDateRange(start, end, expected);
     </p>
   )
 }
-
-{tech.length > 0 && <TagList tags={tech} label="Tech used" class="mt-3" />}
