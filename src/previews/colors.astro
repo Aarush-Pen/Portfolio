@@ -1,0 +1,198 @@
+---
+/**
+ * /preview/colors: every project's cover image, its five numbered image colors, the colors its card
+ * uses and a live sample card (hover it), then every preset by name (polish 2g, DESIGN.md 8.37). For
+ * picking Accent, Shimmer start and Shimmer end in Pages CMS. Built for dev, local builds and Vercel
+ * previews only (astro.config.mjs), never for production. noindex, not linked from the site.
+ */
+import { Image } from 'astro:assets';
+import ProjectCard from '../components/Projects/ProjectCard.astro';
+import Base from '../layouts/Base.astro';
+import { CARD_CONTRAST, cardColors, type CardColor } from '../lib/card-colors';
+import { contrast } from '../lib/color-math';
+import { imageColorRoles } from '../lib/image-palette';
+import { presetLabel } from '../lib/project-colors';
+import { getProjects } from '../lib/projects';
+import { cardBackground } from '../lib/shimmer';
+import { getSite } from '../lib/site';
+import { color, projectPresets, translucent } from '../lib/tokens';
+
+const site = await getSite();
+const projects = await Promise.all((await getProjects()).map(async (project) => ({ project, colors: await cardColors(project) })));
+const background = cardBackground();
+const ratio = (hex: string) => contrast(hex, background).toFixed(2);
+
+const presets = projectPresets.map((name) => {
+  const hex = color(`project-${name}`);
+  return { name, label: presetLabel(name), hex, glare: translucent(`glare-${name}`).alpha };
+});
+
+/** "Shimmer start" and so on, with what each field resolved to. */
+const inUse = (colors: Awaited<ReturnType<typeof cardColors>>): [string, CardColor][] => [
+  ['Accent', colors.accent],
+  ['Shimmer start', colors.shimmerFrom],
+  ['Shimmer end', colors.shimmerTo],
+];
+---
+
+<Base title={`Color preview · ${site.name}`} description="Project card colors." noindex>
+  <div class="pt-section">
+    <p class="type-eyebrow text-accent">Preview builds only</p>
+    <h1 class="type-h1">Project colors</h1>
+    <p class="mt-2 max-w-measure text-text-muted">
+      What each project's Accent, Shimmer start and Shimmer end can be in Pages CMS. Image colors are
+      found in the cover image (shown as found → as used: lightened just enough for {CARD_CONTRAST}:1 on
+      the card, hue kept). Hover or focus a sample card to play its shimmer. Ratios are against the
+      brightest card background, <code>{background}</code>.
+    </p>
+  </div>
+
+  <ol role="list" class="grid gap-section py-section">
+    {
+      projects.map(({ project, colors }) => (
+        <li aria-labelledby={`colors-${project.id}`}>
+          <h2 id={`colors-${project.id}`} class="type-h2">
+            {project.data.title}
+          </h2>
+          <p class="type-small text-text-subtle">src/content/projects/{project.id}.yml</p>
+
+          <div class="mt-4 grid gap-6 md:grid-cols-2">
+            <div class="grid content-start gap-6">
+              <figure>
+                <Image
+                  src={project.data.image}
+                  alt=""
+                  width={352}
+                  height={220}
+                  class="aspect-16/10 w-full rounded-md border border-border object-cover"
+                />
+                <figcaption class="mt-1 type-caption text-text-subtle">Cover image</figcaption>
+              </figure>
+
+              <section aria-label={`Image colors of ${project.data.title}`}>
+                <h3 class="type-eyebrow text-text-muted">Image colors</h3>
+                <ol role="list" class="mt-2 grid gap-2">
+                  {colors.image.map((c, i) => (
+                    <li class="swatch-row">
+                      <span class="swatch-pair" aria-hidden="true">
+                        <span class="swatch" style={`background: ${c.raw}`} />
+                        <span class="swatch" style={`background: ${c.hex}`} />
+                      </span>
+                      <span class="type-small">
+                        <span class="text-text">Image color {i + 1}</span>{' '}
+                        <span class="text-text-subtle">· {imageColorRoles[i]}</span>
+                        <br />
+                        <code class="text-text-muted">
+                          {c.raw === c.hex ? c.hex : `${c.raw} → ${c.hex}`}
+                        </code>{' '}
+                        <span class="text-text-subtle">{c.ratio.toFixed(2)}:1</span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+
+              <section aria-label={`Colors ${project.data.title} uses`}>
+                <h3 class="type-eyebrow text-text-muted">In use</h3>
+                <ul role="list" class="mt-2 grid gap-2">
+                  {inUse(colors).map(([field, c]) => (
+                    <li class="swatch-row">
+                      <span class="swatch" aria-hidden="true" style={`background: ${c.hex}`} />
+                      <span class="type-small">
+                        <span class="text-text">{field}</span> <span class="text-text-subtle">· {c.label}</span>
+                        <br />
+                        <code class="text-text-muted">{c.hex}</code>{' '}
+                        <span class="text-text-subtle">{ratio(c.hex)}:1</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p class="mt-2 type-small text-text-subtle">
+                  Glare {+(colors.glare.alpha * 100).toFixed(1)}%. The shimmer band:
+                </p>
+                <span
+                  class="band mt-1"
+                  aria-hidden="true"
+                  style={`--band-from: ${colors.shimmerFrom.hex}; --band-to: ${colors.shimmerTo.hex}`}
+                />
+              </section>
+            </div>
+
+            <div>
+              <p class="mb-2 type-caption text-text-subtle">Sample card (hover or focus it)</p>
+              <ProjectCard project={project} idPrefix="preview-" heading="h3" />
+            </div>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+
+  <section aria-labelledby="presets" class="pb-section">
+    <h2 id="presets" class="type-h2">Presets</h2>
+    <p class="mt-2 max-w-measure text-text-muted">
+      The named colors in the CMS, in its order (src/styles/tokens.css). Each clears 5:1 on the card and
+      4.5:1 as shimmer text, so none is ever adjusted.
+    </p>
+    <ul role="list" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {
+        presets.map((p) => (
+          <li class="swatch-row">
+            <span class="swatch" aria-hidden="true" style={`background: ${p.hex}`} />
+            <span class="type-small">
+              <span class="text-text">{p.label}</span>
+              <br />
+              <code class="text-text-muted">{p.hex}</code>{' '}
+              <span class="text-text-subtle">{ratio(p.hex)}:1</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .swatch-row {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 3);
+  }
+
+  .swatch-pair {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  .swatch {
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+
+  .swatch-pair .swatch:first-child {
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  }
+
+  .swatch-pair .swatch:last-child {
+    border-left: 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+
+  /* The shimmer's band as the title sweeps through it (ProjectCard's gradient, start to end). */
+  .band {
+    display: block;
+    height: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: linear-gradient(
+      90deg in oklab,
+      var(--color-text),
+      var(--band-from) 35%,
+      var(--band-to) 65%,
+      var(--color-text)
+    );
+  }
+</style>
