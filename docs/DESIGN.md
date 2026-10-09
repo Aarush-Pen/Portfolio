@@ -317,7 +317,7 @@ M9 timings were the 2.8 tokens: fast 150, base 200, slow 300, reveal 500 ms, sta
 | Resume sweep | ResumeButton | violet comes in from the left edge and drains back right to left, translate only: filled pills slide a violet/cream strip one width right; outline pills reveal violet with a dark label copy through a counter-translated window | 300 standard, both ways | #5, sweep turned sideways |
 | Brand icon fill | SocialLink | brand copy of the icon revealed bottom → top (`clip-path: inset(100% → 0 0 0 0)`) | 300 standard | replaces #7 (dock) |
 | Brand label | SocialLink | GitHub: `color` → green; LinkedIn: underline `scaleX(0 → 1)` from the left | 150 standard / 200 standard | #1 |
-| Press | Button, ResumeButton, SocialLink, CopyEmailButton | `scale(.98)` on `:active` | 150 standard (spec said 100; `--dur-fast` is the nearest token) | site 1 |
+| Press | Button, ResumeButton, SocialLink, CopyEmailButton | `scale(.98)` on `:active` (.97 with a spring release since polish 2h, 8.38) | 150 standard (spec said 100; `--dur-fast` is the nearest token) | site 1 |
 | Project card | ProjectCard | `translateY(-2px)`, arrows `translateX(4px)`, plus M4's border, fill and title color (replaced in M9b, 8.15) | 200 standard | #3 shrunk; site 1 row lift |
 | Scroll reveal | sections after the hero (small script, IntersectionObserver, once) | `opacity 0 → 1`, `translateY(16px → 0)` when the top passes 85% of the screen | 500 soft-out | #9 without blur, once |
 | Hero entrance | avatar, status pill (M9; replaced by the 8.11 intro, and the pill by the location line in polish 1) | `opacity 0 → 1` | 500 soft-out, 40 ms apart | #8 without blur or rise |
@@ -593,7 +593,7 @@ reduced motion.
   120 ms; the tags lift 40 ms apart from 160 ms, and each metric icon makes its own small move from
   160 ms, 40 ms apart (M10a, 8.15 C14). A fine pointer also tilts the card (6° at most) and
   pulls the links a few px. Each link fills with its brand color and nudges its arrow on its own
-  hover or focus. Touch: a .98 press. The article itself never moves (the surface inside does), so
+  hover or focus. Touch: a .97 press (.98 until polish 2h). The article itself never moves (the surface inside does), so
   the hover target is steady and the M4/M9 4 px strip under the card is gone. Until M9b: border →
   `border-strong`, `surface` → `surface-hover`, title → accent and a 2 px lift.
 - Tech to projects (M9d, 8.19): a tech tile or a card's tag moves the projects built with it to the
@@ -634,7 +634,7 @@ reduced motion.
   `<button type="button">` (no `href`, no `title`, so no link preview and no tooltip on hover); the
   HTML has a plain link to `#projects` (or `/projects`) that the script swaps for the button on load,
   so it still works without JS. Only those chips get a hover and focus state, and a pointer cursor: the border takes the section's cyan (70% into the
-  border) and the name turns `text`, at the in/out timing, with the `.98` press and a 44 px hit
+  border) and the name turns `text`, at the in/out timing, with the `.97` press (polish 2h) and a 44 px hit
   area. Below 768 (the mobile layout, mostly touch, where hover can't show which chips link; Aarush's
   call) linked chips also carry the link arrow at rest: `arrow-up-right`, 12 px, `text-subtle`, 2 px
   after the name, with the chip's right padding 8 px instead of 10 (the glyph's own side bearing
@@ -1408,14 +1408,14 @@ hover or keyboard focus of its own link:
 | Nav wave | header nav (8.9) | letter `color` (Web Animations since polish 2c) | fast per letter, as a front crossing the bar in `--wave-sweep` (250 ms) reaches it; items crossed light in passing; ≤ ~450 ms in all | same |
 | Nav hover preview | header nav | letter `color` → `#b6a1ed` | fast, 20 ms apart, left to right | fast-out, right to left |
 | Arrow nudge | every link arrow (8.10) | `translate: 2px -2px` | fast, ease-out | fast-out, ease-in-out |
-| Resume sweep | ResumeButton | strip/window `transform` | slow, ease-out | slow-out, ease-in-out |
-| Brand icon fill | SocialLink | `clip-path` | slow, ease-out | slow-out, ease-in-out |
+| Resume sweep | ResumeButton | strip/window `transform` | slow, ease-in-out (polish 2h; ease-out until then) | slow-out, ease-in-out |
+| Brand icon fill | SocialLink | `clip-path` | slow, ease-in-out (polish 2h; ease-out until then) | slow-out, ease-in-out |
 | Brand label | SocialLink | `color` (GitHub) / underline `scaleX` (LinkedIn) | fast / base, ease-out | fast-out / base-out |
-| Email hover | CopyEmailButton | stroke `stroke-dashoffset` (one stagger late), right end `transform`, copy icon `scale` | slow / fast / fast, ease-out | slow-out / fast-out, after 55% of slow-out (~300 ms, when the stroke has cleared it; measured on its path) / at once |
+| Email hover | CopyEmailButton | stroke `stroke-dashoffset` (one stagger late), right end `transform`, copy icon `scale` | slow, ease-in-out (polish 2h) / fast, ease-out / fast, ease-spring (polish 2h: it pops to ~1.09) | slow-out / fast-out, after 55% of slow-out (~300 ms, when the stroke has cleared it; measured on its path) / at once |
 | Email press | CopyEmailButton | fill `clip-path`, labels `transform`, then the check `stroke-dashoffset` | slow, then base; holds 1.5 s | reverse: base, then slow |
-| Press | Button, ResumeButton, SocialLink, CopyEmailButton | `scale(.98)` | fast | fast-out |
+| Press | Button, ResumeButton, SocialLink, CopyEmailButton, tech tiles, the tech pill's clear button (`press` + `press-timing`) | `scale(.97)` (.98 until polish 2h) | fast, ease-out | back on ease-spring (polish 2h): fast while still hovered, fast-out otherwise; overshoots to ~1.003 |
 | Overlay X hover (polish 2f, 8.35) | the All projects close button | frosted disc `opacity`; X and ring `color` → accent; X `rotate: 90deg`, `scale: 1.08` | base, ease-out | base-out, ease-in-out |
-| Overlay X close (polish 2f) | the same, closed with it or the keyboard | button `scale: .88` (press), then the strokes' `stroke-dashoffset` (un-draw toward the center) and the X's `rotate(45deg)` more | press fast, ease-out, the overlay's close waiting ≤ 90 ms for it; collapse base-out, ease-in-out, with the overlay's fade | — (closed) |
+| Overlay X close (polish 2f) | the same, closed with it or the keyboard | button `scale: .88` (press), then the strokes' `stroke-dashoffset` (un-draw toward the center) and the X's `rotate(45deg)` more | press fast, ease-out, the overlay's close waiting ≤ 90 ms for it; collapse base-out, ease-in (polish 2h; ease-in-out until then), with the overlay's fade | — (closed) |
 | Project card | ProjectCard (M9b, 8.15) | lift, ring, glare, title grow and shimmer, image zoom, tag lift, tilt, magnet (the glass is the same at rest and hovered since polish 2a) | 0 / 60 / 120 / 160 + 40·i ms, base, slow, fast; shimmer 630 ms `--ease-sweep` (M9c) | -out partners, all at once |
 | Scroll reveal (M9c, 8.17) | every block after the hero | `opacity`, `translate: 0 20px → 0`, `scale: .98 → 1` | base, ease-out, 40 ms apart (≤ 8 steps), once, 5% before entering | — |
 | Card reveal (M9c) | project cards | `opacity`, `translate: 0 16px → 0` | slow, ease-out, 60 ms apart, once | — |
@@ -1424,14 +1424,14 @@ hover or keyboard focus of its own link:
 | Filter reflow (M9c, replaced in M9d) | project cards, everything after the grid | view-transition groups (`transform`), snapshots `opacity` | staying: slow, ease-out, 40 ms apart; arriving: base, after half of base; after-content: slow | leaving: base-out, ease-in-out |
 | Tech reorder (M9d, 8.19) | project cards, everything after the grid | FLIP `transform` (Web Animations) | slow, ease-out; cards 40 ms apart in the new order (≤ 5 steps) | — |
 | Card highlight (M9d) | the cards using the technology | accent ring + glow `opacity` | slow, ease-out, from half of slow (each as it lands), holds 900 ms (~1.9 s in all) | slow-out, ease-in-out |
-| Tech pill (M9d) | "<Tech> first" by the Projects heading | `opacity`, `translate: 0 4px → 0` | base, ease-out | base-out, ease-in-out |
-| Grid extras (M9e, 8.21) | a non-featured project joining or leaving the grid | arriving: `opacity`, `translateY(16px → 0)` (WAAPI); leaving: `opacity` where it was, out of the flow | slow, ease-out, from half of base, 40 ms apart | base-out, ease-in-out |
-| All projects open (M9e) | the overlay (8.21) | frost `opacity`; panel `opacity` + `translate: 0 24px → 0`; the first screen's cards `opacity` + `translate: 0 16px → 0`, 40 ms apart | frost and panel fade base, rise slow, cards slow, ease-out | everything together, base-out, ease-in-out |
+| Tech pill (M9d) | "<Tech> first" by the Projects heading | `opacity`, `translate: 0 4px → 0` | base, ease-out | base-out, ease-in (an exit, polish 2h) |
+| Grid extras (M9e, 8.21) | a non-featured project joining or leaving the grid | arriving: `opacity`, `translateY(16px → 0)` (WAAPI); leaving: `opacity` where it was, out of the flow | slow, ease-out, from half of base, 40 ms apart | base-out, ease-in (an exit, polish 2h) |
+| All projects open (M9e) | the overlay (8.21) | frost `opacity`; panel `opacity` + `translate: 0 24px → 0`; the first screen's cards `opacity` + `translate: 0 16px → 0`, 40 ms apart | frost and panel fade base, rise slow, cards slow, ease-out | everything together, base-out, ease-in (an exit, polish 2h) |
 | Lite card (M9e) | the overlay's cards | lift, ring, glare `opacity` (resting spot), link fills, arrows | base / slow / fast, as the grid's | -out partners |
-| Tech tile (M9d) | tech chips that lead to projects (buttons since polish 2b) | border → cyan mix, name → `text`; press `.98` | fast, ease-out | fast-out, ease-in-out |
+| Tech tile (M9d) | tech chips that lead to projects (buttons since polish 2b) | border → cyan mix, name → `text`; press `.97` | fast, ease-out | fast-out, ease-in-out; press back on ease-spring |
 | Hero intro | hero (8.11) | `opacity`, `translateY(12px → 0)` | base, 60 ms apart | — |
 | Glass tint | header | tint layer `opacity` | base, ease-out | base-out, ease-in-out |
-| Menu open / close | `<dialog>` | panel `opacity`; links `opacity` + `translateY(16px)` | panel base; links slow, 40 ms apart | panel base-out |
+| Menu open / close | `<dialog>` | panel `opacity`; links `opacity` + `translateY(16px)` | panel base; links slow, 40 ms apart | panel base-out, ease-in (an exit, polish 2h) |
 | Cursor glow | background (8.6) | window `transform`, `--glow-u` (M9c; `--px`/`--py` before) | ~70 ms trailing, follows the pointer and the scroll; fades in over slow (M9b; base in M9a) | fades out over slow-out when the pointer leaves (M9b; base-out in M9a) |
 | Progress bar | page top | `scaleX` on the scroll timeline | follows scroll | — |
 | Focus ring | every control | outline | instant | — |
@@ -1520,7 +1520,7 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
 | C10 | Link fill | the link's own hover or focus | the icon's brand copy rises (`clip-path`): GitHub green, Live demo `--color-demo`; the label takes the color | 0 | slow | slow-out |
 | C11 | Arrow nudge | same | 2 px up and right (8.10) | 0 | fast | fast-out |
 | C12 | Magnet | fine pointer within 8 px of a link | the link `translate`s toward the pointer by a quarter of the offset, at most 4 px across and 3 px down | continuous | lerp .2 per 60 Hz frame | eases back the same way |
-| C13 | Press | tap on a card (touch) | surface `scale .98` | 0 | fast | fast-out |
+| C13 | Press | tap on a card (touch) | surface `scale .97` (polish 2h) | 0 | fast, ease-out | fast-out, ease-spring (polish 2h) |
 | C14 | Metric icons (M10a, 8.23) | hover or focus | each icon's own move: the dot pulses (again and again while on), the trend arrow nudges up, the bolt flickers, the clock's hands sweep, the dollar flips, the download arrow drops, the bars dip | 160 ms + 40 ms per metric | held: fast; one-shots: slow; the pulse `--dur-live-pulse`, repeating | held: fast-out, together; one-shots and the pulse removed at once |
 | C15 | GitHub stars (M10a, 4.4) | hover or focus | the grey star twinkles: `scale` to 1.25 and `rotate` 72° | 60 ms (with the title) | slow, `--ease-in-out`, once | removed at once |
 
@@ -1587,7 +1587,7 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
 - Text on the tilted surface is resampled by the compositor, so it's slightly softer while tilted
   (crisp at rest, on keyboard focus and in WebKit); readable at 1x at the full 6°.
 - Touch: `:active` (iOS needs a touch listener: one passive `touchstart` on the list) scales the
-  surface to .98; the links' own press is skipped inside cards so it doesn't double.
+  surface to .97 (.98 until polish 2h), back on `--press-ease` (ease-spring); the links' own press is skipped inside cards so it doesn't double.
 - Fields planned for M10a/b: nothing assumes four cards, a card size, two links, one metric line or a
   tag count. (M10a replaced the metric line with 0-3 metrics; their stagger covers all three.) A featured card spanning two columns tilts the same (angles come from its own box, the
   glare is sized from its width); 0-2 links work (the magnet loops over what's there); the tag
@@ -2740,4 +2740,37 @@ yellow-green fringe between a yellow and a cyan area in testing) from winning a 
 not in the sitemap): per project the cover, the five image colors (found → as used, with ratios), the
 three colors in use with their choice, the glare and the band's lowest ratio, and a live sample card
 (the real ProjectCard; hover or focus plays the shimmer); then every preset by name.
+
+### 8.38 Easing curves (polish 2h)
+Every transition, keyframe animation and Web Animations call uses a curve from 8.5, picked by role.
+Durations, effects and reduced motion are unchanged. The one change in effect is the press: .98 → .97
+(Aarush's pick), so the spring release shows.
+- **Site 3, measured** (Chrome 1440, real hover): links and rows use `transition: all` with Tailwind's
+  `cubic-bezier(.4,0,.2,1)` (150 / 300 / 500 ms). The CTA sweep is tweened in JS: ~320 ms in,
+  accelerating (about a cubic ease-in, 14% done at half time) and stopping dead; leaving, it rises out
+  through the top, decelerating, over ~270 ms. There is no press scale. Our fills keep its acceleration
+  (`--ease-in-out`) and add the settle that its sweep lacks.
+- **Presses**: the `press` utility (`scale: .97` on `:active`, motion-safe) pairs with `press-timing`, a
+  `ui-timing` whose first curve is `--press-ease`. That is `--ease-spring` everywhere and `--ease-out` on
+  `:where(:active)`, which the pressed element's ancestors match too, so a pressed card's surface inherits
+  it. So `scale` goes first in a pressed control's transition list (`transition-[scale,color] press-timing
+  press`). `press-timing` is a separate utility because Tailwind emits `press` before `transition-[...]`,
+  whose default timing would then win. The overlay X keeps its .88 press and own timing (8.35).
+- **Fills** (Resume sweep, FillLink `.brand-copy`, the email border) are `--ease-in-out` both ways at the
+  in/out durations. The email's right end keeps `--ease-out` in; its wait on the way out (55% of
+  slow-out) was measured on the ease-in-out out path, which hasn't changed.
+- **Pops**: `--ease-spring` only on the press release and the email's copy icon (via `--pop` while grown).
+- **Exits**: `--ease-in` for the menu's close fade, the overlay's close (frost, panel, cards, the X's
+  collapse), the tech pill and the copy hint hiding, and cards leaving the grid (`tech-order.ts` sink,
+  `easeIn` in `readTiming`).
+- **Reversals**: the nav wave's in-passing letters come back on `--ease-in-out` (they went back on
+  ease-out), and the metric flicker's dips run on `--ease-in-out` per keyframe (they were linear).
+- **Left linear on purpose**: the progress bar and the featured parallax (their time is the scroll), the
+  users dot's fade (8.23), the discrete `visibility`/`display`/`overlay` steps, and the constant hold
+  segments in Web Animations. Pointer-follow effects keep their lerp. No `transition: all` anywhere.
+- **QA** (`qa/polish-2h/`): `frames.mjs` (LABEL=before|after) pauses and seeks every transition on the
+  hero Resume, GitHub, email and View all projects buttons through hover-in, hover-out, press and release,
+  and logs the values. `sheet.mjs` makes one sheet per button. Measured: the Resume strip is 4% across at
+  80 ms (73% before); a press reaches .9747 at 40 ms and settles at .97 by 160 ms; a release overshoots
+  to 1.0029 at 80 ms and is at rest by 150 ms; the copy icon pops to 1.095 at 80 ms.
 

@@ -87,6 +87,13 @@
     --io-base: var(--dur-base-out);
     --io-slow: var(--dur-slow-out);
     --io-ease: var(--ease-in-out);
+    /* The press's curve (polish 2h): down on ease-out while pressed, back up on ease-spring. :active
+       matches the pressed element's ancestors too, so a pressed card's surface inherits it. */
+    --press-ease: var(--ease-spring);
+  }
+
+  :where(:active) {
+    --press-ease: var(--ease-out);
   }
 
   :where(a, button):is(:focus-visible, :active) {
@@ -179,11 +186,20 @@ html[data-scroll-lock] body {
   transition-timing-function: var(--io-ease);
 }
 
-/* Press feedback: scale(.98) while pressed, none under reduced motion. Add scale to the transition. */
+/* ui-timing for a control with press: the in/out timing (fast), with the press's own curve for scale
+   (--press-ease), so scale goes FIRST in the transition list: transition-[scale,color] press-timing press.
+   Up to four properties; extra curves are ignored. (A separate utility: Tailwind emits press before
+   transition-[...], which would win over timing set in press.) */
+@utility press-timing {
+  transition-duration: var(--io-fast);
+  transition-timing-function: var(--press-ease), var(--io-ease), var(--io-ease), var(--io-ease);
+}
+
+/* Press feedback: scale(.97) while pressed, none under reduced motion. Pair with press-timing. */
 @utility press {
   @media (prefers-reduced-motion: no-preference) {
     &:active {
-      scale: 0.98;
+      scale: 0.97;
     }
   }
 }

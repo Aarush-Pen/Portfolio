@@ -73,14 +73,14 @@ const site = await getSite();
 
 <style is:global>
   /* Open: the panel fades in (--dur-base, ease-out) as the links rise 16 px and fade in, one stagger
-     apart (--dur-slow, ease-out). Close: the panel fades out (--dur-base-out, ease-in-out), links
+     apart (--dur-slow, ease-out). Close: the panel fades out (--dur-base-out, ease-in: an exit), links
      still. Each rule's timing belongs to the state it moves toward. allow-discrete keeps the dialog
      displayed and in the top layer until the fade ends; browsers without it open and close
      instantly. */
   #site-menu {
     opacity: 0;
     transition:
-      opacity var(--dur-base-out) var(--ease-in-out),
+      opacity var(--dur-base-out) var(--ease-in),
       display var(--dur-base-out) allow-discrete,
       overlay var(--dur-base-out) allow-discrete;
   }

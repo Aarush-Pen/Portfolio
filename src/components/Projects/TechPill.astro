@@ -32,7 +32,7 @@ const { scope, names, class: className } = Astro.props;
     type="button"
     data-pill-clear
     aria-label="Clear"
-    class="pill-clear press relative grid size-6 shrink-0 place-items-center rounded-full text-text-subtle transition-[color,background-color,scale] ui-timing interact:bg-surface-hover interact:text-text"
+    class="pill-clear press relative grid size-6 shrink-0 place-items-center rounded-full text-text-subtle transition-[scale,color,background-color] press-timing interact:bg-surface-hover interact:text-text"
   >
     <Icon name="close" class="size-3.5" />
   </button>
@@ -45,8 +45,8 @@ const { scope, names, class: className } = Astro.props;
     visibility: hidden;
     translate: 0 0.25rem;
     transition:
-      opacity var(--dur-base-out) var(--ease-in-out),
-      translate var(--dur-base-out) var(--ease-in-out),
+      opacity var(--dur-base-out) var(--ease-in),
+      translate var(--dur-base-out) var(--ease-in),
       visibility 0s linear var(--dur-base-out);
   }
 

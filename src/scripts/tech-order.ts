@@ -24,6 +24,7 @@ export interface Timing {
   stagger: number;
   easeOut: string;
   easeInOut: string;
+  easeIn: string;
   /** --reveal-card-rise, how far an arriving card rises. */
   rise: string;
 }
@@ -45,6 +46,7 @@ export function readTiming(): Timing {
     stagger: ms('--stagger'),
     easeOut: token('--ease-out') || 'ease-out',
     easeInOut: token('--ease-in-out') || 'ease-in-out',
+    easeIn: token('--ease-in') || 'ease-in',
     rise: token('--reveal-card-rise') || '1rem',
   };
 }
@@ -227,7 +229,7 @@ export function createTechOrder({
           { opacity: start?.opacity ?? 1, transform: start && start.transform !== 'none' ? start.transform : 'none' },
           { opacity: 0, transform: `translateY(${t.rise})` },
         ],
-        { duration: t.baseOut, easing: t.easeInOut, fill: 'forwards' },
+        { duration: t.baseOut, easing: t.easeIn, fill: 'forwards' },
       );
       sink.id = 'tech-leave';
       glides.add(sink);

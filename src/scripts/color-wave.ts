@@ -123,6 +123,7 @@ export function wave(items: readonly HTMLElement[], from: HTMLElement | null, to
   const accent = to ? after[index.get(groups[items.indexOf(to)][0])!] : '';
 
   const easing = style.getPropertyValue('--ease-out').trim() || 'ease-out';
+  const back = style.getPropertyValue('--ease-in-out').trim() || 'ease-in-out';
   let travel = 0;
   let end = 0;
   letters.forEach((letter, i) => {
@@ -137,14 +138,14 @@ export function wave(items: readonly HTMLElement[], from: HTMLElement | null, to
       animation = letter.animate({ color: [before[i], after[i]] }, { duration, delay, easing, fill: 'backwards' });
       end = Math.max(end, delay + duration);
     } else {
-      // In passing: up to the accent (within --dur-fast), held until the front has left the word,
-      // then back over --dur-fast.
+      // In passing: up to the accent (within --dur-fast, ease-out), held until the front has left the
+      // word, then back over --dur-fast (ease-in-out, the way back).
       const total = hold + duration;
       animation = letter.animate(
         [
           { color: after[i], easing },
           { color: accent, offset: Math.min(duration, hold) / total },
-          { color: accent, offset: hold / total, easing },
+          { color: accent, offset: hold / total, easing: back },
           { color: after[i] },
         ],
         { duration: total, delay, fill: 'backwards' },
