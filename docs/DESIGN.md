@@ -699,7 +699,9 @@ reduced motion.
 - Layout: a 1 px `border` rule at the top of the column, 24 px above the text; the section gap
   (40/64) above it. The footer doesn't clip its overflow (the wordmark clips itself). The wordmark sits 32 px (40 at ≥768) below and is cut at 0.66em, just above
   the baseline (caps start at 0.16em with line-height 1), so the top two thirds of the letters show
-  and the page bottom crops them like site 1. The body is a full-height flex column with a growing
+  and the page bottom crops them like site 1. Its scroll reveal (a 20 px rise) is clipped by a wrapper
+  (`overflow-y: clip`) at the same edge, so the hidden wordmark never adds scroll height (polish 2b3,
+  8.31). The body is a full-height (`min-height: 100svh`) flex column with a growing
   `main`, so on a short page (404) the wordmark still sits on the bottom edge.
 - The wordmark is a `::before` reading `data-wordmark`: decoration (WCAG 1.4.3 exempts it), and
   with no text node Lighthouse's contrast audit doesn't flag its 1.19:1.
@@ -1928,8 +1930,10 @@ fetched when it opens except the lazy images.
 
 **Layout.**
 - A native `<dialog id="all-projects-dialog">` opened with `showModal()`: full screen (`100dvh`), the
-  dialog itself scrolls (`overscroll-behavior: contain`), the page behind is inert and locked
-  (`overflow: hidden` with `scrollbar-gutter: stable`, so nothing behind shifts).
+  dialog itself scrolls (`overscroll-behavior: contain`), the page behind is inert and held by the scroll
+  lock (8.31: the body pinned in place, `scrollbar-gutter: stable`, so nothing behind shifts; the exact
+  position back on close). The full height stays `dvh`: the dialog is fixed and the page can't scroll
+  while it's open, so Safari's toolbar can't move under it.
   - Not `id="all-projects"`: after a fragment navigation the browser focuses the fragment's target, and
     that took focus off the close button right after `showModal()` had put it there (found in QA).
 - The frost: a fixed layer under the panel, `--overlay-tint` (bg at 60%) and `blur(--overlay-blur)`
@@ -2273,11 +2277,19 @@ Where the page opens, and what the URL and history hold. One inline head script 
 restoration from the history entry as it was before the reload, so a `manual` set while leaving or
 loading comes too late. The script saves and restores positions itself instead:
 - Each history entry keeps its scroll position in `history.state.scrollY`, never in the URL. It's saved
-  (`replaceState` with no URL, only when it changed) when scrolling stops (150 ms), on every click
-  (capture phase, so before a tile or link adds an entry) and on `pagehide`.
+  (`replaceState` with no URL, only when it changed) on every click (capture phase, so before a tile or
+  link adds an entry) and on `pagehide`. Never while scrolling (polish 2b3, 8.31): when scrolling stops
+  (150 ms) the position is only remembered in memory, by the entry's Navigation API key
+  (`navigation.currentEntry.key`), and `pagehide` keeps that list in `sessionStorage`
+  (`scroll:entries`). Browsers without the Navigation API still write the state when scrolling stops,
+  except when the scroll came from a touch.
 - `pagehide` also keeps it in `sessionStorage` (`scroll:<url>`): WebKit can bring an entry's state back
   empty after a Back from another page.
-- Back/Forward within the page (`popstate`) put the entry's position back at once.
+- Back/Forward within the page (`popstate`) put the entry's position back at once: the remembered one
+  for its key first, else its state. While the menu or the overlay holds the page, the scroll lock's
+  position moves instead (8.31).
+- The hold below runs once per page load, from the head script: no resize, `pageshow` or
+  `visualViewport` handler starts it again.
 
 **Where the page opens**, by the Navigation Timing API's `type`:
 
@@ -2291,7 +2303,8 @@ loading comes too late. The script saves and restores positions itself instead:
 - The scroll is held on that spot every frame until the page has loaded, fonts aren't loading and it
   has stayed put for 10 frames (2 s at most after load, 10 s overall). Instant (`behavior: 'instant'`),
   so the page's smooth `scroll-behavior` doesn't glide it.
-- A wheel, touch, key or pointer press stops the hold at once: the visitor's scroll always wins.
+- A wheel, touch (`touchstart` or `touchmove`), key or pointer press stops the hold at once: the
+  visitor's scroll always wins.
 - A reload never reads anything saved, so a reload mid-hold, or ten in a row, starts over at the top.
 - On a reload, `html[data-scroll-hold]` gives the `:target` a 100000 px `scroll-margin-top` until the
   hold ends, so the browser's own scroll to the fragment (WebKit starts it ~25 ms after load, smoothly)
@@ -2397,3 +2410,68 @@ Chrome and WebKit, local production build. Scripts and captures in `qa/polish-2c
   WebKit (keyboard Esc still returns to the opener with its ring).
 - **Screenshots** (`qa/polish-2d/`): `<before|after>-<chrome|webkit>-<scenario>-<width>.png`, the
   button after each close; `after-fallback-*` for the fallback path.
+
+### 8.31 Scroll behavior and viewport units (polish 2b3)
+Native scrolling is never touched: no script scrolls, focuses or writes history while the visitor
+scrolls, and the page's height never changes once it has loaded.
+- **No scroll snapping, no `content-visibility`** anywhere. `scroll-margin-top` (the header's height) on
+  `[id]` is the only scroll offset. `html { scroll-behavior: smooth }` (no reduced motion) only affects
+  scrolls the visitor asks for (nav links, tiles); every scroll of ours passes `behavior: 'instant'`.
+- **Viewport units.** No section is sized by the viewport: the hero sizes to its content. The body's
+  minimum height (a short page, 404) is `100svh`, the small viewport (Safari's toolbars shown), which
+  never changes as the toolbar collapses or expands. The menu and the overlay are fixed, full-screen
+  `dialog`s in `100dvh`: the page is locked while they're open, so the toolbar can't move under them.
+- **Constant page height.** The scroll reveals (8.17) move blocks with `translate` and `scale` only, so
+  no layout changes; the footer wordmark, the page's last box, is the one whose rise would hang below
+  the page and add 16-20 px of scroll height until it lands: its wrapper clips it (`overflow-y: clip`).
+  Every image has width and height; both fonts are `optional` (8.27).
+- **History while scrolling**: none. Positions are remembered by Navigation API entry key (8.27).
+- **The scroll lock** (menu and overlay, `window.scrollLock` in Base.astro's head script, CSS in
+  global.css):
+  - `hold()`, just before `showModal()` (and in the inline script that opens a shared `#all-projects`
+    link at the first paint): stores `scrollY`, sets `html[data-scroll-lock]` and `--scroll-lock-y`. The
+    html is `overflow: hidden` with `scrollbar-gutter: stable`, and the body is `position: fixed`,
+    `inset-inline: 0`, `top: -y`: pinned exactly where it was, the iOS-safe way (`overflow: hidden`
+    alone can let iOS Safari scroll or rubber-band the page). The sticky header stays at the top.
+  - Scroll-driven animations (the progress bar, 4.0; the first card's parallax image, 8.17) are paused
+    first, where they are (`getAnimations()`, only those on a scroll or view timeline). The root's
+    timeline goes inactive while pinned, so the progress bar shows `--scroll-lock-progress` (the page's
+    progress at `hold()`) instead.
+  - `release()`: on every close (X, Esc, backdrop, a menu link, Back, the 768 px switch): drops the
+    attribute and scrolls back to exactly the stored y, instantly, in the same task, then resumes the
+    paused animations. A menu link releases before the browser starts its scroll to the section.
+  - `moveTo(y)`: while locked, moves the page behind (Back/Forward's restored position; the overlay
+    landed on from a shared link brings "View all projects" to the center as it closes).
+  - Clicks and `pagehide` while locked save the locked position, not 0.
+
+### 8.32 Measured (polish 2b3)
+iPhone emulation (390 x 664, DPR 3, touch), Playwright WebKit and Chrome, local production build. Scripts
+in `qa/polish-2b3/`. Playwright's WebKit is desktop WebKit: it has no iOS momentum scrolling or Safari
+toolbar, so flings are touch events plus per-frame native scrolling (WebKit) or CDP touch scroll
+gestures (Chrome), and the toolbar is the viewport going 664 <-> 750 px tall mid-fling.
+- **Before** (`diagnose.mjs`, logs `diagnose-*.txt`):
+  - On a fresh load the page was 4830-4834 px tall and shrank to 4814 as a fling reached the footer
+    (the wordmark's reveal). The scroll position was pulled back with it: up to 20 px in one step in
+    WebKit, 6-8 px a frame in Chrome. Reloads and Back/Forward (no reveals) didn't do it.
+  - `history.replaceState` ran at every pause in a scroll, 9 times per slow drag with rests: mid-gesture
+    on touch. Its effect on iOS's own scrolling can't be measured here; it was the only call reaching the
+    browser while scrolling.
+  - Nothing else moved: no snapping, `content-visibility`, viewport-sized section, unsized image or
+    font swap; no element's layout depends on the viewport's height; no resize handler scrolls; the
+    reload hold stops at the first touch.
+- **After** (`fling-test.mjs`): fast and slow flings down and up, from fresh loads (reveals live), after
+  a reload and from a shared `#experience`, with the toolbar moving mid-fling: `scrollY` never steps back
+  more than 2 px going down (worst 0.0) nor forward going up; the document height is 4814 in every frame;
+  no `scrollTo`, `scrollBy`, `scrollIntoView`, `focus`, `replaceState` or `pushState` during any fling.
+  All pass in WebKit, in Chrome and in WebKit with the Navigation API hidden (`FALLBACK=1`). Main fails
+  16 (WebKit) and 14 (Chrome) of the same checks.
+- **Lock** (`lock-probe.mjs`, WebKit and Chrome, 390 and 1440): with the menu (390) or the overlay open,
+  every section heading, the header, the progress bar and the parallax image stay where they were;
+  X, Esc, a menu link (lands on its section under the header), Back, Forward then Esc give back the exact
+  `scrollY`; the overlay landed on from `#all-projects` closes with "View all projects" on screen and
+  focused.
+- **Regression**: 2b2's `reload-test.mjs` all pass (WebKit 390, Chrome 1440); 2d's `close-focus.mjs`
+  27/27 in both engines; the overlay break tests 39/39 (Chrome) and 36/36 (WebKit); 2c's nav wave trace
+  in order with no wrong-way letters in both. Full-page captures at 1440, 768 and 390 (reduced motion)
+  match main's text and boxes exactly; a few anti-aliased edge pixels differ (the 390 ones between two
+  runs of main too). The 404 matches pixel for pixel.

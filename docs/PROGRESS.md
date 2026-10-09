@@ -73,8 +73,28 @@ Polish 2d: no stuck outline after closing the overlay (chore/polish-2d):
   a `data-quiet-focus` fallback for browsers without the option. Rings were already `:focus-visible`
   only and button/link hovers already gated on `(hover: hover)` (DESIGN.md 8.21, 8.30).
 
+Polish 2b3: mobile Safari scroll jump fix (chore/polish-2b3):
+- [x] Scrolling on an iPhone no longer jumps back and snaps. Two causes: the footer wordmark's scroll
+  reveal hung 20 px below the page until it landed, so the page shrank under a fling reaching the footer
+  and pulled the position back (measured: up to 20 px); and 2b2's script wrote `history.replaceState` at
+  every pause in a scroll, mid-gesture on touch. The wordmark's rise is clipped (the page height is
+  constant), positions are remembered by Navigation API entry key with no history writes while
+  scrolling, the body's full height is `svh`, and the menu and the overlay use an iOS-safe scroll lock
+  that gives back the exact position. Reveals, the nav wave, the cursor grid, the hero intro and 2b2's
+  reload behavior are unchanged (DESIGN.md 8.27, 8.31, 8.32).
+
 ## Decisions
 (date - decision - why)
+- 2026-10-08 - Polish 2b3: the wordmark's reveal is clipped by a wrapper, not the footer - DESIGN.md 4.8
+  says the footer doesn't clip its overflow; the wrapper clips only the wordmark's rise at the page bottom.
+- 2026-10-08 - Polish 2b3: one scroll lock for the menu and the overlay (body pinned with `position: fixed`,
+  exact position back on close), replacing the CSS `overflow: hidden` locks - Aarush's pick (both, not only
+  the overlay); it lives in Base.astro's head script as `window.scrollLock` so no script goes external.
+- 2026-10-08 - Polish 2b3: scroll positions for in-page Back/Forward are kept by Navigation API entry key in
+  memory instead of `replaceState` on scroll stop - no history writes during an iOS gesture; browsers
+  without the API keep the old write except after a touch.
+- 2026-10-08 - Polish 2b3: the overlay keeps `100dvh` while the body moves to `100svh` - the overlay is fixed
+  and the page is locked under it, so the toolbar can't resize it mid-scroll.
 - 2026-10-04 - Polish 2d: after closing the overlay, the opener's ring follows the last input (keyboard
   or pointer), and browser Back counts as whatever came last - Back has no input of its own in the
   page; the last input is the best guess of how the visitor is moving.
