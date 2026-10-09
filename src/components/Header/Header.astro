@@ -109,7 +109,14 @@ const initials = site.name
     }
   }
 
+  /* Both ends written out (polish 2b3): with only `to`, WebKit (Safari 26) draws a scroll-driven
+     animation from the base value at the square of the progress, and flips to the right value for single
+     frames as a scroll starts, so the bar lagged and jumped back. */
   @keyframes scroll-progress {
+    from {
+      transform: scaleX(0);
+    }
+
     to {
       transform: scaleX(1);
     }
