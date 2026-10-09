@@ -7,10 +7,12 @@
  *   browser adds the history entry; Back closes the overlay and Forward opens it again. A shared link
  *   opens it from the first paint (the inline script after the dialog).
  * - X, Esc and a click on the backdrop close it through one path: back to the entry before it when a
- *   link opened it, or the hash dropped from the URL when the visitor landed on it.
+ *   link opened it, or the hash dropped from the URL when the visitor landed on it. The X and Esc press
+ *   the X and collapse it as it closes (polish 2f).
  * - The page behind is held by the scroll lock (Base.astro) from open until close() (polish 2b3).
- * - showModal() makes the page inert and keeps focus inside; it starts on the close button and goes
- *   back to "View all projects" on close, with its ring only after a keyboard close (polish 2d).
+ * - showModal() makes the page inert and keeps focus inside; it starts on the close button (its ring only
+ *   after a keyboard open, polish 2f) and goes back to "View all projects" on close, with its ring only
+ *   after a keyboard close (polish 2d).
  *   html[data-overlay] tells the cursor glow to fade out.
  * - Motion is CSS (AllProjects.astro): data-state="open" after the closed state is styled, and removed
  *   on close, which waits for the transitions before close(). Reduced motion: instant.
@@ -30,6 +32,8 @@ const SETTLE_MAX = 1500;
 const STILL_FRAMES = 8;
 /** At most this many cards rise in as it opens (the first screen's). */
 const ENTERING = 6;
+/** The X's press shows for this share of --dur-fast before it collapses (90 ms: closing waits that at most). */
+const PRESS = 0.6;
 
 /** How the visitor got into the overlay's history entry: a link from the page, or landing on the URL. */
 type Arrival = 'pushed' | 'landed';
@@ -120,15 +124,13 @@ export function setUpAllProjects(
   addEventListener('keydown', () => (lastInput = 'key'), { capture: true, passive: true });
   addEventListener('pointerdown', () => (lastInput = 'pointer'), { capture: true, passive: true });
 
-  const returnFocus = () => {
-    const opener = returnTarget();
-    if (!opener) return;
-    const ring = lastInput === 'key';
-    // close() may have put focus back on it already (Chrome focuses a clicked link) with whatever ring
-    // that had; focusing it again would change nothing.
-    if (document.activeElement === opener) opener.blur();
+  // Focus with the ring only when asked. Already focused (close() may have put focus back on the opener,
+  // Chrome focuses a clicked link; showModal() focuses the X) with whatever ring that had, focusing it
+  // again would change nothing.
+  const focusWith = (target: HTMLElement, ring: boolean) => {
+    if (document.activeElement === target) target.blur();
     let supported = false;
-    opener.focus({
+    target.focus({
       preventScroll: true,
       // Read only by browsers that know the option.
       get focusVisible() {
@@ -139,19 +141,30 @@ export function setUpAllProjects(
     if (supported || ring) return;
     // Older browsers (WebKit rings every script focus): data-quiet-focus hides the ring and the focus
     // style until the next key press or blur (global.css).
-    opener.dataset.quietFocus = '';
+    target.dataset.quietFocus = '';
     const done = new AbortController();
     const end = () => {
-      delete opener.dataset.quietFocus;
+      delete target.dataset.quietFocus;
       done.abort();
     };
     addEventListener('keydown', end, { capture: true, signal: done.signal });
-    opener.addEventListener('blur', end, { signal: done.signal });
+    target.addEventListener('blur', end, { signal: done.signal });
+  };
+
+  const returnFocus = () => {
+    const opener = returnTarget();
+    if (opener) focusWith(opener, lastInput === 'key');
   };
 
   let closing = false;
   let closeTimer: number | undefined;
   let enterTimer: number | undefined;
+  let collapseTimer: number | undefined;
+  // The X back at rest (closed, or opened again mid-close).
+  const resetX = () => {
+    window.clearTimeout(collapseTimer);
+    if (closeButton) delete closeButton.dataset.x;
+  };
   // Set while our own close() is pending: its close event needs no bookkeeping.
   let ownClose = false;
 
@@ -182,6 +195,9 @@ export function setUpAllProjects(
       order.set(slug, { animate: false, announce: false, timing: t });
       window.scrollLock?.hold();
       dialog.showModal();
+      // showModal() focused the X. WebKit rings every script focus, which would leave the X in its hover
+      // look after a tap: the ring (and that look) only after a keyboard open.
+      if (closeButton) focusWith(closeButton, lastInput === 'key');
       dialog.scrollTop = 0;
       root.toggleAttribute('data-overlay', true);
       if (!reduce.matches) markEntering();
@@ -193,6 +209,7 @@ export function setUpAllProjects(
       order.set(slug, { animate: true, timing: t });
     }
     closing = false;
+    resetX();
     dialog.dataset.state = 'open';
     window.clearTimeout(enterTimer);
     enterTimer = window.setTimeout(clearEntering, t.slowIn + (ENTERING + 1) * t.stagger + 50);
@@ -203,6 +220,7 @@ export function setUpAllProjects(
   const closed = () => {
     window.clearTimeout(enterTimer);
     clearEntering();
+    resetX();
     order.finish();
     dialog.removeAttribute('data-state');
     root.removeAttribute('data-overlay');
@@ -279,14 +297,43 @@ export function setUpAllProjects(
   addEventListener('hashchange', sync);
   addEventListener('popstate', sync);
 
-  closeButton?.addEventListener('click', requestClose);
+  // The X's close (polish 2f): pressed (data-x="press", scale .88), then its strokes un-draw toward the
+  // center while it turns on (data-x="collapse"), and the overlay's close starts with the un-draw. The
+  // press counts from when the X went down (a held click or Space has shown it already), so closing
+  // waits PRESS of --dur-fast at most. Reduced motion: no press or collapse, it closes at once.
+  let pressedAt: number | null = null;
+  /** `held`: how long the press has shown already (ms). */
+  const collapse = (held: number) => {
+    if (!dialog.open || closing || closeButton?.dataset.x) return;
+    if (!closeButton || reduce.matches) {
+      requestClose();
+      return;
+    }
+    closeButton.dataset.x = 'press';
+    collapseTimer = window.setTimeout(
+      () => {
+        closeButton.dataset.x = 'collapse';
+        requestClose();
+      },
+      Math.max(0, readTiming().fastIn * PRESS - held),
+    );
+  };
+  closeButton?.addEventListener('pointerdown', () => (pressedAt = performance.now()), { passive: true });
+  closeButton?.addEventListener('keydown', (event) => {
+    if ((event.key === 'Enter' || event.key === ' ') && !event.repeat) pressedAt = performance.now();
+  });
+  closeButton?.addEventListener('click', () => {
+    const held = pressedAt === null ? 0 : performance.now() - pressedAt;
+    pressedAt = null;
+    collapse(held);
+  });
 
   // Esc. When the browser won't let it be cancelled (a second Esc with no click in between), it closes
   // the dialog itself and the close event below does the rest.
   dialog.addEventListener('cancel', (event) => {
     if (!event.cancelable) return;
     event.preventDefault();
-    requestClose();
+    collapse(0);
   });
 
   dialog.addEventListener('close', () => {
