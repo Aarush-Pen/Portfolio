@@ -8,6 +8,8 @@ import { resolveLogo } from '../../lib/logo';
 import ExperienceEntry from './ExperienceEntry.astro';
 import OrgLogo from './OrgLogo.astro';
 import { getSections } from '../../lib/site';
+import RevealLines from '../ui/RevealLines.astro';
+import { BODY, MAX_STEPS, revealAt } from '../../lib/reveal';
 
 const { roles, education } = await getExperience();
 
@@ -20,21 +22,27 @@ const logos = new Map(
 const rolesHaveLogos = roles.some((e) => logos.get(e.id));
 const section = (await getSections()).experience;
 
+// First-scroll entrance (DESIGN.md 8.39): roles two --stagger-intro apart (the line draws between
+// them), then each degree one step after the last role.
+const roleAt = (i: number) => revealAt(BODY, `var(--stagger-intro) * ${2 * Math.min(i, MAX_STEPS - 1)}`);
+const eduAt = (i: number) =>
+  revealAt(BODY, `var(--stagger-intro) * ${Math.min((roles.length > 0 ? 2 * (Math.min(roles.length, MAX_STEPS) - 1) + 1 : 0) + i, 2 * MAX_STEPS)}`);
+
 ---
 
 <section id="experience" aria-labelledby="experience-title" class="section-accent pt-section">
-  {section.eyebrow && <p data-reveal class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
-  <h2 data-reveal id="experience-title" class="type-h2">{section.heading}</h2>
+  {section.eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
+  <h2 data-reveal="heading" id="experience-title" class="type-h2"><RevealLines text={section.heading} /></h2>
 
   <!-- Vertical timeline: a 9 px accent-ringed node, or the org's logo, on each title, joined by a
        dashed rule. -->
   {
     roles.length > 0 && (
       <ol role="list" class:list={['timeline mt-4', rolesHaveLogos && 'has-logos']}>
-        {roles.map((entry) => {
+        {roles.map((entry, i) => {
           const logo = logos.get(entry.id);
           return (
-            <li data-reveal class:list={['relative pb-6 last:pb-0 md:pb-8', logo && 'has-logo']}>
+            <li data-reveal="entry" style={roleAt(i)} class:list={['relative pb-6 last:pb-0 md:pb-8', logo && 'has-logo']}>
               {logo && (
                 <span class="timeline-logo">
                   <OrgLogo logo={logo} />
@@ -52,10 +60,12 @@ const section = (await getSections()).experience;
   {
     education.length > 0 && (
       <div class:list={['grid gap-4', roles.length > 0 ? 'mt-6 md:mt-8' : 'mt-4']}>
-        {education.map((entry) => {
+        {education.map((entry, i) => {
           const logo = logos.get(entry.id);
           return (
-            <div data-reveal class="edu-tile glass-card rounded-md border border-transparent p-card">
+            <div data-reveal="edu" style={eduAt(i)} class="edu-tile glass-card rounded-md border border-transparent p-card">
+              <!-- The entrance's light, once around the ring (8.39). Decoration only. -->
+              <span class="edu-sweep" aria-hidden="true"><span></span></span>
               {logo ? (
                 <div class="tile-with-logo">
                   <span class="tile-logo">
@@ -174,5 +184,101 @@ const section = (await getSections()).experience;
     mask:
       linear-gradient(black 0 0) content-box exclude,
       linear-gradient(black 0 0);
+  }
+
+  /* First-scroll entrance (DESIGN.md 8.39). Each role rises (ScrollReveal's `entry`) while its circle,
+     or dot, pops from .8; the rule below it draws downward from its center, one --stagger-intro later,
+     reaching the next circle as that role lands. */
+  .timeline > li:not(:last-child)::before {
+    transform-origin: top;
+  }
+
+  :global(html.js) .timeline > li[data-reveal-state='shown'] .timeline-logo,
+  :global(html.js) .timeline > li[data-reveal-state='shown']:not(.has-logo)::after {
+    transition:
+      opacity var(--dur-base) var(--ease-out) var(--reveal-delay, 0ms),
+      scale var(--dur-base) var(--ease-spring) var(--reveal-delay, 0ms);
+  }
+
+  :global(html.js) .timeline > li[data-reveal-state='shown']::before {
+    transition: scale var(--dur-base) var(--ease-in-out) calc(var(--reveal-delay, 0ms) + var(--stagger-intro));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .timeline > li[data-reveal-state='hidden'] .timeline-logo,
+    :global(html.js) .timeline > li[data-reveal-state='hidden']:not(.has-logo)::after {
+      opacity: 0;
+      scale: var(--reveal-pop-scale);
+    }
+
+    :global(html.js) .timeline > li[data-reveal-state='hidden']::before {
+      scale: 1 0;
+    }
+  }
+
+  /* The education tile's sweep: as the tile rises, a light in UVA's colors runs once around its ring,
+     clockwise, and fades. A wide conic wedge turns (transform only) inside a copy of the ring's mask. */
+  .edu-sweep {
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    -webkit-mask:
+      linear-gradient(black 0 0) content-box,
+      linear-gradient(black 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(black 0 0) content-box exclude,
+      linear-gradient(black 0 0);
+  }
+
+  .edu-sweep > span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 120%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background-image: conic-gradient(
+      transparent 0deg 280deg,
+      var(--color-uva-blue-light) 330deg,
+      color-mix(in oklab, var(--color-uva-orange), var(--color-text) 50%) 357deg,
+      transparent 360deg
+    );
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .edu-tile[data-reveal-state='shown'] .edu-sweep {
+      animation: edu-sweep-fade var(--dur-slow) var(--ease-in-out) var(--reveal-delay, 0ms) both;
+    }
+
+    :global(html.js) .edu-tile[data-reveal-state='shown'] .edu-sweep > span {
+      animation: edu-sweep-turn var(--dur-slow) var(--ease-sweep) var(--reveal-delay, 0ms) both;
+    }
+  }
+
+  @keyframes edu-sweep-turn {
+    from {
+      rotate: 0deg;
+    }
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @keyframes edu-sweep-fade {
+    from {
+      opacity: 0;
+    }
+    15%,
+    75% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
   }
 </style>

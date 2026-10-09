@@ -7,26 +7,30 @@ import CopyEmailButton from '../ui/CopyEmailButton.astro';
 import ResumeButton from '../ui/ResumeButton.astro';
 import SocialLink from '../ui/SocialLink.astro';
 import { getSections } from '../../lib/site';
+import RevealLines from '../ui/RevealLines.astro';
+import { BODY, revealAt } from '../../lib/reveal';
 
 const section = (await getSections()).contact;
 
 ---
 
 <section id="contact" aria-labelledby="contact-title" class="section-accent-4 pt-section">
-  {section.eyebrow && <p data-reveal class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
-  <h2 data-reveal id="contact-title" class="type-h2">{section.heading}</h2>
-  <p data-reveal class="mt-2 max-w-measure text-pretty text-text-muted">{section.text}</p>
+  {section.eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
+  <h2 data-reveal="heading" id="contact-title" class="type-h2"><RevealLines text={section.heading} /></h2>
+  <!-- First-scroll entrance (DESIGN.md 8.39): the line, the email button, then Resume, GitHub and
+       LinkedIn, one --stagger-intro apart, like the hero's intro. -->
+  <p data-reveal style={revealAt(BODY)} class="mt-2 max-w-measure text-pretty text-text-muted">{section.text}</p>
 
   <!-- The email pill comes first. Its box always holds its grown size (copy icon out), so hovering
        it never moves the links. From 768 px everything shares one row; at 640-767 the links wrap
        under the pill as a group. Below 640 the pill fills the row, then Resume fills the next one
        beside the GitHub and LinkedIn icons, as in the hero. Visual order is DOM order. -->
-  <div data-reveal class="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-    <CopyEmailButton fill />
+  <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+    <CopyEmailButton fill data-reveal="" style={revealAt(BODY, 'var(--stagger-intro)')} />
     <ul role="list" class="grid grid-cols-[1fr_auto_auto] items-center gap-x-2 sm:flex sm:gap-x-0">
-      <li class="grid sm:mr-3"><ResumeButton variant="outline" /></li>
-      <li><SocialLink network="github" labels="sm" /></li>
-      <li><SocialLink network="linkedin" labels="sm" /></li>
+      <li data-reveal style={revealAt(BODY, 'var(--stagger-intro) * 2')} class="grid sm:mr-3"><ResumeButton variant="outline" /></li>
+      <li data-reveal style={revealAt(BODY, 'var(--stagger-intro) * 3')}><SocialLink network="github" labels="sm" /></li>
+      <li data-reveal style={revealAt(BODY, 'var(--stagger-intro) * 4')}><SocialLink network="linkedin" labels="sm" /></li>
     </ul>
   </div>
 </section>

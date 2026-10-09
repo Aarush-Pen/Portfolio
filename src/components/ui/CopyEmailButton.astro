@@ -25,12 +25,14 @@ interface Props {
   /** Fill the row below 640 px. The pill is then as wide as it gets; the copy icon still grows. */
   fill?: boolean;
   class?: string;
+  /** Anything else (data-reveal, style) goes on the outer box. */
+  [attribute: string]: unknown;
 }
 
-const { fill = false, class: className } = Astro.props;
+const { fill = false, class: className, ...attributes } = Astro.props;
 ---
 
-<span class:list={['relative flex', className]}>
+<span class:list={['relative flex', className]} {...attributes}>
   <span
     class:list={[
       'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border-strong px-5',

@@ -30,6 +30,8 @@ import Icon from '../ui/Icon.astro';
 import AllProjects from './AllProjects.astro';
 import ProjectCard from './ProjectCard.astro';
 import TechPill from './TechPill.astro';
+import RevealLines from '../ui/RevealLines.astro';
+import { BODY, MAX_STEPS, revealAt } from '../../lib/reveal';
 import { getSections, getSite } from '../../lib/site';
 import { GRID_SIZE, getProjects, gridDefault, gridFor, projectTech, techLinks, techSlug } from '../../lib/projects';
 
@@ -67,10 +69,10 @@ const section = (await getSections()).projects;
   <!-- Targets for #projects?tech=<slug> links: at the section's top, so they land like #projects. -->
   {links.map(({ slug }) => <span id={`projects?tech=${slug}`} aria-hidden="true" class="absolute top-0" />)}
 
-  {section.eyebrow && <p data-reveal class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
+  {section.eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
   <div class="relative">
     <!-- Focus lands here when the pill's clear button goes away under it. -->
-    <h2 data-reveal id="projects-title" tabindex="-1" class="w-fit type-h2">{section.heading}</h2>
+    <h2 data-reveal="heading" id="projects-title" tabindex="-1" class="w-fit type-h2"><RevealLines text={section.heading} /></h2>
     <!-- On the heading's line and out of the flow, so showing it never moves the cards. Hidden until a
          technology is first (data-state, the script below). -->
     <TechPill scope="grid" names={names} class="absolute inset-y-0 right-0 my-auto max-w-[calc(100%-8rem)]" />
@@ -97,7 +99,7 @@ const section = (await getSections()).projects;
     {
       cards.map((project, i) =>
         i < shown.length ? (
-          <li data-reveal="card" data-card={i} data-tags={projectTech(project).map(techSlug).join(' ')}>
+          <li data-reveal="card" style={revealAt(BODY, `var(--stagger-card) * ${Math.min(i, MAX_STEPS - 1)}`)} data-card={i} data-tags={projectTech(project).map(techSlug).join(' ')}>
             <ProjectCard project={project} parallax={i === 0} />
           </li>
         ) : (
@@ -134,8 +136,9 @@ const section = (await getSections()).projects;
     })();
   </script>
 
-  <!-- Side by side from 640, stacked full width below. -->
-  <div data-reveal class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+  <!-- Side by side from 640, stacked full width below. They rise in one card step after the last card
+       (8.39). -->
+  <div data-reveal style={revealAt(BODY, `var(--stagger-card) * ${Math.min(shown.length, MAX_STEPS)}`)} class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
     <Button href="/projects" label="View all projects" icon="grid" data-all-projects-open />
     <FillLink
       href={site.github.repos}

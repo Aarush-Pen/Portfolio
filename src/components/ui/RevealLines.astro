@@ -1,0 +1,23 @@
+---
+/**
+ * A heading's text, one span per word, for the line reveal (DESIGN.md 8.39): each line slides up from
+ * behind a mask. The words are inline-blocks with or without JS, so the heading lays out the same
+ * either way; ui/ScrollReveal.astro groups them into lines when the heading plays. Put it inside an
+ * element marked data-reveal="heading".
+ */
+interface Props {
+  text: string;
+}
+
+const words = Astro.props.text.trim().split(/\s+/);
+---
+
+{
+  words.map((word, i) => (
+    <>
+      {i > 0 && ' '}
+      {/* One line: whitespace inside the inline-block would widen the word. */}
+      <span class="reveal-word"><span>{word}</span></span>
+    </>
+  ))
+}
