@@ -31,7 +31,7 @@ const Tag = link ? 'a' : 'div';
   class:list={[
     'frost flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5',
     // The arrow's glyph has its own side bearing, so the padding after it is 2 px less (mobile only).
-    link && 'tech-link press cursor-pointer transition-[border-color,scale] ui-timing max-md:pr-2',
+    link && 'tech-link press cursor-pointer transition-[scale,border-color] press-timing max-md:pr-2',
   ]}
 >
   <!-- Decorative: the name next to it is the text. A logo too dark for the chip sits on a white plate

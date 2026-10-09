@@ -33,7 +33,7 @@ const label = 'Resume';
   rel="noopener noreferrer"
   class:list={[
     'resume relative isolate inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5',
-    'type-small whitespace-nowrap transition-[scale] ui-timing press',
+    'type-small whitespace-nowrap transition-[scale] press-timing press',
     variant === 'filled' ? 'text-bg' : 'border border-border-strong text-text',
     className,
   ]}
@@ -61,6 +61,8 @@ const label = 'Resume';
   .resume {
     /* 1 while hovered or focused. */
     --sweep: 0;
+    /* The arrow runs at 0.8x the sweep's duration, landing just ahead of it (global.css). */
+    --arrow-time: calc(var(--io-slow) * 0.8);
   }
 
   .resume:focus-visible {
@@ -90,15 +92,15 @@ const label = 'Resume';
 
   /* Always on their own compositor layers, so rest, sweep and settled render the same way (promoted
      only while animating, they were clipped differently until the animation ended). The one
-     permanent will-change on the site (DESIGN.md 8.2). The sweep runs at the in/out timing
-     (--dur-slow in, --dur-slow-out back). */
+     permanent will-change on the site (DESIGN.md 8.2). The sweep is a fill: --dur-slow in,
+     --dur-slow-out back, ease-in-out both ways (it accelerates and settles). */
   .strip,
   .window,
   .dark-label {
     position: absolute;
     inset-block: 0;
     will-change: transform;
-    transition: transform var(--io-slow) var(--io-ease);
+    transition: transform var(--io-slow) var(--ease-in-out);
   }
 
   /* Moving layers overshoot the pill by 2 px on each side, so only the rounded clip ever forms its

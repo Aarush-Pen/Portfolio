@@ -165,7 +165,7 @@ const items = metrics.map(({ text, type }) => {
 
     /* One-shots, played once each time the card turns on. */
     .metric[data-motion='flicker'] :global(svg) {
-      animation: var(--metric-anim) var(--dur-slow) linear var(--metric-delay);
+      animation: var(--metric-anim) var(--dur-slow) var(--ease-in-out) var(--metric-delay);
     }
 
     .metric[data-motion='tick'] :global(path:last-child),

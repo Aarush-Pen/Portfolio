@@ -273,10 +273,28 @@
   --shadow-frost: 0 8px 24px rgb(0 0 0 / 0.25);
   --shadow-glass-card: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.3);
 
-  /* Easing (DESIGN.md 8.5): ease-out for entrances and anything moving toward "on" (hover-in),
-     ease-in-out for the way back and for the background's loops. */
+  /* Easing (DESIGN.md 8.5): ease-out for entrances and anything moving toward "on" (hover-in, a
+     press going down), ease-in-out for the way back and for fills (they accelerate and settle), ease-in
+     for exits (something leaving the page: the menu, the overlay, a card leaving the grid), and
+     ease-spring for small pops only (a press released, an icon popping in): it overshoots ~10%. */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* The link arrows' bounce: out to 2.25x its end and back, smooth all the way (a 10% spring overshoot
+     is invisible on a 2 px move). Two sine halves sampled every 2.5%: out decelerating into a rounded
+     peak at 38% of the time, then an S-curve back that slows into the rest. A cubic-bezier can't do
+     this: one that overshoots 2.25x jumps most of the way in its first frame and comes back at a
+     near-constant speed. Browsers without linear() get --ease-spring (section 2). */
+  --ease-bounce: linear(
+    0, 0.232 2.5%, 0.462 5%, 0.686 7.5%, 0.904 10%, 1.112 12.5%,
+    1.307 15%, 1.489 17.5%, 1.655 20%, 1.804 22.5%, 1.933 25%, 2.041 27.5%,
+    2.128 30%, 2.192 32.5%, 2.233 35%, 2.250 37.5%, 2.247 40%, 2.234 42.5%,
+    2.211 45%, 2.179 47.5%, 2.138 50%, 2.089 52.5%, 2.032 55%, 1.969 57.5%,
+    1.900 60%, 1.827 62.5%, 1.751 65%, 1.672 67.5%, 1.593 70%, 1.515 72.5%,
+    1.438 75%, 1.364 77.5%, 1.294 80%, 1.230 82.5%, 1.172 85%, 1.121 87.5%,
+    1.079 90%, 1.045 92.5%, 1.020 95%, 1.005 97.5%, 1
+  );
   /* A gentler in-out for a sweep the eye should follow (the title shimmer, M9c): its middle runs at
      1.6x the average speed, where ease-in-out's runs at 2.9x. */
   --ease-sweep: cubic-bezier(0.37, 0, 0.63, 1);
@@ -403,6 +421,13 @@
       --space-section: 4rem;
       --space-card: 1.25rem;
       --logo-size: 2.25rem;
+    }
+  }
+
+  /* Before linear() (Safari < 17.2): the arrows fall back to the spring (DESIGN.md 8.38). */
+  @supports not (transition-timing-function: linear(0, 1)) {
+    :root {
+      --ease-bounce: var(--ease-spring);
     }
   }
 

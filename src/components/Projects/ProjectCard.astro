@@ -188,7 +188,7 @@ const responsive = {
   .card-surface {
     transition:
       translate var(--card-base) var(--card-ease),
-      scale var(--card-fast) var(--card-ease);
+      scale var(--card-fast) var(--press-ease);
   }
 
   .card-glare-clip {
@@ -359,15 +359,15 @@ const responsive = {
       }
     }
 
-    /* Touch: the surface presses down while tapped; the links inside skip their own press so it
-       doesn't double. */
+    /* Touch: the surface presses down to .97 while tapped (ease-out) and springs back (--press-ease);
+       the links inside skip their own press so it doesn't double. */
     @media (hover: none) {
       .card:active {
         --card-fast: var(--dur-fast);
       }
 
       .card:active .card-surface {
-        scale: 0.98;
+        scale: 0.97;
       }
 
       .card :global([data-magnet]):active {

@@ -48,7 +48,7 @@ const { fill = false, class: className } = Astro.props;
     aria-label={`Copy email address ${site.email}`}
     class:list={[
       'email hidden type-small whitespace-nowrap js:inline-flex',
-      'transition-[scale] ui-timing press',
+      'transition-[scale] press-timing press',
       fill && 'email-fill max-sm:grow',
     ]}
   >
@@ -111,12 +111,14 @@ const { fill = false, class: className } = Astro.props;
   .email[data-state='copied'] {
     --grow: 1;
     --trace: 1;
+    --pop: var(--ease-spring);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .email:hover {
       --grow: 1;
       --trace: 1;
+      --pop: var(--ease-spring);
     }
   }
 
@@ -170,11 +172,12 @@ const { fill = false, class: className } = Astro.props;
   }
 
   /* One dash as long as the path, then a longer gap: offset 1 hides it, 0 shows all of it. Drawing
-     starts one stagger late, so the right end is out before the stroke reaches it. */
+     starts one stagger late, so the right end is out before the stroke reaches it. A fill: ease-in-out
+     both ways (it accelerates and settles), at the in/out durations. */
   .trace rect {
     stroke-dasharray: 1 2;
     stroke-dashoffset: calc(1 - var(--trace));
-    transition: stroke-dashoffset var(--io-slow) var(--io-ease) calc(var(--trace) * var(--stagger));
+    transition: stroke-dashoffset var(--io-slow) var(--ease-in-out) calc(var(--trace) * var(--stagger));
   }
 
   .content {
@@ -288,8 +291,8 @@ const { fill = false, class: className } = Astro.props;
     opacity: 0;
     transform: translate(-50%, calc(var(--spacing) * 2));
     transition:
-      opacity var(--dur-fast-out) var(--ease-in-out),
-      transform var(--dur-fast-out) var(--ease-in-out),
+      opacity var(--dur-fast-out) var(--ease-in),
+      transform var(--dur-fast-out) var(--ease-in),
       visibility 0s linear var(--dur-fast-out);
   }
 
@@ -304,8 +307,8 @@ const { fill = false, class: className } = Astro.props;
   }
 
   /* After the address, out of the flow (the button's end padding holds its slot). It grows from
-     nothing at the resting edge and moves out with the pill's right end; on leave it shrinks back
-     in at once, ahead of the edge. */
+     nothing at the resting edge and moves out with the pill's right end, popping in (ease-spring,
+     --pop while grown); on leave it shrinks back in at once, ahead of the edge (the out curve). */
   .content :global(.copy-icon) {
     position: absolute;
     top: 50%;
@@ -313,7 +316,7 @@ const { fill = false, class: className } = Astro.props;
     margin-top: calc(var(--spacing) * -2);
     color: var(--color-accent);
     transform: translateX(calc(var(--slot) / -2 * (1 - var(--grow)))) scale(var(--grow));
-    transition: transform var(--io-fast) var(--io-ease);
+    transition: transform var(--io-fast) var(--pop, var(--io-ease));
   }
 
   /* Filling the row below 640 px, the pill is already as wide as it gets: content centered, both

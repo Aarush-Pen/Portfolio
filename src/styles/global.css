@@ -81,12 +81,23 @@
      --io-ease. At rest they hold the 1.3x slower -out partners and ease-in-out, the timing for the
      way back; while the control is hovered (fine pointer), focused or pressed they hold the in
      timing and ease-out. The browser uses the timing of the state it's moving to, so hover-in runs
-     at the in timing and hover-out at the out timing. Children inherit them. */
+     at the in timing and hover-out at the out timing. Children inherit them. --io-pop is the curve
+     for a small pop inside the control (its arrow, the overlay's X turning, polish 2h): ease-spring
+     on the way in, ease-in-out back. --io-bounce is the same for the link arrows, with --ease-bounce. */
   :root {
     --io-fast: var(--dur-fast-out);
     --io-base: var(--dur-base-out);
     --io-slow: var(--dur-slow-out);
     --io-ease: var(--ease-in-out);
+    --io-pop: var(--ease-in-out);
+    --io-bounce: var(--ease-in-out);
+    /* The press's curve (polish 2h): down on ease-out while pressed, back up on ease-spring. :active
+       matches the pressed element's ancestors too, so a pressed card's surface inherits it. */
+    --press-ease: var(--ease-spring);
+  }
+
+  :where(:active) {
+    --press-ease: var(--ease-out);
   }
 
   :where(a, button):is(:focus-visible, :active) {
@@ -94,6 +105,8 @@
     --io-base: var(--dur-base);
     --io-slow: var(--dur-slow);
     --io-ease: var(--ease-out);
+    --io-pop: var(--ease-spring);
+    --io-bounce: var(--ease-bounce);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -102,6 +115,8 @@
       --io-base: var(--dur-base);
       --io-slow: var(--dur-slow);
       --io-ease: var(--ease-out);
+      --io-pop: var(--ease-spring);
+    --io-bounce: var(--ease-bounce);
     }
   }
 
@@ -112,10 +127,12 @@
 
   /* Link arrows (DESIGN.md 8.10): every arrow next to a link (or a button that leads somewhere: the tech
      tiles) moves 2 px the way it points (up and right) on fine-pointer hover or keyboard focus of its
-     own link, at the link's in/out timing, together with the link's own fill. None under reduced
-     motion. */
+     own link, at the link's in/out timing, together with the link's own fill: it shoots out to ~4.5 px
+     and bounces back to 2 px (--io-bounce, polish 2h); it eases back on ease-in-out. A
+     link with a fill (FillLink, ResumeButton) sets --arrow-time to 0.8x the fill's duration. None under
+     reduced motion. */
   .link-arrow {
-    transition: translate var(--io-fast) var(--io-ease);
+    transition: translate var(--arrow-time, var(--io-fast)) var(--io-bounce);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -179,11 +196,20 @@ html[data-scroll-lock] body {
   transition-timing-function: var(--io-ease);
 }
 
-/* Press feedback: scale(.98) while pressed, none under reduced motion. Add scale to the transition. */
+/* ui-timing for a control with press: the in/out timing (fast), with the press's own curve for scale
+   (--press-ease), so scale goes FIRST in the transition list: transition-[scale,color] press-timing press.
+   Up to four properties; extra curves are ignored. (A separate utility: Tailwind emits press before
+   transition-[...], which would win over timing set in press.) */
+@utility press-timing {
+  transition-duration: var(--io-fast);
+  transition-timing-function: var(--press-ease), var(--io-ease), var(--io-ease), var(--io-ease);
+}
+
+/* Press feedback: scale(.97) while pressed, none under reduced motion. Pair with press-timing. */
 @utility press {
   @media (prefers-reduced-motion: no-preference) {
     &:active {
-      scale: 0.98;
+      scale: 0.97;
     }
   }
 }
