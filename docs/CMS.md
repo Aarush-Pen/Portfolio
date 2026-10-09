@@ -142,9 +142,9 @@ use steps of 10 (10, 20, 30) so a new item can go between two others (15). New e
 | Show live demo link | The Live demo button shows when this is on and the URL is filled. |
 | Missing link note | Required whenever a button doesn't show: one line on why ("No live demo: it needs a local GPU."). |
 | Metrics | Up to 3 results under the summary, each a Text ("120 weekly active users") and an Icon. Icon "Auto" picks it from the text: users/active → users, % → percentage, ms/faster/latency → speed, $ → money, hours/minutes/saved → time, downloads/installs → downloads, anything else → other. |
-| Featured | In the Projects section's grid. Every visible project is in View all projects either way, and picking a technology pulls its projects into the grid. |
+| Featured | In the Projects section's grid, which always shows 4: the first 4 featured projects by Featured order (filled from the All-projects order if fewer than 4 are featured). Every visible project is in View all projects either way. Picking a technology shows the first 4 projects built with it, in All-projects order (filled with the others), and "View all N … projects" when more than 4 use it. |
 | Featured order | Position in the grid. Empty: uses the all-projects order. |
-| All-projects order | Position in View all projects and on /projects. |
+| All-projects order | Position in View all projects and on /projects, and in the grid while a technology is chosen. |
 | Visible | Off hides the project everywhere. |
 | Accent | The card's color: its glow, hover ring and tags. |
 | Shimmer start / Shimmer end | Colors of the title animation when this card is hovered. Defaults violet → pink. The build warns if a pair would make the title hard to read. |

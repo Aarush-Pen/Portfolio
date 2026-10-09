@@ -86,8 +86,29 @@ Polish 2b3: mobile Safari scroll jump fix (chore/polish-2b3):
   written out and it tracks the scroll exactly. Reveals, the nav wave, the cursor grid, the hero intro and
   2b2's reload behavior are unchanged (DESIGN.md 8.27, 8.31, 8.32).
 
+Polish 2e: the main projects section always shows 4 (chore/polish-2e):
+- [x] The Projects grid shows exactly four cards (fewer only when fewer projects are visible). No filter:
+  the featured four by featured order. A technology: every visible project in All-projects order, the ones
+  using it first, the first four; more than four shows "View all N <Tech> projects", which opens the
+  overlay with it. Clearing brings the featured four back. Leaving cards fade and sink 16 px out of the
+  flow, so the grid never holds more than four mid-swap. One filter everywhere: the overlay opens with it
+  (pill next to the X), the overlay's pill x clears it everywhere, the X, Esc, backdrop and Back keep it;
+  `#projects?tech=` and `#all-projects?tech=` keep the state; every tile filters the grid. Announced
+  ("Showing the first 4 Python projects"). Reduced motion: instant (DESIGN.md 8.33, 8.34).
+
 ## Decisions
 (date - decision - why)
+- 2026-10-09 - Polish 2e: leaving cards fade and sink 16 px (`--dur-base-out`) - Aarush's pick; the brief
+  said "the existing View Transitions reflow", but that reflow has been FLIP since M9d (view transitions
+  were 50-106 ms tasks), where leaving cards only faded in place.
+- 2026-10-09 - Polish 2e: "View all N <Tech> projects" sits under the grid, centered, in the flow - Aarush's
+  pick; it shows only with more than four, and what follows glides when it comes and goes.
+- 2026-10-09 - Polish 2e: with fewer than four featured projects, the grid fills from `allOrder`; with more,
+  the first four by `featuredOrder` - "always exactly 4" applies with no choice too.
+- 2026-10-09 - Polish 2e: closing the overlay rewrites the page entry it returns to with the current choice
+  (`replaceState`) - the entry before the overlay holds the old choice, and the X must keep the new one.
+- 2026-10-09 - Polish 2e: without JS, tiles none of the default four use still link to /projects - a
+  `#projects` link can't reorder without JS; with JS every tile filters the grid.
 - 2026-10-09 - Polish 2b3 round 2: scroll-driven keyframes write both ends (`from` and `to`) - with only
   `to`, WebKit draws them from the base value wrongly (p², flickering to p as a scroll starts).
 - 2026-10-08 - Polish 2b3: the wordmark's reveal is clipped by a wrapper, not the footer - DESIGN.md 4.8

@@ -7,11 +7,12 @@
  *   Build-generated CSS orders (and, in the grid, shows) the cards from it, so a shared link is right
  *   from the first paint; this moves the <li>s in the DOM to match, so the tab order and screen
  *   readers follow the screen.
- * - The grid holds every visible project: the featured ones, then the rest (`data-extra`, hidden). A
- *   technology pulls the extras built with it into the grid; putting the order back sends them away.
+ * - The overlay shows every card, that technology's first. The grid shows four (`orderFor`, polish 2e):
+ *   it holds every visible project, the ones it doesn't show hidden by the build's CSS.
  * - Motion (FLIP, Web Animations on transform and opacity): cards that stay, and what follows the
- *   list, glide from where they are on screen to their new places; arriving cards rise in; leaving
- *   ones fade out where they were. A new choice mid-glide starts from where everything is.
+ *   list, glide from where they are on screen to their new places; arriving cards (and anything after
+ *   the list that shows up) rise in; leaving ones fade and sink out of the flow, so the list never
+ *   holds more than it shows. A new choice mid-glide starts from where everything is.
  */
 
 export interface Timing {
@@ -62,6 +63,15 @@ export interface TechOrderOptions {
   following?: () => Element[];
   /** What to say when the order goes back. */
   resetMessage: string;
+  /** The cards shown for a choice, in order (default: every card, that technology's first). */
+  orderFor?: (slug: string | null, cards: readonly HTMLElement[]) => HTMLElement[];
+  /** What to say for a choice; `count` is how many cards use it (default: "Showing 2 Python projects first"). */
+  describe?: (name: string, count: number) => string;
+  /**
+   * Called once the cards are in their new order, before anything is measured again: what follows the
+   * list may change here (show or hide with `hidden`), and it glides, rises in or sinks out with them.
+   */
+  onChange?: (slug: string | null) => void;
 }
 
 export interface TechOrder {
@@ -79,7 +89,17 @@ export interface TechOrder {
   finish(): void;
 }
 
-export function createTechOrder({ list, pill, status, attribute, following = () => [], resetMessage }: TechOrderOptions): TechOrder {
+export function createTechOrder({
+  list,
+  pill,
+  status,
+  attribute,
+  following = () => [],
+  resetMessage,
+  orderFor,
+  describe = (name, count) => `Showing ${count} ${name} project${count === 1 ? '' : 's'} first`,
+  onChange,
+}: TechOrderOptions): TechOrder {
   const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const pillName = pill.querySelector<HTMLElement>('[data-pill-name]');
@@ -88,15 +108,11 @@ export function createTechOrder({ list, pill, status, attribute, following = () 
   const cards = [...list.children] as HTMLElement[];
 
   const uses = (card: HTMLElement, slug: string) => (card.dataset.tags ?? '').split(' ').includes(slug);
-  // An extra (a project that isn't featured) is in the grid only while a technology it uses is first.
-  // Same rule as the build's CSS.
-  const shows = (card: HTMLElement, slug: string | null) => !card.hasAttribute('data-extra') || (slug !== null && uses(card, slug));
-  // The cards shown for a choice, in their new order: that technology's first, then the rest, each
-  // group in build order (featured, then extras).
-  const ordered = (slug: string | null) => {
-    const shown = cards.filter((card) => shows(card, slug));
-    return slug ? [...shown.filter((card) => uses(card, slug)), ...shown.filter((card) => !uses(card, slug))] : shown;
-  };
+  // The cards shown for a choice, in their new order. By default every card: that technology's first,
+  // then the rest, each group in build order. Same rule as the build's CSS.
+  const ordered = (slug: string | null) =>
+    orderFor?.(slug, cards) ??
+    (slug ? [...cards.filter((card) => uses(card, slug)), ...cards.filter((card) => !uses(card, slug))] : cards);
 
   // Moves the shown cards into this order (the hidden ones end up after them). moveBefore keeps hover,
   // focus and running transitions on a moved card. Without it (Safari) a moved card leaves the document
@@ -139,30 +155,44 @@ export function createTechOrder({ list, pill, status, attribute, following = () 
   const reflowed = () => list.dispatchEvent(new Event('cards:reflow'));
   const displayed = (el: Element) => el.getClientRects().length > 0;
 
-  // A leaving card fades out where it was, out of the flow, then is hidden again.
-  const LEAVING = ['display', 'position', 'left', 'top', 'width', 'height', 'pointer-events'];
-  const settleLeaving = (card: HTMLElement) => {
-    for (const property of LEAVING) card.style.removeProperty(property);
-    card.removeAttribute('data-leaving');
+  // A leaving card (or what follows the list, going away) fades and sinks where it was, out of the flow
+  // (its parent is positioned), then is hidden again.
+  const LEAVING = ['display', 'position', 'left', 'top', 'width', 'height', 'margin', 'pointer-events'];
+  // Something after the list goes with `hidden`, which the base styles enforce (!important): it's lifted
+  // while it sinks (data-leaving="hidden") and put back after.
+  const settleLeaving = (el: HTMLElement) => {
+    if (!el.hasAttribute('data-leaving')) return;
+    for (const property of LEAVING) el.style.removeProperty(property);
+    if (el.dataset.leaving === 'hidden') el.hidden = true;
+    el.removeAttribute('data-leaving');
   };
 
   const reorder = (slug: string | null, animate: boolean, t: Timing) => {
     const order = ordered(slug);
     const before = animate ? cards.filter(displayed) : [];
-    const movers: Element[] = animate ? [...before, ...following()] : [];
+    const after = (animate ? following() : []) as HTMLElement[];
+    const movers: HTMLElement[] = [...before, ...after];
+    // Every read before any write (a read after a write restyles again).
     const first = movers.map((el) => el.getBoundingClientRect());
-    const box = list.getBoundingClientRect();
-    const leaving = before.filter((card) => !order.includes(card));
-    // A card already fading out keeps fading from where it is.
-    const fadeFrom = new Map(leaving.map((card) => [card, parseFloat(getComputedStyle(card).opacity) || 0]));
+    const parents = movers.map((el) => el.parentElement?.getBoundingClientRect());
+    // What follows the list shows or hides with `hidden`; one already sinking out counts as gone.
+    const wasShown = movers.map((el) => !el.hidden && !(after.includes(el) && el.hasAttribute('data-leaving')));
+    // A card already leaving keeps fading and sinking from where it is.
+    const from = new Map(
+      movers.filter((el) => !cards.includes(el) || !order.includes(el)).map((el) => {
+        const style = getComputedStyle(el);
+        return [el, { opacity: parseFloat(style.opacity) || 0, transform: style.transform }];
+      }),
+    );
 
     for (const glide of glides) glide.cancel();
     glides.clear();
-    for (const card of cards) settleLeaving(card);
+    for (const el of [...cards, ...after]) settleLeaving(el);
 
     if (slug) root.dataset[attribute] = slug;
     else delete root.dataset[attribute];
     place(order);
+    onChange?.(slug);
 
     const run = ++generation;
     for (const card of cards) card.removeAttribute('data-lead');
@@ -171,29 +201,39 @@ export function createTechOrder({ list, pill, status, attribute, following = () 
       return;
     }
 
-    // Out of the flow before anything is measured, so the grid closes up behind it.
-    leaving.forEach((card) => {
-      const r = first[movers.indexOf(card)];
-      card.style.setProperty('display', 'list-item');
-      card.style.setProperty('position', 'absolute');
-      card.style.setProperty('left', `${r.left - box.left}px`);
-      card.style.setProperty('top', `${r.top - box.top}px`);
-      card.style.setProperty('width', `${r.width}px`);
-      card.style.setProperty('height', `${r.height}px`);
-      card.style.setProperty('pointer-events', 'none');
-      card.toggleAttribute('data-leaving', true);
-      const fade = card.animate([{ opacity: fadeFrom.get(card) ?? 1 }, { opacity: 0 }], {
-        duration: t.baseOut,
-        easing: t.easeInOut,
-        fill: 'forwards',
-      });
-      fade.id = 'tech-leave';
-      glides.add(fade);
-      fade.finished.then(
+    const leaving = movers.filter((el, i) => wasShown[i] && (cards.includes(el) ? !order.includes(el) : el.hidden));
+    const arriving = [...order.filter((card) => !before.includes(card)), ...after.filter((el, i) => !wasShown[before.length + i] && !el.hidden)];
+
+    // Out of the flow before anything is measured, so the list closes up behind it.
+    leaving.forEach((el) => {
+      const i = movers.indexOf(el);
+      const r = first[i];
+      const box = parents[i] ?? r;
+      el.style.setProperty('display', el.tagName === 'LI' ? 'list-item' : 'block');
+      el.style.setProperty('position', 'absolute');
+      el.style.setProperty('left', `${r.left - box.left}px`);
+      el.style.setProperty('top', `${r.top - box.top}px`);
+      el.style.setProperty('width', `${r.width}px`);
+      el.style.setProperty('height', `${r.height}px`);
+      el.style.setProperty('margin', '0');
+      el.style.setProperty('pointer-events', 'none');
+      el.dataset.leaving = el.hidden ? 'hidden' : '';
+      el.hidden = false;
+      const start = from.get(el);
+      const sink = el.animate(
+        [
+          { opacity: start?.opacity ?? 1, transform: start && start.transform !== 'none' ? start.transform : 'none' },
+          { opacity: 0, transform: `translateY(${t.rise})` },
+        ],
+        { duration: t.baseOut, easing: t.easeInOut, fill: 'forwards' },
+      );
+      sink.id = 'tech-leave';
+      glides.add(sink);
+      sink.finished.then(
         () => {
           if (run !== generation) return;
-          settleLeaving(card);
-          fade.cancel();
+          settleLeaving(el);
+          sink.cancel();
         },
         () => undefined,
       );
@@ -202,7 +242,7 @@ export function createTechOrder({ list, pill, status, attribute, following = () 
     // The cards moving to the top pass over the others (the frost is translucent, so the order shows).
     if (slug) for (const card of cards) card.toggleAttribute('data-lead', uses(card, slug));
     movers.forEach((el, i) => {
-      if (leaving.includes(el as HTMLElement)) return;
+      if (leaving.includes(el) || arriving.includes(el) || !wasShown[i]) return;
       const last = el.getBoundingClientRect();
       const dx = first[i].left - last.left;
       const dy = first[i].top - last.top;
@@ -218,20 +258,19 @@ export function createTechOrder({ list, pill, status, attribute, following = () 
       glides.add(glide);
     });
 
-    // Arriving: they rise into their places after the others start moving.
-    order
-      .filter((card) => !before.includes(card))
-      .forEach((card) => {
-        const index = order.indexOf(card);
-        const rise = card.animate([{ opacity: 0, transform: `translateY(${t.rise})` }, { opacity: 1, transform: 'none' }], {
-          duration: t.slowIn,
-          easing: t.easeOut,
-          delay: Math.min(index, 5) * t.stagger + t.baseIn / 2,
-          fill: 'backwards',
-        });
-        rise.id = 'tech-enter';
-        glides.add(rise);
+    // Arriving: they rise into their places after the others start moving (what follows the list after
+    // the last card).
+    arriving.forEach((el) => {
+      const index = cards.includes(el) ? order.indexOf(el) : order.length;
+      const rise = el.animate([{ opacity: 0, transform: `translateY(${t.rise})` }, { opacity: 1, transform: 'none' }], {
+        duration: t.slowIn,
+        easing: t.easeOut,
+        delay: Math.min(index, 5) * t.stagger + t.baseIn / 2,
+        fill: 'backwards',
       });
+      rise.id = 'tech-enter';
+      glides.add(rise);
+    });
 
     const done = [...glides].map((glide) => glide.finished.catch(() => undefined));
     void Promise.all(done).then(() => {
@@ -289,8 +328,7 @@ export function createTechOrder({ list, pill, status, attribute, following = () 
       status.textContent = resetMessage;
       return;
     }
-    const count = cards.filter((card) => uses(card, slug)).length;
-    status.textContent = `Showing ${count} ${names.get(slug)} project${count === 1 ? '' : 's'} first`;
+    status.textContent = describe(names.get(slug) ?? slug, cards.filter((card) => uses(card, slug)).length);
   };
 
   let state: string | null = (root.dataset[attribute] as string | undefined) ?? null;

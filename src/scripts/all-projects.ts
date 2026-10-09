@@ -17,6 +17,9 @@
  * - Tags inside choose a technology here: buttons (polish 2b: no link preview); the URL is replaced
  *   (Back still closes), the overlay scrolls to its top, then the cards move (tech-order.ts) and light
  *   up.
+ * - One choice everywhere (polish 2e): it opens with the grid's technology ("View all projects" and
+ *   "View all N <Tech> projects" link to #all-projects?tech=<slug>), tells the grid whatever it chooses
+ *   or clears, and closing it keeps the choice (the page's entry takes it: Projects.astro).
  */
 import { createTechOrder, readTiming } from './tech-order';
 
@@ -31,7 +34,23 @@ const ENTERING = 6;
 /** How the visitor got into the overlay's history entry: a link from the page, or landing on the URL. */
 type Arrival = 'pushed' | 'landed';
 
-export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorElement | null) {
+export interface AllProjects {
+  /** The grid chose: the overlay takes it (while closed) and its links open with it. */
+  follow(slug: string | null): void;
+  isOpen(): boolean;
+  /** Whether the URL just left the overlay (Back, or a close); reading it resets it. */
+  takeLeft(): boolean;
+}
+
+/**
+ * `openers`: the links that open it ("View all projects" first, the fallback for focus on close).
+ * `onChoice`: told every technology it puts first, or null.
+ */
+export function setUpAllProjects(
+  dialog: HTMLDialogElement,
+  openers: readonly HTMLAnchorElement[],
+  onChoice?: (slug: string | null) => void,
+): AllProjects | undefined {
   const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const panel = dialog.querySelector<HTMLElement>('[data-ap-panel]');
@@ -43,19 +62,32 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
   const clear = pill?.querySelector<HTMLButtonElement>('[data-pill-clear]');
   if (!panel || !list || !pill || !status) return;
 
+  // Every opener links to the overlay with the current choice.
+  const linkTo = (slug: string | null) => {
+    for (const link of openers) link.href = slug ? `#all-projects?tech=${slug}` : '#all-projects';
+  };
+
   const order = createTechOrder({
     list,
     pill,
     status,
     attribute: 'allTech',
     resetMessage: 'Projects back in the usual order',
+    onChange: (slug) => {
+      linkTo(slug);
+      onChoice?.(slug);
+    },
   });
 
-  if (opener) {
-    opener.href = '#all-projects';
-    opener.setAttribute('aria-haspopup', 'dialog');
-    opener.setAttribute('aria-controls', dialog.id);
+  for (const link of openers) {
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.setAttribute('aria-controls', dialog.id);
   }
+  linkTo(order.state);
+  // Focus goes back to the link that opened it, or "View all projects" when that one has gone.
+  let opened: HTMLAnchorElement | undefined;
+  for (const link of openers) link.addEventListener('click', () => (opened = link));
+  const returnTarget = () => (opened?.isConnected && opened.getClientRects().length > 0 ? opened : openers[0]);
 
   // The cards' tags lead to their technology inside the overlay (on /projects they stay text).
   for (const tag of list.querySelectorAll<HTMLElement>('[data-tag]')) {
@@ -89,6 +121,7 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
   addEventListener('pointerdown', () => (lastInput = 'pointer'), { capture: true, passive: true });
 
   const returnFocus = () => {
+    const opener = returnTarget();
     if (!opener) return;
     const ring = lastInput === 'key';
     // close() may have put focus back on it already (Chrome focuses a clicked link) with whatever ring
@@ -184,6 +217,7 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
     // A visitor who landed on the overlay has the page at its top: bring "View all projects" on screen
     // under the fading backdrop, so focus goes back to something they can see.
     // The page is locked: move it behind the frost (centered, like scrollIntoView's block: 'center').
+    const opener = returnTarget();
     if (opener && !onScreen(opener)) {
       const lock = window.scrollLock;
       const r = opener.getBoundingClientRect();
@@ -199,12 +233,25 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
     }, t.baseOut + 30);
   };
 
-  // Leaves the overlay's URL: back to the entry before it when a link opened it, or the hash dropped
-  // (a visitor who landed on it would otherwise leave the site).
+  // Set when the URL leaves the overlay, for the grid's history listener (which runs after this one's).
+  let left = false;
+
+  // Leaves the overlay's URL: back to the entry before it when a link opened it (the grid gives that
+  // entry the choice), or the hash dropped (a visitor who landed on it would otherwise leave the site),
+  // keeping the choice: #projects?tech=<slug>.
   const leaveUrl = () => {
     if (!fromUrl()) return;
-    if (arrival() === 'pushed') history.back();
-    else history.replaceState({ ...(history.state ?? {}), overlay: null }, '', location.pathname + location.search);
+    if (arrival() === 'pushed') {
+      left = true;
+      history.back();
+      return;
+    }
+    const slug = order.state;
+    history.replaceState(
+      { ...(history.state ?? {}), overlay: null, tech: slug },
+      '',
+      location.pathname + location.search + (slug ? `#projects?tech=${slug}` : ''),
+    );
   };
 
   const requestClose = () => {
@@ -225,6 +272,7 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
         order.set(want.slug, { animate: true });
       }
     } else if (dialog.open) {
+      left = true;
       hide();
     }
   };
@@ -320,4 +368,19 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
     remember('landed');
     show(fromUrl()?.slug ?? null);
   }
+
+  return {
+    follow(slug) {
+      if (slug !== null && !order.names.has(slug)) slug = null;
+      linkTo(slug);
+      // Open, its URL holds the choice (the grid follows it, not the other way round).
+      if (!dialog.open && slug !== order.state) order.set(slug, { animate: false, announce: false });
+    },
+    isOpen: () => dialog.open,
+    takeLeft() {
+      const was = left;
+      left = false;
+      return was;
+    },
+  };
 }
