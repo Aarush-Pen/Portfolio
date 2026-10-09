@@ -121,7 +121,8 @@ Polish 2h: easing curves on buttons and hovers (chore/polish-2h):
   (`--ease-out`, `--ease-in-out`, and new `--ease-in`, `--ease-spring`). Hover-in ease-out, hover-out
   ease-in-out at 1.3x. Presses go down to .97 (was .98) on ease-out and spring back. The Resume sweep,
   the GitHub/LinkedIn/Live demo icon fills and the email border accelerate and settle (ease-in-out both
-  ways). The email's copy icon pops. The menu close, overlay close, cards leaving the grid, the tech pill
+  ways). The email's copy icon, every link arrow's nudge and the All projects X's 90° turn pop on the
+  spring (overshoot, then settle). The menu close, overlay close, cards leaving the grid, the tech pill
   and the copy hint exit on ease-in. The nav wave's in-passing letters and the metric flicker no longer
   use ease-out or linear. Durations, effects (apart from the press depth), reduced motion and layout are
   unchanged. No `transition: all` existed. Audit and site 3's measurements: DESIGN.md 8.38; before/after

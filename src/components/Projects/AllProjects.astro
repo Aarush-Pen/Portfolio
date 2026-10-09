@@ -140,7 +140,8 @@ const { projects, names } = Astro.props;
 
   /* The close button (DESIGN.md 8.35, polish 2f). Fine-pointer hover or keyboard focus: a frosted disc
      fades in behind the X, the X and the ring turn accent, the X turns 90° and grows to 1.08, all at
-     --dur-base with --ease-out, back at --dur-base-out with --ease-in-out (the --io-* timing). A close
+     --dur-base with --ease-out (the turn on --ease-spring, so it swings just past 90° and settles:
+     --io-pop, polish 2h), back at --dur-base-out with --ease-in-out (the --io-* timing). A close
      with the X or the keyboard (all-projects.ts): data-x="press" holds the button at .88, then
      data-x="collapse" un-draws the four half strokes toward the center while the X turns 45° more, with
      the overlay's fade (--dur-base-out, --ease-in). Reduced motion: the colors only, at once. */
@@ -157,11 +158,13 @@ const { projects, names } = Astro.props;
     --io-fast: var(--dur-fast);
     --io-base: var(--dur-base);
     --io-ease: var(--ease-out);
+    --io-pop: var(--ease-out);
   }
 
   .all-projects .ap-close[data-x='collapse'] {
     --io-base: var(--dur-base-out);
     --io-ease: var(--ease-in);
+    --io-pop: var(--ease-in);
   }
 
   .all-projects .ap-close-disc {
@@ -179,7 +182,7 @@ const { projects, names } = Astro.props;
   .all-projects .ap-close-x {
     transition-property: rotate, scale, transform;
     transition-duration: var(--io-base);
-    transition-timing-function: var(--io-ease);
+    transition-timing-function: var(--io-pop), var(--io-ease), var(--io-ease);
   }
 
   /* Each half stroke is 6√2 ≈ 8.49 long: one 9 dash covers it, and the 12 gap keeps the next dash off it. */

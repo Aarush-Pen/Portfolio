@@ -1097,7 +1097,7 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 | `--ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | Entrances, hover-in, every state moving toward "on" |
 | `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Reversals (hover-out), fills both ways (polish 2h: they accelerate and settle), background loops |
 | `--ease-in` | `cubic-bezier(0.55, 0, 1, 0.45)` | Exits (polish 2h): something leaving the page (menu and overlay close, a card leaving the grid, the tech pill and the copy hint hiding) |
-| `--ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Small pops only (polish 2h): a press released, the email's copy icon popping in. Overshoots ~10% |
+| `--ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Small pops only (polish 2h): a press released, the email's copy icon popping in, the link arrows' nudge and the overlay X's turn (via `--io-pop`). Overshoots ~10% |
 | `--dur-fast` / `--dur-fast-out` | 150 / 195 ms | Colors, arrows, icon pops, press, nav letters |
 | `--dur-base` / `--dur-base-out` | 240 / 312 ms | Fades, the glass tint, the hero intro, the menu panel |
 | `--dur-slow` / `--dur-slow-out` | 420 / 546 ms | Sweeps, fills, strokes, scroll reveal, menu links |
@@ -1407,14 +1407,14 @@ hover or keyboard focus of its own link:
 | Link color | text links, footer, header name, menu | `color` → accent-2 | fast, ease-out | fast-out, ease-in-out |
 | Nav wave | header nav (8.9) | letter `color` (Web Animations since polish 2c) | fast per letter, as a front crossing the bar in `--wave-sweep` (250 ms) reaches it; items crossed light in passing; ≤ ~450 ms in all | same |
 | Nav hover preview | header nav | letter `color` → `#b6a1ed` | fast, 20 ms apart, left to right | fast-out, right to left |
-| Arrow nudge | every link arrow (8.10) | `translate: 2px -2px` | fast, ease-out | fast-out, ease-in-out |
+| Arrow nudge | every link arrow (8.10) | `translate: 2px -2px` | fast, ease-spring (polish 2h: to ~2.2 px and back; ease-out until then) | fast-out, ease-in-out |
 | Resume sweep | ResumeButton | strip/window `transform` | slow, ease-in-out (polish 2h; ease-out until then) | slow-out, ease-in-out |
 | Brand icon fill | SocialLink | `clip-path` | slow, ease-in-out (polish 2h; ease-out until then) | slow-out, ease-in-out |
 | Brand label | SocialLink | `color` (GitHub) / underline `scaleX` (LinkedIn) | fast / base, ease-out | fast-out / base-out |
 | Email hover | CopyEmailButton | stroke `stroke-dashoffset` (one stagger late), right end `transform`, copy icon `scale` | slow, ease-in-out (polish 2h) / fast, ease-out / fast, ease-spring (polish 2h: it pops to ~1.09) | slow-out / fast-out, after 55% of slow-out (~300 ms, when the stroke has cleared it; measured on its path) / at once |
 | Email press | CopyEmailButton | fill `clip-path`, labels `transform`, then the check `stroke-dashoffset` | slow, then base; holds 1.5 s | reverse: base, then slow |
 | Press | Button, ResumeButton, SocialLink, CopyEmailButton, tech tiles, the tech pill's clear button (`press` + `press-timing`) | `scale(.97)` (.98 until polish 2h) | fast, ease-out | back on ease-spring (polish 2h): fast while still hovered, fast-out otherwise; overshoots to ~1.003 |
-| Overlay X hover (polish 2f, 8.35) | the All projects close button | frosted disc `opacity`; X and ring `color` → accent; X `rotate: 90deg`, `scale: 1.08` | base, ease-out | base-out, ease-in-out |
+| Overlay X hover (polish 2f, 8.35) | the All projects close button | frosted disc `opacity`; X and ring `color` → accent; X `rotate: 90deg`, `scale: 1.08` | base, ease-out; the turn ease-spring (polish 2h: to ~98° and back to 90°) | base-out, ease-in-out |
 | Overlay X close (polish 2f) | the same, closed with it or the keyboard | button `scale: .88` (press), then the strokes' `stroke-dashoffset` (un-draw toward the center) and the X's `rotate(45deg)` more | press fast, ease-out, the overlay's close waiting ≤ 90 ms for it; collapse base-out, ease-in (polish 2h; ease-in-out until then), with the overlay's fade | — (closed) |
 | Project card | ProjectCard (M9b, 8.15) | lift, ring, glare, title grow and shimmer, image zoom, tag lift, tilt, magnet (the glass is the same at rest and hovered since polish 2a) | 0 / 60 / 120 / 160 + 40·i ms, base, slow, fast; shimmer 630 ms `--ease-sweep` (M9c) | -out partners, all at once |
 | Scroll reveal (M9c, 8.17) | every block after the hero | `opacity`, `translate: 0 20px → 0`, `scale: .98 → 1` | base, ease-out, 40 ms apart (≤ 8 steps), once, 5% before entering | — |
@@ -2759,7 +2759,12 @@ Durations, effects and reduced motion are unchanged. The one change in effect is
 - **Fills** (Resume sweep, FillLink `.brand-copy`, the email border) are `--ease-in-out` both ways at the
   in/out durations. The email's right end keeps `--ease-out` in; its wait on the way out (55% of
   slow-out) was measured on the ease-in-out out path, which hasn't changed.
-- **Pops**: `--ease-spring` only on the press release and the email's copy icon (via `--pop` while grown).
+- **Pops**: `--ease-spring` on the press release, the email's copy icon (via `--pop` while grown), every
+  link arrow's nudge and the overlay X's 90° turn. The last two read `--io-pop`, a fifth `--io-*` value:
+  `--ease-spring` while the link or button is hovered, focused or pressed, `--ease-in-out` at rest, so
+  they pop out and ease back. The X's `[data-x]` states set it to the press and collapse curves, and its
+  scale keeps ease-out. Measured (`qa/polish-2h/pops.mjs`): the arrow reaches 2.19 px at 80 ms and
+  settles at 2 px by 150 ms; the X reaches 98.4° at 150 ms and settles at 90° by 240 ms.
 - **Exits**: `--ease-in` for the menu's close fade, the overlay's close (frost, panel, cards, the X's
   collapse), the tech pill and the copy hint hiding, and cards leaving the grid (`tech-order.ts` sink,
   `easeIn` in `readTiming`).

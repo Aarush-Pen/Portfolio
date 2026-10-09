@@ -81,12 +81,15 @@
      --io-ease. At rest they hold the 1.3x slower -out partners and ease-in-out, the timing for the
      way back; while the control is hovered (fine pointer), focused or pressed they hold the in
      timing and ease-out. The browser uses the timing of the state it's moving to, so hover-in runs
-     at the in timing and hover-out at the out timing. Children inherit them. */
+     at the in timing and hover-out at the out timing. Children inherit them. --io-pop is the curve
+     for a small pop inside the control (its arrow, the overlay's X turning, polish 2h): ease-spring
+     on the way in, ease-in-out back. */
   :root {
     --io-fast: var(--dur-fast-out);
     --io-base: var(--dur-base-out);
     --io-slow: var(--dur-slow-out);
     --io-ease: var(--ease-in-out);
+    --io-pop: var(--ease-in-out);
     /* The press's curve (polish 2h): down on ease-out while pressed, back up on ease-spring. :active
        matches the pressed element's ancestors too, so a pressed card's surface inherits it. */
     --press-ease: var(--ease-spring);
@@ -101,6 +104,7 @@
     --io-base: var(--dur-base);
     --io-slow: var(--dur-slow);
     --io-ease: var(--ease-out);
+    --io-pop: var(--ease-spring);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -109,6 +113,7 @@
       --io-base: var(--dur-base);
       --io-slow: var(--dur-slow);
       --io-ease: var(--ease-out);
+      --io-pop: var(--ease-spring);
     }
   }
 
@@ -119,10 +124,10 @@
 
   /* Link arrows (DESIGN.md 8.10): every arrow next to a link (or a button that leads somewhere: the tech
      tiles) moves 2 px the way it points (up and right) on fine-pointer hover or keyboard focus of its
-     own link, at the link's in/out timing, together with the link's own fill. None under reduced
-     motion. */
+     own link, at the link's in/out timing, together with the link's own fill: it pops out on
+     ease-spring and eases back on ease-in-out (--io-pop, polish 2h). None under reduced motion. */
   .link-arrow {
-    transition: translate var(--io-fast) var(--io-ease);
+    transition: translate var(--io-fast) var(--io-pop);
   }
 
   @media (prefers-reduced-motion: no-preference) {
