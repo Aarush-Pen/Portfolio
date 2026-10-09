@@ -145,13 +145,14 @@ Polish 2i: first-scroll entrance animations (chore/polish-2i):
   are unchanged (DESIGN.md 8.39).
 
 Polish 2j: subtle interactions on the other elements (chore/polish-2j):
-- [x] Seven small hover and keyboard-focus effects, on the motion tokens and 2h's curves. The header name's
-  letters ease apart and turn purple; the menu's numbers slide 4 px toward their label; project tags lift
+- [x] Seven small hover and keyboard-focus effects, on the motion tokens and 2h's curves. Purple wipes through
+  the header name from the left; the menu's numbers slide 4 px toward their label; project tags lift
   1 px with a brighter border; linked tech tiles lift 2 px as their logo tilts on the arrows' bounce;
   contribution days grow to 1.2 while their tooltip shows, and the tooltip fades in; a text-color underline
   draws under Let's talk while any of its links is hovered or focused; footer links grow an accent-2
   underline from the left. Touch gets tap-safe versions only; reduced motion keeps the color changes,
-  instant. Layout and every resting pixel unchanged (DESIGN.md 8.40).
+  instant. Layout and every resting pixel unchanged (DESIGN.md 8.40). Also fixed: clicking the name scrolls to
+  the top every time in Safari (a second click used to bounce back; DESIGN.md 8.27).
 
 ## Decisions
 (date - decision - why)
@@ -160,8 +161,13 @@ Polish 2j: subtle interactions on the other elements (chore/polish-2j):
   tile's 180° gradient turn were dropped: a hover would say they're clickable (4.5's rule), and they can't
   take keyboard focus without fake tab stops.
 - 2026-10-09 - Polish 2j: the header name gets the "AP monogram" effect at every width (the monogram only
-  shows below 360 px); its letters are inline-blocks with their kerning put back by a one-time script, so it
-  renders exactly as before at rest. Two letters spread 1 px each, not 3.
+  shows below 360 px). Round 2 (Aarush: the letters looked too cramped; keep the original spacing): the
+  letters-easing-apart effect (inline-block letters with their kerning put back by a script) is gone and the
+  name is plain text again; purple now wipes through it from the left, a clipped copy laid over the text.
+- 2026-10-09 - Polish 2j: clicking the header name scrolls to the top every time (Aarush: half the time it
+  didn't) - in WebKit a second click on `#top` (or any link to the fragment already in the URL) fired
+  popstate on the same entry and the Back/Forward restore scrolled back; popstate during a click is now
+  ignored.
 - 2026-10-09 - Polish 2j: contribution days grow to 1.2, not under 1.06 - at 1.06 a 10 px day grows 0.6 px,
   which doesn't show; 1.2 is 12 px and still clear of its neighbors (Aarush: "whatever is best").
 - 2026-10-09 - Polish 2j: the calendar's tooltip now fades in and settles 2 px, reversing M7's "instant"

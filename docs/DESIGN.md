@@ -1138,7 +1138,8 @@ Rules:
   `color`), the project title's shimmer (`background-position`, M9b), the All projects X's `color`
   and its strokes' `stroke-dashoffset` (polish 2f, 8.35), and an eyebrow's `letter-spacing` in its
   first-scroll entrance (polish 2i, 8.39: Aarush's pick; one left-aligned line whose box doesn't move,
-  measured at zero layout shifts), and a contribution day's `--day-scale` (polish 2j, 8.40: a registered
+  measured at zero layout shifts), the header name's fill `clip-path` (polish 2j, 8.40, like the link fills), and a contribution day's
+  `--day-scale` (polish 2j, 8.40: a registered
   number its tooltip divides back out; one element at a time). The headings' line masks are a static
   `clip-path`; their lines move by `translate`. `will-change` only while interacting (exception in 8.2). No layout shift.
 
@@ -1414,7 +1415,7 @@ hover or keyboard focus of its own link:
 ### 8.13 Every interaction, retimed
 | Interaction | Where | What moves | In | Out |
 |---|---|---|---|---|
-| Link color | text links, footer, header name, menu | `color` → accent-2 | fast, ease-out | fast-out, ease-in-out |
+| Link color | text links, footer, menu (the header name until polish 2j) | `color` → accent-2 | fast, ease-out | fast-out, ease-in-out |
 | Nav wave | header nav (8.9) | letter `color` (Web Animations since polish 2c) | fast per letter, as a front crossing the bar in `--wave-sweep` (250 ms) reaches it; items crossed light in passing; ≤ ~450 ms in all | same |
 | Nav hover preview | header nav | letter `color` → `#b6a1ed` | fast, 20 ms apart, left to right | fast-out, right to left |
 | Arrow nudge | every link arrow (8.10) | `translate: 2px -2px` | fast, ease-bounce (polish 2h: to ~4.5 px and back to 2; ease-out until then); on a link with a fill, 0.8x the fill's slow (336 ms) | fast-out, ease-in-out; with a fill, 0.8x slow-out (437 ms) |
@@ -1445,7 +1446,7 @@ hover or keyboard focus of its own link:
 | Cursor glow | background (8.6) | window `transform`, `--glow-u` (M9c; `--px`/`--py` before) | ~70 ms trailing, follows the pointer and the scroll; fades in over slow (M9b; base in M9a) | fades out over slow-out when the pointer leaves (M9b; base-out in M9a) |
 | Progress bar | page top | `scaleX` on the scroll timeline | follows scroll | — |
 | Focus ring | every control | outline | instant | — |
-| Header name (polish 2j, 8.40) | the name link (initials below 360) | letters `translate` apart (ends 3 px; initials 1 px); `color` → accent | base, ease-out; color fast | base-out, ease-in-out; fast-out |
+| Header name (polish 2j, 8.40) | the name link (initials below 360) | an accent copy of the name wipes in from the left (`clip-path`), the text untouched | slow, ease-in-out | slow-out, ease-in-out (drains back to the left) |
 | Menu number (polish 2j) | the menu's 01/02/03 | `translate: 4px 0` | fast, ease-out | fast-out, ease-in-out |
 | Project tag (polish 2j) | a card's tag buttons (grid and overlay) | `transform: translateY(-1px)` on top of the card's tag lift; border → 70% accent mix; text → `text-muted` | fast, ease-out | fast-out, ease-in-out |
 | Tech tile lift (polish 2j) | linked tech tiles | `translate: 0 -2px`; logo `rotate: -4deg` | lift fast, ease-out; tilt slow, ease-bounce (to ~-9°, settles at -4°) | fast-out / slow-out, ease-in-out |
@@ -2325,7 +2326,10 @@ loading comes too late. The script saves and restores positions itself instead:
   empty after a Back from another page.
 - Back/Forward within the page (`popstate`) put the entry's position back at once: the remembered one
   for its key first, else its state. While the menu or the overlay holds the page, the scroll lock's
-  position moves instead (8.31).
+  position moves instead (8.31). A `popstate` during a click is left alone (polish 2j): a link to the
+  fragment already in the URL (the header name's `#top` a second time, a nav link to its own section)
+  fires one too, and WebKit keeps the entry, so its saved position undid the link's scroll (the name
+  scrolled to the top only every other click). Back/Forward never runs inside a click.
 - The hold below runs once per page load, from the head script: no resize, `pageshow` or
   `visualViewport` handler starts it again.
 
@@ -2984,7 +2988,7 @@ they were dropped. Two items on the request already existed: the menu's items ri
 
 | Element | Hover (fine pointer) or keyboard focus | In | Out |
 |---|---|---|---|
-| Header name (`ui/SpreadLabel`) | each letter moves away from the center (the ends 3 px, `--spread: 0.15em`; the 360 px initials 1 px), and the name turns `accent` (it was `link-hover`). Its ring sits 5 px out (3 px further), clear of the end letters | spread `--dur-base`, `--ease-out`; color `--dur-fast` | `--dur-base-out` / `--dur-fast-out`, `--ease-in-out` |
+| Header name (and the initials below 360) | purple wipes through the name from the left, like the link fills, and drains back to the left on the way out. It was `link-hover` (a plain color change) | `--dur-slow`, `--ease-in-out` | `--dur-slow-out`, `--ease-in-out` |
 | Menu numbers | "01/02/03" slide 4 px right, toward the label, as the label turns accent-2 | `--dur-fast`, `--ease-out` | `--dur-fast-out`, `--ease-in-out` |
 | Project tags (grid and overlay) | the chip lifts 1 px (`transform`) on top of the card's own 2 px tag lift (`translate`, 8.15); border to 70% of the card's accent (the tiles' mix); text to `text-muted` (as before, now eased) | `--dur-fast`, `--ease-out` | `--dur-fast-out`, `--ease-in-out` |
 | Tech tiles (linked only) | lift 2 px; the logo tilts 4° back on `--io-bounce` (out to ~9°, settling at 4°) and stays tilted while hovered | lift `--dur-fast`, `--ease-out`; tilt `--dur-slow`, `--ease-bounce` | `--dur-fast-out` / `--dur-slow-out`, `--ease-in-out` |
@@ -2993,11 +2997,14 @@ they were dropped. Two items on the request already existed: the menu's items ri
 | Footer links | an accent-2 underline grows from the left over the grey one (which stays: it tells the links from the text, WCAG 1.4.1); the text turns accent-2 as before | `--dur-base`, `--ease-out` | `--dur-base-out`, `--ease-in-out` |
 
 **How:**
-- **Header name:** letters are inline-blocks (transforms don't apply to inline text), which loses the font's
-  kerning (0.73 px across "Aarush Penmetsa": "en" 0.30, "Pe" and "me" 0.17). A one-time script measures each
-  character in the visually hidden copy (what screen readers read) and gives each letter the difference as
-  a margin in em; at rest the name is pixel for pixel main's at 1440, 390 and 340 (Chrome), letters within
-  0.05 px of the plain text in Chrome and WebKit. Without JS the letters keep the unkerned spacing.
+- **Header name:** the text is one plain text node, as before polish 2j. Its fill is an `::after` holding an
+  accent copy of the name (`data-text`, alt text `''` so the link's name is read once) laid exactly over it
+  and revealed by `clip-path: inset()` from the left; the insets reach 0.1em past the sides and 0.5em past
+  the top and bottom so no glyph's edge is cut. The copy is at the text's end, so it can't break kerning.
+  `.name-fill`'s `position: relative` is in `@layer components`, so the full name's `sr-only` (absolute)
+  still wins below 360 px (unlayered, it put the hidden name in the flow and moved "AP" 1 px).
+  First built (and dropped, Aarush: "too cramped"): the letters eased apart, as inline-blocks whose
+  kerning a script put back; the name now keeps its original markup.
 - **Contribution days:** the tooltip is the day's own `::after`, so scaling the day would scale its text.
   The day's `scale` is `--day-scale` (registered with `@property`, so it animates) and the tooltip's is
   `1 / --day-scale` around its anchor: its text is at exactly 1x on every frame. The active day is raised
@@ -3018,15 +3025,20 @@ they were dropped. Two items on the request already existed: the menu's items ri
 
 **Rules:** hover needs `(hover: hover) and (pointer: fine)`; keyboard focus (`:focus-visible`) plays the same
 effect, plus the ring. Touch gets the existing presses and, on a day, the tap's tooltip and growth; no hover
-look stays after a tap. Reduced motion: no movement (no spread, slide, lift, tilt or growth); colors and the
-two underlines change at once. Nothing loops. Transform and opacity plus colors, and `--day-scale`. No layout
+look stays after a tap. Reduced motion: no movement (no slide, lift, tilt or growth); colors, the name's fill
+and the two underlines change at once. Nothing loops. Transform and opacity plus colors, `--day-scale` and the
+name's `clip-path` (like the link fills). No layout
 change: every group's resting screenshot matches main's at 1440, 390 and 340 (reduced motion, `rest.mjs` +
 `diff.mjs`), and no footer link breaks across lines from 320 to 1440.
 
 **Measured** (`qa/polish-2j/`):
 - `check.mjs` (Chrome and WebKit, 1440 and 390): each of the seven plays on hover and keyboard focus and goes
-  back to rest exactly; under reduced motion nothing moves and the underlines show at once; on touch a tap
+  back to rest exactly; under reduced motion nothing moves and the name's fill and the underlines show at once; on touch a tap
   leaves no lift and a day keeps its tooltip and growth. 99 checks, all pass in both engines.
+- `top-click.mjs` (the scroll fix): ten clicks on the name from different depths end at the top in Chrome
+  and WebKit, mouse at 1440 and tap at 390 (WebKit was 1/10); `same-hash.mjs`: a nav link clicked twice lands
+  on its section both times. Polish 2b2's `reload-test.mjs` (reloads, shared links, Back/Forward) passes in
+  both engines.
 - `day-timing.mjs`: the day reaches 1.158 at ~30 ms and 1.2 by ~130 ms while the tooltip's scale is
   1/scale on every frame (0.8333 at rest); the tooltip is at 79% opacity and 0.42 px from its place after
   ~30 ms (Chrome and WebKit alike).
@@ -3035,7 +3047,8 @@ change: every group's resting screenshot matches main's at 1440, 390 and 340 (re
   done; the mouse sweeps every new interaction at ~60 moves a second, then 70 Tabs and 46 arrow keys across
   the calendar, plus 2i's fast wheel scroll at 390): p95 9.2 ms (1440 hover, 5.8x), 10.1 (1440 keys, 5.1x),
   10.0 (390 hover, 4.0x), 10.1 (390 keys, 3.6x), 15.6-15.8 (390 fast scroll, 4.1-4.6x); at most 1 frame
-  over 20 ms per run, no long tasks. Runs under 3.4x were discarded.
+  over 20 ms per run, no long tasks. Runs under 3.4x were discarded. With the name's fill (four extra passes
+  over the name): 1440 hover p95 10.1 and 10.2 ms (4.7x, 5.0x), 3-4 frames over 20 ms of ~1960, no long tasks.
 - **Lighthouse mobile** (local production build): 99-100 / 100 / 100 / 100, CLS 0, LCP 1877-1953 ms in six
   runs; main measured 99-100 with LCP 1803-1956 ms in six runs interleaved with them.
 - Screenshots: `shots/<element>-<width>-rest|hover|focus.png` at 1440 and 390 (the menu at 390, the initials
