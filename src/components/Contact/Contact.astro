@@ -16,7 +16,8 @@ const section = (await getSections()).contact;
 
 <section id="contact" aria-labelledby="contact-title" class="section-accent-4 pt-section">
   {section.eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
-  <h2 data-reveal="heading" id="contact-title" class="type-h2"><RevealLines text={section.heading} /></h2>
+  <!-- The underline (polish 2j, DESIGN.md 8.40) is the wrapper's: as wide as the heading's text. -->
+  <h2 data-reveal="heading" id="contact-title" class="type-h2"><span class="talk-heading"><RevealLines text={section.heading} /></span></h2>
   <!-- First-scroll entrance (DESIGN.md 8.39): the line, the email button, then Resume, GitHub and
        LinkedIn, one --stagger-intro apart, like the hero's intro. -->
   <p data-reveal style={revealAt(BODY)} class="mt-2 max-w-measure text-pretty text-text-muted">{section.text}</p>
@@ -34,3 +35,40 @@ const section = (await getSections()).contact;
     </ul>
   </div>
 </section>
+
+<style>
+  /* While any of the section's links or buttons is hovered (fine pointer) or has keyboard focus, a 2 px
+     underline in the text color draws under the heading from left to right, and goes back the same
+     way when it's left: --dur-slow both ways (-out on the way back), ease-in-out, like the link fills.
+     Under reduced motion it appears and goes at once. `:has(a:hover, button:hover)`, not
+     `:has(:is(a, button):hover)`: WebKit doesn't update the nested form on hover. */
+  .talk-heading {
+    position: relative;
+    display: inline-block;
+  }
+
+  .talk-heading::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -2px;
+    height: 2px;
+    background-color: var(--color-text);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-slow-out) var(--ease-in-out);
+    pointer-events: none;
+  }
+
+  #contact:has(a:focus-visible, button:focus-visible) .talk-heading::after {
+    transform: scaleX(1);
+    transition-duration: var(--dur-slow);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    #contact:has(a:hover, button:hover) .talk-heading::after {
+      transform: scaleX(1);
+      transition-duration: var(--dur-slow);
+    }
+  }
+</style>

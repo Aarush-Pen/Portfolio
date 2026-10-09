@@ -12,7 +12,7 @@ What the CMS edits:
 |---|---|---|
 | Settings | `src/content/settings/site.yml` | Header, hero, Contact, footer, search and link-preview text, /resume.pdf |
 | Projects | `src/content/projects/<title>.yml` | Project cards, View all projects, /projects |
-| Technologies | `src/content/technologies/<name>.yml` | Tech stack chips; the tags on projects and roles |
+| Technologies | `src/content/technologies/<name>.yml` | Tech stack chips; the tags on projects (roles list them too, not shown) |
 | Experience | `src/content/experience/<org>-<role>.yml` | Experience timeline |
 | Education | `src/content/education/<school>.yml` | Education tile |
 | Sections | `src/content/settings/sections.yml` | Which sections show, their headings, the nav labels |
@@ -225,7 +225,7 @@ role still lists fails the build until you remove it from them.
 | End | The month you finished. Empty while Current role is on. |
 | Current role | Shows "<start> – Present" and ignores End. |
 | Bullets | 1-3 impact bullets, with a number where possible. |
-| Technologies | Shown as tags under the bullets. |
+| Technologies | For the record: not shown on the page (since polish 2j only projects show tech tags). |
 | Visible | Off hides the role. |
 | Order | Lower first; equal numbers go newest first (current roles, then the latest end). Leave 999 for date order. |
 | Logo, Logo fit, zoom, offsets, background | The organization's logo in place of the timeline dot (logos below). |

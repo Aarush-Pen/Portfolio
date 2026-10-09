@@ -145,7 +145,16 @@ const ogImageAlt = site.ogAlt;
               clearTimeout(saveTimer);
               saveTimer = setTimeout(settled, 150);
             }, { passive: true });
-            addEventListener('click', save, true);
+            // A click on a link to the fragment already in the URL (the header name's #top a second time, a
+            // nav link to the section it already names) fires popstate too, and WebKit keeps the entry, so
+            // its saved position would undo the link's scroll (polish 2j). Back/Forward never runs inside a
+            // click: popstate during one is a link's, and is left alone.
+            var clicking = false;
+            addEventListener('click', function () {
+              save();
+              clicking = true;
+              setTimeout(function () { clicking = false; });
+            }, true);
             // WebKit can come back to the page with history.state empty: the URL's last position is
             // the fallback for Back/Forward from another page.
             addEventListener('pagehide', function () {
@@ -162,6 +171,7 @@ const ogImageAlt = site.ogAlt;
               return state && typeof state.scrollY === 'number' ? state.scrollY : null;
             };
             addEventListener('popstate', function () {
+              if (clicking) return;
               var y = savedFor(history.state);
               if (y === null) return;
               if (lock.y !== null) lock.moveTo(y);

@@ -144,8 +144,43 @@ Polish 2i: first-scroll entrance animations (chore/polish-2i):
   plays like a fresh visit. Layout, the hero intro, 9c's cards and parallax, hovers and 2b3's scroll fix
   are unchanged (DESIGN.md 8.39).
 
+Polish 2j: subtle interactions on the other elements (chore/polish-2j):
+- [x] Seven small hover and keyboard-focus effects, on the motion tokens and 2h's curves. The header name fades to
+  purple and shrinks a little, and bounces in size when clicked; the menu's numbers slide 4 px toward their label; project tags lift
+  1 px with a brighter border; linked tech tiles lift 2 px as their logo tilts on the arrows' bounce;
+  contribution days grow to 1.2 while their tooltip shows, and the tooltip fades in; a text-color underline
+  draws under Let's talk while any of its links is hovered or focused; footer links grow an accent-2
+  underline from the left. Touch gets tap-safe versions only; reduced motion keeps the color changes,
+  instant. Layout and every resting pixel unchanged (DESIGN.md 8.40). Also fixed: clicking the name scrolls to
+  the top every time in Safari (a second click used to bounce back; DESIGN.md 8.27). The experience entries no
+  longer show tech tags; the project cards keep theirs (Aarush).
+
 ## Decisions
 (date - decision - why)
+- 2026-10-09 - Polish 2j: no new hover effects on things that can't be clicked (Aarush's pick) - the hero
+  photo's ring, the location pin's hop, the experience entries, the experience tags and the education
+  tile's 180° gradient turn were dropped: a hover would say they're clickable (4.5's rule), and they can't
+  take keyboard focus without fake tab stops.
+- 2026-10-09 - Polish 2j: the header name gets the "AP monogram" effect at every width (the monogram only
+  shows below 360 px). Round 2 (Aarush: the letters looked too cramped; keep the original spacing): the
+  letters-easing-apart effect (inline-block letters with their kerning put back by a script) is gone and the
+  name is plain text again. Round 3 (Aarush): no fill wipe either; the color fades to purple as the text
+  shrinks to .96, and a click bounces its size like a damped spring (630 ms, ~.94 → ~1.02 → rest), separate
+  from the scroll to the top.
+- 2026-10-09 - Polish 2j: clicking the header name scrolls to the top every time (Aarush: half the time it
+  didn't) - in WebKit a second click on `#top` (or any link to the fragment already in the URL) fired
+  popstate on the same entry and the Back/Forward restore scrolled back; popstate during a click is now
+  ignored.
+- 2026-10-09 - Polish 2j: the experience entries' tech tags are gone, the project cards keep theirs (Aarush's
+  call). Roles keep their Technologies field in the CMS, marked "not shown on the page", so the data and its
+  reference checks stay and the tags can come back with one line (ExperienceEntry).
+- 2026-10-09 - Polish 2j: contribution days grow to 1.2, not under 1.06 - at 1.06 a 10 px day grows 0.6 px,
+  which doesn't show; 1.2 is 12 px and still clear of its neighbors (Aarush: "whatever is best").
+- 2026-10-09 - Polish 2j: the calendar's tooltip now fades in and settles 2 px, reversing M7's "instant"
+  (Aarush's pick).
+- 2026-10-09 - Polish 2j: the Let's talk underline is the text color (Aarush: "no underline color").
+- 2026-10-09 - Polish 2j: the menu's items already rose in one after another (M9), so only the numbers'
+  slide is new; the "View profile" arrow already bounced (2h) and is a SocialLink, which stays as it was.
 - 2026-10-09 - Polish 2i follow-up 2: entrances at 1.5x (was 1.3), on `--ease-entrance`
   `cubic-bezier(0.45, 0, 0.2, 1)`, starting 12% above the bottom edge (was 5% below) - Aarush could barely
   see them while scrolling. `--ease-out` put half the move in the first 10% of the time; the new curve

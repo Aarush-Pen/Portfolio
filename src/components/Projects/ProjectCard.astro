@@ -294,9 +294,15 @@ const responsive = {
     transition: scale var(--card-slow) var(--card-ease) calc(var(--on) * var(--card-delay-image));
   }
 
+  /* Plus a tag's own hover or focus (Projects.astro, polish 2j): its lift and border, at the timing its
+     state sets (--tag-time, --tag-ease). */
   .card :global(.tag) {
-    transition: translate var(--card-fast) var(--card-ease)
-      calc(var(--on) * (var(--card-delay-tags) + min(var(--i, 0), 5) * var(--stagger)));
+    transition:
+      translate var(--card-fast) var(--card-ease)
+        calc(var(--on) * (var(--card-delay-tags) + min(var(--i, 0), 5) * var(--stagger))),
+      transform var(--tag-time, var(--dur-fast-out)) var(--tag-ease, var(--ease-in-out)),
+      border-color var(--tag-time, var(--dur-fast-out)) var(--tag-ease, var(--ease-in-out)),
+      color var(--tag-time, var(--dur-fast-out)) var(--tag-ease, var(--ease-in-out));
   }
 
   /* Movement, none under reduced motion (the ring and glare still appear, instantly). */

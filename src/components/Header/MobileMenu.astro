@@ -44,7 +44,7 @@ const site = await getSite();
               data-nav
               class="ui-link flex items-baseline gap-4 type-menu aria-[current=true]:text-accent"
             >
-              <span class="w-5 shrink-0 type-caption text-text-subtle" aria-hidden="true">
+              <span class="menu-number w-5 shrink-0 type-caption text-text-subtle" aria-hidden="true">
                 {String(i + 1).padStart(2, '0')}
               </span>
               {link.label}
@@ -98,6 +98,24 @@ const site = await getSite();
       opacity var(--dur-slow) var(--ease-out),
       transform var(--dur-slow) var(--ease-out);
     transition-delay: calc(var(--i) * var(--stagger));
+  }
+
+  /* Hover (fine pointer) or keyboard focus: the number slides 4 px toward its label (polish 2j, DESIGN.md
+     8.40), at the link's in/out timing, with its color change. None under reduced motion. */
+  .menu-number {
+    transition: translate var(--io-fast) var(--io-ease);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    #site-menu a:focus-visible .menu-number {
+      translate: calc(var(--spacing) * 1) 0;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      #site-menu a:hover .menu-number {
+        translate: calc(var(--spacing) * 1) 0;
+      }
+    }
   }
 
   @starting-style {

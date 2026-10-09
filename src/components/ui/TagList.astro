@@ -1,11 +1,10 @@
 ---
 /**
  * Tech tags as small chips (DESIGN.md 4.4, 8.4): `caption` text, 1 px decorative border tinted with
- * the section's accent (--section-accent; a project card sets it to the card's accent). Used by project
- * cards and experience entries, so both lists look the same. --i numbers the tags (the card's stagger).
- * On project cards each tag carries its technology's slug, and with JS it becomes a link that moves the
- * projects built with it to the top (Projects.astro); without JS, and everywhere else, tags are plain
- * text.
+ * the section's accent (--section-accent; a project card sets it to the card's accent). Used by the
+ * project cards (experience entries too until polish 2j). --i numbers the tags (the card's stagger).
+ * Each tag carries its technology's slug, and with JS it becomes a button that moves the projects built
+ * with it to the top (Projects.astro); without JS, tags are plain text.
  */
 interface Props {
   tags: readonly string[];
