@@ -8,9 +8,10 @@
   "scripts": {
     "dev": "astro dev",
     "github": "node scripts/fetch-github.mjs",
+    "colors": "node scripts/image-colors.mjs",
     "cms:check": "node scripts/cms-check.mjs",
     "icons:check": "node scripts/icons-check.mjs",
-    "prebuild": "node scripts/cms-check.mjs && node scripts/fetch-github.mjs",
+    "prebuild": "node scripts/cms-check.mjs && node scripts/image-colors.mjs && node scripts/fetch-github.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",

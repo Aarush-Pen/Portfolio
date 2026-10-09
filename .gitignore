@@ -13,3 +13,7 @@ qa/
 # Written by scripts/fetch-github.mjs before every build (the committed fallback is github.seed.json).
 src/data/github.json
 src/data/github.json.tmp
+
+# Written by scripts/image-colors.mjs before every build (src/lib/card-colors.ts extracts again if missing).
+src/data/image-colors.json
+src/data/image-colors.json.tmp
