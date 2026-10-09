@@ -22,9 +22,8 @@ import FillLink from '../ui/FillLink.astro';
 import TagList from '../ui/TagList.astro';
 import ProjectMetrics from './ProjectMetrics.astro';
 import ProjectStars from './ProjectStars.astro';
-import { shimmerTokens } from '../../lib/project-colors';
+import { cardColors } from '../../lib/card-colors';
 import { techSlug, type Project } from '../../lib/projects';
-import { checkShimmer } from '../../lib/shimmer';
 
 interface Props {
   project: Project;
@@ -41,18 +40,19 @@ interface Props {
 }
 
 const { project, parallax = false, lite = false, idPrefix = '', sizes, heading: Heading = 'h3' } = Astro.props;
-const { title, role, summary, metrics, linkNote, image, imageAlt, imageFocus, accent, shimmerFrom, shimmerTo } = project.data;
+const { title, role, summary, metrics, linkNote, image, imageAlt, imageFocus } = project.data;
 const { tech: tags, stars, links } = project;
 const { github, demo } = links;
 const titleId = `${idPrefix}project-${project.id}`;
-checkShimmer(title, shimmerFrom, shimmerTo, accent);
-// The card's colors, all from its data: the accent (glare, ring, tags) and the shimmer's band.
+// The card's colors, all from its data (lib/card-colors.ts): the accent (glare, ring, tags) and the
+// shimmer's band. A preset used as is stays its token; image and custom colors are hex.
+const { accent, glare, shimmerFrom, shimmerTo } = await cardColors(project);
 const colors = [
-  `--card-accent: var(--color-project-${accent})`,
-  `--card-glare: var(--glare-${accent})`,
+  `--card-accent: ${accent.css}`,
+  `--card-glare: ${glare.css}`,
   `--section-accent: var(--card-accent)`,
-  `--shimmer-from: var(--color-${shimmerTokens[shimmerFrom]})`,
-  `--shimmer-to: var(--color-${shimmerTokens[shimmerTo]})`,
+  `--shimmer-from: ${shimmerFrom.css}`,
+  `--shimmer-to: ${shimmerTo.css}`,
 ].join('; ');
 
 // Screenshots: cropped to 16:10 around the focus at build time, in AVIF and WebP (with the original

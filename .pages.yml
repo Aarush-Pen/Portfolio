@@ -355,41 +355,122 @@ content:
       - name: accent
         label: Accent
         type: select
-        default: violet
-        description: "The card's accent color: its glow, hover ring and tags."
+        default: auto
+        description: "The card's color: its glow, hover ring and tags. Auto takes the cover image's most vibrant color; Image color 1-5 are the five colors found in the cover (1 most vibrant, 2 dominant, 3 light vibrant, 4 dark vibrant, 5 muted). Compare every option at /preview/colors on a branch preview (portfolio-git-<branch>-aarushpenmetsa.vercel.app/preview/colors) or at localhost:4321/preview/colors (docs/CMS.md, Project colors)."
         options:
           values:
-            - { name: violet, label: Violet }
-            - { name: pink, label: Pink }
-            - { name: aqua, label: Aqua }
-            - { name: orange, label: Orange }
-            - { name: rose, label: Rose }
+            - { name: auto, label: "Auto: match cover image" }
+            - { name: image-1, label: "Image color 1" }
+            - { name: image-2, label: "Image color 2" }
+            - { name: image-3, label: "Image color 3" }
+            - { name: image-4, label: "Image color 4" }
+            - { name: image-5, label: "Image color 5" }
+            - { name: violet, label: "Violet" }
+            - { name: indigo, label: "Indigo" }
+            - { name: blue, label: "Blue" }
+            - { name: sky, label: "Sky" }
+            - { name: ice, label: "Ice" }
+            - { name: cyan, label: "Cyan" }
+            - { name: teal, label: "Teal" }
+            - { name: aqua, label: "Aqua" }
+            - { name: mint, label: "Mint" }
+            - { name: lime, label: "Lime" }
+            - { name: sunflower, label: "Sunflower" }
+            - { name: amber, label: "Amber" }
+            - { name: orange, label: "Orange" }
+            - { name: coral, label: "Coral" }
+            - { name: rose, label: "Rose" }
+            - { name: pink, label: "Pink" }
+            - { name: orchid, label: "Orchid" }
+            - { name: lavender, label: "Lavender" }
+            - { name: custom, label: "Custom hex" }
+      - name: accentHex
+        label: Accent hex
+        type: string
+        description: "Used when Accent is Custom hex: # and six hex digits, e.g. #ff5a36. Any color works: the build lightens it only as much as it needs to stay readable on the card (contrast)."
+        pattern:
+          regex: "^(#[0-9a-fA-F]{6})?$"
+          message: "Write the color as # and six hex digits, e.g. #ff5a36."
       - name: shimmerFrom
         label: Shimmer start
         type: select
-        default: violet
-        description: "Colors of the title animation when this card is hovered"
+        default: accent
+        description: "The title animation's first color when this card is hovered. Same choices as Accent, plus Match accent. Colors are lightened as needed so the title stays readable. Compare every option at /preview/colors on a branch preview (portfolio-git-<branch>-aarushpenmetsa.vercel.app/preview/colors) or at localhost:4321/preview/colors (docs/CMS.md, Project colors)."
         options:
           values:
-            - { name: violet, label: Violet }
-            - { name: blue, label: Blue }
-            - { name: aqua, label: Aqua }
-            - { name: pink, label: Pink }
-            - { name: orange, label: Orange }
-            - { name: rose, label: Rose }
+            - { name: auto, label: "Auto: match cover image" }
+            - { name: accent, label: "Match accent" }
+            - { name: image-1, label: "Image color 1" }
+            - { name: image-2, label: "Image color 2" }
+            - { name: image-3, label: "Image color 3" }
+            - { name: image-4, label: "Image color 4" }
+            - { name: image-5, label: "Image color 5" }
+            - { name: violet, label: "Violet" }
+            - { name: indigo, label: "Indigo" }
+            - { name: blue, label: "Blue" }
+            - { name: sky, label: "Sky" }
+            - { name: ice, label: "Ice" }
+            - { name: cyan, label: "Cyan" }
+            - { name: teal, label: "Teal" }
+            - { name: aqua, label: "Aqua" }
+            - { name: mint, label: "Mint" }
+            - { name: lime, label: "Lime" }
+            - { name: sunflower, label: "Sunflower" }
+            - { name: amber, label: "Amber" }
+            - { name: orange, label: "Orange" }
+            - { name: coral, label: "Coral" }
+            - { name: rose, label: "Rose" }
+            - { name: pink, label: "Pink" }
+            - { name: orchid, label: "Orchid" }
+            - { name: lavender, label: "Lavender" }
+            - { name: custom, label: "Custom hex" }
+      - name: shimmerFromHex
+        label: Shimmer start hex
+        type: string
+        description: "Used when Shimmer start is Custom hex: # and six hex digits, e.g. #ff5a36. Any color works: the build lightens it only as much as it needs to stay readable on the card (contrast)."
+        pattern:
+          regex: "^(#[0-9a-fA-F]{6})?$"
+          message: "Write the color as # and six hex digits, e.g. #ff5a36."
       - name: shimmerTo
         label: Shimmer end
         type: select
-        default: pink
-        description: "Colors of the title animation when this card is hovered"
+        default: image-3
+        description: "The title animation's second color. Same choices as Shimmer start. Compare every option at /preview/colors on a branch preview (portfolio-git-<branch>-aarushpenmetsa.vercel.app/preview/colors) or at localhost:4321/preview/colors (docs/CMS.md, Project colors)."
         options:
           values:
-            - { name: violet, label: Violet }
-            - { name: blue, label: Blue }
-            - { name: aqua, label: Aqua }
-            - { name: pink, label: Pink }
-            - { name: orange, label: Orange }
-            - { name: rose, label: Rose }
+            - { name: auto, label: "Auto: match cover image" }
+            - { name: accent, label: "Match accent" }
+            - { name: image-1, label: "Image color 1" }
+            - { name: image-2, label: "Image color 2" }
+            - { name: image-3, label: "Image color 3" }
+            - { name: image-4, label: "Image color 4" }
+            - { name: image-5, label: "Image color 5" }
+            - { name: violet, label: "Violet" }
+            - { name: indigo, label: "Indigo" }
+            - { name: blue, label: "Blue" }
+            - { name: sky, label: "Sky" }
+            - { name: ice, label: "Ice" }
+            - { name: cyan, label: "Cyan" }
+            - { name: teal, label: "Teal" }
+            - { name: aqua, label: "Aqua" }
+            - { name: mint, label: "Mint" }
+            - { name: lime, label: "Lime" }
+            - { name: sunflower, label: "Sunflower" }
+            - { name: amber, label: "Amber" }
+            - { name: orange, label: "Orange" }
+            - { name: coral, label: "Coral" }
+            - { name: rose, label: "Rose" }
+            - { name: pink, label: "Pink" }
+            - { name: orchid, label: "Orchid" }
+            - { name: lavender, label: "Lavender" }
+            - { name: custom, label: "Custom hex" }
+      - name: shimmerToHex
+        label: Shimmer end hex
+        type: string
+        description: "Used when Shimmer end is Custom hex: # and six hex digits, e.g. #ff5a36. Any color works: the build lightens it only as much as it needs to stay readable on the card (contrast)."
+        pattern:
+          regex: "^(#[0-9a-fA-F]{6})?$"
+          message: "Write the color as # and six hex digits, e.g. #ff5a36."
 
   - name: technologies
     label: Technologies

@@ -48,15 +48,31 @@
      rest and 9.27:1 on surface-hover (3:1 needed: the text beside it carries the meaning). */
   --color-live: var(--color-status);
 
-  /* Project accents (DESIGN.md 8.15): the `accent` field of a project. A card's accent tints only its
-     glare, ring and tags, never its links. Each is >= 3:1 on the card. No greens (GitHub, the M10a
-     live dot), no blues (Live demo, LinkedIn), no yellow (numbers). Orange is site 3's --borange; rose
-     sits between pink and orange in OKLCH (L .70, C .19, h 20). */
+  /* Project color presets (DESIGN.md 8.15, 8.37): the named colors a project's accent and title
+     shimmer can pick in Pages CMS, in this order (round the hue wheel from violet). This block is the
+     list: the content schema, the CMS selects (cms:check) and /preview/colors read the names from it.
+     A card's accent tints only its glare, ring and tags, never its links. Every preset clears 5:1 on
+     the brightest card and 4.5:1 as shimmer text over its own glare (polish 2g), any hue allowed.
+     Violet, blue, aqua and pink are site 3's accents, orange its --borange; rose sits between pink
+     and orange (OKLCH L .70, C .19, h 20). The rest are OKLCH L/C/h as noted (polish 2g). */
   --color-project-violet: var(--color-accent);
-  --color-project-pink: var(--color-accent-4);
+  --color-project-indigo: #7c8cff; /* .68 .17 275 */
+  --color-project-blue: var(--color-accent-2);
+  --color-project-sky: #71c8ff; /* .80 .12 238 */
+  --color-project-ice: #a8ebfb; /* .90 .07 215 */
+  --color-project-cyan: #00d6e7; /* .80 .14 205 */
+  --color-project-teal: #31c3b5; /* .74 .12 185 */
   --color-project-aqua: var(--color-accent-3);
+  --color-project-mint: #79f29f; /* .87 .16 152 */
+  --color-project-lime: #abf051; /* .88 .20 130 */
+  --color-project-sunflower: #fbd530; /* .88 .17 95 */
+  --color-project-amber: #f9ad26; /* .80 .16 75 */
   --color-project-orange: #ff8709;
+  --color-project-coral: #ff8162; /* .74 .16 35 */
   --color-project-rose: #fe626c;
+  --color-project-pink: var(--color-accent-4);
+  --color-project-orchid: #dc81f0; /* .74 .18 320 */
+  --color-project-lavender: #c8b7ff; /* .82 .10 295 */
 
   /* Live demo fills (FillLink, 8.15): a light sky blue (OKLCH L .80, C .10, h 250), at least .12 apart
      (OKLab) from every accent (.136 from accent-2) and 9.50:1 on surface, so its label can take it. */
@@ -167,16 +183,32 @@
   --overlay-tint: color-mix(in srgb, var(--color-bg) 60%, transparent);
   --overlay-blur: 16px;
 
-  /* Each project accent's glare (8.15): the spotlight's peak alpha, screen-blended over the hovered
-     card. Measured on rendered pixels (qa/m9b/contrast.mjs: the brightest 2% behind each text, frost
-     and grain included) so the darkest text that can sit on it (the title shimmer's purple and pink,
-     the GitHub label, L ~.275) keeps 4.5:1 at the peak; 80-90% of each limit (violet 7.0, pink
-     7.9, aqua 5.3, orange 6.1%; rose taken as violet's). */
+  /* Each project preset's glare (8.15): the spotlight's peak alpha, screen-blended over the hovered
+     card. The first five were measured on rendered pixels (qa/m9b/contrast.mjs: the brightest 2%
+     behind each text, frost and grain included) so the darkest text that can sit on it (the title
+     shimmer's purple and pink, the GitHub label, L ~.275) keeps 4.5:1 at the peak; 80-90% of each
+     limit (violet 7.0, pink 7.9, aqua 5.3, orange 6.1%; rose taken as violet's). The others (polish
+     2g) follow the rule those four land on in the build's card model: the largest 0.5% step that
+     keeps the GitHub label at 4.75:1 there, 7% at most (src/lib/card-colors.ts; image and custom
+     colors get the same rule at build time). */
   --glare-violet: color-mix(in srgb, var(--color-project-violet) 6%, transparent);
-  --glare-pink: color-mix(in srgb, var(--color-project-pink) 7%, transparent);
+  --glare-indigo: color-mix(in srgb, var(--color-project-indigo) 6%, transparent);
+  --glare-blue: color-mix(in srgb, var(--color-project-blue) 5.5%, transparent);
+  --glare-sky: color-mix(in srgb, var(--color-project-sky) 4.5%, transparent);
+  --glare-ice: color-mix(in srgb, var(--color-project-ice) 3.5%, transparent);
+  --glare-cyan: color-mix(in srgb, var(--color-project-cyan) 4.5%, transparent);
+  --glare-teal: color-mix(in srgb, var(--color-project-teal) 5%, transparent);
   --glare-aqua: color-mix(in srgb, var(--color-project-aqua) 4.5%, transparent);
+  --glare-mint: color-mix(in srgb, var(--color-project-mint) 3.5%, transparent);
+  --glare-lime: color-mix(in srgb, var(--color-project-lime) 3.5%, transparent);
+  --glare-sunflower: color-mix(in srgb, var(--color-project-sunflower) 3.5%, transparent);
+  --glare-amber: color-mix(in srgb, var(--color-project-amber) 4.5%, transparent);
   --glare-orange: color-mix(in srgb, var(--color-project-orange) 5%, transparent);
+  --glare-coral: color-mix(in srgb, var(--color-project-coral) 5.5%, transparent);
   --glare-rose: color-mix(in srgb, var(--color-project-rose) 6%, transparent);
+  --glare-pink: color-mix(in srgb, var(--color-project-pink) 7%, transparent);
+  --glare-orchid: color-mix(in srgb, var(--color-project-orchid) 5.5%, transparent);
+  --glare-lavender: color-mix(in srgb, var(--color-project-lavender) 4.5%, transparent);
 
   /* Project cards (DESIGN.md 8.15): the hover lift, the tags' lift, the image zoom and title grow
      (transform only), the pointer tilt's limit and depth, and the size of the title shimmer's

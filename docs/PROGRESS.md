@@ -105,8 +105,46 @@ Polish 2f: overlay X hover and click animations (chore/polish-2f):
   hover look after a tap open (WebKit had it on every open). Reduced motion: the colors only, at once.
   Size, position, label and polish 2d's focus handling unchanged (DESIGN.md 8.35, 8.36).
 
+Polish 2g: many more project colors (chore/polish-2g):
+- [x] Accent, Shimmer start and Shimmer end each pick Auto: match cover image (default for new projects),
+  Image color 1-5, one of 18 named presets or Custom hex (with Accent hex, Shimmer start hex, Shimmer end
+  hex); the shimmer also has Match accent (new projects: Match accent -> Image color 3). Presets are
+  tokens in tokens.css (12 new: Indigo, Sky, Ice, Cyan, Teal, Mint, Lime, Sunflower, Amber, Coral, Orchid,
+  Lavender), each 5:1+ on the card. The build extracts five colors per cover with sharp
+  (src/data/image-colors.json) and lightens them in OKLCH to 3:1. Every choice is enforced (accent 3:1,
+  shimmer 4.5:1 at every frame, glare sized per color), with a warning naming the project and field.
+  /preview/colors on preview builds; cms:check syncs options and labels and rejects a bad hex. Existing
+  projects keep their colors, pixel for pixel (DESIGN.md 8.37, CMS.md Project colors).
+
 ## Decisions
 (date - decision - why)
+- 2026-10-09 - Polish 2g: any hue is allowed for project colors (Aarush's pick) - M9b's "no greens, blues
+  or yellow" protected the link and metric colors, but the accent never colors those.
+- 2026-10-09 - Polish 2g: 18 presets, not 20: Tangerine and Magenta left out (Aarush's pick) - orange
+  `#ff8709` and pink `#ee46d3` already are those colors.
+- 2026-10-09 - Polish 2g: shimmer defaults for new projects are Match accent -> Image color 3 (light
+  vibrant) (Aarush's pick) - a two-tone sweep taken from the cover.
+- 2026-10-09 - Polish 2g: the CMS descriptions give /preview/colors as a URL pattern plus localhost (Aarush's
+  pick) - Pages CMS shows descriptions as plain text, and each branch has its own preview URL.
+- 2026-10-09 - Polish 2g: the presets file is tokens.css itself; `presetNames()` parses the
+  `--color-project-*` names for the schema (via lib/tokens.ts), cms:check (from the file) and the preview
+  page - one list, no second copy in TypeScript.
+- 2026-10-09 - Polish 2g: "the card background" for 3:1 is the shimmer model's brightest card before the
+  glare (`#221c21`: glow through the blur, the sheen's 7% corner, white grain) - stricter than a card at rest
+  (`#171715`), and one model for every check.
+- 2026-10-09 - Polish 2g: glares for non-preset colors follow the rule the measured glares land on in that
+  model (largest 0.5% step keeping the GitHub label at 4.75:1, 7% max): it reproduces violet, pink, orange
+  and rose exactly; the five measured tokens stay.
+- 2026-10-09 - Polish 2g: Auto and Match accent are lightened without a warning; presets, image colors and
+  custom hex warn when changed - a default shouldn't warn on every build, and /preview/colors shows every
+  adjustment.
+- 2026-10-09 - Polish 2g: image colors are raw in image-colors.json (git-ignored, keyed by path + SHA-1);
+  the lightening happens in src/lib/card-colors.ts, which needs the tokens; it also re-extracts a missing or
+  stale entry so `npm run dev` works before prebuild has run.
+- 2026-10-09 - Polish 2g: a role only picks a cluster covering 1% of the image, and colors 3-5 never repeat
+  1-2 - antialiased edges won "light vibrant" in testing, and a duplicate number is a wasted choice.
+- 2026-10-09 - Polish 2g: the cover's file comes from the project YAML, not ImageMetadata.fsPath - Astro
+  turns SVG covers into components without it.
 - 2026-10-09 - Polish 2f: the X's collapse runs at the overlay's close timing (`--dur-base-out`,
   `--ease-in-out`), the press at `--dur-fast`/`--ease-out` - with `--ease-out` the X was gone ~60 ms into
   the collapse, before the bar had faded, which read as "X, then the overlay"; in step it collapses as
@@ -1027,6 +1065,9 @@ Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built i
 - Re-run the stress test, break tests (Chrome and WebKit), contrast and Lighthouse.
 
 ## Open questions for Aarush
+- Polish 2g: the placeholder covers are gray, so Auto and Image colors give grays until real screenshots
+  land; the placeholders keep their old presets. Switch each real project to Auto (or an image color) when
+  its screenshot is in?
 - Polish 2f: `qa/polish-2d/break-9e.mjs` fails six cases on main too, expectations from before polish 2e
   (a landed overlay closing to a bare URL, a grid of five). Update the script to 2e's rules next time
   it's touched?
@@ -1092,5 +1133,6 @@ Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built i
 
 ## Remove or exclude before launch
 - /styleguide (src/pages/styleguide.astro, noindex): filtered out of the sitemap (M8); delete in M11.
-- /preview/logos and /preview/og (src/previews/, noindex): never built in production and filtered
-  out of the sitemap (M8). Keep both after launch: logo crops, and the OG image source.
+- /preview/logos, /preview/og and /preview/colors (src/previews/, noindex): never built in production
+  and filtered out of the sitemap (M8, polish 2g). Keep all three after launch: logo crops, the OG image
+  source, and project colors.

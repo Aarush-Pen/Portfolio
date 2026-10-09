@@ -19,6 +19,7 @@ const previewPages = {
     'astro:config:setup': ({ injectRoute }) => {
       if (env.VERCEL_ENV === 'production') return;
       injectRoute({ pattern: '/preview/logos', entrypoint: './src/previews/logos.astro' });
+      injectRoute({ pattern: '/preview/colors', entrypoint: './src/previews/colors.astro' });
       injectRoute({ pattern: '/preview/og', entrypoint: './src/previews/og.astro' });
     },
   },

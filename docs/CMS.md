@@ -43,7 +43,8 @@ To try something out before it goes live, use a branch. Open the repository menu
 the sidebar, choose **Manage branches**, type a new branch name and press **Create**. Edit there,
 and Vercel builds a preview of that branch at
 `portfolio-git-<branch>-aarushpenmetsa.vercel.app` (it asks you to log in to Vercel). Preview builds
-include **/preview/logos** for checking logo crops, which production doesn't have. When you're
+include **/preview/logos** for checking logo crops and **/preview/colors** for picking project colors,
+which production doesn't have. When you're
 happy, merge the branch into `main` on GitHub.
 
 ## How long until the site updates
@@ -91,10 +92,13 @@ Common causes:
 | `Add an end month, or turn on "Current role"` | A role has neither. |
 | `... doesn't exist ... Upload it again.` | An image or the resume points at a file that's gone (deleted from Images or Documents). |
 | `Unknown field ...` / `isn't a field in .pages.yml` | Someone edited the file by hand. Remove or rename that line. |
+| `... isn't a color: write # and six hex digits` | A project's Accent hex, Shimmer start hex or Shimmer end hex: write it like `#ff5a36`. |
+| `... is Custom hex, but ... hex is empty` | Fill in that hex field, or pick another color. |
 | `List each category once` | Sections, Tech stack, Category order needs all four categories, once each. |
 
 The build also prints warnings that don't stop it: a technology with no logo, a "Show GitHub stars"
-toggle on without a repo URL, a repo whose stars couldn't be read.
+toggle on without a repo URL, a repo whose stars couldn't be read, a project color the build had to
+lighten (see Project colors).
 
 ## Fields
 
@@ -146,8 +150,46 @@ use steps of 10 (10, 20, 30) so a new item can go between two others (15). New e
 | Featured order | Position in the grid. Empty: uses the all-projects order. |
 | All-projects order | Position in View all projects and on /projects, and in the grid while a technology is chosen. |
 | Visible | Off hides the project everywhere. |
-| Accent | The card's color: its glow, hover ring and tags. |
-| Shimmer start / Shimmer end | Colors of the title animation when this card is hovered. Defaults violet → pink. The build warns if a pair would make the title hard to read. |
+| Accent | The card's color: its glow, hover ring and tags. Default Auto: match cover image. See Project colors below. |
+| Accent hex | Only with Accent set to Custom hex: `#` and six hex digits, e.g. `#ff5a36`. |
+| Shimmer start / Shimmer end | Colors of the title animation when this card is hovered. Defaults Match accent → Image color 3. |
+| Shimmer start hex / Shimmer end hex | Only with that field set to Custom hex, like Accent hex. |
+
+### Project colors
+
+Each project picks three colors: **Accent** (the card's glow, hover ring and tags) and **Shimmer start**
+and **Shimmer end** (the band that sweeps through the title when the card is hovered). Each dropdown
+offers, in this order:
+
+- **Auto: match cover image**: the most vibrant color in the project's image. New projects start here,
+  so a card matches its screenshot without any choice. Change the image and the color follows.
+- **Match accent** (shimmer only): whatever the accent turned out to be.
+- **Image color 1 to 5**: five colors the build finds in the image: 1 most vibrant (what Auto uses),
+  2 dominant (the color covering the most of it), 3 light vibrant, 4 dark vibrant, 5 muted. Use these
+  when Auto picks the wrong one.
+- **A preset by name**: 18 tuned colors (Violet, Indigo, Blue, Sky, Ice, Cyan, Teal, Aqua, Mint, Lime,
+  Sunflower, Amber, Orange, Coral, Rose, Pink, Orchid, Lavender). They never change with the image and
+  always read well, so they're the safe pick.
+- **Custom hex**: any color you type in the matching hex field (`#` and six hex digits, e.g. `#ff5a36`).
+
+How to pick: open **/preview/colors** on a branch preview
+(`portfolio-git-<branch>-aarushpenmetsa.vercel.app/preview/colors`, see Editing on main) or with
+`npm run dev` (`localhost:4321/preview/colors`). For every project it shows the image, its five numbered
+image colors, the three colors the card uses now and a live card you can hover; then every preset by
+name. Make the change on a branch, check the page, then merge. Production doesn't build this page.
+
+Any choice is safe: the build keeps every color readable. The accent needs 3:1 against the card and the
+title shimmer 4.5:1 at every moment of the sweep. A color that's too dark is lightened only as much as it
+needs, keeping its hue (image colors are already lightened for the accent; /preview/colors shows them as
+found → as used). When it changes a preset, an image color or a custom hex you picked, the build log says
+which project and field, for example:
+
+```
+[colors] warning: "Project One" (src/content/projects/project-one.yml) Accent: Custom hex #3a1d6e is 1.26:1 on the card (needs 3); using #715aaf (3.01:1), lightened in OKLCH with its hue kept.
+```
+
+That's a note, not an error: the site builds with the lighter color. Pick a lighter color to make it go
+away. Auto and Match accent are adjusted quietly (they mean "this hue, as light as it needs").
 
 ### Technologies
 
@@ -276,6 +318,11 @@ counts, so no stars show until the token is set.
   disagree (select options, references, fields Pages CMS doesn't know, missing media). See the
   comment at the top of `scripts/cms-check.mjs`.
 - `npm run icons:check`: every technology and the logo it resolves to; exits 1 if one has no logo.
+- `npm run colors` (also in `npm run build`): writes each project image's five colors to
+  `src/data/image-colors.json` (git-ignored); the site extracts them itself when that file is missing or
+  older than the image. Presets are the `--color-project-*` tokens in `src/styles/tokens.css`: adding one
+  there and to the three dropdowns in `.pages.yml` (cms:check says what's missing) is all it takes;
+  DESIGN.md 8.37 has the rules.
 - Adding a field: add it to the schema in `src/content.config.ts` and to `.pages.yml` (same name),
   then to the content files that need it. Schemas are strict, so a file with a field the schema
   doesn't know fails the build; cms:check fails on a field `.pages.yml` doesn't know.
