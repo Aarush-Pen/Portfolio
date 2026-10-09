@@ -146,6 +146,41 @@ const style = ({ position }: CalendarWeek) =>
     background-color: var(--color-gh-4);
   }
 
+  /*
+   * A day grows while its tooltip shows (hover, keyboard focus, a tap; polish 2j, DESIGN.md 8.40), to
+   * 1.2: 12 px, still 1 px clear of its neighbors. Its scale is --day-scale, registered so it
+   * animates, because the tooltip is the day's own ::after and divides it back out (below): the text
+   * never scales. In at --dur-fast (ease-out), back at --dur-fast-out (ease-in-out). Raised over its
+   * neighbors meanwhile, so they don't paint over its tooltip. Under reduced motion it doesn't grow.
+   */
+  @property --day-scale {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 1;
+  }
+
+  .day[data-date] {
+    scale: var(--day-scale);
+    transition: --day-scale var(--dur-fast-out) var(--ease-in-out);
+  }
+
+  .day[aria-label]:is(:hover, :focus) {
+    z-index: 1;
+    transition: --day-scale var(--dur-fast) var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .day[aria-label]:is(:hover, :focus) {
+      --day-scale: 1.2;
+    }
+
+    /* The same cases that hide the tooltip (below) keep the day at rest. */
+    .calendar:hover .day:focus:not(:hover),
+    .calendar[data-tips-hidden] .day {
+      --day-scale: 1;
+    }
+  }
+
   .day[data-date]:hover:not(:focus-visible) {
     outline: 1px solid var(--color-text-subtle);
     outline-offset: 0;
@@ -176,6 +211,9 @@ const style = ({ position }: CalendarWeek) =>
    * The tooltip: the day's own label, drawn only while it's hovered or focused. It sits above the
    * cell and slides by the column's place in the view (--p, 0 to 1): left-aligned on the oldest
    * column, centered in the middle, right-aligned on the newest, so it never leaves the calendar.
+   * It undoes the day's growth around its anchor (the bottom edge, --p of the way across), so it
+   * stays its own size. It fades in and settles 2 px down (--dur-fast, ease-out; polish 2j) and goes
+   * at once. (Instant until polish 2j.)
    */
   .day[aria-label]:is(:hover, :focus)::after {
     content: attr(aria-label);
@@ -185,6 +223,9 @@ const style = ({ position }: CalendarWeek) =>
     bottom: calc(100% + var(--gap) * 2);
     left: calc(var(--p) * var(--cell));
     translate: calc(var(--p) * -100%) 0;
+    scale: calc(1 / var(--day-scale));
+    transform-origin: calc(var(--p) * 100%) 100%;
+    animation: day-tip-in var(--dur-fast) var(--ease-out);
     z-index: 10;
     padding: var(--spacing) calc(var(--spacing) * 2);
     border: 1px solid var(--color-border);
@@ -196,6 +237,15 @@ const style = ({ position }: CalendarWeek) =>
     line-height: var(--type-caption-leading);
     font-weight: var(--type-caption-weight);
     white-space: nowrap;
+  }
+
+  /* A keyframe, not @starting-style: WebKit ignores @starting-style on a pseudo-element and
+     transitioned the tooltip in from translate 0 (sideways, most of its width). */
+  @keyframes day-tip-in {
+    from {
+      opacity: 0;
+      translate: calc(var(--p) * -100%) 2px;
+    }
   }
 
   /* Bridges the gap above the cell, so the pointer can move onto the tooltip (WCAG 1.4.13). */
