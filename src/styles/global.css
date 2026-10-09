@@ -276,9 +276,9 @@ html[data-scroll-lock] body {
 }
 
 /* Frosted-glass cards (DESIGN.md 8.8, polish 2a): the education tile and the project cards. The page
-   behind blurs and saturates under a diagonal white sheen, with faint grain, a 1 px edge brightest at
-   the top-left (::before, a masked ring on the border box, so the element itself has no border color)
-   and a soft drop shadow. The grain (::after) sits behind the content, inside the isolated card. */
+   behind blurs and saturates under a diagonal white sheen, with faint grain, a uniform 1 px edge in
+   --color-border-card (::before, a masked ring on the border box, so the element itself has no border
+   color; polish 2k) and a soft drop shadow. The grain (::after) sits behind the content, inside the isolated card. */
 @utility glass-card {
   position: relative;
   isolation: isolate;
@@ -293,7 +293,7 @@ html[data-scroll-lock] body {
     inset: 0;
     padding: 1px;
     border-radius: inherit;
-    background-image: var(--glass-card-glint), linear-gradient(var(--glass-card-edge) 0 0);
+    background-image: linear-gradient(var(--color-border-card) 0 0);
     pointer-events: none;
     -webkit-mask:
       linear-gradient(black 0 0) content-box,

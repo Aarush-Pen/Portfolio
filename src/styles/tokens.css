@@ -31,6 +31,9 @@
   --color-surface-hover: #22221f;
   --color-border: #323228;
   --color-border-strong: #6b6b5a;
+  /* The project cards' resting outline (polish 2k): one even 1 px line on black, opaque so the glass's
+     sheen and the blurred page behind can't tint it. Neutral, at the level of the M9c card border. */
+  --color-border-card: #2e2e2e;
   --color-text: #ffffe3;
   --color-text-muted: #d1d1d1;
   --color-text-subtle: #9a9a8b;
@@ -162,7 +165,8 @@
   /* Glass cards (8.8, polish 2a): the education tile and every project card, real frosted glass at
      rest. The page behind blurs and saturates under a white sheen, 7% at the top-left corner to 2% at
      the bottom-right; very faint grain (plain gray specks: on a near-clear fill an overlay blend would
-     act the same); a 1 px edge, white 12% all round with a glint at the top-left; a soft drop shadow.
+     act the same); a 1 px edge in --color-border-card all round (polish 2k; the education tile's UVA ring
+     replaces it and keeps the top-left glint); a soft drop shadow.
      The sheen's ends are numbers so src/lib/shimmer.ts can model the card. */
   --glass-card-sheen-start: 0.07;
   --glass-card-sheen-end: 0.02;
@@ -174,7 +178,6 @@
   --glass-card-blur: 15px;
   --glass-card-saturate: 150%;
   --glass-card-grain-opacity: 0.035;
-  --glass-card-edge: rgb(255 255 255 / 0.12);
   --glass-card-glint: linear-gradient(to bottom right, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 35%);
   /* Without backdrop-filter support: the M9c card frost's surface at 90%. */
   --glass-card-solid: color-mix(in srgb, var(--color-surface) 90%, transparent);
