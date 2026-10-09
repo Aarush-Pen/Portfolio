@@ -1124,8 +1124,9 @@ Rules:
   nudge or rise), the cursor glow is **off**, and every state change is an instant swap.
 - Only `transform` and `opacity` animate, plus: the grid glow's mask and color custom properties,
   the nav letters' `color`, the existing link fills (`clip-path`, `stroke-dashoffset`, link
-  `color`) and the project title's shimmer (`background-position`, M9b). `will-change` only while
-  interacting (exception in 8.2). No layout shift.
+  `color`), the project title's shimmer (`background-position`, M9b) and the All projects X's `color`
+  and its strokes' `stroke-dashoffset` (polish 2f, 8.35). `will-change` only while interacting
+  (exception in 8.2). No layout shift.
 
 ### 8.6 Background (illuminated grid)
 `src/components/Background/Background.astro`, rendered by `Base.astro` on every page. Since M9c the
@@ -1406,6 +1407,8 @@ hover or keyboard focus of its own link:
 | Email hover | CopyEmailButton | stroke `stroke-dashoffset` (one stagger late), right end `transform`, copy icon `scale` | slow / fast / fast, ease-out | slow-out / fast-out, after 55% of slow-out (~300 ms, when the stroke has cleared it; measured on its path) / at once |
 | Email press | CopyEmailButton | fill `clip-path`, labels `transform`, then the check `stroke-dashoffset` | slow, then base; holds 1.5 s | reverse: base, then slow |
 | Press | Button, ResumeButton, SocialLink, CopyEmailButton | `scale(.98)` | fast | fast-out |
+| Overlay X hover (polish 2f, 8.35) | the All projects close button | frosted disc `opacity`; X and ring `color` → accent; X `rotate: 90deg`, `scale: 1.08` | base, ease-out | base-out, ease-in-out |
+| Overlay X close (polish 2f) | the same, closed with it or the keyboard | button `scale: .88` (press), then the strokes' `stroke-dashoffset` (un-draw toward the center) and the X's `rotate(45deg)` more | press fast, ease-out, the overlay's close waiting ≤ 90 ms for it; collapse base-out, ease-in-out, with the overlay's fade | — (closed) |
 | Project card | ProjectCard (M9b, 8.15) | lift, ring, glare, title grow and shimmer, image zoom, tag lift, tilt, magnet (the glass is the same at rest and hovered since polish 2a) | 0 / 60 / 120 / 160 + 40·i ms, base, slow, fast; shimmer 630 ms `--ease-sweep` (M9c) | -out partners, all at once |
 | Scroll reveal (M9c, 8.17) | every block after the hero | `opacity`, `translate: 0 20px → 0`, `scale: .98 → 1` | base, ease-out, 40 ms apart (≤ 8 steps), once, 5% before entering | — |
 | Card reveal (M9c) | project cards | `opacity`, `translate: 0 16px → 0` | slow, ease-out, 60 ms apart, once | — |
@@ -1945,7 +1948,8 @@ fetched when it opens except the lazy images.
 - A glass bar pinned to the top (`glass` at the menu's 82% tint, 64 px, bottom border), full width; its
   row matches the grid's column: "All projects" (`h2`, `type-h3`, the dialog's accessible name), the
   count (`small`, subtle, `aria-hidden`), the "<Tech> first ×" pill (TechPill, truncates) and the close
-  button (44 px circle, `border-strong`, accent on hover and focus, like the menu's).
+  button (44 px circle, `border-strong`, accent on hover and focus like the menu's; since polish 2f also a
+  frosted disc, a turning X and a collapse on close, 8.35).
 - The grid (`AllProjectsGrid`, `wide`): three 352 px columns from 1024 (`--container-overlay`: 1088 px
   plus 24 px gutters), two at 640-1023 (720 px at 768), one below 640 (358 px at 390); 16 px gaps; 24 px
   under the bar, a section gap at the end. Image `sizes` follow those columns; `loading="lazy"`.
@@ -1989,8 +1993,10 @@ fetched when it opens except the lazy images.
 - Focus: the close button (`autofocus`), so a screen reader hears "All projects, dialog" first. The
   modal keeps Tab inside. On close, focus goes back to "View all projects"; a visitor who landed on the
   overlay has "View all projects" scrolled to the middle of the screen under the fading frost first.
-  - Chrome shows the close button's focus ring only after a keyboard open; WebKit shows it after any
-    open (its rule for script focus).
+  - The close button's focus ring (and, since polish 2f, its hover look) shows only after a keyboard
+    open. `showModal()` focuses it, and WebKit rings every script focus, so after a pointer open the
+    script focuses it again with `focus({ focusVisible: false })`, or marks it `data-quiet-focus` where
+    the option isn't read (polish 2f; until then WebKit showed the ring after any open).
   - The ring on "View all projects" after closing follows how it was closed (polish 2d): a keyboard
     close (Esc, Enter or Space on the X) shows it, so keyboard users see where they are; a pointer
     close (click or tap on the X or the backdrop) shows none and the button rests in its normal colors.
@@ -2583,3 +2589,66 @@ React 1 and Git 0.
   1440), `04-cleared`, `05-mid-swap-150ms` (glides paused 150 ms into a Python → Docker swap),
   `06-overlay-python`, `07-closed-kept`, `08-overlay-cleared`, `09-closed-after-clear`,
   `10-shared-projects-python`, `11-more-link-focus`.
+
+### 8.35 The overlay's X (polish 2f)
+The All projects close button (`[data-ap-close]` in `AllProjects.astro`, its script in
+`all-projects.ts`), every width. The mobile menu's close button and the pill's × are unchanged.
+
+**Markup.** The same 44 px circle (`border-strong` ring, accent on hover and keyboard focus), pinned in the
+bar, "Close all projects". Inside: a frosted disc (`.ap-close-disc`, behind the X: the faux frost's
+`--frost-tint`, `--frost-sheen` and `--frost-highlight`, without its grain or shadow), and the X as Icon
+`close-center`: the same 24 px X drawn as four half strokes from the center out, so each can un-draw
+toward the center (dash 9, gap 12; each half is 6√2 ≈ 8.49 long).
+
+**Hover and keyboard focus** (fine-pointer `:hover`, or `:focus-visible` without `data-quiet-focus`, as
+`interact:`): the disc fades in, the X and the ring turn `--color-accent`, the X turns 90° and grows to
+1.08. In at `--dur-base` with `--ease-out`, back at `--dur-base-out` with `--ease-in-out` (the `--io-*`
+timing). The X is symmetric, so the turn shows only while it moves.
+
+**Close** (a click or tap on the X, Enter or Space on it, Esc):
+1. Press: `data-x="press"` holds the button at `scale: .88` (`:active` does too, so a held press shows at
+   once), at `--dur-fast` with `--ease-out`.
+2. Collapse: `data-x="collapse"` un-draws the four half strokes toward the center (`stroke-dashoffset`
+   0 → 9.5, which stops short of leaving a dot) while the X turns 45° more (`transform`, on top of its
+   hover turn), at the overlay's close timing (`--dur-base-out`, `--ease-in-out`), so it vanishes as the
+   bar fades. The overlay's close (8.21) starts at the same moment.
+- The press shows for 0.6 × `--dur-fast` (90 ms) before the collapse, counted from when the X went down: a
+  click (or Space) held that long collapses at once on release; Enter, Esc and a quick tap wait up to
+  90 ms. Closing never waits longer.
+- A second click, Esc or key during the press does nothing more. Reopened mid-collapse (Back, then
+  Forward), the X redraws; once closed, it resets at once (hidden).
+- The backdrop and browser Back close without the press or collapse (the X fades with the bar).
+- Touch: no hover look (the `interact:` media gate, and the quiet focus after a tap open, 8.21); a tap
+  plays the press and the collapse.
+- Reduced motion: no turn, scale, press or un-draw; the colors and the disc change at once, and the
+  overlay closes at once (no 90 ms wait).
+
+Only `transform` (`scale`, `rotate`, `transform`), `opacity`, the X's `color` and the strokes'
+`stroke-dashoffset` animate. The size, the pinned position, the label and the focus handling (8.21,
+polish 2d) are unchanged.
+
+### 8.36 Measured (polish 2f)
+Local production build, Chrome and Playwright WebKit. Scripts in `qa/polish-2f/`.
+- **Acceptance** (`check.mjs`, 22 checks): 22/22 in Chrome and WebKit. Rest after a mouse open (no
+  look), 44 px and the label; hover (disc 1, accent, 90°, 1.08) and leave (back to rest); a held press
+  (.88) dragged off (no close, back to 1); a mouse click (collapse and the overlay's close together,
+  ≤ 100 ms after the press); keyboard open (ring and look), then Enter, Space and Esc (collapse ~90 ms
+  in, with the close; the opener's ring after); tap open (no look), tap close (≤ 100 ms, no ring after);
+  reduced motion (accent, no turn or scale, no collapse, closes at once).
+- **After open** (`probe-focus.mjs`): click, tap and keyboard opens in Chrome and WebKit, and WebKit with
+  `focusVisible` hidden (`FALLBACK=1`): the look and ring after a keyboard open only; the next key
+  brings the ring back. Main showed WebKit's ring and accent X after every open.
+- **Rapid** (`rapid.mjs`): ten opens and closes in a row, 60 and 250 ms apart, for the X, Esc, Enter on
+  the X, a tap on the X and a double click plus Esc; then ten closes reopened mid-collapse by Forward.
+  22/22 in Chrome and WebKit: closed with no `data-x`, `data-state`, `data-overlay`, scroll lock or hash
+  left, and the next open shows the X whole with no transition running.
+- **Contrast** (`contrast.mjs`, rendered): the accent X on the hovered disc 5.23:1 (the disc's
+  brightest pixel `#1d1d1b`), at 1440 and 390.
+- **Regression**: polish 2d's `close-focus.mjs` 27/27 in Chrome, WebKit and the WebKit fallback; M9e's
+  break tests (`qa/polish-2d/break-9e.mjs`) 35/41 in Chrome and 32/38 in WebKit, the same six failing on
+  main (`break-9e-main.mjs`, main on :4324): expectations from before polish 2e (a landed overlay closing
+  to a bare URL, a grid of five), which 8.33 changed on purpose. None involve the X.
+- **Screenshots** (`shots.mjs`, Chrome, 1440 and 390): `<before|after>-<rest|hover|focus>-<width>.png`,
+  `after-collapse-<40|150|300>-<width>.png` (transitions paused that many ms into the collapse, the
+  overlay held open) and `after-collapse-touch-*-390.png` (a tap); `bar-*` are the full bar; `sheet.png`
+  puts them side by side.

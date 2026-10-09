@@ -16,6 +16,7 @@
  */
 
 export interface Timing {
+  fastIn: number;
   baseIn: number;
   baseOut: number;
   slowIn: number;
@@ -36,6 +37,7 @@ export function readTiming(): Timing {
     return (parseFloat(value) || 0) * (value.endsWith('ms') ? 1 : 1000);
   };
   return {
+    fastIn: ms('--dur-fast'),
     baseIn: ms('--dur-base'),
     baseOut: ms('--dur-base-out'),
     slowIn: ms('--dur-slow'),

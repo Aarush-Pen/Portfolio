@@ -43,14 +43,17 @@ const { projects, names } = Astro.props;
         <div class="flex min-w-0 flex-1 justify-end">
           <TechPill scope="all" names={names} class="max-w-full" />
         </div>
+        <!-- Hover and focus: a frosted disc fades in, the X turns accent, turns 90° and grows; a close
+             presses it and un-draws it (polish 2f, styles below). -->
         <button
           type="button"
           data-ap-close
           autofocus
           aria-label="Close all projects"
-          class="press inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border-strong transition-[color,border-color,scale] ui-timing interact:border-accent interact:text-accent"
+          class="ap-close relative isolate inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border-strong interact:border-accent interact:text-accent"
         >
-          <Icon name="close" class="size-5" />
+          <span class="ap-close-disc" aria-hidden="true"></span>
+          <Icon name="close-center" class="ap-close-x size-5" />
         </button>
       </div>
     </div>
@@ -132,6 +135,96 @@ const { projects, names } = Astro.props;
     .all-projects .ap-panel,
     .all-projects [data-enter] {
       translate: none;
+    }
+  }
+
+  /* The close button (DESIGN.md 8.35, polish 2f). Fine-pointer hover or keyboard focus: a frosted disc
+     fades in behind the X, the X and the ring turn accent, the X turns 90° and grows to 1.08, all at
+     --dur-base with --ease-out, back at --dur-base-out with --ease-in-out (the --io-* timing). A close
+     with the X or the keyboard (all-projects.ts): data-x="press" holds the button at .88, then
+     data-x="collapse" un-draws the four half strokes toward the center while the X turns 45° more, with
+     the overlay's fade (--dur-base-out, --ease-in-out). Reduced motion: the colors only, at once. */
+  .all-projects .ap-close {
+    transition-property: color, border-color, scale;
+    transition-duration: var(--io-base), var(--io-base), var(--io-fast);
+    transition-timing-function: var(--io-ease);
+  }
+
+  /* Pressed: the press's in timing, whatever the button's hover or focus. Collapsing: the overlay's
+     close timing, so the X un-draws as the overlay fades (only the new transitions take it: the press
+     and the colors have nothing left to change). */
+  .all-projects .ap-close[data-x] {
+    --io-fast: var(--dur-fast);
+    --io-base: var(--dur-base);
+    --io-ease: var(--ease-out);
+  }
+
+  .all-projects .ap-close[data-x='collapse'] {
+    --io-base: var(--dur-base-out);
+    --io-ease: var(--ease-in-out);
+  }
+
+  .all-projects .ap-close-disc {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--frost-tint);
+    background-image: var(--frost-sheen);
+    box-shadow: inset 0 1px 0 var(--frost-highlight);
+    opacity: 0;
+    transition: opacity var(--io-base) var(--io-ease);
+  }
+
+  .all-projects .ap-close-x {
+    transition-property: rotate, scale, transform;
+    transition-duration: var(--io-base);
+    transition-timing-function: var(--io-ease);
+  }
+
+  /* Each half stroke is 6√2 ≈ 8.49 long: one 9 dash covers it, and the 12 gap keeps the next dash off it. */
+  .all-projects .ap-close-x path {
+    stroke-dasharray: 9 12;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset var(--io-base) var(--io-ease);
+  }
+
+  .all-projects .ap-close:focus-visible:not([data-quiet-focus]) .ap-close-disc {
+    opacity: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .all-projects .ap-close:hover .ap-close-disc {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .all-projects .ap-close:focus-visible:not([data-quiet-focus]) .ap-close-x {
+      rotate: 90deg;
+      scale: 1.08;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .all-projects .ap-close:hover .ap-close-x {
+        rotate: 90deg;
+        scale: 1.08;
+      }
+    }
+
+    .all-projects .ap-close:active,
+    .all-projects .ap-close[data-x] {
+      scale: 0.88;
+    }
+
+    /* 45° on top of wherever hover left it (transform applies after rotate and scale). */
+    .all-projects .ap-close[data-x='collapse'] .ap-close-x {
+      transform: rotate(45deg);
+    }
+
+    /* 9.5: the dash ends just short of the center, so no round cap is left there as a dot. */
+    .all-projects .ap-close[data-x='collapse'] .ap-close-x path {
+      stroke-dashoffset: 9.5;
     }
   }
 </style>

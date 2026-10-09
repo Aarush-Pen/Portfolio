@@ -96,8 +96,33 @@ Polish 2e: the main projects section always shows 4 (chore/polish-2e):
   `#projects?tech=` and `#all-projects?tech=` keep the state; every tile filters the grid. Announced
   ("Showing the first 4 Python projects"). Reduced motion: instant (DESIGN.md 8.33, 8.34).
 
+Polish 2f: overlay X hover and click animations (chore/polish-2f):
+- [x] The All projects X, all widths. Hover and keyboard focus: a frosted disc fades in behind it, the X
+  (and its ring) turn accent, the X turns 90° and grows to 1.08 (`--dur-base`, `--ease-out`; back at
+  `--dur-base-out`). A close with the X (click, tap, Enter, Space) or Esc: the button presses to .88
+  (`--dur-fast`), then the X's strokes un-draw from their ends to the center while it turns 45° more, as
+  the overlay fades; closing waits 90 ms at most for the press. Touch: press and collapse only, and no
+  hover look after a tap open (WebKit had it on every open). Reduced motion: the colors only, at once.
+  Size, position, label and polish 2d's focus handling unchanged (DESIGN.md 8.35, 8.36).
+
 ## Decisions
 (date - decision - why)
+- 2026-10-09 - Polish 2f: the X's collapse runs at the overlay's close timing (`--dur-base-out`,
+  `--ease-in-out`), the press at `--dur-fast`/`--ease-out` - with `--ease-out` the X was gone ~60 ms into
+  the collapse, before the bar had faded, which read as "X, then the overlay"; in step it collapses as
+  the overlay closes.
+- 2026-10-09 - Polish 2f: the press shows for 0.6 × `--dur-fast` (90 ms) before the collapse and the close,
+  counted from when the X went down - inside the brief's ~100 ms; a click held that long closes on release.
+- 2026-10-09 - Polish 2f: after a pointer open the X is focused again without a ring
+  (`focus({ focusVisible: false })`, or polish 2d's `data-quiet-focus`) - WebKit rings every script focus,
+  so on an iPhone the X sat turned, accent and on its disc after every tap open ("no hover state left
+  behind"). Keyboard opens keep the ring; Chrome already behaved this way.
+- 2026-10-09 - Polish 2f: the X's 44 px `border-strong` ring stays, with the frosted disc inside it - the
+  brief kept the layout; the ring still turns accent like the menu's X.
+- 2026-10-09 - Polish 2f: the backdrop and browser Back close without the press or collapse - the brief
+  names the X and the keyboard; the X fades with the bar there.
+- 2026-10-09 - Polish 2f: under reduced motion the disc still appears (at once) - a state change, not
+  motion (2.8: state changes stay, motion goes).
 - 2026-10-09 - Polish 2e: leaving cards fade and sink 16 px (`--dur-base-out`) - Aarush's pick; the brief
   said "the existing View Transitions reflow", but that reflow has been FLIP since M9d (view transitions
   were 50-106 ms tasks), where leaving cards only faded in place.
@@ -1002,6 +1027,9 @@ Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built i
 - Re-run the stress test, break tests (Chrome and WebKit), contrast and Lighthouse.
 
 ## Open questions for Aarush
+- Polish 2f: `qa/polish-2d/break-9e.mjs` fails six cases on main too, expectations from before polish 2e
+  (a landed overlay closing to a bare URL, a grid of five). Update the script to 2e's rules next time
+  it's touched?
 - GITHUB_TOKEN: set in Vercel for Production and Preview, and builds there fetch live data. There's
   still no local .env, so `npm run dev` and local builds keep the 2026-10-01 github.json ("Updated
   October 1, 2026"). Add the token to .env if you want fresh data locally.
