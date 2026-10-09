@@ -6,6 +6,7 @@ import { metricTypeOptions } from './data/metric-types';
 import { techCategories } from './data/tech-categories';
 import { fromSettings } from './lib/content-paths';
 import { unsafeLinks } from './lib/inline-links';
+import { CUSTOM, HEX_PATTERN, accentChoices, shimmerChoices } from './lib/project-colors';
 import { projectPresets } from './lib/tokens';
 
 /*
@@ -72,6 +73,15 @@ const month = z.preprocess(
  */
 const blank = <T extends z.ZodType>(schema: T) =>
   z.preprocess((value) => (value === '' || value === null ? undefined : value), schema);
+
+/** A custom project color (polish 2g): # and six hex digits, e.g. #ff5a36. */
+const hex = z.string().regex(HEX_PATTERN, 'Write the color as # and six hex digits, e.g. #ff5a36');
+
+/** A color field set to "Custom hex" needs its hex field filled. */
+const customHex = (label: string, field: string) => ({
+  message: `${label} is "Custom hex": fill in ${label} hex (# and six hex digits, e.g. #ff5a36), or pick another ${label}`,
+  path: [field],
+});
 
 /**
  * A project's results (DESIGN.md 4.4): 0-3 short lines, a number where possible. `type` picks the
@@ -150,22 +160,30 @@ const projects = defineCollection({
           /** Position in All projects, lower first. Empty or missing: after the numbered ones, by title. */
           allOrder: blank(z.number().optional()),
           /**
-           * Card accent: tints its glare, ring and tags (DESIGN.md 8.15). A preset from tokens.css
-           * (`--color-project-<name>`). Empty or missing: violet.
+           * Card accent: tints its glare, ring and tags (DESIGN.md 8.15, 8.37). Auto (the cover image's most
+           * vibrant color), one of its five image colors, a preset from tokens.css (`--color-project-<name>`)
+           * or custom (accentHex). Empty or missing: auto. Lightened at build time to 3:1 on the card.
            */
-          accent: blank(z.enum(projectPresets).default('violet')),
+          accent: blank(z.enum(accentChoices(projectPresets)).default('auto')),
+          accentHex: blank(hex.optional()),
           /**
-           * The title shimmer's band, from one preset to another (DESIGN.md 8.15). Empty or
-           * missing: violet -> pink. The build warns if a pair drops under 4.5:1 on the card.
+           * The title shimmer's band, from one color to another (DESIGN.md 8.15): the accent's choices plus
+           * "accent" (match it). Empty or missing: the accent -> image color 3 (light vibrant). Lightened at
+           * build time so every frame of the band keeps 4.5:1.
            */
-          shimmerFrom: blank(z.enum(projectPresets).default('violet')),
-          shimmerTo: blank(z.enum(projectPresets).default('pink')),
+          shimmerFrom: blank(z.enum(shimmerChoices(projectPresets)).default('accent')),
+          shimmerFromHex: blank(hex.optional()),
+          shimmerTo: blank(z.enum(shimmerChoices(projectPresets)).default('image-3')),
+          shimmerToHex: blank(hex.optional()),
         })
         .strict()
         .refine((p) => (p.showGithub && p.github && p.showDemo && p.demo) || p.linkNote, {
           message: 'Add a link note (one line on why) when the GitHub or demo button is hidden or has no URL',
           path: ['linkNote'],
-        }),
+        })
+        .refine((p) => p.accent !== CUSTOM || p.accentHex, customHex('Accent', 'accentHex'))
+        .refine((p) => p.shimmerFrom !== CUSTOM || p.shimmerFromHex, customHex('Shimmer start', 'shimmerFromHex'))
+        .refine((p) => p.shimmerTo !== CUSTOM || p.shimmerToHex, customHex('Shimmer end', 'shimmerToHex')),
     ),
 });
 

@@ -63,9 +63,7 @@ export function titleBackground(glare: Glare): string {
 
 /** Every color the band puts on the title: text -> from -> to -> text, in OKLab, 32 steps each. */
 function bandColors(from: string, to: string): string[] {
-  const stops = [color('text'), color(`project-${from}`), color(`project-${to}`), color('text')].map((h) =>
-    oklab(rgb(h)),
-  );
+  const stops = [color('text'), from, to, color('text')].map((h) => oklab(rgb(h)));
   const out: string[] = [];
   for (let k = 0; k < 3; k++) {
     for (let i = 0; i <= 32; i++) {
@@ -76,29 +74,13 @@ function bandColors(from: string, to: string): string[] {
   return out;
 }
 
-/** The band's lowest contrast on the card's brightest background, and the color where it happens. */
-export function shimmerContrast(from: string, to: string, accent: string) {
-  const background = titleBackground(translucent(`glare-${accent}`));
+/** The band's lowest contrast on the card's brightest background (with its glare), and where it happens. */
+export function shimmerContrast(from: string, to: string, glare: Glare) {
+  const background = titleBackground(glare);
   let lowest = { ratio: Infinity, color: '', background };
   for (const c of bandColors(from, to)) {
     const ratio = contrast(c, background);
     if (ratio < lowest.ratio) lowest = { ratio, color: c, background };
   }
   return lowest;
-}
-
-const warned = new Set<string>();
-
-/** Warns at build time (once per project and pair) when the shimmer drops under 4.5:1. */
-export function checkShimmer(title: string, from: string, to: string, accent: string) {
-  const key = `${title}|${from}|${to}|${accent}`;
-  if (warned.has(key)) return;
-  warned.add(key);
-  const { ratio, color: c, background } = shimmerContrast(from, to, accent);
-  if (ratio < 4.5) {
-    console.warn(
-      `[shimmer] "${title}": ${from} -> ${to} on a ${accent} card drops to ${ratio.toFixed(2)}:1 ` +
-        `(${c} on ${background}, needs 4.5). Pick lighter shimmer colors (DESIGN.md 8.15).`,
-    );
-  }
 }

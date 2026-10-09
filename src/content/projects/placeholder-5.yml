@@ -17,5 +17,7 @@ showStars: true
 demo: https://example.com
 showDemo: true
 accent: rose
+shimmerFrom: violet
+shimmerTo: pink
 allOrder: 5
 visible: true

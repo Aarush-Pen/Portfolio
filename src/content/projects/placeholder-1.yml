@@ -14,6 +14,9 @@ showGithub: true
 showStars: true
 demo: https://example.com
 showDemo: true
+accent: violet
+shimmerFrom: violet
+shimmerTo: pink
 featured: true
 featuredOrder: 1
 allOrder: 1

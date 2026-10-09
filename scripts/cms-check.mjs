@@ -15,7 +15,7 @@ import { parse } from 'yaml';
 import { imageFocusOptions, logoBackgroundOptions, logoFitOptions } from '../src/data/content-options.ts';
 import { metricTypeOptions } from '../src/data/metric-types.ts';
 import { techCategories } from '../src/data/tech-categories.ts';
-import { presetNames } from '../src/lib/project-colors.ts';
+import { accentChoices, presetNames, shimmerChoices } from '../src/lib/project-colors.ts';
 
 const root = new URL('../', import.meta.url);
 // The project color presets: the --color-project-<name> tokens (src/lib/project-colors.ts).
@@ -36,9 +36,9 @@ const entryByName = new Map(entries.map((entry) => [entry.name, entry]));
 const selectSources = {
   'projects.metrics.type': [metricTypeOptions, 'src/data/metric-types.ts'],
   'projects.imageFocus': [imageFocusOptions, 'src/data/content-options.ts'],
-  'projects.accent': [projectPresets, 'the presets in src/styles/tokens.css (--color-project-*)'],
-  'projects.shimmerFrom': [projectPresets, 'the presets in src/styles/tokens.css (--color-project-*)'],
-  'projects.shimmerTo': [projectPresets, 'the presets in src/styles/tokens.css (--color-project-*)'],
+  'projects.accent': [accentChoices(projectPresets), 'src/lib/project-colors.ts and the presets in src/styles/tokens.css'],
+  'projects.shimmerFrom': [shimmerChoices(projectPresets), 'src/lib/project-colors.ts and the presets in src/styles/tokens.css'],
+  'projects.shimmerTo': [shimmerChoices(projectPresets), 'src/lib/project-colors.ts and the presets in src/styles/tokens.css'],
   'technologies.category': [techCategories, 'src/data/tech-categories.ts'],
   'sections.stack.categoryOrder': [techCategories, 'src/data/tech-categories.ts'],
   'experience.logoFit': [logoFitOptions, 'src/data/content-options.ts'],
