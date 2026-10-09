@@ -136,6 +136,21 @@
   }
 }
 
+/* The scroll lock (DESIGN.md 8.31) while the menu or the overlay is open: Base.astro's scrollLock sets
+   html[data-scroll-lock] and --scroll-lock-y (the page's scrollY). The body is pinned where it was, so
+   the page behind doesn't move, and iOS Safari can't scroll it (overflow: hidden alone can leak there).
+   The scrollbar's room is kept, so nothing behind shifts. Unlayered, to win over body's utilities. */
+html[data-scroll-lock] {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+html[data-scroll-lock] body {
+  position: fixed;
+  inset-inline: 0;
+  top: calc(var(--scroll-lock-y, 0px) * -1);
+}
+
 /* Every animation and transition collapses to an instant change when the user asks for less
    motion. Components add their own fallbacks on top (no transform, no sweep). */
 @media (prefers-reduced-motion: reduce) {

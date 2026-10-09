@@ -21,7 +21,9 @@ const { projects, names } = Astro.props;
 ---
 
 <!-- Not id="all-projects": the browser focuses a fragment's target after scrolling to it, which would
-     take focus off the close button just after showModal() put it there. -->
+     take focus off the close button just after showModal() put it there. Full height in dvh on
+     purpose: it's fixed, and the page is locked while it's open, so Safari's toolbar can't move
+     under it (polish 2b3). -->
 <dialog
   id="all-projects-dialog"
   aria-labelledby="all-projects-title"
@@ -62,11 +64,7 @@ const { projects, names } = Astro.props;
 </dialog>
 
 <style is:global>
-  /* The page behind stays still. Its scrollbar's room is kept, so nothing behind shifts. */
-  html:has(#all-projects-dialog[open]) {
-    overflow: hidden;
-    scrollbar-gutter: stable;
-  }
+  /* The page behind stays still: the scroll lock (global.css, Base.astro) holds it while open. */
 
   /* Open (data-state="open", set by the script once the closed state is styled): the frost fades in
      over --dur-base while the panel fades in and rises --overlay-rise over --dur-slow; the cards on

@@ -129,6 +129,7 @@ const section = (await getSections()).projects;
     if (!match || !dialog || dialog.open || !dialog.showModal) return;
     dialog.setAttribute('data-instant', '');
     dialog.setAttribute('data-state', 'open');
+    if (window.scrollLock) window.scrollLock.hold();
     dialog.showModal();
     document.documentElement.setAttribute('data-overlay', '');
     var slug = document.documentElement.dataset.allTech;

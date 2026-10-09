@@ -100,10 +100,23 @@ const initials = site.name
         animation-fill-mode: both;
         animation-timeline: scroll(root block);
       }
+
+      /* The scroll lock (menu, overlay; polish 2b3) pins the page, so the root can't scroll and its
+         timeline goes inactive: the bar holds the progress it had (Base.astro sets it). */
+      :global(html[data-scroll-lock]) .scroll-progress {
+        transform: scaleX(var(--scroll-lock-progress, 0));
+      }
     }
   }
 
+  /* Both ends written out (polish 2b3): with only `to`, WebKit (Safari 26) draws a scroll-driven
+     animation from the base value at the square of the progress, and flips to the right value for single
+     frames as a scroll starts, so the bar lagged and jumped back. */
   @keyframes scroll-progress {
+    from {
+      transform: scaleX(0);
+    }
+
     to {
       transform: scaleX(1);
     }

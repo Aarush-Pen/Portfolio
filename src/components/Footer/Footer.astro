@@ -20,7 +20,7 @@ const link =
   'ui-link underline decoration-border-strong underline-offset-3';
 ---
 
-<!-- No overflow clip here: the wordmark clips itself. -->
+<!-- No overflow clip here: the wordmark clips itself (and its wrapper its reveal). -->
 <footer class="page-column mt-section">
   <div class="border-t border-border pt-6">
     <p data-reveal class="type-small text-text-subtle">
@@ -38,10 +38,15 @@ const link =
   <!-- Shows the top two thirds of the letters (cap top at 0.16em, baseline at 0.88em with
        line-height 1), so the page bottom cuts them like a horizon. Drawn as generated content: it's
        decoration (WCAG 1.4.3 exempts it), so it has no text node for contrast checkers to flag. -->
-  <div
-    data-reveal
-    aria-hidden="true"
-    data-wordmark={firstName}
-    class="mt-8 h-[0.66em] overflow-hidden type-display whitespace-nowrap text-surface-hover select-none before:content-[attr(data-wordmark)] md:mt-10"
-  ></div>
+  <!-- The page's last box, so its reveal (rising 20 px from below) would add 20 px of scroll height until
+       it lands, and the page would shrink under a fling (polish 2b3). The wrapper clips the rise at the
+       page bottom: the scroll height never changes. -->
+  <div class="mt-8 overflow-y-clip md:mt-10">
+    <div
+      data-reveal
+      aria-hidden="true"
+      data-wordmark={firstName}
+      class="h-[0.66em] overflow-hidden type-display whitespace-nowrap text-surface-hover select-none before:content-[attr(data-wordmark)]"
+    ></div>
+  </div>
 </footer>
