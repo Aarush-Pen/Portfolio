@@ -116,8 +116,31 @@ Polish 2g: many more project colors (chore/polish-2g):
   /preview/colors on preview builds; cms:check syncs options and labels and rejects a bad hex. Existing
   projects keep their colors, pixel for pixel (DESIGN.md 8.37, CMS.md Project colors).
 
+Polish 2h: easing curves on buttons and hovers (chore/polish-2h):
+- [x] Every transition, keyframe animation and Web Animations call uses a curve by role, from four tokens
+  (`--ease-out`, `--ease-in-out`, and new `--ease-in`, `--ease-spring`). Hover-in ease-out, hover-out
+  ease-in-out at 1.3x. Presses go down to .97 (was .98) on ease-out and spring back. The Resume sweep,
+  the GitHub/LinkedIn/Live demo icon fills and the email border accelerate and settle (ease-in-out both
+  ways). The email's copy icon pops. The menu close, overlay close, cards leaving the grid, the tech pill
+  and the copy hint exit on ease-in. The nav wave's in-passing letters and the metric flicker no longer
+  use ease-out or linear. Durations, effects (apart from the press depth), reduced motion and layout are
+  unchanged. No `transition: all` existed. Audit and site 3's measurements: DESIGN.md 8.38; before/after
+  frame sheets in qa/polish-2h/.
+
 ## Decisions
 (date - decision - why)
+- 2026-10-09 - Polish 2h: presses go to .97, not .98 (Aarush's pick) - the brief asked for about .97 and
+  for unchanged effects; the deeper press is what makes the spring release visible (it overshoots to
+  ~1.003).
+- 2026-10-09 - Polish 2h: `--ease-in` only on real exits (Aarush's pick): menu and overlay close, cards
+  leaving the grid, the tech pill and the copy hint hiding. Hover-outs and fill drains stay ease-in-out.
+- 2026-10-09 - Polish 2h: the press curve lives in a new `press-timing` utility (scale first in the
+  transition list) next to `press`, not in `press` itself - Tailwind emits `press` (it sets `scale`)
+  before `transition-[...]`, whose default timing would win; `press-timing` sorts after it like `ui-timing`.
+- 2026-10-09 - Polish 2h: `--ease-spring` is used only on the press release and the email's copy icon -
+  the brief says sparingly; the overlay X's hover turn and the GitHub star twinkle keep their curves.
+- 2026-10-09 - Polish 2h: left linear on purpose - the progress bar and featured parallax (scroll time),
+  the users dot's fade (8.23), discrete visibility/display/overlay steps, constant WAAPI holds.
 - 2026-10-09 - Polish 2g: any hue is allowed for project colors (Aarush's pick) - M9b's "no greens, blues
   or yellow" protected the link and metric colors, but the accent never colors those.
 - 2026-10-09 - Polish 2g: 18 presets, not 20: Tangerine and Magenta left out (Aarush's pick) - orange
