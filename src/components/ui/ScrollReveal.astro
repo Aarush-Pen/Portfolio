@@ -6,6 +6,7 @@
  * starts at its `--reveal-at` within its section (src/lib/reveal.ts); pieces of one section that arrive
  * together play from the earliest one's start, so nothing waits on a piece that came earlier.
  *
+ * Every timing below runs at --reveal-pace (1.3x the token, polish 2i follow-up).
  * Kinds: a block rises 20 px and grows from .98 as it fades in (--dur-base); `card` rises 16 px
  * (--dur-slow, 9c's project cards); `eyebrow` fades in while its letter-spacing settles; `heading`
  * slides each line up from behind a mask (ui/RevealLines); `fade` and `fade-slow` only fade; `tile`
@@ -35,28 +36,38 @@
     initial-value: 0s;
   }
 
+  /* The entrances' timings: the motion tokens at --reveal-pace (a little slower than the UI's, so the
+     first scroll is easy to follow). Inherited by each piece's parts (heading words, timeline markers,
+     calendar columns, the UVA light). The script stretches the starts (--reveal-at) the same way. */
+  [data-reveal] {
+    --reveal-fast: calc(var(--dur-fast) * var(--reveal-pace));
+    --reveal-base: calc(var(--dur-base) * var(--reveal-pace));
+    --reveal-slow: calc(var(--dur-slow) * var(--reveal-pace));
+    --reveal-step: calc(var(--stagger-intro) * var(--reveal-pace));
+  }
+
   /* How long each kind takes once it starts (the script cleans up after it). */
   [data-reveal] {
-    --reveal-total: var(--dur-base);
+    --reveal-total: var(--reveal-base);
   }
   [data-reveal='card'],
   [data-reveal='eyebrow'],
   [data-reveal='fade-slow'],
   [data-reveal='edu'] {
-    --reveal-total: var(--dur-slow);
+    --reveal-total: var(--reveal-slow);
   }
   [data-reveal='heading'] {
     --reveal-at: var(--stagger-intro);
-    --reveal-total: var(--dur-slow);
+    --reveal-total: var(--reveal-slow);
   }
   [data-reveal='tile'] {
-    --reveal-total: var(--dur-fast);
+    --reveal-total: var(--reveal-fast);
   }
   [data-reveal='entry'] {
-    --reveal-total: calc(var(--stagger-intro) + var(--dur-base));
+    --reveal-total: calc(var(--reveal-step) + var(--reveal-base));
   }
   [data-reveal='calendar'] {
-    --reveal-total: calc(var(--dur-base) + var(--dur-fast));
+    --reveal-total: calc(var(--reveal-base) + var(--reveal-fast));
   }
 
   /* Heading words: inline-blocks always (the same layout with or without JS), masked while they play. */
@@ -76,32 +87,32 @@
   }
   html.js [data-reveal-state='shown']:is([data-reveal=''], [data-reveal='entry'], [data-reveal='edu']) {
     transition-property: opacity, translate, scale;
-    transition-duration: var(--dur-base);
+    transition-duration: var(--reveal-base);
   }
   html.js [data-reveal-state='shown'][data-reveal='card'] {
     transition-property: opacity, translate;
-    transition-duration: var(--dur-slow);
+    transition-duration: var(--reveal-slow);
   }
   html.js [data-reveal-state='shown'][data-reveal='eyebrow'] {
     transition-property: opacity, letter-spacing;
-    transition-duration: var(--dur-base), var(--dur-slow);
+    transition-duration: var(--reveal-base), var(--reveal-slow);
     letter-spacing: 0em;
   }
   html.js [data-reveal-state='shown'][data-reveal='fade'] {
     transition-property: opacity;
-    transition-duration: var(--dur-base);
+    transition-duration: var(--reveal-base);
   }
   html.js [data-reveal-state='shown'][data-reveal='fade-slow'] {
     transition-property: opacity;
-    transition-duration: var(--dur-slow);
+    transition-duration: var(--reveal-slow);
   }
   html.js [data-reveal-state='shown'][data-reveal='tile'] {
     transition-property: opacity, scale;
-    transition-duration: var(--dur-fast);
+    transition-duration: var(--reveal-fast);
   }
   html.js [data-reveal-state='shown'] .reveal-word > span {
-    transition: translate var(--dur-slow) var(--ease-out)
-      calc(var(--reveal-delay, 0ms) + var(--line, 0) * var(--stagger-intro));
+    transition: translate var(--reveal-slow) var(--ease-out)
+      calc(var(--reveal-delay, 0ms) + var(--line, 0) * var(--reveal-step));
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -156,6 +167,8 @@
     return (parseFloat(v) || 0) * (v.endsWith('ms') ? 1 : 1000);
   };
   const ms = (name: string, el: Element = root) => time(getComputedStyle(el).getPropertyValue(name));
+  /** The entrances' pace (tokens.css): starts and steps stretch with it, like the CSS durations. */
+  const pace = parseFloat(getComputedStyle(root).getPropertyValue('--reveal-pace')) || 1;
 
   if (!reduce.matches && !restored && 'IntersectionObserver' in window && root.classList.contains('js')) {
     const timers = new WeakMap<HTMLElement, number>();
@@ -176,7 +189,7 @@
     /** Sets a piece's parts up just before it plays; returns any time it adds to its kind's. */
     const prepare = (block: HTMLElement) => {
       if (block.dataset.reveal === 'heading') {
-        // Words on one line share a line index; each line starts --stagger-intro after the last.
+        // Words on one line share a line index; each line starts one --reveal-step after the last.
         let line = -1;
         let top = NaN;
         for (const word of block.querySelectorAll<HTMLElement>('.reveal-word')) {
@@ -186,7 +199,7 @@
           }
           word.style.setProperty('--line', String(line));
         }
-        return Math.max(line, 0) * ms('--stagger-intro');
+        return Math.max(line, 0) * ms('--stagger-intro') * pace;
       }
       return 0;
     };
@@ -241,7 +254,7 @@
       if (before(block) || (blockTop < bottom && blockTop + block.offsetHeight > top)) continue;
       hidden.push(block);
     }
-    for (const block of hidden) starts.set(block, ms('--reveal-at', block));
+    for (const block of hidden) starts.set(block, ms('--reveal-at', block) * pace);
     for (const block of hidden) {
       block.dataset.revealState = 'hidden';
       observer.observe(block);

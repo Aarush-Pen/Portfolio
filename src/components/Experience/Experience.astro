@@ -186,7 +186,7 @@ const eduAt = (i: number) =>
       linear-gradient(black 0 0);
   }
 
-  /* First-scroll entrance (DESIGN.md 8.39). Each role rises (ScrollReveal's `entry`) while its circle,
+  /* First-scroll entrance (DESIGN.md 8.39), at --reveal-pace (the --reveal-* timings). Each role rises (ScrollReveal's `entry`) while its circle,
      or dot, pops from .8; the rule below it draws downward from its center, one --stagger-intro later,
      reaching the next circle as that role lands. */
   .timeline > li:not(:last-child)::before {
@@ -196,12 +196,12 @@ const eduAt = (i: number) =>
   :global(html.js) .timeline > li[data-reveal-state='shown'] .timeline-logo,
   :global(html.js) .timeline > li[data-reveal-state='shown']:not(.has-logo)::after {
     transition:
-      opacity var(--dur-base) var(--ease-out) var(--reveal-delay, 0ms),
-      scale var(--dur-base) var(--ease-spring) var(--reveal-delay, 0ms);
+      opacity var(--reveal-base) var(--ease-out) var(--reveal-delay, 0ms),
+      scale var(--reveal-base) var(--ease-spring) var(--reveal-delay, 0ms);
   }
 
   :global(html.js) .timeline > li[data-reveal-state='shown']::before {
-    transition: scale var(--dur-base) var(--ease-in-out) calc(var(--reveal-delay, 0ms) + var(--stagger-intro));
+    transition: scale var(--reveal-base) var(--ease-in-out) calc(var(--reveal-delay, 0ms) + var(--reveal-step));
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -252,11 +252,11 @@ const eduAt = (i: number) =>
 
   @media (prefers-reduced-motion: no-preference) {
     :global(html.js) .edu-tile[data-reveal-state='shown'] .edu-sweep {
-      animation: edu-sweep-fade var(--dur-slow) var(--ease-in-out) var(--reveal-delay, 0ms) both;
+      animation: edu-sweep-fade var(--reveal-slow) var(--ease-in-out) var(--reveal-delay, 0ms) both;
     }
 
     :global(html.js) .edu-tile[data-reveal-state='shown'] .edu-sweep > span {
-      animation: edu-sweep-turn var(--dur-slow) var(--ease-sweep) var(--reveal-delay, 0ms) both;
+      animation: edu-sweep-turn var(--reveal-slow) var(--ease-sweep) var(--reveal-delay, 0ms) both;
     }
   }
 
