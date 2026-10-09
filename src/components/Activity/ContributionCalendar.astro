@@ -157,18 +157,17 @@ const style = ({ position }: CalendarWeek) =>
   }
 
   /*
-   * First-scroll entrance (DESIGN.md 8.39): the squares fill in along a diagonal, top-left to
-   * bottom-right, opacity only. ScrollReveal starts each square (data-in) as the sweep reaches its
-   * diagonal - (its column in the view + weekday) / the view's diagonals, of --dur-base - and it fades
-   * in over --dur-fast; a month label goes with its column's first square. Started frame by frame, not
-   * all at once with delays: creating 400-odd transitions in one frame cost a 45-55 ms frame at 4x CPU.
+   * First-scroll entrance (DESIGN.md 8.39): the weeks fade in column by column, left to right, opacity
+   * only: a column starts at its place in the view (--p, 0 to 1) of --dur-base and fades over
+   * --dur-fast; its month label goes with it. Per column, not per square: 400-odd squares each fading
+   * on its own layer pushed a fast phone-width scroll at 4x CPU to a 25 ms p95 frame.
    */
-  :global(html.js) [data-reveal-state] :is(.day, .month)[data-in] {
-    transition: opacity var(--dur-fast) var(--ease-out);
+  :global(html.js) [data-reveal-state='shown'] .week {
+    transition: opacity var(--dur-fast) var(--ease-out) calc(var(--reveal-delay, 0ms) + var(--p, 0) * var(--dur-base));
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    :global(html.js) [data-reveal-state] :is(.day, .month):not([data-in]) {
+    :global(html.js) [data-reveal-state='hidden'] .week {
       opacity: 0;
     }
   }
