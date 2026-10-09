@@ -9,6 +9,8 @@ import SocialLink from '../ui/SocialLink.astro';
 import ContributionCalendar from './ContributionCalendar.astro';
 import { getCalendar, getGitHubData } from '../../lib/github';
 import { getSections, getSite } from '../../lib/site';
+import RevealLines from '../ui/RevealLines.astro';
+import { BODY, revealAt } from '../../lib/reveal';
 
 const site = await getSite();
 
@@ -18,21 +20,24 @@ const calendar = data && getCalendar(data);
 // Same colors as the calendar's cells, lowest level first.
 const legend = ['bg-gh-0', 'bg-gh-1', 'bg-gh-2', 'bg-gh-3', 'bg-gh-4'];
 const section = (await getSections()).activity;
+// First-scroll entrance (DESIGN.md 8.39): the squares' diagonal sweep (--dur-base across the calendar),
+// then the text under it, one step after.
+const textAt = revealAt(BODY, 'var(--dur-base)', 'var(--stagger-intro)');
 
 ---
 
 <section id="activity" aria-labelledby="activity-title" class="section-accent-4 pt-section">
-  {section.eyebrow && <p data-reveal class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
-  <h2 data-reveal id="activity-title" class="type-h2">{section.heading}</h2>
+  {section.eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
+  <h2 data-reveal="heading" id="activity-title" class="type-h2"><RevealLines text={section.heading} /></h2>
 
   <!-- As wide as the calendar, so the legend ends on its right edge. -->
-  <div data-reveal class="mt-4 w-min">
+  <div class="mt-4 w-min">
     {calendar && <ContributionCalendar calendar={calendar} describedBy="activity-summary" />}
 
     <!-- One row from 768 px, where the 44 px link row already leaves 12 px above the text. Below, the
          total takes the first line and the link (pulled onto the column edge) and the legend share
          the second. -->
-    <div class:list={['flex flex-wrap items-center gap-x-1', calendar && 'mt-2 md:mt-0']}>
+    <div data-reveal="fade" style={textAt} class:list={['flex flex-wrap items-center gap-x-1', calendar && 'mt-2 md:mt-0']}>
       {
         calendar && (
           <p id="activity-summary" class="type-small text-text-muted">
@@ -62,7 +67,7 @@ const section = (await getSections()).activity;
     </div>
     {
       calendar && (
-        <p class="type-caption text-text-subtle">
+        <p data-reveal="fade" style={textAt} class="type-caption text-text-subtle">
           Updated <time datetime={calendar.updated.datetime}>{calendar.updated.label}</time>
         </p>
       )

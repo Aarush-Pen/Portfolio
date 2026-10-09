@@ -9,6 +9,8 @@ import { getProjects, techLinks, techSlug } from '../../lib/projects';
 import { getTechGroups } from '../../lib/tech';
 import TechChip from './TechChip.astro';
 import { getSections } from '../../lib/site';
+import RevealLines from '../ui/RevealLines.astro';
+import { BODY, revealAt } from '../../lib/reveal';
 
 const groups = await getTechGroups();
 const sections = await getSections();
@@ -16,11 +18,19 @@ const section = sections.stack;
 // Chips link to the projects built with them, so only while the Projects section shows.
 const links = techLinks(sections.projects.visible ? await getProjects() : []);
 
+// First-scroll entrance (DESIGN.md 8.39): the group headings fade in together, then the tiles pop in
+// reading order (group by group), --stagger-tile apart from one step later. Past 12 tiles they share
+// the last step, so the wave stays quick.
+const TILE_STEPS = 12;
+const tileIndex = new Map(groups.flatMap(({ items }) => items).map((tech, i) => [tech, Math.min(i, TILE_STEPS - 1)]));
+const tileAt = (tech: (typeof groups)[number]['items'][number]) =>
+  revealAt(BODY, 'var(--stagger-intro)', `var(--stagger-tile) * ${tileIndex.get(tech) ?? 0}`);
+
 ---
 
 <section id="stack" aria-labelledby="stack-title" class="section-accent-3 pt-section">
-  {section.eyebrow && <p data-reveal class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
-  <h2 data-reveal id="stack-title" class="type-h2">{section.heading}</h2>
+  {section.eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
+  <h2 data-reveal="heading" id="stack-title" class="type-h2"><RevealLines text={section.heading} /></h2>
 
   <div class="mt-4 grid gap-4">
     {
@@ -28,12 +38,12 @@ const links = techLinks(sections.projects.visible ? await getProjects() : []);
         const headingId = `stack-${category.toLowerCase()}`;
         return (
           <div>
-            <h3 data-reveal id={headingId} class="type-small text-text-subtle">
+            <h3 data-reveal="fade" style={revealAt(BODY)} id={headingId} class="type-small text-text-subtle">
               {category}
             </h3>
             <ul role="list" aria-labelledby={headingId} class="mt-2 flex flex-wrap gap-2">
               {items.map((tech) => (
-                <li data-reveal>
+                <li data-reveal="tile" style={tileAt(tech)}>
                   <TechChip tech={tech} link={links.get(techSlug(tech.name))} />
                 </li>
               ))}

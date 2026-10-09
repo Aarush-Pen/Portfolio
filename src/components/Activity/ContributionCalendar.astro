@@ -10,6 +10,7 @@
  * JS, hover and click (or tap) still show it.
  */
 import type { Calendar, CalendarWeek } from '../../lib/github';
+import { BODY, revealAt } from '../../lib/reveal';
 
 interface Props {
   calendar: Calendar;
@@ -33,6 +34,8 @@ const style = ({ position }: CalendarWeek) =>
   aria-describedby={describedBy}
   class="calendar"
   data-calendar
+  data-reveal="calendar"
+  style={revealAt(BODY)}
 >
   {
     calendar.weeks.map((week) => (
@@ -151,6 +154,22 @@ const style = ({ position }: CalendarWeek) =>
   /* The global ring, 1 px closer so it stays inside the 3 px gaps. */
   .day:focus-visible {
     outline-offset: 1px;
+  }
+
+  /*
+   * First-scroll entrance (DESIGN.md 8.39): the weeks fade in column by column, left to right, opacity
+   * only: a column starts at its place in the view (--p, 0 to 1) of --dur-base and fades over
+   * --dur-fast, both at --reveal-pace; its month label goes with it. Per column, not per square: 400-odd squares each fading
+   * on its own layer pushed a fast phone-width scroll at 4x CPU to a 25 ms p95 frame.
+   */
+  :global(html.js) [data-reveal-state='shown'] .week {
+    transition: opacity var(--reveal-fast) var(--ease-entrance) calc(var(--reveal-delay, 0ms) + var(--p, 0) * var(--reveal-base));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) [data-reveal-state='hidden'] .week {
+      opacity: 0;
+    }
   }
 
   /*

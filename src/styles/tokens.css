@@ -233,6 +233,16 @@
   --reveal-rise: 1.25rem;
   --reveal-scale: 0.98;
   --reveal-card-rise: 1rem;
+  /* First-scroll entrances (DESIGN.md 8.39, polish 2i): an eyebrow's letters start this much wider
+     apart; a heading's lines start this far down, under their mask (a little past the line, for
+     descenders); timeline circles pop from .8, tech tiles from .94. */
+  --reveal-tracking: 0.08em;
+  /* Every entrance's durations, staggers and start times, stretched (Aarush: slower, so the first scroll
+     is easy to see; 1.3 at first, then 1.5). Hovers and the hero intro keep the plain tokens. */
+  --reveal-pace: 1.5;
+  --reveal-line-drop: 115%;
+  --reveal-pop-scale: 0.8;
+  --reveal-tile-scale: 0.94;
   --parallax-scale: 1.1;
   --parallax-shift: 4%;
   /* The All projects overlay's panel rises this far as it opens and drops back as it closes (8.21). */
@@ -298,6 +308,10 @@
   /* A gentler in-out for a sweep the eye should follow (the title shimmer, M9c): its middle runs at
      1.6x the average speed, where ease-in-out's runs at 2.9x. */
   --ease-sweep: cubic-bezier(0.37, 0, 0.63, 1);
+  /* The first-scroll entrances' moves (DESIGN.md 8.39): eases in gently (10% of the way at 20% of the
+     time), runs fastest a third of the way through (2.9x the average speed), then lands slowly (the
+     last 13% over the last 40%). --ease-out covers half the move in its first 10% and read as a jump. */
+  --ease-entrance: cubic-bezier(0.45, 0, 0.2, 1);
 
   /* Used by transition-* utilities when no duration-* / ease-* class is given. */
   --default-transition-duration: var(--dur-base);
@@ -383,6 +397,8 @@
     --stagger-intro: 60ms;
     /* Project cards revealing on scroll, one after another (8.17). */
     --stagger-card: 60ms;
+    /* Tech tiles popping in, one after another, on the first scroll (8.39). */
+    --stagger-tile: 30ms;
     /* The nav hover preview's per-letter step, and the time the nav color wave's front takes to cross
        the whole bar, first letter to last (8.9): one speed, so the longest wave ends by 400 ms. */
     --wave-step: 20ms;
@@ -442,6 +458,7 @@
       --stagger: 0ms;
       --stagger-intro: 0ms;
       --stagger-card: 0ms;
+      --stagger-tile: 0ms;
       --wave-step: 0ms;
       --wave-sweep: 0ms;
       --card-delay-title: 0ms;

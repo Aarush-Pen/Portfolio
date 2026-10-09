@@ -7,6 +7,7 @@
  */
 import { parseLinks } from '../../lib/inline-links';
 import { getSite } from '../../lib/site';
+import { revealAt } from '../../lib/reveal';
 
 const site = await getSite();
 
@@ -23,12 +24,14 @@ const link =
 <!-- No overflow clip here: the wordmark clips itself (and its wrapper its reveal). -->
 <footer class="page-column mt-section">
   <div class="border-t border-border pt-6">
-    <p data-reveal class="type-small text-text-subtle">
+    <!-- First-scroll entrance (DESIGN.md 8.39): the lines and the wordmark fade in, one
+         --stagger-intro apart. -->
+    <p data-reveal="fade-slow" class="type-small text-text-subtle">
       © {year} {site.name}{text.length > 0 && ' · '}{text.map((part) => (part.href ? <a href={part.href} class={link}>{part.text}</a> : part.text))}
     </p>
     {
       credits.length > 0 && (
-        <p data-reveal class="mt-1 type-caption text-pretty text-text-subtle">
+        <p data-reveal="fade-slow" style={revealAt('var(--stagger-intro)')} class="mt-1 type-caption text-pretty text-text-subtle">
           {credits.map((part) => (part.href ? <a href={part.href} class={link}>{part.text}</a> : part.text))}
         </p>
       )
@@ -38,12 +41,13 @@ const link =
   <!-- Shows the top two thirds of the letters (cap top at 0.16em, baseline at 0.88em with
        line-height 1), so the page bottom cuts them like a horizon. Drawn as generated content: it's
        decoration (WCAG 1.4.3 exempts it), so it has no text node for contrast checkers to flag. -->
-  <!-- The page's last box, so its reveal (rising 20 px from below) would add 20 px of scroll height until
-       it lands, and the page would shrink under a fling (polish 2b3). The wrapper clips the rise at the
-       page bottom: the scroll height never changes. -->
+  <!-- The page's last box. Its entrance only fades (8.39); until polish 2i it rose 20 px from below,
+       which added 20 px of scroll height until it landed, and the page shrank under a fling (polish 2b3).
+       The wrapper still clips anything below the page bottom: the scroll height never changes. -->
   <div class="mt-8 overflow-y-clip md:mt-10">
     <div
-      data-reveal
+      data-reveal="fade-slow"
+      style={revealAt('var(--stagger-intro) * 2')}
       aria-hidden="true"
       data-wordmark={firstName}
       class="h-[0.66em] overflow-hidden type-display whitespace-nowrap text-surface-hover select-none before:content-[attr(data-wordmark)]"
