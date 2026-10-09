@@ -139,13 +139,15 @@ const { projects, names } = Astro.props;
   }
 
   /* The close button (DESIGN.md 8.35, polish 2f). Fine-pointer hover or keyboard focus: a frosted disc
-     fades in behind the X, the X and the ring turn accent, the X turns 90° and grows to 1.08, all at
-     --dur-base with --ease-out (the turn on --ease-spring, so it swings just past 90° and settles:
-     --io-pop, polish 2h), back at --dur-base-out with --ease-in-out (the --io-* timing). A close
+     fades in behind the X and the X and the ring turn accent, at --dur-base with --ease-out; the X
+     turns 90° and grows to 1.15 together over --dur-slow on --ease-spring, so it swings past 90° and
+     settles (--io-pop; --x-turn, polish 2h). Back at the -out timing with --ease-in-out. A close
      with the X or the keyboard (all-projects.ts): data-x="press" holds the button at .88, then
      data-x="collapse" un-draws the four half strokes toward the center while the X turns 45° more, with
      the overlay's fade (--dur-base-out, --ease-in). Reduced motion: the colors only, at once. */
   .all-projects .ap-close {
+    /* The turn's duration: slow enough that the spring's ease and settle show. */
+    --x-turn: var(--io-slow);
     transition-property: color, border-color, scale;
     transition-duration: var(--io-base), var(--io-base), var(--io-fast);
     transition-timing-function: var(--io-ease);
@@ -179,10 +181,12 @@ const { projects, names } = Astro.props;
     transition: opacity var(--io-base) var(--io-ease);
   }
 
+  /* Turn and grow (rotate, scale) at --x-turn on the pop curve; the collapse (transform) at the
+     overlay's close timing. */
   .all-projects .ap-close-x {
     transition-property: rotate, scale, transform;
-    transition-duration: var(--io-base);
-    transition-timing-function: var(--io-pop), var(--io-ease), var(--io-ease);
+    transition-duration: var(--x-turn), var(--x-turn), var(--io-base);
+    transition-timing-function: var(--io-pop), var(--io-pop), var(--io-ease);
   }
 
   /* Each half stroke is 6√2 ≈ 8.49 long: one 9 dash covers it, and the 12 gap keeps the next dash off it. */
@@ -205,13 +209,13 @@ const { projects, names } = Astro.props;
   @media (prefers-reduced-motion: no-preference) {
     .all-projects .ap-close:focus-visible:not([data-quiet-focus]) .ap-close-x {
       rotate: 90deg;
-      scale: 1.08;
+      scale: 1.15;
     }
 
     @media (hover: hover) and (pointer: fine) {
       .all-projects .ap-close:hover .ap-close-x {
         rotate: 90deg;
-        scale: 1.08;
+        scale: 1.15;
       }
     }
 
