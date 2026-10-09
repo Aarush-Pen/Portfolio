@@ -365,7 +365,8 @@ Component notes:
   screen when it runs and never a `/#link` target or anything before it, so nothing is hidden
   without JS and nothing blinks out. Hidden sections stay in the tab order; focusing into one shows
   it at once. Print shows everything. (M9c: per block instead of per section, 8.17.)
-- Dropped or kept as is: GitHub calendar tooltips still appear instantly (M7; a fade adds nothing);
+- Dropped or kept as is: GitHub calendar tooltips appeared instantly until polish 2j (M7; since 2j they fade
+  in and settle 2 px, and their day grows, 8.40);
   no cursor effects, magnetic pull, dock magnification or infinite motion (3.1).
 
 ---
@@ -1137,8 +1138,9 @@ Rules:
   `color`), the project title's shimmer (`background-position`, M9b), the All projects X's `color`
   and its strokes' `stroke-dashoffset` (polish 2f, 8.35), and an eyebrow's `letter-spacing` in its
   first-scroll entrance (polish 2i, 8.39: Aarush's pick; one left-aligned line whose box doesn't move,
-  measured at zero layout shifts). The headings' line masks are a static `clip-path`; their lines move
-  by `translate`. `will-change` only while interacting (exception in 8.2). No layout shift.
+  measured at zero layout shifts), and a contribution day's `--day-scale` (polish 2j, 8.40: a registered
+  number its tooltip divides back out; one element at a time). The headings' line masks are a static
+  `clip-path`; their lines move by `translate`. `will-change` only while interacting (exception in 8.2). No layout shift.
 
 ### 8.6 Background (illuminated grid)
 `src/components/Background/Background.astro`, rendered by `Base.astro` on every page. Since M9c the
@@ -1443,6 +1445,13 @@ hover or keyboard focus of its own link:
 | Cursor glow | background (8.6) | window `transform`, `--glow-u` (M9c; `--px`/`--py` before) | ~70 ms trailing, follows the pointer and the scroll; fades in over slow (M9b; base in M9a) | fades out over slow-out when the pointer leaves (M9b; base-out in M9a) |
 | Progress bar | page top | `scaleX` on the scroll timeline | follows scroll | — |
 | Focus ring | every control | outline | instant | — |
+| Header name (polish 2j, 8.40) | the name link (initials below 360) | letters `translate` apart (ends 3 px; initials 1 px); `color` → accent | base, ease-out; color fast | base-out, ease-in-out; fast-out |
+| Menu number (polish 2j) | the menu's 01/02/03 | `translate: 4px 0` | fast, ease-out | fast-out, ease-in-out |
+| Project tag (polish 2j) | a card's tag buttons (grid and overlay) | `transform: translateY(-1px)` on top of the card's tag lift; border → 70% accent mix; text → `text-muted` | fast, ease-out | fast-out, ease-in-out |
+| Tech tile lift (polish 2j) | linked tech tiles | `translate: 0 -2px`; logo `rotate: -4deg` | lift fast, ease-out; tilt slow, ease-bounce (to ~-9°, settles at -4°) | fast-out / slow-out, ease-in-out |
+| Contribution day (polish 2j) | the calendar's days | `--day-scale` 1 → 1.2 while its tooltip shows; tooltip `opacity` + `translate` 2 px (keyframe) | fast, ease-out; tooltip fast, ease-out | fast-out, ease-in-out; tooltip at once |
+| Let's talk underline (polish 2j) | Contact heading, while any of its links is hovered or focused | 2 px text-color line `scaleX(0 → 1)` from the left | slow, ease-in-out | slow-out, ease-in-out |
+| Footer link underline (polish 2j) | footer text links | accent-2 underline `scaleX(0 → 1)` from the left over the grey one; text → accent-2 | base, ease-out; color fast | base-out / fast-out, ease-in-out |
 
 ### 8.14 Measured (M9a)
 - Stress test (`qa/m9a/stress.mjs`): headed Chrome 1440 × 900 at 2x, CDP CPU throttling 4x (a fixed
@@ -2960,3 +2969,75 @@ whole sequence plays on shorter screens. More roles or cards add one step each, 
   fast 18.1, 390 steady 17.6); 390 fast in ten valid runs: 17.4-18.1 in nine (10-13 frames over 20 ms;
   main 6-12), 24.7 in one, the same rate as at 1.3. A/B with each part off (eyebrows, headings, tiles,
   calendar): all within the runs' noise. Lighthouse 100 / 100 / 100 / 100, CLS 0.
+
+
+### 8.40 Subtle interactions on the other elements (polish 2j)
+Small hover and keyboard-focus effects on the controls that had none of their own, in the spirit of site 3's
+(recolor, a few px of movement), on 8.5's tokens and 2h's curves. The project cards, the Resume, email,
+GitHub and LinkedIn buttons, the nav wave and the overlay X are unchanged.
+
+**Scope (Aarush):** only things that can be clicked or focused get an effect. The plan also had the hero
+photo, the location pin, the experience entries and their tags, and the education tile's gradient turning
+180°; none of them is a control, and a hover would say they were (4.5's rule for the static tech chips), so
+they were dropped. Two items on the request already existed: the menu's items rising in one after another
+(M9, 3.1 #17) and the "View profile" arrow's bounce (8.10).
+
+| Element | Hover (fine pointer) or keyboard focus | In | Out |
+|---|---|---|---|
+| Header name (`ui/SpreadLabel`) | each letter moves away from the center (the ends 3 px, `--spread: 0.15em`; the 360 px initials 1 px), and the name turns `accent` (it was `link-hover`). Its ring sits 5 px out (3 px further), clear of the end letters | spread `--dur-base`, `--ease-out`; color `--dur-fast` | `--dur-base-out` / `--dur-fast-out`, `--ease-in-out` |
+| Menu numbers | "01/02/03" slide 4 px right, toward the label, as the label turns accent-2 | `--dur-fast`, `--ease-out` | `--dur-fast-out`, `--ease-in-out` |
+| Project tags (grid and overlay) | the chip lifts 1 px (`transform`) on top of the card's own 2 px tag lift (`translate`, 8.15); border to 70% of the card's accent (the tiles' mix); text to `text-muted` (as before, now eased) | `--dur-fast`, `--ease-out` | `--dur-fast-out`, `--ease-in-out` |
+| Tech tiles (linked only) | lift 2 px; the logo tilts 4° back on `--io-bounce` (out to ~9°, settling at 4°) and stays tilted while hovered | lift `--dur-fast`, `--ease-out`; tilt `--dur-slow`, `--ease-bounce` | `--dur-fast-out` / `--dur-slow-out`, `--ease-in-out` |
+| Contribution days | the day grows to 1.2 (12 px, still 1 px clear of its neighbors) whenever its tooltip shows: hover, keyboard focus, a tap; the tooltip fades in and settles 2 px down | `--dur-fast`, `--ease-out` | day `--dur-fast-out`, `--ease-in-out`; tooltip at once |
+| Let's talk | a 2 px line in the text color draws under the heading, left to right, while any of the section's links or buttons is hovered or focused | `--dur-slow`, `--ease-in-out` (a fill) | `--dur-slow-out`, `--ease-in-out` |
+| Footer links | an accent-2 underline grows from the left over the grey one (which stays: it tells the links from the text, WCAG 1.4.1); the text turns accent-2 as before | `--dur-base`, `--ease-out` | `--dur-base-out`, `--ease-in-out` |
+
+**How:**
+- **Header name:** letters are inline-blocks (transforms don't apply to inline text), which loses the font's
+  kerning (0.73 px across "Aarush Penmetsa": "en" 0.30, "Pe" and "me" 0.17). A one-time script measures each
+  character in the visually hidden copy (what screen readers read) and gives each letter the difference as
+  a margin in em; at rest the name is pixel for pixel main's at 1440, 390 and 340 (Chrome), letters within
+  0.05 px of the plain text in Chrome and WebKit. Without JS the letters keep the unkerned spacing.
+- **Contribution days:** the tooltip is the day's own `::after`, so scaling the day would scale its text.
+  The day's `scale` is `--day-scale` (registered with `@property`, so it animates) and the tooltip's is
+  `1 / --day-scale` around its anchor: its text is at exactly 1x on every frame. The active day is raised
+  (`z-index: 1`) so later days don't paint over its tooltip. The tooltip's entrance is a keyframe:
+  WebKit ignores `@starting-style` on a pseudo-element and transitioned it in from `translate: 0`, sideways.
+  This reverses M7's "tooltips appear instantly" (3.3), Aarush's pick.
+- **Footer links:** the growing underline is a `::before` holding a transparent copy of the link's text
+  (`data-text`) with an accent-2 underline, so it lands exactly on the font's underline. `::before`, not
+  `::after`: an absolutely positioned pseudo-element in the text breaks the font's kerning where it sits,
+  and after "prasoon-mahawar.dev" that moved the comma and the rest of the line by a fraction of a pixel.
+  A link starts after a space.
+- **Let's talk:** the underline belongs to an inline-block around the heading's words, so it's as wide as
+  the text. The trigger is `#contact:has(a:hover, button:hover)` (and `:focus-visible`): WebKit doesn't
+  update `:has(:is(a, button):hover)` on hover.
+- **Project tags:** the card already transitions each tag's `translate` with its staggered delays; the tag's
+  own `transform`, border and color join that transition list (ProjectCard) at the timing the tag's state
+  sets (`--tag-time`, `--tag-ease`, Projects.astro).
+
+**Rules:** hover needs `(hover: hover) and (pointer: fine)`; keyboard focus (`:focus-visible`) plays the same
+effect, plus the ring. Touch gets the existing presses and, on a day, the tap's tooltip and growth; no hover
+look stays after a tap. Reduced motion: no movement (no spread, slide, lift, tilt or growth); colors and the
+two underlines change at once. Nothing loops. Transform and opacity plus colors, and `--day-scale`. No layout
+change: every group's resting screenshot matches main's at 1440, 390 and 340 (reduced motion, `rest.mjs` +
+`diff.mjs`), and no footer link breaks across lines from 320 to 1440.
+
+**Measured** (`qa/polish-2j/`):
+- `check.mjs` (Chrome and WebKit, 1440 and 390): each of the seven plays on hover and keyboard focus and goes
+  back to rest exactly; under reduced motion nothing moves and the underlines show at once; on touch a tap
+  leaves no lift and a day keeps its tooltip and growth. 99 checks, all pass in both engines.
+- `day-timing.mjs`: the day reaches 1.158 at ~30 ms and 1.2 by ~130 ms while the tooltip's scale is
+  1/scale on every frame (0.8333 at rest); the tooltip is at 79% opacity and 0.42 px from its place after
+  ~30 ms (Chrome and WebKit alike).
+- Polish 2i's entrance rules (`qa/polish-2i/rules.mjs`, Chrome and WebKit) pass.
+- **Stress** (`stress.mjs`: headed Chrome @2x, CDP CPU throttle, after a first scroll so the entrances are
+  done; the mouse sweeps every new interaction at ~60 moves a second, then 70 Tabs and 46 arrow keys across
+  the calendar, plus 2i's fast wheel scroll at 390): p95 9.2 ms (1440 hover, 5.8x), 10.1 (1440 keys, 5.1x),
+  10.0 (390 hover, 4.0x), 10.1 (390 keys, 3.6x), 15.6-15.8 (390 fast scroll, 4.1-4.6x); at most 1 frame
+  over 20 ms per run, no long tasks. Runs under 3.4x were discarded.
+- **Lighthouse mobile** (local production build): 99-100 / 100 / 100 / 100, CLS 0, LCP 1877-1953 ms in six
+  runs; main measured 99-100 with LCP 1803-1956 ms in six runs interleaved with them.
+- Screenshots: `shots/<element>-<width>-rest|hover|focus.png` at 1440 and 390 (the menu at 390, the initials
+  at 340).
+
