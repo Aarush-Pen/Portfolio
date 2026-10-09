@@ -244,10 +244,11 @@ const ogImageAlt = site.ogAlt;
     <slot name="head" />
   </head>
   <!-- At least one screen tall, so a short page (404) still ends with the footer wordmark at the
-       bottom edge. -->
+       bottom edge. The small viewport (svh: toolbars shown), so Safari's toolbar moving never
+       resizes it (polish 2b3). -->
   <!-- Isolated and positioned, so the page background (DESIGN.md 8.6) sits behind everything at
        z-index -1 but above the body's color. -->
-  <body class="relative isolate flex min-h-dvh flex-col">
+  <body class="relative isolate flex min-h-svh flex-col">
     <Background />
     <a
       href="#main"

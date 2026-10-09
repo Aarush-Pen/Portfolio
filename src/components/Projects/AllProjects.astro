@@ -21,7 +21,9 @@ const { projects, names } = Astro.props;
 ---
 
 <!-- Not id="all-projects": the browser focuses a fragment's target after scrolling to it, which would
-     take focus off the close button just after showModal() put it there. -->
+     take focus off the close button just after showModal() put it there. Full height in dvh on
+     purpose: it's fixed, and the page is locked while it's open, so Safari's toolbar can't move
+     under it (polish 2b3). -->
 <dialog
   id="all-projects-dialog"
   aria-labelledby="all-projects-title"
