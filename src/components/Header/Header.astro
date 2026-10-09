@@ -8,7 +8,6 @@ import ColorWaveLabel from '../ui/ColorWaveLabel.astro';
 import Icon from '../ui/Icon.astro';
 import MobileMenu from './MobileMenu.astro';
 import ResumeButton from '../ui/ResumeButton.astro';
-import SpreadLabel from '../ui/SpreadLabel.astro';
 import { getSite } from '../../lib/site';
 
 const site = await getSite();
@@ -31,14 +30,11 @@ const initials = site.name
 <header class="site-header glass sticky top-0 z-40 h-header border-b border-border">
   <div class="page-column flex h-full items-center justify-between gap-4">
     <!-- Below 360 px the full name doesn't fit next to Resume and Menu: show initials, keep the
-         name as the link's accessible text. Hover or keyboard focus: the letters ease apart and turn
-         purple (polish 2j, DESIGN.md 8.40); the ring sits 3 px further out, clear of the end letters. -->
-    <a
-      href="/#top"
-      class="inline-flex min-h-11 min-w-11 items-center type-h3 whitespace-nowrap text-text transition-colors ui-timing focus-visible:outline-offset-5 interact:text-accent"
-    >
-      <SpreadLabel text={site.name} class="max-[22.5rem]:sr-only" />
-      <span class="hidden max-[22.5rem]:inline" aria-hidden="true"><SpreadLabel text={initials} /></span>
+         name as the link's accessible text. Hover or keyboard focus: purple wipes through the name from
+         the left (polish 2j, DESIGN.md 8.40); the text itself is untouched. -->
+    <a href="/#top" class="inline-flex min-h-11 min-w-11 items-center type-h3 whitespace-nowrap text-text">
+      <span class="name-fill max-[22.5rem]:sr-only" data-text={site.name}>{site.name}</span>
+      <span class="name-fill hidden max-[22.5rem]:inline" data-text={initials} aria-hidden="true">{initials}</span>
     </a>
 
     <div class="flex items-center gap-2 md:gap-3">
@@ -76,6 +72,40 @@ const initials = site.name
 <MobileMenu />
 
 <style>
+  /* The name's fill (polish 2j, DESIGN.md 8.40): a purple copy of the text (data-text) sits exactly on it,
+     clipped away to the left; hover (fine pointer) or keyboard focus wipes it in from the left, and it
+     drains back the same way, --dur-slow on --ease-in-out both ways (-out on the way back), like the
+     link fills. The insets reach past the box so no glyph's edge is cut. Under reduced motion it swaps at
+     once (the global rule). The copy is ::after, at the text's end, so it can't break the kerning. */
+  /* In the components layer, so the full name's sr-only (absolute) still wins below 360 px. */
+  @layer components {
+    .name-fill {
+      position: relative;
+    }
+  }
+
+  .name-fill::after {
+    content: attr(data-text);
+    /* It's already the link's text: screen readers shouldn't read it twice. */
+    content: attr(data-text) / '';
+    position: absolute;
+    inset: 0;
+    color: var(--color-accent);
+    clip-path: inset(-0.5em 100% -0.5em -0.1em);
+    transition: clip-path var(--io-slow) var(--ease-in-out);
+    pointer-events: none;
+  }
+
+  a:focus-visible .name-fill::after {
+    clip-path: inset(-0.5em -0.1em -0.5em -0.1em);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    a:hover .name-fill::after {
+      clip-path: inset(-0.5em -0.1em -0.5em -0.1em);
+    }
+  }
+
   .scroll-progress {
     display: none;
   }
