@@ -16,9 +16,11 @@ const firstName = site.name.split(' ')[0];
 const text = site.footerText ? parseLinks(site.footerText) : [];
 const credits = site.footerCredits ? parseLinks(site.footerCredits) : [];
 
-// Inline links in running text: underlined, since they share the text's color (WCAG 1.4.1).
+// Inline links in running text: underlined, since they share the text's color (WCAG 1.4.1). Hover or
+// keyboard focus: the text turns accent-2 and a second underline in it grows over the grey one from the
+// left (polish 2j, DESIGN.md 8.40).
 const link =
-  'ui-link underline decoration-border-strong underline-offset-3';
+  'footer-link underline decoration-border-strong underline-offset-3 transition-colors ui-timing interact:text-link-hover';
 ---
 
 <!-- No overflow clip here: the wordmark clips itself (and its wrapper its reveal). -->
@@ -27,12 +29,12 @@ const link =
     <!-- First-scroll entrance (DESIGN.md 8.39): the lines and the wordmark fade in, one
          --stagger-intro apart. -->
     <p data-reveal="fade-slow" class="type-small text-text-subtle">
-      © {year} {site.name}{text.length > 0 && ' · '}{text.map((part) => (part.href ? <a href={part.href} class={link}>{part.text}</a> : part.text))}
+      © {year} {site.name}{text.length > 0 && ' · '}{text.map((part) => (part.href ? <a href={part.href} class={link} data-text={part.text}>{part.text}</a> : part.text))}
     </p>
     {
       credits.length > 0 && (
         <p data-reveal="fade-slow" style={revealAt('var(--stagger-intro)')} class="mt-1 type-caption text-pretty text-text-subtle">
-          {credits.map((part) => (part.href ? <a href={part.href} class={link}>{part.text}</a> : part.text))}
+          {credits.map((part) => (part.href ? <a href={part.href} class={link} data-text={part.text}>{part.text}</a> : part.text))}
         </p>
       )
     }
@@ -54,3 +56,40 @@ const link =
     ></div>
   </div>
 </footer>
+
+<style>
+  /* The growing underline is a transparent copy of the link's text (data-text) with an accent-2
+     underline, so it sits exactly on the grey one, whatever the font's metrics. It grows from the
+     left (scaleX) at the link's base in/out timing; under reduced motion it appears at once. ::before,
+     not ::after: its place in the text breaks the font's kerning there, and a link starts after a
+     space but can end before a comma ("v," kerns). */
+  .footer-link {
+    position: relative;
+  }
+
+  .footer-link::before {
+    content: attr(data-text);
+    /* It's already the link's text: screen readers shouldn't read it twice. */
+    content: attr(data-text) / '';
+    position: absolute;
+    inset: 0;
+    color: transparent;
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-link-hover);
+    text-underline-offset: inherit;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--io-base) var(--io-ease);
+    pointer-events: none;
+  }
+
+  .footer-link:focus-visible::before {
+    transform: scaleX(1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .footer-link:hover::before {
+      transform: scaleX(1);
+    }
+  }
+</style>
