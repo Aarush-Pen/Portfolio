@@ -39,7 +39,7 @@ const style = ({ position }: CalendarWeek) =>
 >
   {
     calendar.weeks.map((week) => (
-      <div role="row" aria-label={week.label} class="week" data-week data-shown-from={week.shownFrom} style={style(week)}>
+      <div role="row" aria-label={week.label} class="week" data-shown-from={week.shownFrom} style={style(week)}>
         <span aria-hidden="true" class="month" data-only={week.month?.only}>
           {week.month?.label}
         </span>
@@ -158,36 +158,17 @@ const style = ({ position }: CalendarWeek) =>
 
   /*
    * First-scroll entrance (DESIGN.md 8.39): the squares fill in along a diagonal, top-left to
-   * bottom-right, opacity only. A square starts at (week shown + weekday) / diagonals of the sweep's
-   * --dur-base and fades over --dur-fast; a month label goes with its column's first square.
-   * ScrollReveal numbers the weeks shown (--w) and counts the diagonals when the calendar plays.
+   * bottom-right, opacity only. ScrollReveal starts each square (data-in) as the sweep reaches its
+   * diagonal - (its column in the view + weekday) / the view's diagonals, of --dur-base - and it fades
+   * in over --dur-fast; a month label goes with its column's first square. Started frame by frame, not
+   * all at once with delays: creating 400-odd transitions in one frame cost a 45-55 ms frame at 4x CPU.
    */
-  .week > :nth-child(3) {
-    --d: 1;
-  }
-  .week > :nth-child(4) {
-    --d: 2;
-  }
-  .week > :nth-child(5) {
-    --d: 3;
-  }
-  .week > :nth-child(6) {
-    --d: 4;
-  }
-  .week > :nth-child(7) {
-    --d: 5;
-  }
-  .week > :nth-child(8) {
-    --d: 6;
-  }
-
-  :global(html.js) [data-reveal-state='shown'] :is(.day, .month) {
-    transition: opacity var(--dur-fast) var(--ease-out)
-      calc(var(--reveal-delay, 0ms) + (var(--w, 0) + var(--d, 0)) / var(--diagonals, 1) * var(--dur-base));
+  :global(html.js) [data-reveal-state] :is(.day, .month)[data-in] {
+    transition: opacity var(--dur-fast) var(--ease-out);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    :global(html.js) [data-reveal-state='hidden'] :is(.day, .month) {
+    :global(html.js) [data-reveal-state] :is(.day, .month):not([data-in]) {
       opacity: 0;
     }
   }

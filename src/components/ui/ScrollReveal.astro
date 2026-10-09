@@ -174,7 +174,7 @@
     const sectionOf = (block: HTMLElement) => block.closest('section, footer');
 
     /** Sets a piece's parts up just before it plays; returns any time it adds to its kind's. */
-    const prepare = (block: HTMLElement) => {
+    const prepare = (block: HTMLElement, delay: number) => {
       if (block.dataset.reveal === 'heading') {
         // Words on one line share a line index; each line starts --stagger-intro after the last.
         let line = -1;
@@ -189,12 +189,36 @@
         return Math.max(line, 0) * ms('--stagger-intro');
       }
       if (block.dataset.reveal === 'calendar') {
-        // The squares' diagonal runs over the weeks shown at this width.
-        const weeks = [...block.querySelectorAll<HTMLElement>('[data-week]')].filter((week) => week.offsetParent !== null);
-        weeks.forEach((week, i) => week.style.setProperty('--w', String(i)));
-        block.style.setProperty('--diagonals', String(Math.max(weeks.length - 1 + 6, 1)));
+        sweep(block, delay);
+        return 0;
       }
       return 0;
+    };
+
+    /**
+     * The calendar's diagonal (ContributionCalendar.astro): each square (and month label) starts its own
+     * fade as the sweep reaches it, frame by frame, so no frame creates hundreds of transitions at once.
+     * A square's turn is (its column in the view + weekday) / the view's diagonals, of --dur-base.
+     */
+    const sweep = (calendar: HTMLElement, delay: number) => {
+      const weeks = [...calendar.children].filter((week) => (week as HTMLElement).offsetParent !== null);
+      const span = ms('--dur-base');
+      const diagonals = Math.max(weeks.length - 1 + 6, 1);
+      const cells = weeks
+        .flatMap((week, column) =>
+          [...week.children].map((cell, i) => ({ cell, at: ((column + Math.max(i - 1, 0)) / diagonals) * span })),
+        )
+        .sort((a, b) => a.at - b.at);
+      let start = 0;
+      let next = 0;
+      const frame = (now: number) => {
+        // Stop if the calendar was shown at once (focus, print, a fast scroll past it) or has finished.
+        if (calendar.dataset.revealState !== 'shown') return;
+        start ||= now;
+        while (next < cells.length && cells[next].at <= now - start) cells[next++].cell.setAttribute('data-in', '');
+        if (next < cells.length) requestAnimationFrame(frame);
+      };
+      window.setTimeout(() => requestAnimationFrame(frame), delay);
     };
 
     const observer = new IntersectionObserver(
@@ -215,7 +239,7 @@
         }
         for (const block of arriving) {
           const delay = (starts.get(block) ?? 0) - (first.get(sectionOf(block)) ?? 0);
-          const total = ms('--reveal-total', block) + prepare(block);
+          const total = ms('--reveal-total', block) + prepare(block, delay);
           block.style.setProperty('--reveal-delay', `${delay}ms`);
           block.dataset.revealState = 'shown';
           observer.unobserve(block);
