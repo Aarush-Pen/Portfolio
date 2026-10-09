@@ -6,7 +6,7 @@ import { metricTypeOptions } from './data/metric-types';
 import { techCategories } from './data/tech-categories';
 import { fromSettings } from './lib/content-paths';
 import { unsafeLinks } from './lib/inline-links';
-import { projectAccents, shimmerNames } from './lib/project-colors';
+import { projectPresets } from './lib/tokens';
 
 /*
  * Every piece of content on the site lives in src/content/ as YAML, one file per entry (Pages CMS
@@ -149,14 +149,17 @@ const projects = defineCollection({
           featuredOrder: blank(z.number().optional()),
           /** Position in All projects, lower first. Empty or missing: after the numbered ones, by title. */
           allOrder: blank(z.number().optional()),
-          /** Card accent: tints its glare, ring and tags (DESIGN.md 8.15). Empty or missing: violet. */
-          accent: blank(z.enum(projectAccents).default('violet')),
           /**
-           * The title shimmer's band, from one palette color to another (DESIGN.md 8.15). Empty or
+           * Card accent: tints its glare, ring and tags (DESIGN.md 8.15). A preset from tokens.css
+           * (`--color-project-<name>`). Empty or missing: violet.
+           */
+          accent: blank(z.enum(projectPresets).default('violet')),
+          /**
+           * The title shimmer's band, from one preset to another (DESIGN.md 8.15). Empty or
            * missing: violet -> pink. The build warns if a pair drops under 4.5:1 on the card.
            */
-          shimmerFrom: blank(z.enum(shimmerNames).default('violet')),
-          shimmerTo: blank(z.enum(shimmerNames).default('pink')),
+          shimmerFrom: blank(z.enum(projectPresets).default('violet')),
+          shimmerTo: blank(z.enum(projectPresets).default('pink')),
         })
         .strict()
         .refine((p) => (p.showGithub && p.github && p.showDemo && p.demo) || p.linkNote, {

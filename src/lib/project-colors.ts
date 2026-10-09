@@ -1,24 +1,16 @@
 /**
- * The color names a project's content file (and M10b's Pages CMS form) can use (DESIGN.md 8.15).
- * One vocabulary for both fields; every name is a palette token. No CSS imports here, so
- * content.config.ts can read it too.
+ * The color names a project's content file (and its Pages CMS form) can use for the card's accent and
+ * the title shimmer's two colors (DESIGN.md 8.15, 8.37). The presets are the `--color-project-<name>`
+ * tokens in src/styles/tokens.css, in file order: that block is the one list, read through
+ * `presetNames()` by the schema (via lib/tokens.ts), cms:check (from the file) and /preview/colors.
+ * No imports, so the build scripts can read it too.
  */
 
-/** A card's `accent`: tints its glare, ring and tags. No blue (Live demo, LinkedIn), green or yellow. */
-export const projectAccents = ['violet', 'pink', 'aqua', 'orange', 'rose'] as const;
-export type ProjectAccent = (typeof projectAccents)[number];
+/** The preset names in a tokens.css text (`--color-project-<name>`), in file order. */
+export function presetNames(css: string): string[] {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  return [...plain.matchAll(/--color-project-([a-z]+)\s*:/g)].map(([, name]) => name);
+}
 
-/**
- * The title shimmer's two band colors (`shimmerFrom`, `shimmerTo`): the accent names plus blue, each
- * mapped to its --color-* token. The build warns when a pair drops under 4.5:1 (src/lib/shimmer.ts).
- */
-export const shimmerTokens = {
-  violet: 'accent',
-  blue: 'accent-2',
-  aqua: 'accent-3',
-  pink: 'accent-4',
-  orange: 'project-orange',
-  rose: 'project-rose',
-} as const;
-export type ShimmerName = keyof typeof shimmerTokens;
-export const shimmerNames = Object.keys(shimmerTokens) as [ShimmerName, ...ShimmerName[]];
+/** A preset's label in the CMS and on /preview/colors: "sunflower" -> "Sunflower". */
+export const presetLabel = (name: string) => name[0].toUpperCase() + name.slice(1);

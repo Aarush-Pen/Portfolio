@@ -360,10 +360,23 @@ content:
         options:
           values:
             - { name: violet, label: Violet }
-            - { name: pink, label: Pink }
+            - { name: indigo, label: Indigo }
+            - { name: blue, label: Blue }
+            - { name: sky, label: Sky }
+            - { name: ice, label: Ice }
+            - { name: cyan, label: Cyan }
+            - { name: teal, label: Teal }
             - { name: aqua, label: Aqua }
+            - { name: mint, label: Mint }
+            - { name: lime, label: Lime }
+            - { name: sunflower, label: Sunflower }
+            - { name: amber, label: Amber }
             - { name: orange, label: Orange }
+            - { name: coral, label: Coral }
             - { name: rose, label: Rose }
+            - { name: pink, label: Pink }
+            - { name: orchid, label: Orchid }
+            - { name: lavender, label: Lavender }
       - name: shimmerFrom
         label: Shimmer start
         type: select
@@ -372,11 +385,23 @@ content:
         options:
           values:
             - { name: violet, label: Violet }
+            - { name: indigo, label: Indigo }
             - { name: blue, label: Blue }
+            - { name: sky, label: Sky }
+            - { name: ice, label: Ice }
+            - { name: cyan, label: Cyan }
+            - { name: teal, label: Teal }
             - { name: aqua, label: Aqua }
-            - { name: pink, label: Pink }
+            - { name: mint, label: Mint }
+            - { name: lime, label: Lime }
+            - { name: sunflower, label: Sunflower }
+            - { name: amber, label: Amber }
             - { name: orange, label: Orange }
+            - { name: coral, label: Coral }
             - { name: rose, label: Rose }
+            - { name: pink, label: Pink }
+            - { name: orchid, label: Orchid }
+            - { name: lavender, label: Lavender }
       - name: shimmerTo
         label: Shimmer end
         type: select
@@ -385,11 +410,23 @@ content:
         options:
           values:
             - { name: violet, label: Violet }
+            - { name: indigo, label: Indigo }
             - { name: blue, label: Blue }
+            - { name: sky, label: Sky }
+            - { name: ice, label: Ice }
+            - { name: cyan, label: Cyan }
+            - { name: teal, label: Teal }
             - { name: aqua, label: Aqua }
-            - { name: pink, label: Pink }
+            - { name: mint, label: Mint }
+            - { name: lime, label: Lime }
+            - { name: sunflower, label: Sunflower }
+            - { name: amber, label: Amber }
             - { name: orange, label: Orange }
+            - { name: coral, label: Coral }
             - { name: rose, label: Rose }
+            - { name: pink, label: Pink }
+            - { name: orchid, label: Orchid }
+            - { name: lavender, label: Lavender }
 
   - name: technologies
     label: Technologies

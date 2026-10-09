@@ -22,7 +22,6 @@ import FillLink from '../ui/FillLink.astro';
 import TagList from '../ui/TagList.astro';
 import ProjectMetrics from './ProjectMetrics.astro';
 import ProjectStars from './ProjectStars.astro';
-import { shimmerTokens } from '../../lib/project-colors';
 import { techSlug, type Project } from '../../lib/projects';
 import { checkShimmer } from '../../lib/shimmer';
 
@@ -51,8 +50,8 @@ const colors = [
   `--card-accent: var(--color-project-${accent})`,
   `--card-glare: var(--glare-${accent})`,
   `--section-accent: var(--card-accent)`,
-  `--shimmer-from: var(--color-${shimmerTokens[shimmerFrom]})`,
-  `--shimmer-to: var(--color-${shimmerTokens[shimmerTo]})`,
+  `--shimmer-from: var(--color-project-${shimmerFrom})`,
+  `--shimmer-to: var(--color-project-${shimmerTo})`,
 ].join('; ');
 
 // Screenshots: cropped to 16:10 around the focus at build time, in AVIF and WebP (with the original

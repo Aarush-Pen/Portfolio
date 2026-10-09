@@ -2,7 +2,7 @@
  * `npm run cms:check`, also the first step of every build (npm "prebuild"). Fails the build, naming the
  * file and field, when the Pages CMS forms (.pages.yml) and the site disagree:
  * 1. A select's options differ from the list the code uses: metric types (src/data/metric-types.ts),
- *    technology categories (src/data/tech-categories.ts), card colors (src/lib/project-colors.ts),
+ *    technology categories (src/data/tech-categories.ts), card colors (the presets in tokens.css),
  *    image focus and logo options (src/data/content-options.ts). A select's default isn't an option.
  * 2. A reference points at a technology file that doesn't exist (a deleted technology still listed
  *    on a project or role), or a reference field doesn't store the file name.
@@ -15,9 +15,11 @@ import { parse } from 'yaml';
 import { imageFocusOptions, logoBackgroundOptions, logoFitOptions } from '../src/data/content-options.ts';
 import { metricTypeOptions } from '../src/data/metric-types.ts';
 import { techCategories } from '../src/data/tech-categories.ts';
-import { projectAccents, shimmerNames } from '../src/lib/project-colors.ts';
+import { presetNames } from '../src/lib/project-colors.ts';
 
 const root = new URL('../', import.meta.url);
+// The project color presets: the --color-project-<name> tokens (src/lib/project-colors.ts).
+const projectPresets = presetNames(await readFile(new URL('src/styles/tokens.css', root), 'utf8'));
 const problems = [];
 const problem = (where, message) => problems.push(`${where}: ${message}`);
 
@@ -34,9 +36,9 @@ const entryByName = new Map(entries.map((entry) => [entry.name, entry]));
 const selectSources = {
   'projects.metrics.type': [metricTypeOptions, 'src/data/metric-types.ts'],
   'projects.imageFocus': [imageFocusOptions, 'src/data/content-options.ts'],
-  'projects.accent': [projectAccents, 'src/lib/project-colors.ts (projectAccents)'],
-  'projects.shimmerFrom': [shimmerNames, 'src/lib/project-colors.ts (shimmerTokens)'],
-  'projects.shimmerTo': [shimmerNames, 'src/lib/project-colors.ts (shimmerTokens)'],
+  'projects.accent': [projectPresets, 'the presets in src/styles/tokens.css (--color-project-*)'],
+  'projects.shimmerFrom': [projectPresets, 'the presets in src/styles/tokens.css (--color-project-*)'],
+  'projects.shimmerTo': [projectPresets, 'the presets in src/styles/tokens.css (--color-project-*)'],
   'technologies.category': [techCategories, 'src/data/tech-categories.ts'],
   'sections.stack.categoryOrder': [techCategories, 'src/data/tech-categories.ts'],
   'experience.logoFit': [logoFitOptions, 'src/data/content-options.ts'],
