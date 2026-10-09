@@ -14,8 +14,9 @@
  *
  * Nothing is hidden by CSS alone: the script hides only pieces below what the visitor sees when it runs,
  * and only while <html> has the `js` class, so without JS everything is simply there. It hides nothing
- * under reduced motion, nothing on a reload or back/forward (the browser restores the scroll after it
- * runs), and never a /#link target, anything before it or anything within a screen after it. Focusing into a hidden piece shows it at once; printing
+ * under reduced motion or on back/forward (the scroll is restored after it runs), and never a /#link
+ * target, anything before it or anything within a screen after it. A piece the visitor scrolls past
+ * before it played (a fast fling) just appears. Focusing into a hidden piece shows it at once; printing
  * shows them all. Once a piece has played, its state attribute is removed, so its own transitions are
  * untouched.
  */
@@ -145,7 +146,9 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const blocks = [...document.querySelectorAll<HTMLElement>('[data-reveal]')];
   const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-  const restored = navigation?.type === 'reload' || navigation?.type === 'back_forward';
+  // Back/forward restores the scroll after this runs. A reload always opens at the top (8.27), so it
+  // plays like a fresh visit.
+  const restored = navigation?.type === 'back_forward';
 
   /** A time in ms ("60ms", or ".06s" as the build or a registered property may write it). */
   const time = (value: string) => {
@@ -159,7 +162,7 @@
     const starts = new WeakMap<HTMLElement, number>();
 
     // Played: back to no state, so nothing of the entrance is left on the piece. Called before it
-    // played (focus, print), it just appears: without the state there's no transition.
+    // played (fast scroll, focus, print), it just appears: without the state there's no transition.
     const done = (block: HTMLElement) => {
       window.clearTimeout(timers.get(block));
       block.removeAttribute('data-reveal-state');
@@ -199,7 +202,10 @@
         const arriving: HTMLElement[] = [];
         for (const entry of entries) {
           const block = entry.target as HTMLElement;
-          if (entry.isIntersecting && block.dataset.revealState === 'hidden') arriving.push(block);
+          if (!entry.isIntersecting || block.dataset.revealState !== 'hidden') continue;
+          // Scrolled past before it could play: it just appears.
+          if (entry.boundingClientRect.bottom <= 0) done(block);
+          else arriving.push(block);
         }
         // Each section's pieces that arrive together play from the earliest one's start.
         const first = new Map<Element | null, number>();
@@ -218,13 +224,18 @@
           timers.set(block, window.setTimeout(() => done(block), delay + total + 50));
         }
       },
-      // A little before a piece enters the screen.
-      { rootMargin: '0px 0px 5% 0px' },
+      // A little before a piece enters the screen. The root reaches far above the screen too, so a
+      // piece flung past in one frame (which never intersects the screen itself) is still reported.
+      { rootMargin: '100000px 0px 5% 0px' },
     );
 
-    // What the visitor sees as the page opens: the screen, or, with a /#link, the target and a screen
-    // after it (the browser may not have scrolled there yet), and everything before the target.
-    const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    // What the visitor sees as the page opens: the screen, or, with a /#link on a fresh visit, the
+    // target and a screen after it (the browser may not have scrolled there yet), and everything
+    // before the target. A reload stays at the top whatever the fragment (8.27).
+    const target =
+      location.hash && navigation?.type !== 'reload'
+        ? document.getElementById(decodeURIComponent(location.hash.slice(1)))
+        : null;
     const top = target ? target.getBoundingClientRect().top + window.scrollY : window.scrollY;
     const bottom = top + window.innerHeight;
     const before = (block: HTMLElement) =>
