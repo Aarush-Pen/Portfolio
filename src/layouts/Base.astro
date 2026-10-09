@@ -45,33 +45,59 @@ const ogImageAlt = site.ogAlt;
       /* Where the page opens and Back/Forward land (DESIGN.md 8.27). Restoration is "manual" for good:
          Chrome decides a reload's restoration from the history entry as it was before the reload, so
          nothing set while leaving or loading can stop it. The page restores positions itself instead:
-         - Each history entry keeps its scroll position in history.state.scrollY (never in the URL):
-           saved when scrolling stops, on every click (before a tile or link adds an entry) and when
-           the page is left. Back/Forward within the page (popstate) put it back at once. Leaving also
-           keeps it in sessionStorage by URL, since WebKit can bring the state back empty.
+         - Each history entry keeps its scroll position in history.state.scrollY (never in the URL),
+           saved on every click (before a tile or link adds an entry) and when the page is left. Never
+           while scrolling (polish 2b3): when scrolling stops, the position is only remembered in
+           memory by the entry's Navigation API key (sessionStorage when leaving). Browsers without the
+           API still write the state then, except after a touch. Back/Forward within the page
+           (popstate) put it back at once. Leaving also keeps it in sessionStorage by URL, since
+           WebKit can bring the state back empty.
          - On load, by the Navigation Timing API's type: a reload opens at the top (it never reads
            anything saved, so a reload mid-run starts over); a fresh visit with a #fragment (a shared
            link) opens on its target, under the header; Back/Forward from another page opens where it
            was left. The scroll is held there every frame until the page has loaded and stayed put for
            10 frames (2 s at most after load). On a reload, html[data-scroll-hold] meanwhile makes the
            browser's own scroll to the #fragment a no-op (global.css). A wheel, touch, key or pointer
-           press stops the hold at once. */
+           press stops the hold at once. It runs once per page load: no resize or pageshow restarts it. */
       <script is:inline>
         (function () {
           try {
             var root = document.documentElement;
             history.scrollRestoration = 'manual';
+            // Navigation API entry keys (where supported): positions are remembered by entry, in memory,
+            // so scrolling never writes to history (polish 2b3: iOS Safari, mid-gesture).
+            var entries = window.navigation && window.navigation.currentEntry ? window.navigation : null;
+            var entryKey = function () {
+              try { return entries.currentEntry.key; } catch (e) { return null; }
+            };
+            var positions = {};
+            try { positions = JSON.parse(sessionStorage.getItem('scroll:entries') || '{}') || {}; } catch (e) {}
             var save = function () {
               try {
                 var y = Math.round(scrollY);
+                var key = entries && entryKey();
+                if (key) positions[key] = y;
                 if (!history.state || history.state.scrollY !== y)
                   history.replaceState(Object.assign({}, history.state, { scrollY: y }), '');
               } catch (e) {}
             };
+            // Whether the last scroll came from a touch (a drag or its momentum), for browsers without
+            // entry keys: they keep the history write when scrolling stops, but never for touch.
+            var touched = false;
+            addEventListener('touchstart', function () { touched = true; }, { capture: true, passive: true });
+            ['wheel', 'keydown'].forEach(function (name) {
+              addEventListener(name, function () { touched = false; }, { capture: true, passive: true });
+            });
+            addEventListener('pointerdown', function (event) { if (event.pointerType !== 'touch') touched = false; }, { capture: true, passive: true });
+            var settled = function () {
+              var key = entries && entryKey();
+              if (key) positions[key] = Math.round(scrollY);
+              else if (!touched) save();
+            };
             var saveTimer;
             addEventListener('scroll', function () {
               clearTimeout(saveTimer);
-              saveTimer = setTimeout(save, 150);
+              saveTimer = setTimeout(settled, 150);
             }, { passive: true });
             addEventListener('click', save, true);
             // WebKit can come back to the page with history.state empty: the URL's last position is
@@ -80,11 +106,18 @@ const ogImageAlt = site.ogAlt;
               save();
               try {
                 sessionStorage.setItem('scroll:' + location.href, String(Math.round(scrollY)));
+                sessionStorage.setItem('scroll:entries', JSON.stringify(positions));
               } catch (e) {}
             });
+            // The entry's position: remembered by key, else its state.
+            var savedFor = function (state) {
+              var key = entries && entryKey();
+              if (key && typeof positions[key] === 'number') return positions[key];
+              return state && typeof state.scrollY === 'number' ? state.scrollY : null;
+            };
             addEventListener('popstate', function () {
-              var state = history.state;
-              if (state && typeof state.scrollY === 'number') scrollTo({ top: state.scrollY, behavior: 'instant' });
+              var y = savedFor(history.state);
+              if (y !== null) scrollTo({ top: y, behavior: 'instant' });
             });
 
             var nav = performance.getEntriesByType('navigation')[0];
@@ -93,8 +126,8 @@ const ogImageAlt = site.ogAlt;
             var state = history.state;
             var saved = null;
             if (type === 'back_forward') {
-              if (state && typeof state.scrollY === 'number') saved = state.scrollY;
-              else {
+              saved = savedFor(state);
+              if (saved === null) {
                 try {
                   var stored = sessionStorage.getItem('scroll:' + location.href);
                   if (stored !== null && isFinite(+stored)) saved = +stored;
@@ -108,7 +141,7 @@ const ogImageAlt = site.ogAlt;
             var loaded = 0;
             var still = 0;
             var stopped = false;
-            var events = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+            var events = ['wheel', 'touchstart', 'touchmove', 'keydown', 'pointerdown'];
             var stop = function () {
               if (stopped) return;
               stopped = true;
