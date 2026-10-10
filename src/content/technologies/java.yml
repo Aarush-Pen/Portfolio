@@ -2,4 +2,4 @@ name: Java
 descriptor: Object-oriented language
 group: languages.yml
 visible: true
-order: 30
+order: 40
