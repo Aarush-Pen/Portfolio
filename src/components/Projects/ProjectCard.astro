@@ -122,8 +122,10 @@ const responsive = {
 
         <TagList tags={tags} slugs={tags.map(techSlug)} class="mt-4" />
 
-        <!-- Pinned to the bottom so links line up across a row. -->
+        <!-- Pinned to the bottom so links line up across a row. A missing link's reason sits above them
+             (M11), so a card with a note keeps its links on the same line as its neighbor's. -->
         <div class="mt-auto pt-4">
+          {linkNote && <p class="type-small text-text-subtle">{linkNote}</p>}
           {
             (github || demo) && (
               <div class="-mx-3 flex flex-wrap items-center">
@@ -136,7 +138,6 @@ const responsive = {
               </div>
             )
           }
-          {linkNote && <p class="type-small text-text-subtle">{linkNote}</p>}
         </div>
       </div>
 

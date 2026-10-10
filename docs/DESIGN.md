@@ -544,7 +544,8 @@ reduced motion.
   0-3 metrics (below; M10a, replacing the impact line), tech tags (`caption` chips, 1 px decorative
   border in the card's accent), then "GitHub ↗" and "Live demo ↗" as FillLinks (GitHub green and
   `--color-demo` liquid fills, 8.15), pinned to the card bottom, or a short reason (`small`, subtle)
-  when one is missing.
+  when one is missing. The reason sits above the links (M11; it was under them), so the link rows of a
+  row's cards stay on one line.
 - Metrics (M10a, 8.23; `ProjectMetrics.astro`): `metrics` is a list of 0-3 rows, each `text` (what the
   card shows, a number where possible) and an optional `type` (`auto`, the default, or `users`,
   `percent`, `speed`, `time`, `money`, `downloads`, `other`). `auto` is detected from the text
@@ -3138,3 +3139,6 @@ Fixes:
 - **"All repos on GitHub"** (fresh-eyes review: "I can't tell 'View all projects' from 'View all repos'
   without clicking both"): the GitHub button names where it goes, M4's wording. Its accessible name is the
   label plus "(opens in a new tab)". Fits beside "View all projects" from 640 and full width below.
+- **Card links line up** (fresh-eyes review: "the GitHub/Live demo row on Project Four sits about 40px
+  lower than on Project Three"): a missing link's note moved above the links, so every card's links stay
+  pinned to the bottom (GitHub at the same y in both cards of a row, `qa/m11/fresh-check.mjs`).
