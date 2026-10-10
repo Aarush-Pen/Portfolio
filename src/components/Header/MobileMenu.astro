@@ -97,6 +97,14 @@ const site = await getSite();
       overlay var(--dur-base) allow-discrete;
   }
 
+  /* Browsers that can't animate `overlay` (WebKit 26) take the dialog out of the top layer the moment
+     close() runs, so the fade above never shows there: the X and Esc fade it here first, and the script
+     closes once it's out (M11). */
+  #site-menu[open][data-closing] {
+    opacity: 0;
+    transition: opacity var(--dur-base-out) var(--ease-in);
+  }
+
   #site-menu li {
     transition:
       opacity var(--dur-slow) var(--ease-out),
@@ -159,6 +167,8 @@ const site = await getSite();
 
     // Fires for close(), Esc and form submission alike (a task after the close).
     menu.addEventListener('close', () => {
+      window.clearTimeout(fadeTimer);
+      delete menu.dataset.closing;
       window.scrollLock?.release();
       toggle.setAttribute('aria-expanded', 'false');
       focusWith(toggle);
@@ -170,7 +180,26 @@ const site = await getSite();
       window.scrollLock?.release();
     };
 
-    closeButton?.addEventListener('click', close);
+    // The X and Esc: where the CSS can't fade a closing dialog (no `overlay` transition, WebKit 26),
+    // fade it first (data-closing), then close. Elsewhere the CSS fades it after close().
+    const fadeFirst = !CSS.supports('overlay', 'auto');
+    let fadeTimer: number | undefined;
+    const closeSoftly = () => {
+      if (!fadeFirst) return close();
+      if ('closing' in menu.dataset) return;
+      menu.dataset.closing = '';
+      // The minifier may write the token in seconds (".312s").
+      const value = getComputedStyle(document.documentElement).getPropertyValue('--dur-base-out').trim();
+      const ms = (parseFloat(value) || 0) * (value.endsWith('ms') ? 1 : 1000);
+      fadeTimer = window.setTimeout(close, ms);
+    };
+
+    closeButton?.addEventListener('click', closeSoftly);
+    menu.addEventListener('cancel', (event) => {
+      if (!fadeFirst) return;
+      event.preventDefault();
+      closeSoftly();
+    });
 
     // In-page links: close first, then the browser scrolls to the section.
     for (const link of menu.querySelectorAll('a[href^="/#"]')) {

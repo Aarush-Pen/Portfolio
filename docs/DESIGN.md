@@ -324,7 +324,7 @@ M9 timings were the 2.8 tokens: fast 150, base 200, slow 300, reveal 500 ms, sta
 | Progress bar | page top | `scaleX(progress)` on a CSS scroll timeline | follows scroll, linear | #10 without smoothing |
 | Header shadow | sticky header | `--shadow-overlay` pseudo-element `opacity 0 → 1` over the first 64 px of scroll | follows scroll, linear | 2.7 |
 | Menu open | `<dialog>` | panel `opacity 0 → 1`; links `opacity` + `translateY(16px → 0)` | panel 200 standard; links 300 soft-out, 40 ms apart | #17 |
-| Menu close | `<dialog>` | panel `opacity 1 → 0`, links still | 200 standard | #18 |
+| Menu close | `<dialog>` | panel `opacity 1 → 0`, links still (in WebKit since M11: no `overlay` transition there, so the X and Esc fade the panel first, then close) | 200 standard | #18 |
 | Focus ring | every control | 2 px accent outline, 2 px offset, `:focus-visible` only (never plain `:focus`) | instant | #21 |
 
 Component notes:
@@ -3160,3 +3160,11 @@ Fixes:
   type styles, radii, shadows, easings, durations, breakpoints, containers); `site` was already the
   production URL; sitemap, canonicals and tags checked on a production build (section 4.9); internal links to
   /projects end in a slash like its canonical (both serve 200 on Vercel).
+- **The menu fades out in Safari too.** WebKit 26.6 can't animate `overlay`, so `close()` dropped the dialog
+  from the top layer at once and the CSS fade-out (M9's "re-check in M11") never showed: the menu vanished,
+  where Chromium fades it over `--dur-base-out`. Where `CSS.supports('overlay', 'auto')` is false, the X and
+  Esc (`cancel`, prevented) set `data-closing`, which fades the open panel on the same timing, and close it
+  after `--dur-base-out` (read with its unit: the minifier writes `.312s`). Measured per frame: WebKit
+  1.00 → 0.36 at 292 ms, closed by ~320 ms; Chromium 1.00 → 0.42 at 309 ms, gone at ~330. Menu links still
+  close at once (the page scrolls to the section). Reduced motion: instant. polish 2b3's lock probe passes in
+  both engines; focus returns to the Menu button (ring after Esc).
