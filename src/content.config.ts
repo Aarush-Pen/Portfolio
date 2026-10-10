@@ -289,6 +289,29 @@ const education = defineCollection({
 });
 
 /**
+ * A Tech stack group (polish 2n, DESIGN.md 4.5): a heading over the chips of the technologies in it. The
+ * entry's id is its file name ("frameworks.yml"), which is what a technology's `group` stores, so
+ * renaming a group (its `name`) never breaks the technologies in it.
+ */
+const techGroups = defineCollection({
+  loader: glob({ pattern: '*.yml', base: './src/content/tech-groups', generateId: ({ entry }) => entry }),
+  schema: friendly(
+    z
+      .object({
+        /** The heading over its chips, e.g. "Frameworks". */
+        name: z.string().trim().min(1),
+        /** What belongs in the group: a note for the CMS, not shown on the page. */
+        description: blank(z.string().trim().optional()),
+        /** Position among the groups: lower first, ties by name. */
+        order,
+        /** Shown in the Tech stack. Hidden: so are its technologies there; projects still tag them. */
+        visible: blank(z.boolean().default(true)),
+      })
+      .strict(),
+  ),
+});
+
+/**
  * A technology (DESIGN.md 4.5): a chip in the Tech stack, and what projects and roles reference. The
  * entry's id is its file name ("python.yml"), which is what a Pages CMS reference field stores.
  */
@@ -439,4 +462,4 @@ const settings = defineCollection({
     ),
 });
 
-export const collections = { settings, sections, technologies, projects, experience, education };
+export const collections = { settings, sections, techGroups, technologies, projects, experience, education };

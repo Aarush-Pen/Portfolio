@@ -1,0 +1,4 @@
+name: Developer Tools
+description: Tools, databases and platforms you build and ship with (Git, Docker, PostgreSQL).
+order: 30
+visible: true

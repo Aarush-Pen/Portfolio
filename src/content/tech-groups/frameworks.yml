@@ -1,0 +1,4 @@
+name: Frameworks
+description: "Frameworks and libraries of every kind: web (React, Astro), backend (FastAPI, Spring Boot), ML and data (PyTorch, TensorFlow, scikit-learn, pandas, NumPy)."
+order: 20
+visible: true

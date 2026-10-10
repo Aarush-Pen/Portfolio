@@ -525,6 +525,44 @@ content:
         default: 999
         description: "Lower numbers show first. Use steps of 10 so you can slot items in between."
 
+  - name: techGroups
+    label: Tech groups
+    description: One file per group in the Tech stack (Languages, Frameworks, ...). Each technology picks the group it shows under.
+    type: collection
+    path: src/content/tech-groups
+    filename:
+      template: "{primary}.yml"
+      field: create
+    subfolders: false
+    # Technologies refer to a group by its file name, so renaming the file would break them. Rename with Name.
+    operations: { rename: false }
+    view:
+      primary: name
+      fields: [name, order, visible]
+      sort: [order, name, visible]
+      search: [name]
+      default: { sort: order, order: asc }
+    fields:
+      - name: name
+        label: Name
+        type: string
+        required: true
+        description: "The heading over its technologies, e.g. Frameworks. Renaming here is safe: technologies stay in the group."
+      - name: description
+        label: Description
+        type: text
+        description: "What belongs in this group, as a note for you. Shown here only, not on the site."
+      - name: order
+        label: Order
+        type: number
+        default: 999
+        description: "Lower numbers show first. Use steps of 10 so you can slot a group in between (Languages 10, Frameworks 20)."
+      - name: visible
+        label: Visible
+        type: boolean
+        default: true
+        description: "Off hides the group and its technologies from the Tech stack. Projects still show them as tags."
+
   - name: experience
     label: Experience
     description: One file per role, on the timeline. Education has its own entry.
