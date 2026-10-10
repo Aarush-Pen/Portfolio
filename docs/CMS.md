@@ -2,8 +2,8 @@
 
 Every piece of content on the site (your name and links, projects, technologies, roles, education,
 section headings, the resume) is editable in [Pages CMS](https://pagescms.org). Pages CMS is a form editor for
-files in this repo: each save is a commit to GitHub. Saves go to the `drafts` branch, and **Publish**
-sends them all to the live site at once (Editing and publishing, below). There is no database and
+files in this repo: each save is a commit to GitHub. Saves go to the `drafts` branch, and the **Publish**
+button in the sidebar sends them all to the live site at once (Editing and publishing, below). There is no database and
 nothing runs in the browser. Design (colors, fonts, spacing, layout, motion) stays
 in code.
 
@@ -51,22 +51,29 @@ you can move between entries and sections, close the tab, or carry on from anoth
 losing anything. Vercel doesn't build `drafts` (`vercel.json`), so saving costs no deploys and
 nothing goes live yet.
 
-When everything is ready, publish it all at once:
-1. Go to [github.com/Aarush-Pen/Portfolio/actions](https://github.com/Aarush-Pen/Portfolio/actions)
-   and pick **Publish drafts** in the list on the left.
-2. Press **Run workflow**, keep the branch on `main`, and press the green **Run workflow** button.
+When everything is ready, press **Publish** in the sidebar and confirm. Pages CMS runs
+`.github/workflows/publish-drafts.yml` and shows the run's progress. It:
+1. builds the site from everything saved on `drafts`, with the same checks Vercel runs;
+2. if the build passes, moves it all into `main`, and Vercel deploys that once to
+   www.aarushpenmetsa.com;
+3. if the build fails, publishes nothing. The live site keeps its current version, and the run names
+   the file and the field to fix (When a build fails, below).
 
-It moves every save on `drafts` into `main` (`.github/workflows/publish-drafts.yml`), and Vercel
-deploys that once to www.aarushpenmetsa.com. The finished run lists the files it published. If
-there was nothing new, it says "Nothing to publish" and nothing is deployed. Afterwards `drafts`
-matches `main` again, ready for the next round.
+Open the run for the details: it lists the files it published, or the problems it found. If there was
+nothing new, it says "Nothing to publish" and nothing is deployed. After a publish `drafts` matches
+`main` again, ready for the next round. The same workflow can also be run from GitHub (Actions,
+Publish drafts, Run workflow).
+
+The first time you press Publish, Pages CMS may ask you to approve its GitHub App's permission to
+run workflows (Actions: read and write). Approve it at github.com/settings/installations (Pages CMS,
+Configure) if the button reports a permissions error.
 
 Code changes merged into `main` are copied into `drafts` automatically
 (`.github/workflows/sync-drafts.yml`), so the forms on `drafts` are always current.
 
-Saving on `main` itself still works the old way: every save goes live on its own, one deploy each.
-That's fine for a one-off fix, but Vercel limits how many deploys it runs, so make batches of edits
-on `drafts`.
+Saving on `main` itself still works the old way: every save goes live on its own, one deploy each,
+with no check first. Vercel limits how many deploys it runs, so edit on `drafts`. The Publish button
+shows on `main` too, but it only ever publishes `drafts`.
 
 **If Publish fails with "both changed the same lines"**, the same file was saved differently on `main`
 and on `drafts`. The error names the files. On GitHub, open a pull request from `drafts` into `main`
@@ -84,9 +91,10 @@ GitHub.
 
 ## How long until the site updates
 
-Publishing takes about 15 seconds. Vercel then starts building within seconds, and a build takes
-about 15 seconds (10-13 s measured on this repo). Expect the changes on www.aarushpenmetsa.com within
-about a minute of pressing Run workflow (or Save, on `main`). If you still see the old version, reload without the cache (Cmd+Shift+R).
+Publishing takes about a minute (most of it installing and test-building the site). Vercel then
+starts building within seconds, and its build takes about 15 seconds (10-13 s measured on this repo).
+Expect the changes on www.aarushpenmetsa.com within about two minutes of pressing Publish (or one
+minute of pressing Save, on `main`). If you still see the old version, reload without the cache (Cmd+Shift+R).
 
 Two things refresh on their own schedule:
 - **GitHub stars and the Activity calendar** are fetched while the site builds, so they update on the
@@ -100,9 +108,12 @@ Two things refresh on their own schedule:
 A failed build never breaks the site: www.aarushpenmetsa.com keeps showing the last version that
 built. The failed change just doesn't go live until it's fixed.
 
-To see why: the commit gets a red ✗ on GitHub, and Vercel's dashboard lists the deployment as Error.
-Open it (Vercel, portfolio, Deployments, the failed one, Build Logs). The message names the file and
-the field, for example:
+Publish builds first, so content problems stop there and never reach Vercel. The run in Pages CMS
+shows as failed. Open it (it links to GitHub): the summary at the top says "Nothing was published"
+and lists each problem. A save made straight on `main` has no check first, so there a problem shows
+up as a failed Vercel deployment instead: the commit gets a red ✗ on GitHub, and Vercel's dashboard
+lists it as Error (Vercel, portfolio, Deployments, the failed one, Build Logs). Either way the message
+names the file and the field, for example:
 
 ```
 cms:check found 1 problem:
@@ -115,7 +126,7 @@ cms:check found 1 problem:
   imageAlt: Required: this field is empty or missing.
 ```
 
-Fix that field in Pages CMS on `drafts`, save, and run Publish again: that starts a new build.
+Fix that field in Pages CMS on `drafts`, save, and press Publish again.
 
 Common causes:
 
