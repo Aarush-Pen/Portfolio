@@ -21,13 +21,14 @@ import { techCategories } from '../src/data/tech-categories.ts';
 import { CUSTOM, HEX_PATTERN, accentChoices, choiceLabel, colorFields, presetNames, shimmerChoices } from '../src/lib/project-colors.ts';
 
 const root = new URL('../', import.meta.url);
+const problems = [];
+const problem = (where, message) => problems.push(`${where}: ${message}`);
+
 // The project color presets: the --color-project-<name> tokens (src/lib/project-colors.ts).
 const projectPresets = presetNames(await readFile(new URL('src/styles/tokens.css', root), 'utf8'));
 for (const name of projectPresets.filter((n) => accentChoices([]).concat(shimmerChoices([])).includes(n))) {
-  problems.push(`src/styles/tokens.css: the preset --color-project-${name} clashes with a fixed color choice; rename it`);
+  problem('src/styles/tokens.css', `the preset --color-project-${name} clashes with a fixed color choice; rename it`);
 }
-const problems = [];
-const problem = (where, message) => problems.push(`${where}: ${message}`);
 
 const config = parse(await readFile(new URL('.pages.yml', root), 'utf8'));
 const components = config.components ?? {};
