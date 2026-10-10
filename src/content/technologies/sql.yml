@@ -1,0 +1,5 @@
+name: SQL
+descriptor: Database Manipulation
+group: languages.yml
+visible: true
+order: 60
