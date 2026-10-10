@@ -197,6 +197,10 @@ Polish 2l: center the footer (chore/polish-2l):
   `text-center` on its box puts its text box exactly on the center at every width from 320 to 1440 (WebKit
   and Chrome), never clipped. The letters as drawn sit 2.5-2.75 px right of center from 768 up and about 1 px
   at 390, because the crop cuts the "A" narrow (DESIGN.md 8.43).
+- [x] Round 3 (Aarush): the "Design inspired by …" credits line is removed (Settings' footer credits is now
+  empty; the field stays, so filling it brings the line back), and the wordmark is a little bigger on phones:
+  80 px below 768 (was 70; 180 from 768 up as before), the largest round size that still fits at 320. Still
+  centered at every width and never clipped; no horizontal scroll (DESIGN.md 2.3, 4.8, 8.43).
 
 ## Decisions
 (date - decision - why)
@@ -206,6 +210,12 @@ Polish 2l: center the footer (chore/polish-2l):
 - 2026-10-10 - Polish 2l: the credits paragraph drops `text-pretty` for the block's inherited `text-wrap:
   balance` (the brief: balanced lines on narrow screens). It wraps at the same word and into the same two
   lines as before, so no height changes.
+- 2026-10-10 - Polish 2l round 3: the footer's credits line is removed (Aarush's call; it was his M8 call to add
+  it, and M11's fresh-eyes review read it as a template hint). Removed by emptying Settings' footer credits, not
+  the field or the code: the CMS keeps the option, as `Leave empty to hide it` already promised.
+- 2026-10-10 - Polish 2l round 3: the phone wordmark is 80 px (`display` 70 -> 80 below 768; site 1's was 70) -
+  "slightly bigger" (+14%), and 80 is the largest round size whose word fits the 288 px column at 320 (84 would
+  overflow and lose its centering). The `display` token is the wordmark's alone, so nothing else changes.
 - 2026-10-10 - Polish 2l round 2: the "Aarush" wordmark is centered too (Aarush's call, after round 1 left it on
   the left). Centered by its text box, with no optical nudge for the 2.5 px the cropped "A" leaves on the
   left: the word comes from Settings, so a correction fitted to these letters would be wrong for another name.
@@ -1270,8 +1280,6 @@ Polish 2l: center the footer (chore/polish-2l):
 - M11 fresh-eyes review, left for you (each reverses an earlier call, so I didn't change them):
   - The ↗ on the mobile tech chips read as "leads off the site, but where?" (they move the projects built
     with it to the top). Keep it, swap it for another cue, or drop it (M9d after-PR)?
-  - The footer's "Design inspired by …" line made it wonder whether the site is a template. Keep it, shorten
-    it (e.g. one "Credits" link), or drop it (M8)?
   - "What he's looking for and when" is only in Let's talk: bring back a hero line such as "Seeking a SWE
     internship, Summer 2027" (polish 1 removed the status line)?
   - Dates on projects ("how recent is each one?"): add a month/year field to the CMS and the cards?
