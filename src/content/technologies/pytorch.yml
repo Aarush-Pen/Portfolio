@@ -2,4 +2,4 @@ name: PyTorch
 descriptor: Deep learning framework
 group: frameworks.yml
 visible: true
-order: 60
+order: 30
