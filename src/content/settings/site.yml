@@ -20,4 +20,4 @@ resume: ../../assets/documents/resume.pdf
 ogImage: ../../assets/media/site/og.png
 ogImageAlt: ''
 footerText: Built with [Astro](https://astro.build)
-footerCredits: Design inspired by [prasoon-mahawar.dev](https://prasoon-mahawar.dev/), [andrijaweb.vercel.app](https://andrijaweb.vercel.app/) and [thegr8binil.me](https://www.thegr8binil.me/).
+footerCredits: ''
