@@ -25,7 +25,9 @@ const link =
 
 <!-- No overflow clip here: the wordmark clips itself (and its wrapper its reveal). -->
 <footer class="page-column mt-section">
-  <div class="border-t border-border pt-6">
+  <!-- Both lines centered on the page (polish 2l): the column already is, but its text started at the
+       left edge. Balanced, so a line that wraps splits into two even halves. -->
+  <div class="border-t border-border pt-6 text-center text-balance">
     <!-- First-scroll entrance (DESIGN.md 8.39): the lines and the wordmark fade in, one
          --stagger-intro apart. -->
     <p data-reveal="fade-slow" class="type-small text-text-subtle">
@@ -33,7 +35,7 @@ const link =
     </p>
     {
       credits.length > 0 && (
-        <p data-reveal="fade-slow" style={revealAt('var(--stagger-intro)')} class="mt-1 type-caption text-pretty text-text-subtle">
+        <p data-reveal="fade-slow" style={revealAt('var(--stagger-intro)')} class="mt-1 type-caption text-text-subtle">
           {credits.map((part) => (part.href ? <a href={part.href} class={link} data-text={part.text}>{part.text}</a> : part.text))}
         </p>
       )
