@@ -2,4 +2,4 @@ name: JavaScript
 descriptor: Dynamic web programming language
 group: languages.yml
 visible: true
-order: 10
+order: 20
