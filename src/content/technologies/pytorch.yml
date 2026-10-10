@@ -1,5 +1,5 @@
 name: PyTorch
 descriptor: Deep learning framework
-category: Tools
+group: frameworks.yml
 visible: true
-order: 10
+order: 60

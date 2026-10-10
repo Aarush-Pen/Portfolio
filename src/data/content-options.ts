@@ -1,7 +1,7 @@
 /**
  * Option lists the content schemas (src/content.config.ts) and the Pages CMS selects (.pages.yml)
  * share; `npm run cms:check` fails the build when they differ. The others live with their code:
- * metric types in metric-types.ts, categories in tech-categories.ts, colors in lib/project-colors.ts.
+ * metric types in metric-types.ts, colors in lib/project-colors.ts.
  * No imports, so the scripts can read it too.
  */
 

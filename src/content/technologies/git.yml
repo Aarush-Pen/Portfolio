@@ -1,5 +1,5 @@
 name: Git
 descriptor: Version control
-category: Tools
+group: developer-tools.yml
 visible: true
 order: 20

@@ -1,5 +1,5 @@
 name: PostgreSQL
 descriptor: Relational database
-category: Backend
+group: developer-tools.yml
 visible: true
-order: 30
+order: 40

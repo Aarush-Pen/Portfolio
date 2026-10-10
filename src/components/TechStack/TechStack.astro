@@ -1,8 +1,9 @@
 ---
 /**
  * Tech stack (DESIGN.md 4.5), from src/content/technologies/: a small heading and a wrapping row of chips
- * per group (Languages / Frontend / Backend / Tools, in Sections' order), spaced tightly so the groups read
- * as one block. Chips go by their `order`, then name, and wrap onto a new row when one is full. No marquee.
+ * per visible group (src/content/tech-groups/, by their `order`), spaced tightly so the groups read as one
+ * block. Chips go by their `order`, then name, and wrap onto a new row when one is full; a group with no
+ * visible chips is left out. A hidden group hides its chips here only (projects still tag them). No marquee.
  * A chip a visible project uses links to the projects (M9d): the ones built with it move to the top.
  */
 import { getProjects, techLinks, techSlug } from '../../lib/projects';
@@ -36,12 +37,13 @@ const tileAt = (tech: (typeof groups)[number]['items'][number]) =>
        keep 8 px between them in a row, so they wrap as before. -->
   <div class="mt-4 grid gap-4 max-sm:mt-6 max-sm:gap-6">
     {
-      groups.map(({ category, items }) => {
-        const headingId = `stack-${category.toLowerCase()}`;
+      groups.map(({ id, name, items }) => {
+        // From the group's file name ("developer-tools.yml"): unique, and safe in an id, whatever the name.
+        const headingId = `stack-${id.replace(/\.yml$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
         return (
           <div>
             <h3 data-reveal="fade" style={revealAt(BODY)} id={headingId} class="type-small text-text-subtle">
-              {category}
+              {name}
             </h3>
             <ul role="list" aria-labelledby={headingId} class="mt-2 flex flex-wrap gap-2 max-sm:mt-3 max-sm:gap-y-3">
               {items.map((tech) => (

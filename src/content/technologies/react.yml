@@ -1,5 +1,5 @@
 name: React
 descriptor: UI components
-category: Frontend
+group: frameworks.yml
 visible: true
 order: 10

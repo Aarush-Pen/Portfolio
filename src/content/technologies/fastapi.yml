@@ -1,5 +1,5 @@
 name: FastAPI
 descriptor: Python web APIs
-category: Backend
+group: frameworks.yml
 visible: true
-order: 10
+order: 40

@@ -1,5 +1,5 @@
 name: Tailwind CSS
 descriptor: Utility-first CSS
-category: Frontend
+group: frameworks.yml
 visible: true
 order: 30

@@ -26,8 +26,8 @@ Never copy any reference's text, images, logos, illustrations, videos or bundled
 Tech logos come from an open-licensed set (Simple Icons or Devicon), not from site 2.
 
 ## My content
-Since M10b every item below is edited in Pages CMS (Settings, Projects, Technologies, Experience,
-Education, Sections); the files are YAML in src/content/ and docs/CMS.md describes every field.
+Since M10b every item below is edited in Pages CMS (Settings, Projects, Technologies, Tech groups,
+Experience, Education, Sections); the files are YAML in src/content/ and docs/CMS.md describes every field.
 - Name: Aarush Penmetsa
 - Title: Software Engineer
 - Location: Virginia (hero, under the name, after a map pin; it replaced the "open to internships"
@@ -77,11 +77,15 @@ Education, Sections); the files are YAML in src/content/ and docs/CMS.md describ
     at first, then a typed `stars` field until M10b.)
   Icons, screen-reader labels and the detection rules live in src/data/metric-types.ts; changing a
   type's icon is one line there.
-- Tech stack: [FILL IN, or "placeholder set"], grouped as Languages / Frontend / Backend / Tools
-  (M10b; Frameworks until then), groups in the order Sections sets. One file per technology: name, a
-  2-4 word descriptor (kept, not shown on the chips), category, an optional icon override, visible
-  and order (lower first, ties by name). Logos are found by name at build time, in Devicon first,
-  then Simple Icons, else a neutral glyph and a build warning; `npm run icons:check` lists them.
+- Tech stack: [FILL IN, or "placeholder set"], in groups I manage in Pages CMS (Tech groups, polish
+  2n), starting with Languages / Frameworks / Developer Tools. Frameworks covers frameworks and
+  libraries of every kind, ML and data included (PyTorch, TensorFlow, scikit-learn, pandas, NumPy). One
+  file per group: name, a description (CMS only), order (lower first) and visible; hiding a group hides
+  its technologies from the Tech stack, not from projects. One file per technology: name, a 2-4 word
+  descriptor (kept, not shown on the chips), its group, an optional icon override, visible and order
+  (lower first, ties by name). Logos are found by name at build time, in Devicon first, then Simple
+  Icons, else a neutral glyph and a build warning; `npm run icons:check` lists them. (M10b: four fixed
+  categories, Languages / Frontend / Backend / Tools; M6: Languages / Frameworks / Tools.)
 - Resume: /resume.pdf always serves the PDF chosen in Settings, whatever it's called (a placeholder
   PDF until I add mine). Resume button in the nav and the hero.
 - Sections: each section (not the hero) can be hidden, which also removes its nav link, and has an

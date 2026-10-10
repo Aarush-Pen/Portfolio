@@ -215,8 +215,48 @@ Polish 2m: more breathing room on mobile (chore/polish-2m):
   WebKit; 768, 1440 in Chrome); 2b3's iPhone fling test passes in WebKit, Chrome and the no-Navigation-API
   fallback (DESIGN.md 2.5, 4.5-4.8, 8.44).
 
+Polish 2n: editable tech stack groups (chore/polish-2n):
+- [x] The Tech stack's four fixed categories are now Tech groups, a Pages CMS collection right after Technologies
+  (listed by order, showing name, order and visible): one file per group in src/content/tech-groups/ with a name, a
+  description (CMS only), an order (steps of 10) and a visible toggle. Languages (10), Frameworks (20: frameworks and
+  libraries of every kind, ML and data included) and Developer Tools (30). Each technology's Group is a reference to
+  one, stored as the group's file name; the category select, Sections' category order, their cms:check sync and
+  src/data/tech-categories.ts are gone.
+- [x] Mapping: Languages: Python, TypeScript, Java. Frameworks: React, Astro, Tailwind CSS, FastAPI, Spring Boot,
+  PyTorch. Developer Tools: Git, Docker, PostgreSQL. FastAPI 40, Spring Boot 50, PyTorch 60 and PostgreSQL 40 were
+  renumbered so the merged groups read frontend, backend, ML; every other field is unchanged.
+- [x] The section shows the visible groups in order, each with its visible tiles; a group with none is skipped; a hidden
+  group's technologies still tag and filter projects. Tiles, wrapping, hovers, the 2i wave and 2m's spacing are
+  unchanged; with one group fewer the section is 350 px at 1440 and 768 (428) and 424 at 390 (514) (DESIGN.md 4.5,
+  8.45; captures in qa/polish-2n/).
+- [x] cms:check: a technology in a missing group fails the build, naming it and saying to pick another group; a hidden
+  group prints a note listing the technologies it leaves out; two groups with the same name print a warning. An empty
+  group reads "Required". icons:check lists each technology's group. Also fixed: cms:check crashed instead of reporting
+  a color preset named like a fixed choice.
+- [x] CMS round trip on a scratch branch, each save checked on its Vercel preview: "Machine Learning" (25) added with
+  PyTorch moved into it (between Frameworks and Developer Tools); Developer Tools renamed "Tools & Platforms" (same
+  file, same tiles); that group hidden (gone from the stack, the build log's note listed Git, Docker, PostgreSQL, and
+  Project One's PostgreSQL tag still filtered); Languages deleted with three technologies in it (the build failed with
+  one line each for Java, Python and TypeScript, and the branch's preview kept the last good build). Branch deleted.
+
 ## Decisions
 (date - decision - why)
+- 2026-10-10 - Polish 2n: a group is a file referenced by its file name (`frameworks.yml`), as technologies are -
+  renaming a group's Name changes no reference, and Tech groups can't rename files (`operations: { rename: false }`).
+- 2026-10-10 - Polish 2n: FastAPI, Spring Boot, PyTorch and PostgreSQL got new orders (Aarush's pick) - merging four
+  categories into three made the old numbers tie, and ties by name would have read FastAPI, PyTorch, React, Astro, ...
+- 2026-10-10 - Polish 2n: a technology's Group is required, with no default - the old select defaulted to Tools, but
+  groups can now be deleted, and a default pointing at a deleted file would fail every new technology's build.
+- 2026-10-10 - Polish 2n: the group headings' ids come from the file name (`stack-developer-tools`) - a name gives an
+  id with a space ("Developer Tools", which breaks `aria-labelledby`) and repeats when two groups share a name.
+- 2026-10-10 - Polish 2n: the guards live in cms:check (prebuild), so the note and the warning show in Vercel's build
+  log and a missing group stops the build before Astro runs; lib/tech.ts throws the same message for `npm run dev`
+  (Astro's reference() doesn't check that the entry exists).
+- 2026-10-10 - Polish 2n: the CMS test wrote each save the way Pages CMS writes it (qa/polish-2n/cms-save.mjs, from
+  M11's) on a scratch branch, as in M11 - the CMS UI needs Aarush's GitHub sign-in ("whatever is best"). Not seen in
+  the UI: how the Technologies list shows the group column and a reference to a deleted group (Open questions).
+- 2026-10-10 - Polish 2n: CLAUDE.md's code layout lines follow the change (tech-categories.ts gone, tech-groups/
+  added) - Aarush's OK.
 - 2026-10-10 - Polish 2m: the phone spacing applies below 640 only (Aarush's scope), so 640-767 keeps the 40 px
   section gap and the tighter inner spacing - "no visual change at 768 and up", and 640-767 wasn't asked for.
 - 2026-10-10 - Polish 2m: Experience and Projects keep their 0 / 16 px heading block on phones; only the four
@@ -1327,13 +1367,16 @@ Polish 2m: more breathing room on mobile (chore/polish-2m):
   pin those repos once the projects are real. Want them listed under the calendar too (data is
   already fetched)?
 - Pages CMS: install the GitHub App on Aarush-Pen/Portfolio only and sign in (docs/CMS.md, "Signing in").
-- M10b placeholder categories: PyTorch is under Tools and PostgreSQL under Backend. Move any in the CMS.
+- Polish 2n placeholder groups: PyTorch is in Frameworks and PostgreSQL in Developer Tools. Move any in Pages CMS
+  (Technologies, Group), or add a group for them in Tech groups.
+- Polish 2n: in Pages CMS, the Technologies list's group column may show the group's file name (e.g.
+  `developer-tools.yml`, which stays after a rename) rather than its Name. Say if you'd rather drop the column.
 - M10b: /resume.pdf serves a placeholder PDF until you upload yours (Settings, Resume).
 - Degree and major for the Education entry (BRIEF says FILL IN; it shows "Degree and major (TODO)").
 - Relevant coursework: 3-5 real courses, or drop the line (placeholder "Course One, Two, Three").
 - Experience entries, or keep 2 placeholders?
-- Tech stack: your real list per group, Languages / Frontend / Backend / Tools (a placeholder set is in
-  Pages CMS, Technologies).
+- Tech stack: your real list per group (Languages / Frameworks / Developer Tools to start; add, rename or hide
+  groups in Tech groups). A placeholder set is in Pages CMS, Technologies.
 - Hero avatar: send a photo (the placeholder SVG shows for now).
 - Dark only for v1, or do you want a light theme later?
 - Contact line: keep "Hiring an intern, or building something interesting? Email is the fastest way

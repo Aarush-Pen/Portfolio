@@ -3,7 +3,6 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { imageFocusOptions, logoBackgroundOptions, logoFitOptions } from './data/content-options';
 import { metricTypeOptions } from './data/metric-types';
-import { techCategories } from './data/tech-categories';
 import { fromSettings } from './lib/content-paths';
 import { unsafeLinks } from './lib/inline-links';
 import { CUSTOM, HEX_PATTERN, accentChoices, shimmerChoices } from './lib/project-colors';
@@ -289,6 +288,29 @@ const education = defineCollection({
 });
 
 /**
+ * A Tech stack group (polish 2n, DESIGN.md 4.5): a heading over the chips of the technologies in it. The
+ * entry's id is its file name ("frameworks.yml"), which is what a technology's `group` stores, so
+ * renaming a group (its `name`) never breaks the technologies in it.
+ */
+const techGroups = defineCollection({
+  loader: glob({ pattern: '*.yml', base: './src/content/tech-groups', generateId: ({ entry }) => entry }),
+  schema: friendly(
+    z
+      .object({
+        /** The heading over its chips, e.g. "Frameworks". */
+        name: z.string().trim().min(1),
+        /** What belongs in the group: a note for the CMS, not shown on the page. */
+        description: blank(z.string().trim().optional()),
+        /** Position among the groups: lower first, ties by name. */
+        order,
+        /** Shown in the Tech stack. Hidden: so are its technologies there; projects still tag them. */
+        visible: blank(z.boolean().default(true)),
+      })
+      .strict(),
+  ),
+});
+
+/**
  * A technology (DESIGN.md 4.5): a chip in the Tech stack, and what projects and roles reference. The
  * entry's id is its file name ("python.yml"), which is what a Pages CMS reference field stores.
  */
@@ -306,7 +328,11 @@ const technologies = defineCollection({
             .refine((text) => /^\S+(\s+\S+){1,3}$/.test(text), 'Use 2-4 words, e.g. "Relational database"')
             .optional(),
         ),
-        category: z.enum(techCategories),
+        /**
+         * The Tech stack group it shows under: an entry of techGroups, by file name ("frameworks.yml").
+         * Empty or missing reads "Required" (reference() alone says "Invalid input", or takes "" as a name).
+         */
+        group: blank(z.string().trim().min(1, 'Required: pick the group it shows under.')).pipe(reference('techGroups')),
         /**
          * The logo is found by name (src/lib/tech-icons.ts). This overrides it: a Simple Icons slug
          * ("springboot", simpleicons.org), or "devicon:<name>" for Devicon (devicon.dev).
@@ -345,18 +371,8 @@ const sections = defineCollection({
       .object({
         experience: z.object(linkedSection).strict(),
         projects: z.object(linkedSection).strict(),
-        stack: z
-          .object({
-            ...linkedSection,
-            /** The Tech stack's groups, in display order: each category exactly once. */
-            categoryOrder: z
-              .array(z.enum(techCategories))
-              .refine(
-                (list) => list.length === techCategories.length && new Set(list).size === list.length,
-                `List each category once: ${techCategories.join(', ')}`,
-              ),
-          })
-          .strict(),
+        /** The groups and their order are the techGroups collection's (polish 2n). */
+        stack: z.object(linkedSection).strict(),
         activity: z.object(section).strict(),
         contact: z
           .object({
@@ -439,4 +455,4 @@ const settings = defineCollection({
     ),
 });
 
-export const collections = { settings, sections, technologies, projects, experience, education };
+export const collections = { settings, sections, techGroups, technologies, projects, experience, education };
