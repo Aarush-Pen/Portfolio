@@ -27,7 +27,7 @@ const link =
 <footer class="page-column mt-section">
   <!-- The lines are centered on the page (polish 2l): the column already is, but its text started at the
        left edge. Balanced, so a line that wraps splits into two even halves. -->
-  <div class="border-t border-border pt-6 text-center text-balance">
+  <div class="border-t border-border pt-6 text-center text-balance max-sm:pt-8">
     <!-- First-scroll entrance (DESIGN.md 8.39): the lines and the wordmark fade in, one
          --stagger-intro apart. -->
     <p data-reveal="fade-slow" class="type-small text-text-subtle">
@@ -49,7 +49,7 @@ const link =
   <!-- The page's last box. Its entrance only fades (8.39); until polish 2i it rose 20 px from below,
        which added 20 px of scroll height until it landed, and the page shrank under a fling (polish 2b3).
        The wrapper still clips anything below the page bottom: the scroll height never changes. -->
-  <div class="mt-8 overflow-y-clip md:mt-10">
+  <div class="mt-8 overflow-y-clip max-sm:mt-10 md:mt-10">
     <div
       data-reveal="fade-slow"
       style={revealAt(`var(--stagger-intro) * ${credits.length > 0 ? 2 : 1}`)}

@@ -111,7 +111,7 @@ const Tag = link ? 'a' : 'div';
   }
 
   /* 34 px to the eye, 44 px to a finger: the hit area reaches 5 px above and below (rows are 8 px
-     apart, so neighbors' areas overlap by 2 px). Insets count from inside the 1 px border (M11: -5px
+     apart, so neighbors' areas overlap by 2 px; 12 on phones, 2 px clear). Insets count from inside the 1 px border (M11: -5px
      gave 42). The frost's grain is ::after. */
   .tech-link::before {
     content: '';
