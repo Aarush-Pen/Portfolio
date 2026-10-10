@@ -13,6 +13,8 @@
  *    preset name clashes with a fixed choice, a custom hex isn't # and six hex digits, or a field set to
  *    Custom hex has no hex.
  * The content schemas themselves (src/content.config.ts) are checked by the build that follows.
+ * It also prints, without failing (polish 2n): a note listing the technologies a hidden tech group
+ * leaves out of the Tech stack, and a warning when two tech groups have the same name.
  */
 import { access, readdir, readFile } from 'node:fs/promises';
 import { parse } from 'yaml';
@@ -119,6 +121,9 @@ async function filesOf(entry) {
   return (await readdir(dir)).filter((file) => file.endsWith('.yml')).sort().map((file) => `${entry.path}/${file}`);
 }
 
+/** The content file being checked (its data), so a message can name the entry ("PyTorch"). */
+let owner;
+
 const mediaByName = new Map((Array.isArray(config.media) ? config.media : []).map((media) => [media.name, media]));
 let fileCount = 0;
 let referenceCount = 0;
@@ -143,7 +148,14 @@ async function checkValue(file, path, field, value, targets) {
     const ids = targets.get(target.name);
     for (const id of Array.isArray(value) ? value : [value]) {
       referenceCount++;
-      if (!ids.has(String(id))) {
+      if (ids.has(String(id))) continue;
+      if (target.name === 'techGroups') {
+        const name = owner?.name ?? file;
+        problem(
+          `${file} → ${path}`,
+          `${name} is in the group "${id}", which doesn't exist in ${target.path}/ (deleted?). Open ${name} in Technologies and pick another group.`,
+        );
+      } else {
         problem(`${file} → ${path}`, `"${id}" doesn't exist in ${target.path}/ (deleted or renamed?). Pick it again in the CMS, or recreate it.`);
       }
     }
@@ -179,7 +191,8 @@ for (const entry of entries) {
   if (entry.type === 'collection') targets.set(entry.name, new Set((await filesOf(entry)).map((file) => file.split('/').pop())));
 }
 
-// 2-4. Every content file.
+// 2-4. Every content file. Their data is kept by entry name for the tech group notes (below).
+const contents = new Map();
 for (const entry of entries) {
   for (const file of await filesOf(entry)) {
     fileCount++;
@@ -190,8 +203,10 @@ for (const entry of entries) {
       problem(file, `isn't valid YAML (${error.message.split('\n')[0]})`);
       continue;
     }
+    owner = data ?? {};
+    contents.set(entry.name, [...(contents.get(entry.name) ?? []), { file, data: owner }]);
     await checkKeys(file, '', entry.fields, data, targets);
-    if (entry.name === 'projects') checkColors(file, data ?? {});
+    if (entry.name === 'projects') checkColors(file, owner);
   }
 }
 
@@ -205,6 +220,31 @@ function checkColors(file, data) {
       problem(`${file} → ${hex}`, `${label} is Custom hex, but ${label} hex is empty: fill it in (e.g. #ff5a36) or pick another ${label}`);
     }
   }
+}
+
+// Tech groups (polish 2n): notes that don't fail the build.
+const techGroups = contents.get('techGroups') ?? [];
+const technologies = contents.get('technologies') ?? [];
+const baseName = (file) => file.split('/').pop();
+/** A name as the page shows it (the schema trims it). */
+const named = ({ file, data }) => String(data.name ?? '').trim() || baseName(file);
+for (const group of techGroups.filter(({ data }) => data.visible === false)) {
+  const left = technologies
+    .filter((tech) => tech.data.group === baseName(group.file) && tech.data.visible !== false)
+    .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999) || String(a.data.name).localeCompare(String(b.data.name), 'en'))
+    .map(named);
+  console.log(
+    left.length
+      ? `cms:check note: the tech group "${named(group)}" (${group.file}) is hidden, so the Tech stack leaves out ${left.join(', ')}. Projects that use ${left.length === 1 ? 'it still tag it' : 'them still tag them'}.`
+      : `cms:check note: the tech group "${named(group)}" (${group.file}) is hidden; it has no visible technologies.`,
+  );
+}
+const sameName = Map.groupBy(techGroups, ({ data }) => String(data.name ?? '').trim().replace(/\s+/g, ' ').toLowerCase());
+for (const [name, list] of sameName) {
+  if (!name || list.length < 2) continue;
+  console.warn(
+    `cms:check warning: ${list.length} tech groups are named "${named(list[0])}" (${list.map(({ file }) => file).join(', ')}), so the Tech stack can show the same heading twice. Rename one in Tech groups, or move its technologies to the other and delete it.`,
+  );
 }
 
 if (problems.length) {

@@ -328,8 +328,11 @@ const technologies = defineCollection({
             .refine((text) => /^\S+(\s+\S+){1,3}$/.test(text), 'Use 2-4 words, e.g. "Relational database"')
             .optional(),
         ),
-        /** The Tech stack group it shows under: an entry of techGroups, by file name ("frameworks.yml"). */
-        group: reference('techGroups'),
+        /**
+         * The Tech stack group it shows under: an entry of techGroups, by file name ("frameworks.yml").
+         * Empty or missing reads "Required" (reference() alone says "Invalid input", or takes "" as a name).
+         */
+        group: blank(z.string().trim().min(1, 'Required: pick the group it shows under.')).pipe(reference('techGroups')),
         /**
          * The logo is found by name (src/lib/tech-icons.ts). This overrides it: a Simple Icons slug
          * ("springboot", simpleicons.org), or "devicon:<name>" for Devicon (devicon.dev).
