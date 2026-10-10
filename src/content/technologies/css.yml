@@ -1,0 +1,5 @@
+name: CSS
+descriptor: Website Styling Language
+group: languages.yml
+visible: true
+order: 80
