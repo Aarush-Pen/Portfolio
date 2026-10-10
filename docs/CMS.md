@@ -23,6 +23,10 @@ What the CMS edits:
 The forms are defined in `.pages.yml`; the rules each field must follow are in
 `src/content.config.ts`.
 
+A new entry has no file name to type: the first save names the file from the fields in the table
+above, in lowercase with hyphens ("Spring Boot" becomes `spring-boot.yml`, "Next.js" `nextjs.yml`).
+If that name is taken, the CMS adds `-1`. The file keeps its first name when you edit the entry later.
+
 ## Signing in (once)
 
 1. Go to [app.pagescms.org](https://app.pagescms.org) and choose **Sign in with GitHub**, as

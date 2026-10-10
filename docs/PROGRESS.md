@@ -241,6 +241,10 @@ Polish 2n: editable tech stack groups (chore/polish-2n):
 
 ## Decisions
 (date - decision - why)
+- 2026-10-10 - Fix: collections drop `filename.field: create`, so Pages CMS names a new entry's file on save from
+  the filled-in form. With the box, Pages CMS prefilled it once from the still-empty form (`.yml`, or `-.yml` for
+  Experience) and saved that, so a new technology failed with `Invalid extension ""`. The box only let you type the
+  ID by hand; the generated names match the existing files (`spring-boot.yml`), and taken names get `-1`.
 - 2026-10-10 - Polish 2n: a group is a file referenced by its file name (`frameworks.yml`), as technologies are -
   renaming a group's Name changes no reference, and Tech groups can't rename files (`operations: { rename: false }`).
 - 2026-10-10 - Polish 2n: FastAPI, Spring Boot, PyTorch and PostgreSQL got new orders (Aarush's pick) - merging four

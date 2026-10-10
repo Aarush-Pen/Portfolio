@@ -208,9 +208,7 @@ content:
     description: One file per project. Featured ones fill the Projects grid; every visible one is in View all projects.
     type: collection
     path: src/content/projects
-    filename:
-      template: "{primary}.yml"
-      field: create
+    filename: "{primary}.yml"
     subfolders: false
     view:
       primary: title
@@ -477,9 +475,7 @@ content:
     description: One file per technology. The Tech stack chips, and what projects and roles pick from. The logo is found from the name.
     type: collection
     path: src/content/technologies
-    filename:
-      template: "{primary}.yml"
-      field: create
+    filename: "{primary}.yml"
     subfolders: false
     # Projects and roles refer to a technology by its file name, so renaming the file would break them.
     operations: { rename: false }
@@ -532,9 +528,7 @@ content:
     description: One file per group in the Tech stack (Languages, Frameworks, ...). Each technology picks the group it shows under.
     type: collection
     path: src/content/tech-groups
-    filename:
-      template: "{primary}.yml"
-      field: create
+    filename: "{primary}.yml"
     subfolders: false
     # Technologies refer to a group by its file name, so renaming the file would break them. Rename with Name.
     operations: { rename: false }
@@ -570,9 +564,7 @@ content:
     description: One file per role, on the timeline. Education has its own entry.
     type: collection
     path: src/content/experience
-    filename:
-      template: "{organization}-{role}.yml"
-      field: create
+    filename: "{organization}-{role}.yml"
     subfolders: false
     view:
       primary: role
@@ -654,9 +646,7 @@ content:
     description: One file per degree, each in its own tile after the roles.
     type: collection
     path: src/content/education
-    filename:
-      template: "{school}.yml"
-      field: create
+    filename: "{school}.yml"
     subfolders: false
     view:
       primary: school
