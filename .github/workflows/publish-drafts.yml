@@ -1,0 +1,73 @@
+# Publishes the CMS drafts: moves everything saved on the drafts branch into main, which Vercel deploys
+# once. Pages CMS edits drafts (docs/CMS.md, Editing and publishing); Vercel never builds that branch
+# (vercel.json), so saving there costs no deploys. Run it from GitHub: Actions > Publish drafts > Run
+# workflow.
+#
+# main normally fast-forwards to drafts (sync-drafts.yml keeps drafts on top of main). If main has
+# moved on, the drafts are merged with a "content: publish drafts" commit. Afterwards drafts is moved
+# up to main, so the next round of edits starts level. Nothing is ever force-pushed.
+name: Publish drafts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Shared with sync-drafts.yml so the two never move drafts at the same time.
+concurrency:
+  group: drafts
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish drafts to main
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Merge drafts into main
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if ! git ls-remote --exit-code --heads origin drafts >/dev/null; then
+            echo "::notice::There is no drafts branch yet, so there is nothing to publish."
+            exit 0
+          fi
+          git fetch origin main drafts
+          if [ -z "$(git rev-list origin/main..origin/drafts)" ]; then
+            echo "::notice::Nothing to publish: drafts has no saves that main doesn't already have."
+            exit 0
+          fi
+
+          before=$(git rev-parse origin/main)
+          git checkout -B main origin/main
+          if ! git merge --ff-only origin/drafts 2>/dev/null; then
+            if ! git merge --no-ff origin/drafts -m "content: publish drafts"; then
+              files=$(git diff --name-only --diff-filter=U | paste -sd ',' - | sed 's/,/, /g')
+              git merge --abort
+              echo "::error::Drafts and main both changed the same lines in: $files. On GitHub, open a pull request from drafts into main, press Resolve conflicts, keep the version you want, and merge the pull request: that publishes (docs/CMS.md)."
+              exit 1
+            fi
+          fi
+          git push origin main
+
+          # A save made while this ran leaves drafts ahead of the old tip; the next Publish picks it up.
+          if ! git push origin main:drafts; then
+            echo "::warning::Published, but drafts got a new save while publishing. Run Publish again to send it too."
+          fi
+
+          {
+            echo "## Published to main"
+            echo
+            echo '```'
+            git diff --stat "$before" main
+            echo '```'
+            echo
+            echo "Vercel is building it now; the site updates in about a minute."
+          } >> "$GITHUB_STEP_SUMMARY"
