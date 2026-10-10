@@ -71,8 +71,8 @@ export function getGitHubData(login: string): GitHubData | undefined {
  * weeks below that ("narrow", 335 px), and the latest 22 below 368 px ("tiny", 283 px), where 26
  * weeks no longer fit between 16 px gutters (360 px phones). Cropping always drops the oldest weeks.
  */
-const NARROW_WEEKS = 26;
-const TINY_WEEKS = 22;
+export const NARROW_WEEKS = 26;
+export const TINY_WEEKS = 22;
 
 /** A month label is about two columns wide; it needs three to keep a space before the next one. */
 const LABEL_COLUMNS = 3;

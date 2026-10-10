@@ -7,7 +7,7 @@
  */
 import SocialLink from '../ui/SocialLink.astro';
 import ContributionCalendar from './ContributionCalendar.astro';
-import { getCalendar, getGitHubData } from '../../lib/github';
+import { getCalendar, getGitHubData, NARROW_WEEKS, TINY_WEEKS } from '../../lib/github';
 import { getSections, getSite } from '../../lib/site';
 import RevealLines from '../ui/RevealLines.astro';
 import { BODY, revealAt } from '../../lib/reveal';
@@ -69,6 +69,10 @@ const textAt = revealAt(BODY, 'var(--dur-base)', 'var(--stagger-intro)');
       calendar && (
         <p data-reveal="fade" style={textAt} class="type-caption text-text-subtle">
           Updated <time datetime={calendar.updated.datetime}>{calendar.updated.label}</time>
+          {/* Below 768 the calendar is cropped to the latest weeks while the total stays the year's (M11:
+              a recruiter read the two as contradicting). Matches ContributionCalendar's crop widths. */}
+          <span class="md:hidden max-[23rem]:hidden"> · <span class="whitespace-nowrap">last {NARROW_WEEKS} weeks shown</span></span>
+          <span class="hidden max-[23rem]:inline"> · <span class="whitespace-nowrap">last {TINY_WEEKS} weeks shown</span></span>
         </p>
       )
     }

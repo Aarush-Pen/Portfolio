@@ -658,7 +658,9 @@ reduced motion.
   SocialLink (M9: the icon fills green from the bottom and the label turns green, 5.94:1) ·
   "Updated October 4, 2026" (M10; `caption` subtle, 6.70:1): the UTC day of github.json's `fetchedAt`
   in a `<time>` carrying the full timestamp. Shown with the calendar only. A build that falls back to
-  the seed shows the seed's own date.
+  the seed shows the seed's own date. Below 768, where the calendar is cropped, it goes on " · last 26
+  weeks shown" (22 below 368; M11), the phrase kept whole, so the year's total doesn't read as the
+  six months on screen.
 - Layout: cells 10 px + 3 px gap, radius 2 (`radius-xs`), one column per week, Sunday on top, colored
   `--color-gh-0` … `--color-gh-4`. ≥768: the whole year, 53 weeks (686 px; 54 if GitHub sends 54).
   <768: the latest 26 weeks (335 px). <368: the latest 22 (283 px), because 26 weeks need a 367 px
@@ -3142,3 +3144,7 @@ Fixes:
 - **Card links line up** (fresh-eyes review: "the GitHub/Live demo row on Project Four sits about 40px
   lower than on Project Three"): a missing link's note moved above the links, so every card's links stay
   pinned to the bottom (GitHub at the same y in both cards of a row, `qa/m11/fresh-check.mjs`).
+- **Phone calendar caption** (fresh-eyes review: "On phone it shows only Apr–Sep, yet the caption says
+  'in the last year'"): the total is the year's and stays; the Updated line says how much is drawn ("· last
+  26 weeks shown", 22 below 368 px, from `NARROW_WEEKS`/`TINY_WEEKS` in src/lib/github.ts). One line at 320-767
+  (two with "September" below 368, breaking after the dot); nothing from 768.
