@@ -11,7 +11,7 @@ const site = await getSite();
 interface Props {
   title: string;
   description: string;
-  /** Keep the page out of search results (/styleguide, /preview/, 404). Drops the canonical URL. */
+  /** Keep the page out of search results (/preview/, 404). Drops the canonical URL. */
   noindex?: boolean;
   /** Play the hero intro (DESIGN.md 8.11) on the first load of this page in a tab. Home only. */
   intro?: boolean;

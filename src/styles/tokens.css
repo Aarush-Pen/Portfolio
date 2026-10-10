@@ -3,7 +3,7 @@
  * Components use the Tailwind utilities (bg-surface, text-text-muted, rounded-lg, type-h2,
  * px-gutter, duration-fast, ease-out...) or var(--token) in <style>. No raw hex anywhere else.
  *
- * File shape (src/lib/tokens.ts and /styleguide parse it, keep it):
+ * File shape (src/lib/tokens.ts parses it, keep it):
  *   1. @theme static   fixed tokens. Tailwind builds utilities from them and always emits the vars.
  *   2. :root blocks    tokens that change with viewport width or reduced motion.
  *   3. @theme inline   exposes the responsive tokens as Tailwind utilities.

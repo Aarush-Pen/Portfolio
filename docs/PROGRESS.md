@@ -1256,7 +1256,7 @@ Polish 2k: uniform project card outline (chore/polish-2k):
 - Bio (Settings; search data only)
 
 ## Remove or exclude before launch
-- /styleguide (src/pages/styleguide.astro, noindex): filtered out of the sitemap (M8); delete in M11.
+- /styleguide: deleted in M11 (with the `tokens.ts` lists only it read).
 - /preview/logos, /preview/og and /preview/colors (src/previews/, noindex): never built in production
-  and filtered out of the sitemap (M8, polish 2g). Keep all three after launch: logo crops, the OG image
-  source, and project colors.
+  (`VERCEL_ENV=production`) and filtered out of the sitemap (M8, polish 2g). Kept after launch: logo crops,
+  the OG image source, and project colors.

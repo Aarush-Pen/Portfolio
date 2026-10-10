@@ -103,7 +103,7 @@ full palette); the rows below are kept current.
 | `--color-cta` | `var(--color-accent-2)` | site 3 CTA circle fill | Primary button hover fill |
 | `--color-on-cta` | `#0e100f` | derived (see fail below) | Text on CTA/accent fills |
 | `--color-metric` | `#ffd074` | site 3 `--accenty` | Project metrics, text and icons (M10a; the impact number until then. Was `highlight-yellow`; M9a renamed it and replaced `highlight-cyan`/`-pink` with accent-3/-4) |
-| `--color-status` | `#0ae448` | site 3 `--bgreen` | Styleguide pass labels (the hero's status dot until polish 1) |
+| `--color-status` | `#0ae448` | site 3 `--bgreen` | Read through `--color-live` (the users metric's dot); the hero's status dot until polish 1, /styleguide's pass labels until M11 |
 | `--color-live` | `var(--color-status)` | M10a | The users metric's dot on project cards (4.4, 8.23) |
 | `--color-github` | `#2da44e` | GitHub green (M9) | FillLink icon fill and GitHub label hover (SocialLink, project cards) |
 | `--color-demo` | `#8cc3fc` | derived (M9b, 8.15): OKLCH .80/.10/250 | Live demo icon fill and label hover on project cards |
@@ -721,12 +721,16 @@ reduced motion.
 - `site` is `https://www.aarushpenmetsa.com` (the apex 308-redirects to www on Vercel).
 - Every page: title, description, `theme-color`, Open Graph (type, site name, locale, title,
   description, url, image + type/size/alt) and Twitter (`summary_large_image`, title, description,
-  image + alt). Indexable pages get a canonical URL and og:url; `noindex` pages (404, /styleguide,
+  image + alt). Indexable pages get a canonical URL and og:url; `noindex` pages (404, /styleguide until M11,
   /preview/) drop both.
 - Home: Person JSON-LD (name, job title, URL, GitHub and LinkedIn as `sameAs`; since M10b the bio,
   which the page doesn't show, as its description).
-- `/robots.txt` (endpoint): allow all, sitemap URL from `site`. `@astrojs/sitemap` lists `/` only;
-  /styleguide and /preview/ are filtered out and the 404 is left out by the integration.
+- `/robots.txt` (endpoint): allow all, sitemap URL from `site`. `@astrojs/sitemap` listed `/` only in M8;
+  /styleguide and /preview/ are filtered out and the 404 is left out by the integration. M11: the
+  sitemap lists `/` and `/projects/` (M9e's no-JS page; internal links to it end in a slash, like its
+  canonical), /styleguide is deleted, and a `VERCEL_ENV=production` build has three pages (`/`,
+  `/projects/`, the 404) with every canonical, og:url, og:image, twitter:image, the Person JSON-LD url
+  and robots.txt's sitemap on `https://www.aarushpenmetsa.com`.
 - Icons: an "AP" monogram drawn as paths on a 64 px grid (cap height 28, stems 6.5), `text` on a
   `bg` tile with radius 14, over a 4.5 px bar in the brand gradient (accent → accent-2 → accent-3
   since M9a). The icon links carry `?v=<hash>` so a cached icon is replaced. `src/lib/favicon.ts` builds it from the tokens and build-time endpoints emit
@@ -1062,7 +1066,7 @@ through `getComputedStyle`; output and stitched captures in `reference/thegr8bin
 | `--color-accent-4` | `#ee46d3` | site 3 `--accentp` | Glow bottom left, Activity and Contact eyebrows, a wash (was `highlight-pink`, unused) |
 | `--color-metric` | `#ffd074` | site 3 `--accenty` | Numbers only: the project metrics since M10a, the impact number before (was `highlight-yellow`, value unchanged) |
 | `--color-on-cta` | `#0e100f` | derived | Text on accent fills (unchanged) |
-| `--color-status` | `#0ae448` | site 3 `--bgreen` | Status dot (unchanged; the dot went in polish 1, the styleguide still uses it) |
+| `--color-status` | `#0ae448` | site 3 `--bgreen` | Status dot (unchanged; the dot went in polish 1; since M10a `--color-live` aliases it, and /styleguide, its other user, went in M11) |
 | `--color-github` / `--color-linkedin` | `#2da44e` / `#0a66c2` | brands | SocialLink (unchanged) |
 | `--color-uva-blue-light` | `#6c7eb1` | Jefferson Blue `#232d4b` lightened in OKLCH (L .60, C .08, h 269) | Education border, left end. Candidates: L .55 `#5e6fa1` (3.88:1), L .60 `#6c7eb1` (4.78:1), L .65 `#7b8dc1` (5.84:1). Replaces `--color-uva-blue` (UVA Cyan `#009fdf`) |
 | `--color-uva-orange` | `#e57200` | Rotunda Orange, exact | Education border, right end (unchanged) |
@@ -3152,3 +3156,7 @@ Fixes:
   its own: Shift+Tab from the X put a 2 px ring around the whole screen. `tabindex="-1"` takes it out of
   the sequence (script focus still works; the X is focused on open). Both engines now walk the same seven
   stops (`qa/m11/tab-walk.mjs`).
+- **Launch prep.** /styleguide deleted (src/pages/styleguide.astro and the `tokens.ts` lists only it read:
+  type styles, radii, shadows, easings, durations, breakpoints, containers); `site` was already the
+  production URL; sitemap, canonicals and tags checked on a production build (section 4.9); internal links to
+  /projects end in a slash like its canonical (both serve 200 on Vercel).

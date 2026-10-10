@@ -1,6 +1,7 @@
 /**
  * Reads design tokens out of src/styles/tokens.css at build time, so raw values live in one
- * place. Use it where a literal value is needed outside CSS (meta theme-color, /styleguide).
+ * place. Use it where a literal value is needed outside CSS (meta theme-color, favicons, the build's
+ * contrast checks, /preview/colors and /preview/logos).
  * Relies on the file shape described at the top of tokens.css.
  */
 import tokensCss from '../styles/tokens.css?raw';
@@ -37,7 +38,7 @@ function prefixed(map: Map<string, string>, prefix: string) {
     .map(([k, value]) => ({ name: k.slice(prefix.length), value }));
 }
 
-export interface ColorToken {
+interface ColorToken {
   /** Name without the --color- prefix, e.g. "text-muted". */
   name: string;
   /** Hex value, lowercase. An alias (`var(--color-accent-2)`) resolves to its target's hex. */
@@ -59,7 +60,7 @@ function resolveColor(name: string, seen: string[] = []): string {
 }
 
 /** Every --color-* token, in file order. */
-export const colors: ColorToken[] = [...rawColors].map(([name, value]) => {
+const colors: ColorToken[] = [...rawColors].map(([name, value]) => {
   const alias = /^var\(--color-([\w-]+)\)$/.exec(value);
   return { name, value: resolveColor(name), ...(alias && { aliasOf: alias[1] }) };
 });
@@ -104,29 +105,6 @@ const responsive = (key: string): Responsive => {
   return { base, sm: sm.get(key), md: md.get(key) };
 };
 
-export interface TypeStyle {
-  name: string;
-  family: string;
-  weight: string;
-  size: Responsive;
-  leading: Responsive;
-}
-
-/** Every type-* text style, in file order. */
-export const typeStyles: TypeStyle[] = [...root.keys()]
-  .filter((k) => /^type-[\w]+-family$/.test(k))
-  .map((k) => k.slice('type-'.length, -'-family'.length))
-  .map((name) => ({
-    name,
-    family: root.get(`type-${name}-family`) === 'var(--font-display)' ? 'Manrope' : 'Inter',
-    weight: root.get(`type-${name}-weight`) ?? '',
-    size: responsive(`type-${name}-size`),
-    leading: responsive(`type-${name}-leading`),
-  }));
-
-/** Base unit of Tailwind's spacing scale (p-4 = 4 × this). */
-export const spacingUnit = theme.get('spacing') ?? '0.25rem';
-
 /** Spacing tokens that are not plain steps of the scale. */
 export const layoutSpacing = [
   'gutter',
@@ -135,15 +113,6 @@ export const layoutSpacing = [
   'header-height',
   'logo-size',
 ].map((name) => ({ name, ...responsive(name) }));
-
-export const radii = prefixed(theme, 'radius-');
-export const shadows = prefixed(theme, 'shadow-');
-export const easings = prefixed(theme, 'ease-');
-export const durations = [...root]
-  .filter(([k]) => k.startsWith('dur-') || k === 'stagger')
-  .map(([name, value]) => ({ name, value }));
-export const breakpoints = prefixed(theme, 'breakpoint-');
-export const containers = prefixed(theme, 'container-');
 
 /** "1.875rem" -> 30. Leaves anything that isn't rem untouched. */
 export function px(value: string): string {
