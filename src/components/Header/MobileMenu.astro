@@ -14,9 +14,13 @@ const site = await getSite();
 
 ---
 
+<!-- tabindex="-1": WebKit makes the dialog (a scroll container) a Tab stop of its own, a ring around the
+     whole screen between the browser's UI and the X (M11). It stays focusable by script; the script
+     focuses the X on open. -->
 <dialog
   id="site-menu"
   aria-label="Menu"
+  tabindex="-1"
   class="glass m-0 h-dvh max-h-none w-full max-w-none flex-col p-0 text-text [--glass-tint:var(--glass-tint-menu)] open:flex"
 >
   <!-- Mirrors the header row so the close button sits exactly where the menu button was. -->

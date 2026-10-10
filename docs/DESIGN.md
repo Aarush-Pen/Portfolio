@@ -3148,3 +3148,7 @@ Fixes:
   'in the last year'"): the total is the year's and stays; the Updated line says how much is drawn ("· last
   26 weeks shown", 22 below 368 px, from `NARROW_WEEKS`/`TINY_WEEKS` in src/lib/github.ts). One line at 320-767
   (two with "September" below 368, breaking after the dot); nothing from 768.
+- **Menu dialog out of the Tab order.** WebKit made the menu's `<dialog>` (a scroll container) a Tab stop of
+  its own: Shift+Tab from the X put a 2 px ring around the whole screen. `tabindex="-1"` takes it out of
+  the sequence (script focus still works; the X is focused on open). Both engines now walk the same seven
+  stops (`qa/m11/tab-walk.mjs`).
