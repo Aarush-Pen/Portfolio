@@ -3,7 +3,6 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { imageFocusOptions, logoBackgroundOptions, logoFitOptions } from './data/content-options';
 import { metricTypeOptions } from './data/metric-types';
-import { techCategories } from './data/tech-categories';
 import { fromSettings } from './lib/content-paths';
 import { unsafeLinks } from './lib/inline-links';
 import { CUSTOM, HEX_PATTERN, accentChoices, shimmerChoices } from './lib/project-colors';
@@ -329,7 +328,8 @@ const technologies = defineCollection({
             .refine((text) => /^\S+(\s+\S+){1,3}$/.test(text), 'Use 2-4 words, e.g. "Relational database"')
             .optional(),
         ),
-        category: z.enum(techCategories),
+        /** The Tech stack group it shows under: an entry of techGroups, by file name ("frameworks.yml"). */
+        group: reference('techGroups'),
         /**
          * The logo is found by name (src/lib/tech-icons.ts). This overrides it: a Simple Icons slug
          * ("springboot", simpleicons.org), or "devicon:<name>" for Devicon (devicon.dev).
@@ -368,18 +368,8 @@ const sections = defineCollection({
       .object({
         experience: z.object(linkedSection).strict(),
         projects: z.object(linkedSection).strict(),
-        stack: z
-          .object({
-            ...linkedSection,
-            /** The Tech stack's groups, in display order: each category exactly once. */
-            categoryOrder: z
-              .array(z.enum(techCategories))
-              .refine(
-                (list) => list.length === techCategories.length && new Set(list).size === list.length,
-                `List each category once: ${techCategories.join(', ')}`,
-              ),
-          })
-          .strict(),
+        /** The groups and their order are the techGroups collection's (polish 2n). */
+        stack: z.object(linkedSection).strict(),
         activity: z.object(section).strict(),
         contact: z
           .object({

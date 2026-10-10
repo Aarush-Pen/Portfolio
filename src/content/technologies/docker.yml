@@ -1,5 +1,5 @@
 name: Docker
 descriptor: Container platform
-category: Tools
+group: developer-tools.yml
 visible: true
 order: 30

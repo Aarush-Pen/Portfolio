@@ -2,10 +2,11 @@
  * `npm run cms:check`, also the first step of every build (npm "prebuild"). Fails the build, naming the
  * file and field, when the Pages CMS forms (.pages.yml) and the site disagree:
  * 1. A select's options differ from the list the code uses: metric types (src/data/metric-types.ts),
- *    technology categories (src/data/tech-categories.ts), card colors (the presets in tokens.css),
- *    image focus and logo options (src/data/content-options.ts). A select's default isn't an option.
- * 2. A reference points at a technology file that doesn't exist (a deleted technology still listed
- *    on a project or role), or a reference field doesn't store the file name.
+ *    card colors (the presets in tokens.css), image focus and logo options
+ *    (src/data/content-options.ts). A select's default isn't an option.
+ * 2. A reference points at a file that doesn't exist (a deleted technology still listed on a project
+ *    or role, a deleted tech group a technology is still in), or a reference field doesn't store the
+ *    file name.
  * 3. A content file has a field .pages.yml doesn't (the next save in the CMS would delete it).
  * 4. An image or file field points at a file that isn't there.
  * 5. Project colors (polish 2g): a color select's labels differ from the code's (a renamed preset), a
@@ -17,7 +18,6 @@ import { access, readdir, readFile } from 'node:fs/promises';
 import { parse } from 'yaml';
 import { imageFocusOptions, logoBackgroundOptions, logoFitOptions } from '../src/data/content-options.ts';
 import { metricTypeOptions } from '../src/data/metric-types.ts';
-import { techCategories } from '../src/data/tech-categories.ts';
 import { CUSTOM, HEX_PATTERN, accentChoices, choiceLabel, colorFields, presetNames, shimmerChoices } from '../src/lib/project-colors.ts';
 
 const root = new URL('../', import.meta.url);
@@ -46,8 +46,6 @@ const selectSources = {
   'projects.accent': [accentChoices(projectPresets), 'src/lib/project-colors.ts and the presets in src/styles/tokens.css'],
   'projects.shimmerFrom': [shimmerChoices(projectPresets), 'src/lib/project-colors.ts and the presets in src/styles/tokens.css'],
   'projects.shimmerTo': [shimmerChoices(projectPresets), 'src/lib/project-colors.ts and the presets in src/styles/tokens.css'],
-  'technologies.category': [techCategories, 'src/data/tech-categories.ts'],
-  'sections.stack.categoryOrder': [techCategories, 'src/data/tech-categories.ts'],
   'experience.logoFit': [logoFitOptions, 'src/data/content-options.ts'],
   'experience.logoBackground': [logoBackgroundOptions, 'src/data/content-options.ts'],
   'education.logoFit': [logoFitOptions, 'src/data/content-options.ts'],

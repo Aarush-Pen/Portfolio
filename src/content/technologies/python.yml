@@ -1,5 +1,5 @@
 name: Python
 descriptor: Data and ML
-category: Languages
+group: languages.yml
 visible: true
 order: 10

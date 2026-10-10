@@ -1,5 +1,5 @@
 name: Astro
 descriptor: Static sites
-category: Frontend
+group: frameworks.yml
 visible: true
 order: 20

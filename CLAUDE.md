@@ -49,12 +49,13 @@ Personal portfolio. Astro + Tailwind CSS, static output, deployed on Vercel from
 - src/components/<Section>/ per page section; shared pieces in src/components/ui/
 - All content is YAML in src/content/, edited in Pages CMS (forms in .pages.yml, guide in docs/CMS.md):
   settings/site.yml (name, links, resume, SEO, footer), settings/sections.yml (section toggles,
-  headings, nav labels), and one file per entry in projects/, technologies/, experience/, education/.
+  headings, nav labels), and one file per entry in projects/, technologies/, tech-groups/, experience/,
+  education/.
   Strict schemas in src/content.config.ts; components read settings through src/lib/site.ts.
 - Media: src/assets/media/ (images, resized by astro:assets), src/assets/documents/ (resume PDF,
   served at /resume.pdf by src/pages/resume.pdf.ts). Content stores them as ../../assets/...
-- src/data/: option lists shared by the schemas and .pages.yml (metric-types.ts, tech-categories.ts,
-  content-options.ts; cms:check compares them) and github.json (generated, git-ignored)
+- src/data/: option lists shared by the schemas and .pages.yml (metric-types.ts, content-options.ts;
+  cms:check compares them) and github.json (generated, git-ignored)
 - Adding a content field: the schema, .pages.yml (same name) and the content files; run cms:check.
 - Tech logos come from the devicon and simple-icons packages at build time (src/lib/tech-icons.ts).
 - Tokens only in src/styles/tokens.css + the Tailwind theme. No raw hex values in components.

@@ -1,12 +1,11 @@
 /**
  * The tech stack in page order (DESIGN.md 4.5), from src/content/technologies/ (visible ones only),
- * grouped in Sections' category order. Each logo is found in the icon sets at build time
- * (src/lib/tech-icons.ts: Devicon, then Simple Icons, then a neutral glyph) and inlined in its own
- * colors; nothing ships to the browser. The marks belong to their owners.
+ * grouped by the tech groups in src/content/tech-groups/, in their order. Each logo is found in the
+ * icon sets at build time (src/lib/tech-icons.ts: Devicon, then Simple Icons, then a neutral glyph) and
+ * inlined in its own colors; nothing ships to the browser. The marks belong to their owners.
  */
+import { getCollection } from 'astro:content';
 import sharp from 'sharp';
-import type { TechCategory } from '../data/tech-categories';
-import { getSections } from './site';
 import { FALLBACK, resolveTechIcon, type IconSet } from './tech-icons';
 import { getTechnologies, type Technology } from './technologies';
 import { color, contrast } from './tokens';
@@ -120,19 +119,23 @@ async function resolve(tech: Tech): Promise<TechEntry> {
 }
 
 export interface TechGroup {
-  category: TechCategory;
+  /** The group's file name, e.g. "frameworks.yml": what a technology's `group` stores. */
+  id: string;
+  /** The group's heading. */
+  name: string;
   items: TechEntry[];
 }
 
-/** Chips in a group: by `order`, then by name. */
-export const byOrder = (a: Tech, b: Tech) => a.order - b.order || a.name.localeCompare(b.name, 'en');
+/** Chips in a group, and the groups themselves: by `order`, then by name. */
+export const byOrder = (a: { order: number; name: string }, b: { order: number; name: string }) =>
+  a.order - b.order || a.name.localeCompare(b.name, 'en');
 
-/** The Tech stack: visible technologies, groups in Sections' category order, chips by `order`. Empty groups are left out. */
+/** The Tech stack: the groups by `order`, each with its visible technologies by `order`. Empty groups are left out. */
 export async function getTechGroups(): Promise<TechGroup[]> {
-  const sections = await getSections();
+  const groups = (await getCollection('techGroups')).sort((a, b) => byOrder(a.data, b.data));
   const visible = [...(await getTechnologies()).values()].map((entry) => entry.data).filter((tech) => tech.visible);
   const entries = await Promise.all(visible.sort(byOrder).map(resolve));
-  return sections.stack.categoryOrder
-    .map((category) => ({ category, items: entries.filter((e) => e.category === category) }))
+  return groups
+    .map(({ id, data }) => ({ id, name: data.name, items: entries.filter((e) => e.group.id === id) }))
     .filter((group) => group.items.length > 0);
 }
