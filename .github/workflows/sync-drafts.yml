@@ -1,0 +1,66 @@
+# Keeps the CMS drafts branch on top of main. When code lands on main (a new form in .pages.yml, a
+# schema change) or something is saved on main directly, this merges it into drafts, so Pages CMS on
+# drafts always shows the current forms and Publish (publish-drafts.yml) stays a plain fast-forward.
+# Vercel doesn't build drafts (vercel.json), so this costs no deploys.
+#
+# Pushes made by Publish itself use the workflow token, which doesn't start this workflow; Publish moves
+# drafts up to main on its own.
+name: Sync drafts with main
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Shared with publish-drafts.yml so the two never move drafts at the same time.
+concurrency:
+  group: drafts
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Merge main into drafts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Merge main into drafts
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if ! git ls-remote --exit-code --heads origin drafts >/dev/null; then
+            echo "::notice::There is no drafts branch yet; nothing to sync."
+            exit 0
+          fi
+
+          # Up to three tries: a Pages CMS save landing on drafts mid-run makes the push fail.
+          for attempt in 1 2 3; do
+            git fetch origin main drafts
+            if git merge-base --is-ancestor origin/main origin/drafts; then
+              echo "::notice::drafts already has everything on main."
+              exit 0
+            fi
+            git checkout -B drafts origin/drafts
+            if ! git merge --ff-only origin/main 2>/dev/null; then
+              if ! git merge --no-ff origin/main -m "chore: sync drafts with main"; then
+                files=$(git diff --name-only --diff-filter=U | paste -sd ',' - | sed 's/,/, /g')
+                git merge --abort
+                echo "::error::main and drafts both changed the same lines in: $files. On GitHub, open a pull request from drafts into main, press Resolve conflicts and keep the version you want; merging it publishes, or close it and run Publish later (docs/CMS.md)."
+                exit 1
+              fi
+            fi
+            if git push origin drafts; then
+              exit 0
+            fi
+            echo "Push rejected (attempt $attempt); drafts changed meanwhile. Retrying."
+          done
+          echo "::error::Couldn't update drafts after three tries. Run this workflow again (Actions > Sync drafts with main)."
+          exit 1
