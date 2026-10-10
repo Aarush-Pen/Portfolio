@@ -130,12 +130,27 @@ export interface TechGroup {
 export const byOrder = (a: { order: number; name: string }, b: { order: number; name: string }) =>
   a.order - b.order || a.name.localeCompare(b.name, 'en');
 
-/** The Tech stack: the groups by `order`, each with its visible technologies by `order`. Empty groups are left out. */
+/**
+ * The Tech stack: the visible groups by `order`, each with its visible technologies by `order`. Groups with
+ * none are left out. A hidden group hides its technologies here only: projects still tag them.
+ */
 export async function getTechGroups(): Promise<TechGroup[]> {
   const groups = (await getCollection('techGroups')).sort((a, b) => byOrder(a.data, b.data));
-  const visible = [...(await getTechnologies()).values()].map((entry) => entry.data).filter((tech) => tech.visible);
+  const technologies = [...(await getTechnologies()).values()];
+  // cms:check stops a build on this first; this covers `npm run dev`, which doesn't run it.
+  const known = new Set(groups.map((group) => group.id));
+  for (const { id, data } of technologies) {
+    if (!known.has(data.group.id)) {
+      throw new Error(
+        `Technology "${data.name}" (src/content/technologies/${id}): its group "${data.group.id}" doesn't exist in src/content/tech-groups/. Pick another group for ${data.name} in Pages CMS (Technologies).`,
+      );
+    }
+  }
+  const shown = new Set(groups.filter((group) => group.data.visible).map((group) => group.id));
+  const visible = technologies.map((entry) => entry.data).filter((tech) => tech.visible && shown.has(tech.group.id));
   const entries = await Promise.all(visible.sort(byOrder).map(resolve));
   return groups
+    .filter((group) => shown.has(group.id))
     .map(({ id, data }) => ({ id, name: data.name, items: entries.filter((e) => e.group.id === id) }))
     .filter((group) => group.items.length > 0);
 }
