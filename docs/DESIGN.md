@@ -632,14 +632,21 @@ reduced motion.
   as they scroll in, 60 ms apart.
 
 **5. Tech stack** (site 2's static idea, compact chips; Aarush's call after the M6 preview)
-- Purpose: skills at a glance, grouped Languages / Frontend / Backend / Tools (M10b; Languages /
-  Frameworks / Tools until then), as one compact block.
+- Purpose: skills at a glance, in groups Aarush manages in Pages CMS (polish 2n): Languages / Frameworks /
+  Developer Tools to start, Frameworks covering libraries of every kind, ML and data included. As one
+  compact block. (M10b: four fixed categories, Languages / Frontend / Backend / Tools; M6: Languages /
+  Frameworks / Tools.)
 - Content: eyebrow "Tools I use" + `h2` · per group, a small `h3` (`small`, subtle) and a wrapping
   list of chips. Data (M10b): one YAML file per technology in `src/content/technologies/` (name,
-  descriptor, category, icon override, visible, order; it was `src/data/tech.ts`). Visible ones only;
-  chips by `order` (lower first), ties by name; groups in Sections' `stack.categoryOrder`; empty groups
-  left out. No descriptors on the chips: the field is kept with the entry (Aarush's pick in M10b).
-  Chips added in the CMS wrap onto the next row when a row is full.
+  descriptor, group, icon override, visible, order; it was `src/data/tech.ts`). Groups (polish 2n, 8.45):
+  one file each in `src/content/tech-groups/` (name, a CMS-only description, order, visible); a
+  technology's `group` is a reference to one, by file name. Visible groups by `order`, then name; in each,
+  its visible chips by `order` (lower first), ties by name; a group with no visible chips is left out. A
+  hidden group hides its chips here only: projects still tag those technologies. The `h3` is the group's
+  name; its id comes from the group's file (`stack-developer-tools`), so it's unique and safe whatever the
+  name. Until polish 2n: a fixed category per technology, in Sections' `stack.categoryOrder`. No
+  descriptors on the chips: the field is kept with the entry (Aarush's pick in M10b). Chips added in the
+  CMS wrap onto the next row when a row is full.
 - Chip: faux frost (M9a, 8.8; it was a `surface` fill), 1 px `--color-border` border, `radius-md`,
   padding 6 × 10, gap 8, 34 px tall:
   logo 20 × 20, then the name (`small`, muted).
@@ -655,7 +662,8 @@ reduced motion.
   chip (rule in 2.2) sits on a 20 px white plate (`radius-sm`) at 14 px.
 - Layout: chips wrap with an 8 px gap. Heading → chips 8; groups 16 apart, so the groups read as one
   section. Phones (<640, polish 2m, 2.5): rows 12 apart, heading → chips 12, groups 24 apart, the first
-  group 24 under the h2. At 1440 and 768 each group is one row; at 390 Frameworks wraps to two.
+  group 24 under the h2. At 1440 and 768 each group is one row; Frameworks (six chips) wraps to two rows
+  at 390 and 640-767 and three at 320-360 (polish 2n, 8.45).
 - Interactions (M9d, 8.19): a chip that a visible project uses leads to the projects and moves the
   projects built with it to the top (`#projects?tech=<slug>`). Since polish 2b it's a
   `<button type="button">` (no `href`, no `title`, so no link preview and no tooltip on hover); the
@@ -665,9 +673,9 @@ reduced motion.
   area. Below 768 (the mobile layout, mostly touch, where hover can't show which chips link; Aarush's
   call) linked chips also carry the link arrow at rest: `arrow-up-right`, 12 px, `text-subtle`, 2 px
   after the name, with the chip's right padding 8 px instead of 10 (the glyph's own side bearing
-  makes up the rest); it nudges on focus like every link arrow (8.10). From 768 there's no arrow. At
-  390 it wraps Frameworks onto a third row and at 640-767 onto a second (+42 px); 320 and 640 don't
-  change. The others stay static, with no hover, since a hover would say they're clickable (Astro,
+  makes up the rest); it nudges on focus like every link arrow (8.10). From 768 there's no arrow. In M9d,
+  with five projects linking most chips, it wrapped Frameworks onto a third row at 390 and a second at
+  640-767 (+42 px); rows now depend on which chips link. The others stay static, with no hover, since a hover would say they're clickable (Astro,
   Tailwind CSS and Git today: this site's own stack, used by no project yet). No marquee. Until M9d:
   no chip was a link, so none had a hover and nothing in the section was focusable.
 - Superseded (M6 first build, before the preview): site 2's 78 px cards with a 56 px tinted tile and a
@@ -837,8 +845,8 @@ reduced motion.
 │  [▣ Python] [▣ TypeScript] [▣ Java]                       34 px chips, wrap   │
 │  Frameworks                                                                   │
 │  [▣ React] [▣ Astro] [▣ Tailwind CSS] [▣ FastAPI] [▣ Spring Boot] [▣ PyTorch] │
-│  Tools                                                                        │
-│  [▣ PostgreSQL] [▣ Git] [▣ Docker]                                            │
+│  Developer Tools                                                              │
+│  [▣ Git] [▣ Docker] [▣ PostgreSQL]                                            │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  On GitHub                                                                    │
 │  Activity                                                                     │
@@ -902,8 +910,8 @@ reduced motion.
 │ Frameworks                       │
 │ [▣ React] [▣ Astro] [▣ Tailwind] │
 │ [▣ FastAPI] [▣ Spring] … (wrap)  │
-│ Tools                            │
-│ [▣ PostgreSQL] [▣ Git] [▣ Docker]│
+│ Developer Tools                  │
+│ [▣ Git] [▣ Docker] [▣ PostgreSQL]│
 ├──────────────────────────────────┤
 │ Activity                         │
 │  Apr  May  Jun  Jul  Aug  Sep    │
@@ -3325,3 +3333,45 @@ text, color, component or motion change.
   through every fling and toolbar move; no script scroll, focus or history write; exact scrollY after the menu
   and the overlay close).
 - `reveals.mjs`: after a full scroll at 360, 390 and 430, no entrance is left hidden; no horizontal scroll.
+
+### 8.45 Editable tech groups (polish 2n)
+The Tech stack's four fixed categories (a select on each technology, their order a Sections setting) are now
+groups Aarush manages in Pages CMS. A data change only: the tile, its hover, the wrap, 2i's entrance wave and
+2m's phone spacing are the same code, and section 4.5 has the rules.
+
+**Model.**
+- `src/content/tech-groups/<name>.yml` (collection `techGroups`; "Tech groups" in Pages CMS, right after
+  Technologies, listed by order): `name` (the `h3`), `description` (CMS only), `order` (lower first, steps
+  of 10; new ones 999), `visible` (default on). The id is the file name, as for technologies; the CMS can't
+  rename files, so a group's Name can change freely.
+- A technology's `group` is `reference('techGroups')`, stored as the file name (`frameworks.yml`), like the
+  projects' technology references. Required: empty or missing reads "Required".
+- `src/lib/tech.ts`: visible groups by order, then name; each with its visible technologies by order, then
+  name; a group with none is left out. Technologies in a hidden group skip the logo work. A technology whose
+  group doesn't exist throws with its name (cms:check stops a build first; this covers `npm run dev`).
+- Heading ids are `stack-` plus the group's file name (`stack-developer-tools`): unique even when two groups
+  share a name, and never a space inside `aria-labelledby`.
+- cms:check (prebuild): a technology in a missing group fails the build, one line per technology, naming it
+  and saying to pick another group; a hidden group prints a note listing the technologies it leaves out; two
+  groups with the same name (case and spaces ignored) print a warning.
+
+**Starting groups** (Aarush's mapping): Languages 10 (Python, TypeScript, Java); Frameworks 20 (React 10,
+Astro 20, Tailwind CSS 30, FastAPI 40, Spring Boot 50, PyTorch 60); Developer Tools 30 (Git 20, Docker 30,
+PostgreSQL 40). Merging made the old numbers tie, so four changed (FastAPI, Spring Boot, PyTorch,
+PostgreSQL) to keep frontend, then backend, then ML; the others kept theirs.
+
+**Measured** (`qa/polish-2n/measure.mjs`, local production build, WebKit with reduced motion; Chrome reads
+the same at every width). Before: main, four categories.
+
+| Width | Section height (px) | Rows per group |
+|---|---|---|
+| 1440, 768 | 428 → 350 | 1/1/1 |
+| 640 | 400 → 364 | 1/2/1 |
+| 390 | 514 → 424 | 1/2/1 |
+| 360 | 606 → 516 | 2/3/1 |
+| 320 | 606 → 562 | 2/3/2 |
+
+Spacing as before: groups 16 apart, heading to tiles 8, the first group 16 under the `h2` (phones 24 / 12 /
+24, rows 12). No horizontal scroll at any width; no entrance left hidden after a full scroll. A tag on a
+project whose technology's group is hidden still filters ("Showing 1 PostgreSQL project first", WebKit and
+Chrome; `hidden-tag.mjs`). Captures: `qa/polish-2n/<width>.png` (WebKit) and `qa/polish-2n/chrome/`.

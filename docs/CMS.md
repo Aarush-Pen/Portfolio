@@ -13,6 +13,7 @@ What the CMS edits:
 | Settings | `src/content/settings/site.yml` | Header, hero, Contact, footer, search and link-preview text, /resume.pdf |
 | Projects | `src/content/projects/<title>.yml` | Project cards, View all projects, /projects |
 | Technologies | `src/content/technologies/<name>.yml` | Tech stack chips; the tags on projects (roles list them too, not shown) |
+| Tech groups | `src/content/tech-groups/<name>.yml` | The Tech stack's groups: their headings, order and visibility |
 | Experience | `src/content/experience/<org>-<role>.yml` | Experience timeline |
 | Education | `src/content/education/<school>.yml` | Education tile |
 | Sections | `src/content/settings/sections.yml` | Which sections show, their headings, the nav labels |
@@ -30,7 +31,7 @@ The forms are defined in `.pages.yml`; the rules each field must follow are in
    page pick your account, then **Only select repositories** and choose **Aarush-Pen/Portfolio**.
    Don't pick "All repositories": the app needs write access, and only to this repo. You can change
    this later at github.com/settings/installations (Pages CMS, Configure).
-3. Back in Pages CMS, open **Aarush-Pen/Portfolio**. It opens on the `main` branch, with the six
+3. Back in Pages CMS, open **Aarush-Pen/Portfolio**. It opens on the `main` branch, with the seven
    entries above in the sidebar plus **Images** and **Documents**.
 
 ## Editing on main
@@ -89,16 +90,17 @@ Common causes:
 | `Required: this field is empty or missing.` | Fill in the field (they're marked required in the form). |
 | `Add a link note ...` | A project's GitHub or demo button is off or has no URL: write one line on why in Missing link note. |
 | `... doesn't exist in src/content/technologies/` | A project or role lists a technology that was deleted. Pick its technologies again. |
+| `PyTorch is in the group "machine-learning.yml", which doesn't exist ...` | That tech group was deleted while technologies were still in it (one line per technology). Open each one in Technologies and pick another group, or create the group again. |
 | `Add an end month, or turn on "Current role"` | A role has neither. |
 | `... doesn't exist ... Upload it again.` | An image or the resume points at a file that's gone (deleted from Images or Documents). |
 | `Unknown field ...` / `isn't a field in .pages.yml` | Someone edited the file by hand. Remove or rename that line. |
 | `... isn't a color: write # and six hex digits` | A project's Accent hex, Shimmer start hex or Shimmer end hex: write it like `#ff5a36`. |
 | `... is Custom hex, but ... hex is empty` | Fill in that hex field, or pick another color. |
-| `List each category once` | Sections, Tech stack, Category order needs all four categories, once each. |
 
 The build also prints warnings that don't stop it: a technology with no logo, a "Show GitHub stars"
 toggle on without a repo URL, a repo whose stars couldn't be read, a project color the build had to
-lighten (see Project colors).
+lighten (see Project colors), two tech groups with the same name. A hidden tech group prints a note
+listing the technologies it leaves out of the Tech stack.
 
 ## Fields
 
@@ -197,9 +199,9 @@ away. Auto and Match accent are adjusted quietly (they mean "this hue, as light 
 |---|---|
 | Name | The chip's text, e.g. PostgreSQL. The logo is found from it (below). Renaming here is safe. |
 | Descriptor | 2-4 words, e.g. "Relational database". Kept with the entry; the current chips don't show it. |
-| Category | Languages, Frontend, Backend or Tools. The groups' order is in Sections, Tech stack. |
+| Group | The group it shows under in the Tech stack, picked from Tech groups. Add or rename groups there. |
 | Icon override | Empty: the logo is found from the name. Otherwise a slug from [simpleicons.org](https://simpleicons.org) (e.g. `springboot`) or `devicon:<name>` from [devicon.dev](https://devicon.dev) (e.g. `devicon:spring`). |
-| Visible | Shows the chip in the Tech stack. Projects and roles that use it list it either way. |
+| Visible | Shows the chip in the Tech stack (when its group is visible too). Projects and roles that use it list it either way. |
 | Order | Position in its group. Equal numbers sort by name. |
 
 How the logo is found: at build time the name is looked up in [Devicon](https://devicon.dev)
@@ -213,6 +215,45 @@ logo it resolves to.
 Projects and roles refer to a technology by its file name (`postgresql.yml`), which is why the CMS
 doesn't offer renaming the file (change the Name instead). Deleting a technology that a project or
 role still lists fails the build until you remove it from them.
+
+### Tech groups
+
+The Tech stack shows one heading per group, each with its technologies' chips. Each group is a file:
+
+| Field | What it does |
+|---|---|
+| Name | The heading, e.g. Frameworks. Renaming is safe: its technologies stay in it. |
+| Description | What belongs in the group, as a note for you. Only the CMS shows it. |
+| Order | Position among the groups, lower first (Languages 10, Frameworks 20, Developer Tools 30). Equal numbers sort by name. |
+| Visible | Off hides the group and its chips from the Tech stack. |
+
+A group with no visible technologies isn't shown, so an empty group never leaves a bare heading.
+
+- **Add a group**: add an entry in Tech groups. Give it a Name, and an Order between the two groups it
+  goes between (25 goes between 20 and 30). Then open each technology that belongs in it (Technologies)
+  and pick it as the Group. It appears once a visible technology is in it.
+- **Rename a group**: change its Name and save. The file keeps its first name (the CMS doesn't rename
+  files, as with technologies), so nothing that points at it breaks.
+- **Reorder groups**: change their Order numbers. The list in Tech groups is sorted the same way.
+- **Hide a group**: turn Visible off. Its chips leave the Tech stack, but projects still show those
+  technologies as tags, and the tags still filter the projects. The build log lists what it hid:
+
+  ```
+  cms:check note: the tech group "Developer Tools" (src/content/tech-groups/developer-tools.yml) is hidden, so the Tech stack leaves out Git, Docker, PostgreSQL. Projects that use them still tag them.
+  ```
+
+- **Remove a group**: first move its technologies out. Open each one in Technologies and pick another
+  Group (the Technologies list has a group column). Then delete the group in Tech groups. If a
+  technology is still in it, the build fails and names each one, and the live site keeps the last good
+  version until you pick a group for them:
+
+  ```
+  cms:check found 1 problem:
+    - src/content/technologies/pytorch.yml → group: PyTorch is in the group "machine-learning.yml", which doesn't exist in src/content/tech-groups/ (deleted?). Open PyTorch in Technologies and pick another group.
+  ```
+
+Two groups with the same name build fine but print a warning, since the Tech stack would show the same
+heading twice.
 
 ### Experience
 
@@ -252,7 +293,6 @@ The hero always shows. Each other section has:
 | Eyebrow | The small colored line above the heading. Empty: none. |
 | Heading | The section's heading. |
 | Nav label | Experience, Projects and Tech stack: the link text in the header and menu. |
-| Category order | Tech stack: the four categories in display order, each once. |
 | Text | Contact: the line under the heading. |
 
 ## Images
