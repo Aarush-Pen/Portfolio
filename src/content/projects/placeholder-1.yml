@@ -3,11 +3,12 @@ summary: Member portal for UVA’s Neurotech Club with event sign-up, role-based
   auth, and a Sanity CMS, built in React, TypeScript, and Node.js.
 role: Solo
 image: ../../assets/media/projects/screenshot-2026-10-10-at-30755-pm-1.png
-imageAlt: Placeholder image for Project One
+imageAlt: Neurtech@UVA website Home Screen
 imageFocus: center
 technologies:
   - typescript.yml
   - react.yml
+  - nodejs.yml
 github: https://github.com/Aarush-Pen
 showGithub: true
 showStars: false
