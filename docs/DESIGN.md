@@ -1189,9 +1189,12 @@ scroll.
      - It replaces M9a's four corner colors mixed by `--px` (across the viewport) and `--py` (down
        the whole page). On a 7000 px page a screen of scrolling moved `--py` about 0.13, too little to
        see.
-   - Lit-line intensity **bold** (Aarush, M9a), alphas pink / purple / blue / cyan 16.8 / 14.5 / 13.9 /
-     9.3%, each giving the same brightness. Soft fill 2.8 / 2.5 / 2.4 / 1.6%. Balanced and vivid were
-     6.6-7.9% and 16.4-28.6%. See 8.7 for what each level costs.
+   - Lit-line intensity **strong** (decided after 9c, built in M11), alphas pink / purple / blue / cyan
+     21 / 19.8 / 18.6 / 12.9%, each giving the same brightness: the brightest level at which every text
+     color keeps 4.5:1 on a lit line pixel, the OKLCH mixes between neighbors included, on the pixels
+     Chrome, Playwright's Chromium and WebKit actually draw (8.7). Lines read 1.40:1 against the page
+     (bold 1.31, vivid 1.60). Soft fill unchanged, 2.8 / 2.5 / 2.4 / 1.6%. Until M11 **bold** (Aarush,
+     M9a): 16.8 / 14.5 / 13.9 / 9.3%; balanced and vivid were 6.6-7.9% and 16.4-28.6%.
    - `will-change: transform` only while it's moving: set while the window eases toward the pointer,
      cleared 400 ms after it settles or when the pointer leaves.
 - Hidden tab: the pointer loop stops. (M9a paused the washes and the glow there too.)
@@ -1214,26 +1217,41 @@ pixels (line maxima within 0.1). M9c re-ran it on black (`qa/m9c/palette-black.m
 - **Frost card** `#171715`: the project cards' M9c frost on black. Since polish 2a the cards are glass
   (8.8), darker: `#181818` at the top-left corner to `#0b0b0b` at the bottom-right on black (8.25).
 - **Lit line pixel** `#35162f`: the brightest 1 px line inside the cursor glow (the faint line, then
-  the brightest ramp color, pink, over the brightest area).
+  the brightest ramp color, pink, over the brightest area). Strong (M11): `#1c273d`, the brightest point
+  along the ramp, a purple-blue mix at `--glow-u` 1.63 (the ends are `#3f1937`, `#2c223e`, `#0e293a`,
+  `#0d2b25`): an OKLCH mix can be lighter than both ends, so the ramp is sampled every 0.01.
 
-| Color | bg | surface | surface-hover | brightest area | frost card | lit: bold |
-|---|---|---|---|---|---|---|
-| text `#ffffe3` | 20.67 | 17.33 | 15.70 | 20.25 | 17.75 | 15.77 |
-| text-muted `#d1d1d1` | 13.75 | 11.53 | 10.44 | 13.47 | 11.81 | 10.49 |
-| text-subtle `#9a9a8b` | 7.37 | 6.18 | 5.60 | 7.22 | 6.33 | 5.62 |
-| accent `#a374ff` | 6.50 | 5.45 | 4.94 | 6.37 | 5.58 | 4.96 |
-| accent-2 `#18a0fb` | 7.46 | 6.25 | 5.67 | 7.31 | 6.41 | 5.69 |
-| accent-3 `#17f1d1` | 14.54 | 12.19 | 11.04 | 14.25 | 12.49 | 11.09 |
-| accent-4 `#ee46d3` | 6.45 | 5.41 | 4.90 | 6.32 | 5.54 | 4.92 |
-| metric `#ffd074` | 14.53 | 12.18 | 11.03 | 14.23 | 12.47 | 11.08 |
-| github `#2da44e` | 6.53 | 5.48 | 4.96 | 6.40 | 5.61 | 4.98 |
-| UI: border-strong `#6b6b5a` | 3.88 | 3.25 | 2.94 | 3.80 | 3.33 | 2.96 |
-| UI: linkedin `#0a66c2` | 3.69 | 3.10 | 2.80 | 3.62 | 3.17 | 2.82 |
-| UI: uva-blue-light `#6c7eb1` | 5.26 | 4.41 | 3.99 | 5.15 | 4.51 | 4.01 |
-| UI: uva-orange `#e57200` | 6.74 | 5.65 | 5.12 | 6.60 | 5.79 | 5.14 |
+| Color | bg | surface | surface-hover | brightest area | frost card | lit: bold | lit: strong (M11) |
+|---|---|---|---|---|---|---|---|
+| text `#ffffe3` | 20.67 | 17.33 | 15.70 | 20.25 | 17.75 | 15.77 | 14.69 |
+| text-muted `#d1d1d1` | 13.75 | 11.53 | 10.44 | 13.47 | 11.81 | 10.49 | 9.77 |
+| text-subtle `#9a9a8b` | 7.37 | 6.18 | 5.60 | 7.22 | 6.33 | 5.62 | 5.24 |
+| accent `#a374ff` | 6.50 | 5.45 | 4.94 | 6.37 | 5.58 | 4.96 | 4.62 |
+| accent-2 `#18a0fb` | 7.46 | 6.25 | 5.67 | 7.31 | 6.41 | 5.69 | 5.30 |
+| accent-3 `#17f1d1` | 14.54 | 12.19 | 11.04 | 14.25 | 12.49 | 11.09 | 10.33 |
+| accent-4 `#ee46d3` | 6.45 | 5.41 | 4.90 | 6.32 | 5.54 | 4.92 | 4.59 |
+| metric `#ffd074` | 14.53 | 12.18 | 11.03 | 14.23 | 12.47 | 11.08 | 10.32 |
+| github `#2da44e` | 6.53 | 5.48 | 4.96 | 6.40 | 5.61 | 4.98 | 4.64 |
+| UI: border-strong `#6b6b5a` | 3.88 | 3.25 | 2.94 | 3.80 | 3.33 | 2.96 | 2.75 |
+| UI: linkedin `#0a66c2` | 3.69 | 3.10 | 2.80 | 3.62 | 3.17 | 2.82 | 2.62 |
+| UI: uva-blue-light `#6c7eb1` | 5.26 | 4.41 | 3.99 | 5.15 | 4.51 | 4.01 | 3.74 |
+| UI: uva-orange `#e57200` | 6.74 | 5.65 | 5.12 | 6.60 | 5.79 | 5.14 | 4.79 |
 
 - On black every text color keeps 4.5:1 everywhere, the 1 px lit-line pixels included; M9a's
   "bold" had accent-colored text at ~4:1 there. Every UI color keeps 3:1 on the page.
+- Strong (M11, `qa/m11/glow-strong.mjs` solves it, `qa/m11/glow/lit-check.mjs` measures it): the model's
+  floor is accent-4 4.59. Rendered, 44 pointer spots in the page margin covering `--glow-u` 0.03-2.96,
+  the brightest line pixel near the window's center (crossings left out): Playwright's Chromium 4.52,
+  Chrome 4.54, WebKit 4.59 for accent-4. Chromium draws about one level brighter per channel than the
+  model (up to +0.004 luminance where the cyan-blue mixes leave the sRGB gamut and it maps them back),
+  so the alphas sit one step under the model's exact solve (22.4 / 21.2 / 19.9 / 13.9%, which the mixes
+  and Chromium's rounding took to 4.44). Hairline exceptions, both already there at bold: where two lit
+  lines cross, one pixel reaches accent-4 3.06 (bold 3.60); on the hero's own `#323228` lines under the
+  window, GitHub's green label 2.91 (bold 3.18; M9b's ~3:1 note) and body text 6.13 and up. UI colors on a
+  lit pixel: border-strong 2.75, LinkedIn 2.62 (bold 2.96, 2.82), the same 1 px exception.
+- Project colors (polish 2g) model the glow behind the glass, so their brightest card background moved
+  from `#221c21` to `#1b1f1e`: every resolved color kept its exact hex, ratios moved 0.01-0.05 (accents
+  3.01:1 and up, the shimmer's lowest frame 4.68:1), and the build's warnings are unchanged.
 - Surfaces separate better on black: `surface` 1.19:1 (was 1.08), `border` 1.62:1 (was 1.48),
   `border-strong` 3.88:1. No surface token was retuned. Shadows don't show on black, so edges come
   from borders and highlights.
@@ -3115,3 +3133,4 @@ Fixes:
   reach 44 (`inset: -6px -1px`; an upper tile cedes 2 px to the row below, as designed). Left as they
   are: the calendar's 10 px days (M7, 2.5.8's essential exception) and the footer's inline text links
   (2.5.8's inline exception).
+- **Glow lit lines "strong"** (decided after 9c, built here): 8.6 and 8.7.

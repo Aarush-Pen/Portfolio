@@ -164,6 +164,14 @@ Polish 2k: uniform project card outline (chore/polish-2k):
 
 ## Decisions
 (date - decision - why)
+- 2026-10-09 - M11: the cursor glow's lit lines are "strong" (decided after 9c, folded into M11 by Aarush):
+  pink / purple / blue / cyan 21 / 19.8 / 18.6 / 12.9% (bold was 16.8 / 14.5 / 13.9 / 9.3), soft fill and
+  balance unchanged. Solved for 4.5:1 for every text color on a lit pixel, with the OKLCH mixes between
+  neighbors sampled (a purple-blue mix is lighter than either end) and then checked on rendered pixels: the
+  exact solve (22.4 / 21.2 / 19.9 / 13.9) measured 4.44 in Chromium, which draws about a level brighter,
+  so the alphas went two small steps down until Chromium read 4.52, Chrome 4.54 and WebKit 4.59
+  (DESIGN.md 8.6, 8.7). Project colors kept every hex; stress p95 17 ms with no long tasks; the overlay
+  break tests match main case for case in both engines.
 - 2026-10-09 - Polish 2k: the card outline is `#2e2e2e`, opaque - the level the old outline already had on
   its unlit sides and the M9c border's (42-47), so the card doesn't read dimmer; opaque so the sheen and the
   blur behind can't tint it unevenly. The neighbouring card's drop shadow still darkens a left-column card's
@@ -1179,14 +1187,6 @@ Polish 2k: uniform project card outline (chore/polish-2k):
   item's timing is unchanged.
 - 2026-10-04 - Polish 2c: below 768 the header nav is hidden (the mobile menu has no wave), so the wave
   applies from 768 up; "all widths" there means 768 and 1440.
-
-## Decided after 9c, not built yet
-Do these in a later session, with Aarush's go-ahead (the FLIP reflow was built in M9d):
-- Raise the glow's lit-line alphas to "strong" (above). Solve them exactly with
-  qa/m9c/palette-black.mjs and check on rendered pixels; keep the soft fill and the luminance balance
-  between the four colors.
-- Update DESIGN.md 8.6-8.8.
-- Re-run the stress test, break tests (Chrome and WebKit), contrast and Lighthouse.
 
 ## Open questions for Aarush
 - Polish 2g: the placeholder covers are gray, so Auto and Image colors give grays until real screenshots
