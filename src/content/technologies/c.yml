@@ -1,0 +1,5 @@
+name: C
+descriptor: Low Level Programming Language
+group: languages.yml
+visible: true
+order: 40
