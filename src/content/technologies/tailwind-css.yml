@@ -2,4 +2,4 @@ name: Tailwind CSS
 descriptor: Utility-first CSS
 group: frameworks.yml
 visible: true
-order: 30
+order: 40
