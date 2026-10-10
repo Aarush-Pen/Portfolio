@@ -1,0 +1,5 @@
+name: HTML
+descriptor: Hyper-text Markup Language
+group: languages.yml
+visible: true
+order: 70
