@@ -2,7 +2,7 @@
 /**
  * Projects (DESIGN.md 4.4, 8.17, 8.19, 8.21): a card per featured project in src/content/projects/
  * (sorted by `featuredOrder`), then "View all projects" (the All projects overlay; /projects without
- * JS) and "View all repos" (GitHub).
+ * JS) and "All repos on GitHub".
  *
  * Tech to projects (M9d, 9e, polish 2e). A tech tile (Tech stack) or a card's tag is a button (polish
  * 2b: no link preview) that pushes #projects?tech=<slug>: the page scrolls here and the grid shows four
@@ -116,7 +116,7 @@ const section = (await getSections()).projects;
        comes and goes, it rises in or sinks out and what follows glides (tech-order.ts). Its 44 px box
        sits centered in a 68 px gap: 12 px to the grid, 12 px (with the buttons row's 24) below. -->
   <p data-tech-more data-size={GRID_SIZE} hidden class="mt-3 -mb-3 text-center">
-    <a href="/projects" class="ui-link inline-flex min-h-11 items-center gap-1 rounded-full px-3 type-small text-text-muted">
+    <a href="/projects/" class="ui-link inline-flex min-h-11 items-center gap-1 rounded-full px-3 type-small text-text-muted">
       <span>View all <span data-more-count></span> <span data-more-name></span> projects</span>
       <Icon name="arrow-up-right" class="link-arrow size-3.5" />
     </a>
@@ -139,13 +139,12 @@ const section = (await getSections()).projects;
   <!-- Side by side from 640, stacked full width below. They rise in one card step after the last card
        (8.39). -->
   <div data-reveal style={revealAt(BODY, `var(--stagger-card) * ${Math.min(shown.length, MAX_STEPS)}`)} class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-    <Button href="/projects" label="View all projects" icon="grid" data-all-projects-open />
+    <Button href="/projects/" label="View all projects" icon="grid" data-all-projects-open />
     <FillLink
       href={site.github.repos}
-      label="View all repos"
+      label="All repos on GitHub"
       icon="github"
       brand="github"
-      ariaLabel="View all repos on GitHub"
       outline
     />
   </div>
@@ -198,10 +197,30 @@ const section = (await getSections()).projects;
     cursor: pointer;
   }
 
+  /* Hit area (M11, DESIGN.md 8.42): the chip plus 4 px all round, half the 8 px gap, so neighbors' areas
+     meet and never overlap: 30 px tall, past WCAG 2.5.8's 24. On touch, 11 px above and below: 44 px,
+     like the site's other tap targets (the row has 16 px free above and below). If the tags wrap, the
+     gap between two rows goes to the lower one, and each chip's own box (::before) sits above every
+     extended area, so a tap on a chip is always that chip. Insets count from inside the chip's 1 px
+     border (the li's padding box). */
   .tag-filter::after {
     content: '';
     position: absolute;
-    inset: -1px;
+    inset: -5px;
+  }
+
+  @media (pointer: coarse) {
+    .tag-filter::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      z-index: 2;
+    }
+
+    .tag-filter::after {
+      inset: -12px -5px;
+      z-index: 1;
+    }
   }
 
   .tag-filter:focus-visible {

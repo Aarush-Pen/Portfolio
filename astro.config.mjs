@@ -37,9 +37,9 @@ export default defineConfig({
   build: { inlineStylesheets: 'always' },
   integrations: [
     previewPages,
-    // Check pages stay out: /styleguide (deleted in M11) and /preview/ (never built in production).
+    // Check pages stay out: /preview/ (never built in production; /styleguide went in M11).
     sitemap({
-      filter: (page) => !/^\/(styleguide|preview)\//.test(new URL(page).pathname),
+      filter: (page) => !/^\/preview\//.test(new URL(page).pathname),
     }),
   ],
   // Astro's sharp service, plus the experience logo transform (src/lib/logo.ts).

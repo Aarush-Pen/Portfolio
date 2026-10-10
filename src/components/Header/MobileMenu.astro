@@ -14,9 +14,13 @@ const site = await getSite();
 
 ---
 
+<!-- tabindex="-1": WebKit makes the dialog (a scroll container) a Tab stop of its own, a ring around the
+     whole screen between the browser's UI and the X (M11). It stays focusable by script; the script
+     focuses the X on open. -->
 <dialog
   id="site-menu"
   aria-label="Menu"
+  tabindex="-1"
   class="glass m-0 h-dvh max-h-none w-full max-w-none flex-col p-0 text-text [--glass-tint:var(--glass-tint-menu)] open:flex"
 >
   <!-- Mirrors the header row so the close button sits exactly where the menu button was. -->
@@ -93,6 +97,14 @@ const site = await getSite();
       overlay var(--dur-base) allow-discrete;
   }
 
+  /* Browsers that can't animate `overlay` (WebKit 26) take the dialog out of the top layer the moment
+     close() runs, so the fade above never shows there: the X and Esc fade it here first, and the script
+     closes once it's out (M11). */
+  #site-menu[open][data-closing] {
+    opacity: 0;
+    transition: opacity var(--dur-base-out) var(--ease-in);
+  }
+
   #site-menu li {
     transition:
       opacity var(--dur-slow) var(--ease-out),
@@ -136,17 +148,30 @@ const site = await getSite();
 
   if (menu && toggle) {
     // The page stays locked where it was while the menu is open (scroll lock, Base.astro).
+    // Focus moves with the ring only after a key: WebKit rings every script focus, so a tap would leave
+    // the X (on open) and the Menu button (on close) ringed (DESIGN.md 8.21; window.focusWith).
+    const focusWith = (target: HTMLElement) => {
+      const ring = (window.lastInput?.() ?? 'pointer') === 'key';
+      if (window.focusWith) window.focusWith(target, ring);
+      else target.focus({ preventScroll: true });
+    };
+    const closeButton = menu.querySelector<HTMLElement>('[data-menu-close]');
+
     toggle.addEventListener('click', () => {
       window.scrollLock?.hold();
       menu.showModal();
       toggle.setAttribute('aria-expanded', 'true');
+      // showModal() focused the X.
+      if (closeButton) focusWith(closeButton);
     });
 
     // Fires for close(), Esc and form submission alike (a task after the close).
     menu.addEventListener('close', () => {
+      window.clearTimeout(fadeTimer);
+      delete menu.dataset.closing;
       window.scrollLock?.release();
       toggle.setAttribute('aria-expanded', 'false');
-      toggle.focus({ preventScroll: true });
+      focusWith(toggle);
     });
 
     // Closes and unlocks at once, so a link's scroll starts from the page's real position.
@@ -155,7 +180,26 @@ const site = await getSite();
       window.scrollLock?.release();
     };
 
-    menu.querySelector('[data-menu-close]')?.addEventListener('click', close);
+    // The X and Esc: where the CSS can't fade a closing dialog (no `overlay` transition, WebKit 26),
+    // fade it first (data-closing), then close. Elsewhere the CSS fades it after close().
+    const fadeFirst = !CSS.supports('overlay', 'auto');
+    let fadeTimer: number | undefined;
+    const closeSoftly = () => {
+      if (!fadeFirst) return close();
+      if ('closing' in menu.dataset) return;
+      menu.dataset.closing = '';
+      // The minifier may write the token in seconds (".312s").
+      const value = getComputedStyle(document.documentElement).getPropertyValue('--dur-base-out').trim();
+      const ms = (parseFloat(value) || 0) * (value.endsWith('ms') ? 1 : 1000);
+      fadeTimer = window.setTimeout(close, ms);
+    };
+
+    closeButton?.addEventListener('click', closeSoftly);
+    menu.addEventListener('cancel', (event) => {
+      if (!fadeFirst) return;
+      event.preventDefault();
+      closeSoftly();
+    });
 
     // In-page links: close first, then the browser scrolls to the section.
     for (const link of menu.querySelectorAll('a[href^="/#"]')) {

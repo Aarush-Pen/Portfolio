@@ -11,7 +11,7 @@ const site = await getSite();
 interface Props {
   title: string;
   description: string;
-  /** Keep the page out of search results (/styleguide, /preview/, 404). Drops the canonical URL. */
+  /** Keep the page out of search results (/preview/, 404). Drops the canonical URL. */
   noindex?: boolean;
   /** Play the hero intro (DESIGN.md 8.11) on the first load of this page in a tab. Home only. */
   intro?: boolean;
@@ -41,6 +41,42 @@ const ogImageAlt = site.ogAlt;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>document.documentElement.classList.add('js');</script>
+    {
+      /* Script focus with the ring only after a key (DESIGN.md 8.21, 8.30): the overlay and the menu move
+         focus to their X on open and back to their opener on close. WebKit rings every script focus, so a
+         tap or click would leave a ring nobody asked for. lastInput() is how the visitor last acted (a
+         key, or a pointer: mouse, pen or touch); focusWith(el, ring) focuses el with or without the ring,
+         through focus({ focusVisible }) or, where that's missing, data-quiet-focus (global.css) until
+         the next key press or blur. */
+    }
+    <script is:inline>
+      (function () {
+        var last = 'pointer';
+        addEventListener('keydown', function () { last = 'key'; }, { capture: true, passive: true });
+        addEventListener('pointerdown', function () { last = 'pointer'; }, { capture: true, passive: true });
+        window.lastInput = function () { return last; };
+        window.focusWith = function (target, ring) {
+          // Already focused (Chrome focuses a clicked link; showModal() focuses the X) with whatever ring
+          // that had: focusing it again would change nothing.
+          if (document.activeElement === target) target.blur();
+          var supported = false;
+          target.focus({
+            preventScroll: true,
+            // Read only by browsers that know the option.
+            get focusVisible() { supported = true; return ring; },
+          });
+          if (supported || ring) return;
+          target.setAttribute('data-quiet-focus', '');
+          var end = function () {
+            target.removeAttribute('data-quiet-focus');
+            removeEventListener('keydown', end, true);
+            target.removeEventListener('blur', end);
+          };
+          addEventListener('keydown', end, true);
+          target.addEventListener('blur', end);
+        };
+      })();
+    </script>
     {
       /* Where the page opens and Back/Forward land (DESIGN.md 8.27). Restoration is "manual" for good:
          Chrome decides a reload's restoration from the history entry as it was before the reload, so

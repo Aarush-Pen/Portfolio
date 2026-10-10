@@ -103,7 +103,7 @@ full palette); the rows below are kept current.
 | `--color-cta` | `var(--color-accent-2)` | site 3 CTA circle fill | Primary button hover fill |
 | `--color-on-cta` | `#0e100f` | derived (see fail below) | Text on CTA/accent fills |
 | `--color-metric` | `#ffd074` | site 3 `--accenty` | Project metrics, text and icons (M10a; the impact number until then. Was `highlight-yellow`; M9a renamed it and replaced `highlight-cyan`/`-pink` with accent-3/-4) |
-| `--color-status` | `#0ae448` | site 3 `--bgreen` | Styleguide pass labels (the hero's status dot until polish 1) |
+| `--color-status` | `#0ae448` | site 3 `--bgreen` | Read through `--color-live` (the users metric's dot); the hero's status dot until polish 1, /styleguide's pass labels until M11 |
 | `--color-live` | `var(--color-status)` | M10a | The users metric's dot on project cards (4.4, 8.23) |
 | `--color-github` | `#2da44e` | GitHub green (M9) | FillLink icon fill and GitHub label hover (SocialLink, project cards) |
 | `--color-demo` | `#8cc3fc` | derived (M9b, 8.15): OKLCH .80/.10/250 | Live demo icon fill and label hover on project cards |
@@ -324,7 +324,7 @@ M9 timings were the 2.8 tokens: fast 150, base 200, slow 300, reveal 500 ms, sta
 | Progress bar | page top | `scaleX(progress)` on a CSS scroll timeline | follows scroll, linear | #10 without smoothing |
 | Header shadow | sticky header | `--shadow-overlay` pseudo-element `opacity 0 → 1` over the first 64 px of scroll | follows scroll, linear | 2.7 |
 | Menu open | `<dialog>` | panel `opacity 0 → 1`; links `opacity` + `translateY(16px → 0)` | panel 200 standard; links 300 soft-out, 40 ms apart | #17 |
-| Menu close | `<dialog>` | panel `opacity 1 → 0`, links still | 200 standard | #18 |
+| Menu close | `<dialog>` | panel `opacity 1 → 0`, links still (in WebKit since M11: no `overlay` transition there, so the X and Esc fade the panel first, then close) | 200 standard | #18 |
 | Focus ring | every control | 2 px accent outline, 2 px offset, `:focus-visible` only (never plain `:focus`) | instant | #21 |
 
 Component notes:
@@ -524,7 +524,8 @@ reduced motion.
   first one's image has a gentle scroll parallax) · "View all N <Tech> projects ↗" under the grid while
   more than four use the chosen technology (8.33) · two buttons at the end (site 1's "show all" position, M9e): "View
   all projects" (outline Button, grid icon; opens the All projects overlay, 8.21, or /projects without
-  JS) and "View all repos ↗" (an outline FillLink: GitHub's green fill, label and outline, arrow nudge).
+  JS) and "All repos on GitHub ↗" (an outline FillLink: GitHub's green fill, label and outline, arrow
+  nudge; "View all repos" until M11, when the fresh-eyes review couldn't tell the two apart).
   Side by side and centered from 640, stacked full width below. They replace M4's "All repos on GitHub".
 - Data (M9e): `visible` (default true; hidden projects show nowhere), `featured` (default false: the
   grid is a curated set), `featuredOrder` (the grid; empty means `allOrder`'s place) and `allOrder` (All
@@ -543,7 +544,8 @@ reduced motion.
   0-3 metrics (below; M10a, replacing the impact line), tech tags (`caption` chips, 1 px decorative
   border in the card's accent), then "GitHub ↗" and "Live demo ↗" as FillLinks (GitHub green and
   `--color-demo` liquid fills, 8.15), pinned to the card bottom, or a short reason (`small`, subtle)
-  when one is missing.
+  when one is missing. The reason sits above the links (M11; it was under them), so the link rows of a
+  row's cards stay on one line.
 - Metrics (M10a, 8.23; `ProjectMetrics.astro`): `metrics` is a list of 0-3 rows, each `text` (what the
   card shows, a number where possible) and an optional `type` (`auto`, the default, or `users`,
   `percent`, `speed`, `time`, `money`, `downloads`, `other`). `auto` is detected from the text
@@ -656,7 +658,9 @@ reduced motion.
   SocialLink (M9: the icon fills green from the bottom and the label turns green, 5.94:1) ·
   "Updated October 4, 2026" (M10; `caption` subtle, 6.70:1): the UTC day of github.json's `fetchedAt`
   in a `<time>` carrying the full timestamp. Shown with the calendar only. A build that falls back to
-  the seed shows the seed's own date.
+  the seed shows the seed's own date. Below 768, where the calendar is cropped, it goes on " · last 26
+  weeks shown" (22 below 368; M11), the phrase kept whole, so the year's total doesn't read as the
+  six months on screen.
 - Layout: cells 10 px + 3 px gap, radius 2 (`radius-xs`), one column per week, Sunday on top, colored
   `--color-gh-0` … `--color-gh-4`. ≥768: the whole year, 53 weeks (686 px; 54 if GitHub sends 54).
   <768: the latest 26 weeks (335 px). <368: the latest 22 (283 px), because 26 weeks need a 367 px
@@ -717,12 +721,16 @@ reduced motion.
 - `site` is `https://www.aarushpenmetsa.com` (the apex 308-redirects to www on Vercel).
 - Every page: title, description, `theme-color`, Open Graph (type, site name, locale, title,
   description, url, image + type/size/alt) and Twitter (`summary_large_image`, title, description,
-  image + alt). Indexable pages get a canonical URL and og:url; `noindex` pages (404, /styleguide,
+  image + alt). Indexable pages get a canonical URL and og:url; `noindex` pages (404, /styleguide until M11,
   /preview/) drop both.
 - Home: Person JSON-LD (name, job title, URL, GitHub and LinkedIn as `sameAs`; since M10b the bio,
   which the page doesn't show, as its description).
-- `/robots.txt` (endpoint): allow all, sitemap URL from `site`. `@astrojs/sitemap` lists `/` only;
-  /styleguide and /preview/ are filtered out and the 404 is left out by the integration.
+- `/robots.txt` (endpoint): allow all, sitemap URL from `site`. `@astrojs/sitemap` listed `/` only in M8;
+  /styleguide and /preview/ are filtered out and the 404 is left out by the integration. M11: the
+  sitemap lists `/` and `/projects/` (M9e's no-JS page; internal links to it end in a slash, like its
+  canonical), /styleguide is deleted, and a `VERCEL_ENV=production` build has three pages (`/`,
+  `/projects/`, the 404) with every canonical, og:url, og:image, twitter:image, the Person JSON-LD url
+  and robots.txt's sitemap on `https://www.aarushpenmetsa.com`.
 - Icons: an "AP" monogram drawn as paths on a 64 px grid (cap height 28, stems 6.5), `text` on a
   `bg` tile with radius 14, over a 4.5 px bar in the brand gradient (accent → accent-2 → accent-3
   since M9a). The icon links carry `?v=<hash>` so a cached icon is replaced. `src/lib/favicon.ts` builds it from the tokens and build-time endpoints emit
@@ -1058,7 +1066,7 @@ through `getComputedStyle`; output and stitched captures in `reference/thegr8bin
 | `--color-accent-4` | `#ee46d3` | site 3 `--accentp` | Glow bottom left, Activity and Contact eyebrows, a wash (was `highlight-pink`, unused) |
 | `--color-metric` | `#ffd074` | site 3 `--accenty` | Numbers only: the project metrics since M10a, the impact number before (was `highlight-yellow`, value unchanged) |
 | `--color-on-cta` | `#0e100f` | derived | Text on accent fills (unchanged) |
-| `--color-status` | `#0ae448` | site 3 `--bgreen` | Status dot (unchanged; the dot went in polish 1, the styleguide still uses it) |
+| `--color-status` | `#0ae448` | site 3 `--bgreen` | Status dot (unchanged; the dot went in polish 1; since M10a `--color-live` aliases it, and /styleguide, its other user, went in M11) |
 | `--color-github` / `--color-linkedin` | `#2da44e` / `#0a66c2` | brands | SocialLink (unchanged) |
 | `--color-uva-blue-light` | `#6c7eb1` | Jefferson Blue `#232d4b` lightened in OKLCH (L .60, C .08, h 269) | Education border, left end. Candidates: L .55 `#5e6fa1` (3.88:1), L .60 `#6c7eb1` (4.78:1), L .65 `#7b8dc1` (5.84:1). Replaces `--color-uva-blue` (UVA Cyan `#009fdf`) |
 | `--color-uva-orange` | `#e57200` | Rotunda Orange, exact | Education border, right end (unchanged) |
@@ -1189,9 +1197,12 @@ scroll.
      - It replaces M9a's four corner colors mixed by `--px` (across the viewport) and `--py` (down
        the whole page). On a 7000 px page a screen of scrolling moved `--py` about 0.13, too little to
        see.
-   - Lit-line intensity **bold** (Aarush, M9a), alphas pink / purple / blue / cyan 16.8 / 14.5 / 13.9 /
-     9.3%, each giving the same brightness. Soft fill 2.8 / 2.5 / 2.4 / 1.6%. Balanced and vivid were
-     6.6-7.9% and 16.4-28.6%. See 8.7 for what each level costs.
+   - Lit-line intensity **strong** (decided after 9c, built in M11), alphas pink / purple / blue / cyan
+     21 / 19.8 / 18.6 / 12.9%, each giving the same brightness: the brightest level at which every text
+     color keeps 4.5:1 on a lit line pixel, the OKLCH mixes between neighbors included, on the pixels
+     Chrome, Playwright's Chromium and WebKit actually draw (8.7). Lines read 1.40:1 against the page
+     (bold 1.31, vivid 1.60). Soft fill unchanged, 2.8 / 2.5 / 2.4 / 1.6%. Until M11 **bold** (Aarush,
+     M9a): 16.8 / 14.5 / 13.9 / 9.3%; balanced and vivid were 6.6-7.9% and 16.4-28.6%.
    - `will-change: transform` only while it's moving: set while the window eases toward the pointer,
      cleared 400 ms after it settles or when the pointer leaves.
 - Hidden tab: the pointer loop stops. (M9a paused the washes and the glow there too.)
@@ -1214,26 +1225,41 @@ pixels (line maxima within 0.1). M9c re-ran it on black (`qa/m9c/palette-black.m
 - **Frost card** `#171715`: the project cards' M9c frost on black. Since polish 2a the cards are glass
   (8.8), darker: `#181818` at the top-left corner to `#0b0b0b` at the bottom-right on black (8.25).
 - **Lit line pixel** `#35162f`: the brightest 1 px line inside the cursor glow (the faint line, then
-  the brightest ramp color, pink, over the brightest area).
+  the brightest ramp color, pink, over the brightest area). Strong (M11): `#1c273d`, the brightest point
+  along the ramp, a purple-blue mix at `--glow-u` 1.63 (the ends are `#3f1937`, `#2c223e`, `#0e293a`,
+  `#0d2b25`): an OKLCH mix can be lighter than both ends, so the ramp is sampled every 0.01.
 
-| Color | bg | surface | surface-hover | brightest area | frost card | lit: bold |
-|---|---|---|---|---|---|---|
-| text `#ffffe3` | 20.67 | 17.33 | 15.70 | 20.25 | 17.75 | 15.77 |
-| text-muted `#d1d1d1` | 13.75 | 11.53 | 10.44 | 13.47 | 11.81 | 10.49 |
-| text-subtle `#9a9a8b` | 7.37 | 6.18 | 5.60 | 7.22 | 6.33 | 5.62 |
-| accent `#a374ff` | 6.50 | 5.45 | 4.94 | 6.37 | 5.58 | 4.96 |
-| accent-2 `#18a0fb` | 7.46 | 6.25 | 5.67 | 7.31 | 6.41 | 5.69 |
-| accent-3 `#17f1d1` | 14.54 | 12.19 | 11.04 | 14.25 | 12.49 | 11.09 |
-| accent-4 `#ee46d3` | 6.45 | 5.41 | 4.90 | 6.32 | 5.54 | 4.92 |
-| metric `#ffd074` | 14.53 | 12.18 | 11.03 | 14.23 | 12.47 | 11.08 |
-| github `#2da44e` | 6.53 | 5.48 | 4.96 | 6.40 | 5.61 | 4.98 |
-| UI: border-strong `#6b6b5a` | 3.88 | 3.25 | 2.94 | 3.80 | 3.33 | 2.96 |
-| UI: linkedin `#0a66c2` | 3.69 | 3.10 | 2.80 | 3.62 | 3.17 | 2.82 |
-| UI: uva-blue-light `#6c7eb1` | 5.26 | 4.41 | 3.99 | 5.15 | 4.51 | 4.01 |
-| UI: uva-orange `#e57200` | 6.74 | 5.65 | 5.12 | 6.60 | 5.79 | 5.14 |
+| Color | bg | surface | surface-hover | brightest area | frost card | lit: bold | lit: strong (M11) |
+|---|---|---|---|---|---|---|---|
+| text `#ffffe3` | 20.67 | 17.33 | 15.70 | 20.25 | 17.75 | 15.77 | 14.69 |
+| text-muted `#d1d1d1` | 13.75 | 11.53 | 10.44 | 13.47 | 11.81 | 10.49 | 9.77 |
+| text-subtle `#9a9a8b` | 7.37 | 6.18 | 5.60 | 7.22 | 6.33 | 5.62 | 5.24 |
+| accent `#a374ff` | 6.50 | 5.45 | 4.94 | 6.37 | 5.58 | 4.96 | 4.62 |
+| accent-2 `#18a0fb` | 7.46 | 6.25 | 5.67 | 7.31 | 6.41 | 5.69 | 5.30 |
+| accent-3 `#17f1d1` | 14.54 | 12.19 | 11.04 | 14.25 | 12.49 | 11.09 | 10.33 |
+| accent-4 `#ee46d3` | 6.45 | 5.41 | 4.90 | 6.32 | 5.54 | 4.92 | 4.59 |
+| metric `#ffd074` | 14.53 | 12.18 | 11.03 | 14.23 | 12.47 | 11.08 | 10.32 |
+| github `#2da44e` | 6.53 | 5.48 | 4.96 | 6.40 | 5.61 | 4.98 | 4.64 |
+| UI: border-strong `#6b6b5a` | 3.88 | 3.25 | 2.94 | 3.80 | 3.33 | 2.96 | 2.75 |
+| UI: linkedin `#0a66c2` | 3.69 | 3.10 | 2.80 | 3.62 | 3.17 | 2.82 | 2.62 |
+| UI: uva-blue-light `#6c7eb1` | 5.26 | 4.41 | 3.99 | 5.15 | 4.51 | 4.01 | 3.74 |
+| UI: uva-orange `#e57200` | 6.74 | 5.65 | 5.12 | 6.60 | 5.79 | 5.14 | 4.79 |
 
 - On black every text color keeps 4.5:1 everywhere, the 1 px lit-line pixels included; M9a's
   "bold" had accent-colored text at ~4:1 there. Every UI color keeps 3:1 on the page.
+- Strong (M11, `qa/m11/glow-strong.mjs` solves it, `qa/m11/glow/lit-check.mjs` measures it): the model's
+  floor is accent-4 4.59. Rendered, 44 pointer spots in the page margin covering `--glow-u` 0.03-2.96,
+  the brightest line pixel near the window's center (crossings left out): Playwright's Chromium 4.52,
+  Chrome 4.54, WebKit 4.59 for accent-4. Chromium draws about one level brighter per channel than the
+  model (up to +0.004 luminance where the cyan-blue mixes leave the sRGB gamut and it maps them back),
+  so the alphas sit one step under the model's exact solve (22.4 / 21.2 / 19.9 / 13.9%, which the mixes
+  and Chromium's rounding took to 4.44). Hairline exceptions, both already there at bold: where two lit
+  lines cross, one pixel reaches accent-4 3.06 (bold 3.60); on the hero's own `#323228` lines under the
+  window, GitHub's green label 2.91 (bold 3.18; M9b's ~3:1 note) and body text 6.13 and up. UI colors on a
+  lit pixel: border-strong 2.75, LinkedIn 2.62 (bold 2.96, 2.82), the same 1 px exception.
+- Project colors (polish 2g) model the glow behind the glass, so their brightest card background moved
+  from `#221c21` to `#1b1f1e`: every resolved color kept its exact hex, ratios moved 0.01-0.05 (accents
+  3.01:1 and up, the shimmer's lowest frame 4.68:1), and the build's warnings are unchanged.
 - Surfaces separate better on black: `surface` 1.19:1 (was 1.08), `border` 1.62:1 (was 1.48),
   `border-strong` 3.88:1. No surface token was retuned. Shadows don't show on black, so edges come
   from borders and highlights.
@@ -3090,3 +3116,97 @@ untouched (checked: its computed ring is still the glint over the UVA gradient).
 - Screenshots: `<before|after>-<featured|overlay>-<rest|hover>-<1440|390>.png` (the card) and `…-edges.png`
   (its four corners and four edge midpoints at 8x). On hover the accent ring covers the outline as before.
 
+
+### 8.42 QA and launch (M11)
+Visual QA in WebKit (Playwright 26.6, the Safari check deferred since M1) and Chromium at 1440/768/390,
+against the three references, this file and the hireability checklist. Captures: `qa/round-<n>/`.
+
+Fixes:
+- **Menu focus rings after a tap.** WebKit rings every script `focus()`, so opening the mobile menu with a
+  tap or click left a ring (and the accent border) on its X, and closing it left one on the Menu button:
+  polish 2d's and 2f's overlay bug, in the menu. polish 2f's helpers moved from `all-projects.ts` into
+  Base.astro's head script (`window.lastInput()`, `window.focusWith(el, ring)`, typed in
+  `src/scripts/window.d.ts`), shared by the overlay and the menu without an import (8.12). The ring now
+  shows only after a keyboard open or close (Enter, Space, Esc), in WebKit and Chrome
+  (`qa/m11/menu-focus.mjs`); the overlay's close tests still pass 27/27 in both engines and with the
+  fallback (`qa/polish-2d/close-focus.mjs`), and polish 2f's X probe passes.
+- **Tap targets** (`qa/m11/audit.mjs` probes each control's effective hit area with `elementFromPoint`,
+  1 px steps). Project-card tags (polish 2b's buttons, the grid's and the overlay's) were 22 px tall,
+  under WCAG 2.5.8's 24, and the tech tiles 42, not the 44 their comment promised: an absolute box's
+  insets count from inside the parent's 1 px border. Tags now reach 4 px past the chip all round (30 ×
+  chip + 8; neighbors' areas meet, never overlap) and on touch (`pointer: coarse`) 11 px above and below,
+  44 px, into the row's free 16 px; a chip's own box (`::before`, `z-index: 2`) sits above every extended
+  area (`::after`, 1), so wrapped rows hand the gap between them to the lower row and no tap on a chip
+  ever lands on its neighbor (`qa/m11/tag-hit.mjs`, also with the tags forced onto two rows). Tiles
+  reach 44 (`inset: -6px -1px`; an upper tile cedes 2 px to the row below, as designed). Left as they
+  are: the calendar's 10 px days (M7, 2.5.8's essential exception) and the footer's inline text links
+  (2.5.8's inline exception).
+- **Glow lit lines "strong"** (decided after 9c, built here): 8.6 and 8.7.
+- **"All repos on GitHub"** (fresh-eyes review: "I can't tell 'View all projects' from 'View all repos'
+  without clicking both"): the GitHub button names where it goes, M4's wording. Its accessible name is the
+  label plus "(opens in a new tab)". Fits beside "View all projects" from 640 and full width below.
+- **Card links line up** (fresh-eyes review: "the GitHub/Live demo row on Project Four sits about 40px
+  lower than on Project Three"): a missing link's note moved above the links, so every card's links stay
+  pinned to the bottom (GitHub at the same y in both cards of a row, `qa/m11/fresh-check.mjs`).
+- **Phone calendar caption** (fresh-eyes review: "On phone it shows only Apr–Sep, yet the caption says
+  'in the last year'"): the total is the year's and stays; the Updated line says how much is drawn ("· last
+  26 weeks shown", 22 below 368 px, from `NARROW_WEEKS`/`TINY_WEEKS` in src/lib/github.ts). One line at 320-767
+  (two with "September" below 368, breaking after the dot); nothing from 768.
+- **Menu dialog out of the Tab order.** WebKit made the menu's `<dialog>` (a scroll container) a Tab stop of
+  its own: Shift+Tab from the X put a 2 px ring around the whole screen. `tabindex="-1"` takes it out of
+  the sequence (script focus still works; the X is focused on open). Both engines now walk the same seven
+  stops (`qa/m11/tab-walk.mjs`).
+- **Launch prep.** /styleguide deleted (src/pages/styleguide.astro and the `tokens.ts` lists only it read:
+  type styles, radii, shadows, easings, durations, breakpoints, containers); `site` was already the
+  production URL; sitemap, canonicals and tags checked on a production build (section 4.9); internal links to
+  /projects end in a slash like its canonical (both serve 200 on Vercel).
+- **The menu fades out in Safari too.** WebKit 26.6 can't animate `overlay`, so `close()` dropped the dialog
+  from the top layer at once and the CSS fade-out (M9's "re-check in M11") never showed: the menu vanished,
+  where Chromium fades it over `--dur-base-out`. Where `CSS.supports('overlay', 'auto')` is false, the X and
+  Esc (`cancel`, prevented) set `data-closing`, which fades the open panel on the same timing, and close it
+  after `--dur-base-out` (read with its unit: the minifier writes `.312s`). Measured per frame: WebKit
+  1.00 → 0.36 at 292 ms, closed by ~320 ms; Chromium 1.00 → 0.42 at 309 ms, gone at ~330. Menu links still
+  close at once (the page scrolls to the section). Reduced motion: instant. polish 2b3's lock probe passes in
+  both engines; focus returns to the Menu button (ring after Esc).
+
+Measured (final build):
+- **Against the spec** (`qa/m11/audit.mjs`, WebKit): every type style at 390/768/1440 matches 2.3; header 64; gutters
+  16/24; section gaps 40/64; title block → content 16 (Contact's line 8, part of its title block); card padding 16/20;
+  chips 34; no horizontal scroll on any page at 320/360/390/640/768/1024/1440; the one-liner ends at 260 of 844 px at
+  390 and 292 of 900 at 1440. Tap targets 44 px and up except the documented exemptions above.
+- **Against the references** (side-by-side sheets in `qa/round-1/sheets/`): site 1's type scale, heading rhythm
+  (eyebrow tight to the h2, 16 px to content), order and density hold; what differs is on record (gutters 2.5,
+  pill buttons 3.3, no banner/socials/carousel section 1, 10 px calendar cells 4.6, a 180 px wordmark 2.3). Site 2's
+  chip material and site 3's palette and interactions match 4.5 and 8.3-8.13.
+- **WebKit vs Chromium**: page heights equal and every box within 1 px on all three pages at all three widths
+  (`qa/m11/boxes.mjs`; the experience dates sit 1.1 px apart, inline baseline rounding); pixel differences are text
+  rasterization. WebKit's video frames show the header and menu glass blurred (its screenshots never do).
+- **Console**: no errors, warnings or page errors in either engine, on every page and through the menu, overlay,
+  tiles, tags, the pill, copy email and the calendar's keys (`qa/m11/console.mjs`).
+- **Keyboard** (`qa/m11/tab-walk.mjs`, Tab in Chromium, Alt+Tab in WebKit): skip link first; a ring on every stop;
+  none under the sticky header; no hidden or inert stop; the calendar one stop; menu (7 stops) and overlay (23)
+  keep focus inside (native modals hand it to the browser's own UI between last and first) and Esc returns it
+  to the opener with its ring.
+- **Reduced motion** (`qa/m11/reduced.mjs`): nothing hidden at load or after a scroll, no running animation (the
+  tech highlight's 900 ms hold is a constant), no cursor glow or progress bar, `scroll-behavior: auto`, no hero
+  intro, hovering a card moves nothing, the overlay and a tile filter are instant.
+- **axe-core 4.13** (`qa/m11/axe.mjs`, WCAG 2.0/2.1/2.2 A+AA, both engines, every page at 390/1440 plus the menu and
+  the overlay open): 0 violations, 0 best-practice findings. To review, as expected: `aria-controls` on the
+  `aria-haspopup` openers (the dialogs exist), contrast over pseudo-element backgrounds (measured in 8.7, 8.25), the
+  calendar's days (M7's exception).
+- **Lighthouse 13.5 mobile** (local production build, `qa/m11/lighthouse-final/`):
+
+  | Page | Performance | Accessibility | Best practices | SEO | FCP | LCP | TBT | CLS |
+  |---|---|---|---|---|---|---|---|---|
+  | / (3 runs) | 100, 100, 100 | 100 | 100 | 100 | 0.9-1.0 s | 1.8-1.9 s | 0 ms | 0 |
+  | /projects/ | 100 | 100 | 100 | 100 | 0.8 s | 1.7 s | 0 ms | 0 |
+  | /404.html | 100 | 100 | 100 | 63 (noindex, intended) | 0.8 s | 1.5 s | 0 ms | 0 |
+
+  Home page 69.7 KB gzipped (59.3 in M10b, before polish 2a-2k).
+- **CMS round trip** (scratch branch, deleted): one save per Pages CMS section, written with its serialization;
+  `cms:check` passed, the local build and the Vercel preview showed all six edits, and /resume.pdf served the newly
+  chosen, differently named PDF byte for byte (sha256) as `application/pdf`.
+- **Hireability checklist**: 1 (above the fold at 390 and 1440), 2, 3 (header and hero; /resume.pdf 200), 7, 9
+  (Lighthouse, CLS 0, tap targets, no horizontal scroll) and 10 pass. 4, 5, 6 and 8 wait on content: placeholder
+  projects with example.com demos and profile-only GitHub links, Git listed without a project, 0 pinned repos
+  (PROGRESS, Still placeholder).
