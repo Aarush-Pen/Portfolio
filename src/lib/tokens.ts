@@ -109,6 +109,7 @@ const responsive = (key: string): Responsive => {
 export const layoutSpacing = [
   'gutter',
   'space-section',
+  'space-edge',
   'space-card',
   'header-height',
   'logo-size',

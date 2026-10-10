@@ -53,6 +53,13 @@
     scroll-margin-top: var(--header-height);
   }
 
+  /* A section lands with its eyebrow --space-edge under the header (40 px on phones, 64 from 768), as
+     before polish 2m: its top padding is the section gap, 16 px taller than that on phones. The same as
+     the rule above from 640 up. */
+  section[id].pt-section {
+    scroll-margin-top: calc(var(--header-height) - var(--space-section) + var(--space-edge));
+  }
+
   /* While a reload holds the top (Base.astro, DESIGN.md 8.27), the browser's own scroll to the URL's
      #fragment aims above the page, so it ends where it starts: at the top, with no frame elsewhere. */
   html[data-scroll-hold] :target {

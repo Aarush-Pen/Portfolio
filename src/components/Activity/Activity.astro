@@ -28,16 +28,17 @@ const textAt = revealAt(BODY, 'var(--dur-base)', 'var(--stagger-intro)');
 
 <section id="activity" aria-labelledby="activity-title" class="section-accent-4 pt-section">
   {section.eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
-  <h2 data-reveal="heading" id="activity-title" class="type-h2"><RevealLines text={section.heading} /></h2>
+  <h2 data-reveal="heading" id="activity-title" class:list={['type-h2', section.eyebrow && 'max-sm:mt-1']}><RevealLines text={section.heading} /></h2>
 
   <!-- As wide as the calendar, so the legend ends on its right edge. -->
-  <div class="mt-4 w-min">
+  <!-- Phones (polish 2m): the heading, the calendar and each line of text under it get more room. -->
+  <div class="mt-4 w-min max-sm:mt-6">
     {calendar && <ContributionCalendar calendar={calendar} describedBy="activity-summary" />}
 
     <!-- One row from 768 px, where the 44 px link row already leaves 12 px above the text. Below, the
          total takes the first line and the link (pulled onto the column edge) and the legend share
          the second. -->
-    <div data-reveal="fade" style={textAt} class:list={['flex flex-wrap items-center gap-x-1', calendar && 'mt-2 md:mt-0']}>
+    <div data-reveal="fade" style={textAt} class:list={['flex flex-wrap items-center gap-x-1 max-sm:gap-y-2', calendar && 'mt-2 max-sm:mt-4 md:mt-0']}>
       {
         calendar && (
           <p id="activity-summary" class="type-small text-text-muted">
@@ -67,7 +68,7 @@ const textAt = revealAt(BODY, 'var(--dur-base)', 'var(--stagger-intro)');
     </div>
     {
       calendar && (
-        <p data-reveal="fade" style={textAt} class="type-caption text-text-subtle">
+        <p data-reveal="fade" style={textAt} class="type-caption text-text-subtle max-sm:mt-2">
           Updated <time datetime={calendar.updated.datetime}>{calendar.updated.label}</time>
           {/* Below 768 the calendar is cropped to the latest weeks while the total stays the year's (M11:
               a recruiter read the two as contradicting). Matches ContributionCalendar's crop widths. */}

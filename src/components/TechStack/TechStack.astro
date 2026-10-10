@@ -30,9 +30,11 @@ const tileAt = (tech: (typeof groups)[number]['items'][number]) =>
 
 <section id="stack" aria-labelledby="stack-title" class="section-accent-3 pt-section">
   {section.eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
-  <h2 data-reveal="heading" id="stack-title" class="type-h2"><RevealLines text={section.heading} /></h2>
+  <h2 data-reveal="heading" id="stack-title" class:list={['type-h2', section.eyebrow && 'max-sm:mt-1']}><RevealLines text={section.heading} /></h2>
 
-  <div class="mt-4 grid gap-4">
+  <!-- Phones (polish 2m): more air around and between the groups, their headings and the tile rows; the tiles
+       keep 8 px between them in a row, so they wrap as before. -->
+  <div class="mt-4 grid gap-4 max-sm:mt-6 max-sm:gap-6">
     {
       groups.map(({ category, items }) => {
         const headingId = `stack-${category.toLowerCase()}`;
@@ -41,7 +43,7 @@ const tileAt = (tech: (typeof groups)[number]['items'][number]) =>
             <h3 data-reveal="fade" style={revealAt(BODY)} id={headingId} class="type-small text-text-subtle">
               {category}
             </h3>
-            <ul role="list" aria-labelledby={headingId} class="mt-2 flex flex-wrap gap-2">
+            <ul role="list" aria-labelledby={headingId} class="mt-2 flex flex-wrap gap-2 max-sm:mt-3 max-sm:gap-y-3">
               {items.map((tech) => (
                 <li data-reveal="tile" style={tileAt(tech)}>
                   <TechChip tech={tech} link={links.get(techSlug(tech.name))} />

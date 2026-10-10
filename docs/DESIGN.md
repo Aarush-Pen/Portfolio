@@ -199,10 +199,32 @@ it's on screen. On a slow first visit, that one view shows the fallbacks.
 
 ### 2.5 Spacing
 Site 1 uses the Tailwind 4 px scale (measured frequency: 8 ×107, 4 ×78, 16 ×34, 32 ×19, 12 ×17,
-40 ×10, 20 ×8, 24 ×5, 64 ×1). Tokens: `1=4 2=8 3=12 4=16 5=20 6=24 8=32 10=40 16=64 24=96`.
-- Section gap: 40 px at <640, 64 px at ≥768 (site 1 measured 32-40 px; I lengthen it at desktop
-  because we drop the illustrations that separated site 1's sections).
-- Section title block → content: 16 px. Card internal padding: 16 px (<640), 20 px (≥768).
+40 ×10, 20 ×8, 24 ×5, 64 ×1). Tokens: `1=4 2=8 3=12 4=16 5=20 6=24 8=32 10=40 14=56 16=64 24=96`
+(14 = 56 added in polish 2m, for the phone section gap).
+- Section gap `--space-section`: **56 px at <640** (polish 2m; 40 until then), 40 at 640-767, 64 at ≥768
+  (site 1 measured 32-40 px; I lengthen it at desktop because we drop the illustrations that separated
+  site 1's sections). It's every section's top padding and the footer's top margin, so it is the gap
+  between every two sections (88 above Experience on phones: the hero's 32 px bottom padding plus 56).
+- Page edge `--space-edge`: 40 px (<768), 64 (≥768), the section gap's values before polish 2m. The hero's
+  top padding, the /projects page's top, the 404's padding and the All projects overlay's bottom use it:
+  they're the page's edges, not gaps between sections, so phones didn't move them.
+- Landing: a section reached by a nav link or a `#fragment` lands with its eyebrow `--space-edge` under
+  the header at every width (40 px on phones, 64 from 768): its `scroll-margin-top` is `--header-height -
+  --space-section + --space-edge` (48 px on phones; the header's 64 from 640 up, as for every other id).
+- Section title block → content: 16 px (Experience, Projects at every width; all sections from 640 up).
+  Card internal padding: 16 px (<640), 20 px (≥768).
+- Phone steps for the dense sections (polish 2m, <640 only; from 640 up they keep the values in section
+  4): Tech stack, GitHub activity and Let's talk put 4 px between eyebrow and heading and 24 px between
+  heading and content. Inside them:
+
+  | <640 | Before 2m | Now |
+  |---|---|---|
+  | Tech stack: between groups · group heading → chips · between chip rows | 16 · 8 · 8 | 24 · 12 · 12 (chips keep 8 px apart in a row, so they wrap as before) |
+  | Activity: calendar → total · total → "View profile" row · that row → "Updated" | 8 · 0 · 0 | 16 · 8 · 8 (text to text about 12 → 20) |
+  | Let's talk: heading → line · line → email pill · pill → links · between links | 8 · 16 · 12 · 8 | 12 · 24 · 16 · 12 (every link 44 px tall; Resume 8 px narrower) |
+  | Let's talk line height (16 px text, wraps to 3 lines at 360-390) | 24 | 26 |
+  | Footer: above the rule · rule → © line · © line → wordmark | 40 · 24 · 32 | 56 · 32 · 40 |
+
 - Header height: 64 px (site 1 measured).
 - Experience logo circle `--logo-size`: 32 px (<768), 36 px (≥768), switching where the h3 grows to
   20 px. Its top sits at `--type-h3-cap-top`, the top of the title's capitals: Manrope's caps start
@@ -632,7 +654,8 @@ reduced motion.
   `<style>` or `<foreignObject>` shows the glyph instead, with a warning. Decorative, `aria-hidden`: the name is the text. A logo too dark for the
   chip (rule in 2.2) sits on a 20 px white plate (`radius-sm`) at 14 px.
 - Layout: chips wrap with an 8 px gap. Heading → chips 8; groups 16 apart, so the groups read as one
-  section. At 1440 and 768 each group is one row; at 390 Frameworks wraps to two.
+  section. Phones (<640, polish 2m, 2.5): rows 12 apart, heading → chips 12, groups 24 apart, the first
+  group 24 under the h2. At 1440 and 768 each group is one row; at 390 Frameworks wraps to two.
 - Interactions (M9d, 8.19): a chip that a visible project uses leads to the projects and moves the
   projects built with it to the top (`#projects?tech=<slug>`). Since polish 2b it's a
   `<button type="button">` (no `href`, no `title`, so no link preview and no tooltip on hover); the
@@ -672,7 +695,9 @@ reduced motion.
   total · View profile · legend (pushed right); 12 px from the cells to the text. <768: total on the
   first line; the link (pulled 12 px left onto the column edge) and the legend share the second.
   "Updated" sits on its own line under the row at every width, left-aligned with the total, with no
-  margin: the 44 px link row already leaves 12 px under the text above it.
+  margin: the 44 px link row already leaves 12 px under the text above it. Phones (<640, polish 2m, 2.5):
+  the calendar sits 24 under the h2 and 16 above the total, and 8 px separate the total, the link row and
+  "Updated".
 - Interactions (M7): the calendar is an ARIA grid (week rows named "Week of March 1, 2026", day
   cells named "3 contributions on March 4, 2026") with one Tab stop, the newest day. Arrow keys move
   by day (up/down) and week (left/right), Home/End jump to the first/last day shown. Hovering,
@@ -692,7 +717,8 @@ reduced motion.
 - Layout: left-aligned. ≥768: one row, pill then Resume, GitHub, LinkedIn (664 px; the pill's box
   always holds its grown size, so hovering never moves anything). 640-767: the links wrap under the
   pill as a group. <640: the pill fills the row; then Resume fills the next row beside the GitHub and
-  LinkedIn icons (44 × 44), as in the hero. Visual order is DOM order.
+  LinkedIn icons (44 × 44), as in the hero. Visual order is DOM order. Phones (polish 2m, 2.5): 12 px
+  heading → line (26 px line height), 24 → pill, 16 → links, links 12 apart.
 - Interactions: the components' (3.3).
 
 **8. Footer** (M8; M9's controls row removed in M9d)
@@ -706,13 +732,13 @@ reduced motion.
   back (Settings' footer text and footer credits since M10b, with `[label](url)` links) ·
   decorative wordmark "Aarush" (`display`, Manrope 800, `--color-surface-hover`, `aria-hidden`).
   No source link: the repo is private.
-- Layout: a 1 px `border` rule at the top of the column, 24 px above the text; the section gap
-  (40/64) above it. The text lines are centered on the page at every width (`text-center` on their
+- Layout: a 1 px `border` rule at the top of the column, 24 px above the text (32 on phones, polish 2m);
+  the section gap (56/40/64, 2.5) above it. The text lines are centered on the page at every width (`text-center` on their
   block, polish 2l: the column was already centered, its text started at the left edge) and balanced
   (`text-wrap: balance`), so a line that wraps splits into two even, centered halves (the © line stays on
   one line from 320 up; the credits, when filled, wrapped at 519 px and narrower; 8.43). The wordmark is
   centered too (`text-center` on its box, polish 2l round 2; the word always fits the column: 630 of 720 px
-  from 768, 280 of 288 at 320 at its 80 px phone size). The footer doesn't clip its overflow (the wordmark clips itself). The wordmark sits 32 px (40 at ≥768) below and is cut at 0.66em, just above
+  from 768, 280 of 288 at 320 at its 80 px phone size). The footer doesn't clip its overflow (the wordmark clips itself). The wordmark sits 32 px (40 at <640 since polish 2m, and at ≥768) below and is cut at 0.66em, just above
   the baseline (caps start at 0.16em with line-height 1), so the top two thirds of the letters show
   and the page bottom crops them like site 1. Its scroll reveal (a 20 px rise) is clipped by a wrapper
   (`overflow-y: clip`) at the same edge, so the hidden wordmark never adds scroll height (polish 2b3,
@@ -2490,7 +2516,8 @@ Chrome and WebKit, local production build. Scripts and captures in `qa/polish-2c
 Native scrolling is never touched: no script scrolls, focuses or writes history while the visitor
 scrolls, and the page's height never changes once it has loaded.
 - **No scroll snapping, no `content-visibility`** anywhere. `scroll-margin-top` (the header's height) on
-  `[id]` is the only scroll offset. `html { scroll-behavior: smooth }` (no reduced motion) only affects
+  `[id]` is the only scroll offset (on phones the sections' is 16 px less, so they land as before polish 2m;
+  2.5). `html { scroll-behavior: smooth }` (no reduced motion) only affects
   scrolls the visitor asks for (nav links, tiles); every scroll of ours passes `behavior: 'instant'`.
 - **Viewport units.** No section is sized by the viewport: the hero sizes to its content. The body's
   minimum height (a short page, 404) is `100svh`, the small viewport (Safari's toolbars shown), which
@@ -3273,3 +3300,28 @@ correction fitted to "A…h" would be wrong for another name or font.
   the letters as drawn 1.25 px right at 320-767 (1.5 near 767) and 2.5 / 2.75 from 768, as in round 2.
   `hscroll.mjs`: no horizontal scroll on /, /projects/ or the 404 at 14 widths from 320 to 1440 in either
   engine. No "Design inspired" text on any built page.
+
+### 8.44 Mobile spacing (polish 2m)
+Phones (<640) read the lower sections as crowded: Experience and Projects space big padded cards 16-24 px
+apart, while Tech stack, GitHub activity, Let's talk and the footer packed small items 8 px (or 0) apart under
+40 px section gaps. The new values are in 2.5 (one section-gap token, `--space-section` 56 px on phones; page
+edges on `--space-edge`; the landing rule; the per-section table), and section 4 notes them. Spacing only: no
+text, color, component or motion change.
+
+**Measured** (`qa/polish-2m/`, local production build, WebKit unless noted, reduced motion for layout):
+- `audit.mjs` (360, 390, 430): every gap in 2.5's table as listed, at all three widths; section gaps 56 (88
+  above Experience), footer 56 above. Chip rows per group unchanged (360: 2/2/2/1, 390: 1/2/2/1, 430: 1/1/2/1);
+  contact links 44 px tall (Resume 216 / 246 / 286 px wide). The calendar keeps its size (283 px at 360, 335 at
+  390 and 430), cropped as before, with no horizontal scroll. Phone pages grow about 235 px (390: 4717 → 4951).
+- `shots.mjs` + `same.mjs`: full-page captures before (main) and after, `qa/polish-2m/{before,after}/<width>.png`.
+  640, 700, 767, 768 and 1440 are pixel-identical in WebKit, 768 and 1440 in Chrome; /projects/ and the 404 too
+  at 768 and 1440. At 390 /projects/ is 32 px taller (the footer's spacing) and the 404's centered block sits
+  16 px higher (its footer is 32 px taller in the same 100svh page).
+- `jump.mjs` (360, 390, 430 WebKit; 390 Chrome): nav-menu jumps to Experience, Projects and Stack and fresh
+  `/#activity`, `/#stack` visits land with the eyebrow 40.0 px under the header (main: 40.0), the section top
+  exactly at its 48 px scroll margin; 768 and 1440: 64, as on main. `/#contact` stops at the page's end, as on
+  main. The nav's `aria-current` follows each jump.
+- `qa/polish-2b3/fling-test.mjs`: all pass in WebKit, Chrome and `FALLBACK=1` (document height constant at 4951
+  through every fling and toolbar move; no script scroll, focus or history write; exact scrollY after the menu
+  and the overlay close).
+- `reveals.mjs`: after a full scroll at 360, 390 and 430, no entrance is left hidden; no horizontal scroll.
