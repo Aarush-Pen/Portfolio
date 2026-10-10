@@ -2,4 +2,4 @@ name: Node.js
 descriptor: Cross-Platform Javascript runtime environment
 group: frameworks.yml
 visible: true
-order: 999
+order: 20
