@@ -28,6 +28,20 @@ settings:
       delete: "content: delete {path}"
       rename: "content: rename {oldPath} to {newPath}"
 
+# The Publish button in the sidebar. Edit on the drafts branch, which Vercel never builds (vercel.json);
+# Publish builds the drafts, and only if the build passes moves them all to main, which Vercel deploys
+# once (.github/workflows/publish-drafts.yml, docs/CMS.md). Dispatched on main whichever branch is open.
+actions:
+  - name: publish
+    label: Publish
+    workflow: publish-drafts.yml
+    ref: main
+    cancelable: false
+    confirm:
+      title: Publish your drafts?
+      message: "Builds every change saved on drafts and, if the build passes, puts them all on www.aarushpenmetsa.com in one deploy. Takes about two minutes. If it fails, nothing goes live: open the run to see which field to fix."
+      button: Publish
+
 # Fields shared by roles and education (the flat logo fields, DESIGN.md 4.3) and by every section.
 components:
   logo:
