@@ -3300,3 +3300,28 @@ correction fitted to "A…h" would be wrong for another name or font.
   the letters as drawn 1.25 px right at 320-767 (1.5 near 767) and 2.5 / 2.75 from 768, as in round 2.
   `hscroll.mjs`: no horizontal scroll on /, /projects/ or the 404 at 14 widths from 320 to 1440 in either
   engine. No "Design inspired" text on any built page.
+
+### 8.44 Mobile spacing (polish 2m)
+Phones (<640) read the lower sections as crowded: Experience and Projects space big padded cards 16-24 px
+apart, while Tech stack, GitHub activity, Let's talk and the footer packed small items 8 px (or 0) apart under
+40 px section gaps. The new values are in 2.5 (one section-gap token, `--space-section` 56 px on phones; page
+edges on `--space-edge`; the landing rule; the per-section table), and section 4 notes them. Spacing only: no
+text, color, component or motion change.
+
+**Measured** (`qa/polish-2m/`, local production build, WebKit unless noted, reduced motion for layout):
+- `audit.mjs` (360, 390, 430): every gap in 2.5's table as listed, at all three widths; section gaps 56 (88
+  above Experience), footer 56 above. Chip rows per group unchanged (360: 2/2/2/1, 390: 1/2/2/1, 430: 1/1/2/1);
+  contact links 44 px tall (Resume 216 / 246 / 286 px wide). The calendar keeps its size (283 px at 360, 335 at
+  390 and 430), cropped as before, with no horizontal scroll. Phone pages grow about 235 px (390: 4717 → 4951).
+- `shots.mjs` + `same.mjs`: full-page captures before (main) and after, `qa/polish-2m/{before,after}/<width>.png`.
+  640, 700, 767, 768 and 1440 are pixel-identical in WebKit, 768 and 1440 in Chrome; /projects/ and the 404 too
+  at 768 and 1440. At 390 /projects/ is 32 px taller (the footer's spacing) and the 404's centered block sits
+  16 px higher (its footer is 32 px taller in the same 100svh page).
+- `jump.mjs` (360, 390, 430 WebKit; 390 Chrome): nav-menu jumps to Experience, Projects and Stack and fresh
+  `/#activity`, `/#stack` visits land with the eyebrow 40.0 px under the header (main: 40.0), the section top
+  exactly at its 48 px scroll margin; 768 and 1440: 64, as on main. `/#contact` stops at the page's end, as on
+  main. The nav's `aria-current` follows each jump.
+- `qa/polish-2b3/fling-test.mjs`: all pass in WebKit, Chrome and `FALLBACK=1` (document height constant at 4951
+  through every fling and toolbar move; no script scroll, focus or history write; exact scrollY after the menu
+  and the overlay close).
+- `reveals.mjs`: after a full scroll at 360, 390 and 430, no entrance is left hidden; no horizontal scroll.

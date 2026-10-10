@@ -202,8 +202,31 @@ Polish 2l: center the footer (chore/polish-2l):
   80 px below 768 (was 70; 180 from 768 up as before), the largest round size that still fits at 320. Still
   centered at every width and never clipped; no horizontal scroll (DESIGN.md 2.3, 4.8, 8.43).
 
+Polish 2m: more breathing room on mobile (chore/polish-2m):
+- [x] Phones (below 640 px) get a 56 px gap between every two sections (40 before; one token,
+  `--space-section`), so each reads as its own block. The hero's top, /projects' top, the 404 and the overlay's
+  bottom keep 40 (`--space-edge`): they're page edges.
+- [x] Inside Tech stack, GitHub activity, Let's talk and the footer, on phones: 4 px under each eyebrow, 24 under
+  each heading; tile rows, group headings and groups 12 / 12 / 24 apart; the activity text lines 8-16 px apart
+  (no longer touching the link row); the contact rows 24 / 16 apart, the links 12 apart (all 44 px tall), its
+  paragraph at 16/26; the footer 32 under its rule and 40 above the wordmark. Tiles wrap as before.
+- [x] Nav jumps and shared `#section` links still land with the eyebrow 40 px under the frosted nav (sections'
+  `scroll-margin-top` is 48 on phones). 640 px and up is pixel-identical to main (640, 700, 767, 768, 1440 in
+  WebKit; 768, 1440 in Chrome); 2b3's iPhone fling test passes in WebKit, Chrome and the no-Navigation-API
+  fallback (DESIGN.md 2.5, 4.5-4.8, 8.44).
+
 ## Decisions
 (date - decision - why)
+- 2026-10-10 - Polish 2m: the phone spacing applies below 640 only (Aarush's scope), so 640-767 keeps the 40 px
+  section gap and the tighter inner spacing - "no visual change at 768 and up", and 640-767 wasn't asked for.
+- 2026-10-10 - Polish 2m: Experience and Projects keep their 0 / 16 px heading block on phones; only the four
+  crowded sections get 4 / 24 (Aarush OK'd the audit's default).
+- 2026-10-10 - Polish 2m: the page edges move to a new `--space-edge` token (the section gap's old values) instead
+  of growing with the gap - the hero would have moved 16 px down on phones, and the 404 and the overlay aren't
+  gaps between sections.
+- 2026-10-10 - Polish 2m: the scroll-spy code is unchanged (40% line, 24 px buffer on the sections' tops). With
+  16 px more top padding it switches 16 px of scroll earlier relative to the eyebrow, still inside the gap
+  between sections.
 - 2026-10-10 - Polish 2l: the footer lines are centered by `text-center` on their block, not by an offset or
   by changing the column - the column and the paragraphs' boxes were already centered (0 px off) and the
   scrollbar gutter only applies under the scroll lock; only the text's alignment inside the box was off.
