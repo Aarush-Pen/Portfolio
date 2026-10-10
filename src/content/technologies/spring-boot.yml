@@ -1,7 +1,0 @@
-# TODO: placeholder set. Spring Boot shows Devicon's Spring leaf (Devicon has no Spring Boot logo).
-name: Spring Boot
-descriptor: Java web services
-group: frameworks.yml
-icon: devicon:spring
-visible: true
-order: 50
