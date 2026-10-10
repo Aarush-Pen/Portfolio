@@ -3090,3 +3090,17 @@ untouched (checked: its computed ring is still the glint over the UVA gradient).
 - Screenshots: `<before|after>-<featured|overlay>-<rest|hover>-<1440|390>.png` (the card) and `…-edges.png`
   (its four corners and four edge midpoints at 8x). On hover the accent ring covers the outline as before.
 
+
+### 8.42 QA and launch (M11)
+Visual QA in WebKit (Playwright 26.6, the Safari check deferred since M1) and Chromium at 1440/768/390,
+against the three references, this file and the hireability checklist. Captures: `qa/round-<n>/`.
+
+Fixes:
+- **Menu focus rings after a tap.** WebKit rings every script `focus()`, so opening the mobile menu with a
+  tap or click left a ring (and the accent border) on its X, and closing it left one on the Menu button:
+  polish 2d's and 2f's overlay bug, in the menu. polish 2f's helpers moved from `all-projects.ts` into
+  Base.astro's head script (`window.lastInput()`, `window.focusWith(el, ring)`, typed in
+  `src/scripts/window.d.ts`), shared by the overlay and the menu without an import (8.12). The ring now
+  shows only after a keyboard open or close (Enter, Space, Esc), in WebKit and Chrome
+  (`qa/m11/menu-focus.mjs`); the overlay's close tests still pass 27/27 in both engines and with the
+  fallback (`qa/polish-2d/close-focus.mjs`), and polish 2f's X probe passes.

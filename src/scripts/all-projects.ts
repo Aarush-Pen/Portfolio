@@ -117,43 +117,17 @@ export function setUpAllProjects(
     return r.bottom > 0 && r.top < innerHeight;
   };
 
-  // How the visitor last acted, so focus goes back to "View all projects" with the ring after a keyboard
-  // close (Esc, Enter or Space on the X) and without it after a pointer close (X, backdrop): a ring nobody
-  // asked for looks stuck. Browser Back counts as whatever came last.
-  let lastInput: 'key' | 'pointer' = 'pointer';
-  addEventListener('keydown', () => (lastInput = 'key'), { capture: true, passive: true });
-  addEventListener('pointerdown', () => (lastInput = 'pointer'), { capture: true, passive: true });
-
-  // Focus with the ring only when asked. Already focused (close() may have put focus back on the opener,
-  // Chrome focuses a clicked link; showModal() focuses the X) with whatever ring that had, focusing it
-  // again would change nothing.
-  const focusWith = (target: HTMLElement, ring: boolean) => {
-    if (document.activeElement === target) target.blur();
-    let supported = false;
-    target.focus({
-      preventScroll: true,
-      // Read only by browsers that know the option.
-      get focusVisible() {
-        supported = true;
-        return ring;
-      },
-    });
-    if (supported || ring) return;
-    // Older browsers (WebKit rings every script focus): data-quiet-focus hides the ring and the focus
-    // style until the next key press or blur (global.css).
-    target.dataset.quietFocus = '';
-    const done = new AbortController();
-    const end = () => {
-      delete target.dataset.quietFocus;
-      done.abort();
-    };
-    addEventListener('keydown', end, { capture: true, signal: done.signal });
-    target.addEventListener('blur', end, { signal: done.signal });
-  };
+  // Focus goes back to "View all projects" with the ring after a keyboard close (Esc, Enter or Space on
+  // the X) and without it after a pointer close (X, backdrop): a ring nobody asked for looks stuck.
+  // Browser Back counts as whatever came last. Both helpers live in Base.astro's head script, shared
+  // with the mobile menu.
+  const lastInput = () => window.lastInput?.() ?? 'pointer';
+  const focusWith = (target: HTMLElement, ring: boolean) =>
+    window.focusWith ? window.focusWith(target, ring) : target.focus({ preventScroll: true });
 
   const returnFocus = () => {
     const opener = returnTarget();
-    if (opener) focusWith(opener, lastInput === 'key');
+    if (opener) focusWith(opener, lastInput() === 'key');
   };
 
   let closing = false;
@@ -197,7 +171,7 @@ export function setUpAllProjects(
       dialog.showModal();
       // showModal() focused the X. WebKit rings every script focus, which would leave the X in its hover
       // look after a tap: the ring (and that look) only after a keyboard open.
-      if (closeButton) focusWith(closeButton, lastInput === 'key');
+      if (closeButton) focusWith(closeButton, lastInput() === 'key');
       dialog.scrollTop = 0;
       root.toggleAttribute('data-overlay', true);
       if (!reduce.matches) markEntering();

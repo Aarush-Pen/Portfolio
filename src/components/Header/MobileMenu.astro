@@ -136,17 +136,28 @@ const site = await getSite();
 
   if (menu && toggle) {
     // The page stays locked where it was while the menu is open (scroll lock, Base.astro).
+    // Focus moves with the ring only after a key: WebKit rings every script focus, so a tap would leave
+    // the X (on open) and the Menu button (on close) ringed (DESIGN.md 8.21; window.focusWith).
+    const focusWith = (target: HTMLElement) => {
+      const ring = (window.lastInput?.() ?? 'pointer') === 'key';
+      if (window.focusWith) window.focusWith(target, ring);
+      else target.focus({ preventScroll: true });
+    };
+    const closeButton = menu.querySelector<HTMLElement>('[data-menu-close]');
+
     toggle.addEventListener('click', () => {
       window.scrollLock?.hold();
       menu.showModal();
       toggle.setAttribute('aria-expanded', 'true');
+      // showModal() focused the X.
+      if (closeButton) focusWith(closeButton);
     });
 
     // Fires for close(), Esc and form submission alike (a task after the close).
     menu.addEventListener('close', () => {
       window.scrollLock?.release();
       toggle.setAttribute('aria-expanded', 'false');
-      toggle.focus({ preventScroll: true });
+      focusWith(toggle);
     });
 
     // Closes and unlocks at once, so a link's scroll starts from the page's real position.
@@ -155,7 +166,7 @@ const site = await getSite();
       window.scrollLock?.release();
     };
 
-    menu.querySelector('[data-menu-close]')?.addEventListener('click', close);
+    closeButton?.addEventListener('click', close);
 
     // In-page links: close first, then the browser scrolls to the section.
     for (const link of menu.querySelectorAll('a[href^="/#"]')) {

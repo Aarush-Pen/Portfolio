@@ -17,4 +17,8 @@ interface Window {
     /** Unpins it and puts it back at y in the same task. */
     release(): void;
   };
+  /** How the visitor last acted: a key, or a pointer (mouse, pen or touch). Base.astro's head script. */
+  lastInput?: () => 'key' | 'pointer';
+  /** Focuses an element with or without the focus ring (DESIGN.md 8.21). Base.astro's head script. */
+  focusWith?: (target: HTMLElement, ring: boolean) => void;
 }
