@@ -380,9 +380,12 @@
     --type-menu-size: 2.5rem;
     --type-menu-leading: 2.75rem;
 
-    /* Layout spacing (2.5). */
+    /* Layout spacing (2.5). The section gap is 56 px on phones (polish 2m: 40 until then), so each
+       section reads as its own block; 40 at 640-767, 64 from 768. The page's edges (the hero's top, the
+       404, the /projects page's top, the overlay's bottom) keep the gap's old values: --space-edge. */
     --gutter: 1rem;
-    --space-section: 2.5rem;
+    --space-section: 3.5rem;
+    --space-edge: 2.5rem;
     --space-card: 1rem;
     --header-height: 4rem;
     /* Experience logo circle (4.3). From 768 it spans the title's cap top to the org line's
@@ -422,6 +425,7 @@
   @media (width >= 40rem) {
     :root {
       --gutter: 1.5rem;
+      --space-section: 2.5rem;
     }
   }
 
@@ -439,6 +443,7 @@
       --type-lead-leading: 1.75rem;
 
       --space-section: 4rem;
+      --space-edge: 4rem;
       --space-card: 1.25rem;
       --logo-size: 2.25rem;
     }
@@ -475,9 +480,10 @@
 
 /* 3 ------------------------------------------------------------------------------------------ */
 @theme inline {
-  /* px-gutter, py-section, p-card, h-header, scroll-mt-header, size-logo ... */
+  /* px-gutter, py-section, pt-edge, p-card, h-header, scroll-mt-header, size-logo ... */
   --spacing-gutter: var(--gutter);
   --spacing-section: var(--space-section);
+  --spacing-edge: var(--space-edge);
   --spacing-card: var(--space-card);
   --spacing-header: var(--header-height);
   --spacing-logo: var(--logo-size);
