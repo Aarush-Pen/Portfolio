@@ -164,7 +164,7 @@ so on a Mac it renders as system-ui. We self-host Inter so it looks the same eve
 
 | Token | <640 | ≥768 | Family / weight | Site 1 measured | Use |
 |---|---|---|---|---|---|
-| `display` | 70/70 | 180/180 | Manrope 800 | Clash Display Bold 70/70 → 180/180 | Footer wordmark (aria-hidden) |
+| `display` | 80/80 | 180/180 | Manrope 800 | Clash Display Bold 70/70 → 180/180 | Footer wordmark (aria-hidden); phones 70 → 80 in polish 2l (Aarush) |
 | `h1` | 30/36 | 36/40 | Manrope 700 | name 30/36 → 36/40 | Name |
 | `h2` | 20/28 | 24/32 | Manrope 700 | section titles 20/28 → 24/32 | Section titles |
 | `h3` | 18/28 | 20/28 | Manrope 700 | project title 16/24 → 24/32; site 2 card name 18/28 | Project, role titles |
@@ -700,13 +700,19 @@ reduced motion.
   pill, Resume, GitHub and LinkedIn. M9 had repeated the hero's row here (Resume, GitHub and LinkedIn
   icons, the email pill).
 - Content: "© <build year> Aarush Penmetsa · Built with Astro" (`small`, subtle; "Astro" links to
-  astro.build) · a design-credits line (`caption`, subtle; Aarush's call): "Design inspired by
-  prasoon-mahawar.dev, andrijaweb.vercel.app and thegr8binil.me.", each linked (Settings' footer text
-  and footer credits since M10b, with `[label](url)` links; an empty credits field drops the line) ·
+  astro.build) · a design-credits line (`caption`, subtle), **removed in polish 2l** (Aarush's call; from M8 to
+  polish 2l it read "Design inspired by prasoon-mahawar.dev, andrijaweb.vercel.app and thegr8binil.me.", each
+  linked). Settings' footer credits field stays and is empty, which drops the line; filling it brings it
+  back (Settings' footer text and footer credits since M10b, with `[label](url)` links) ·
   decorative wordmark "Aarush" (`display`, Manrope 800, `--color-surface-hover`, `aria-hidden`).
   No source link: the repo is private.
 - Layout: a 1 px `border` rule at the top of the column, 24 px above the text; the section gap
-  (40/64) above it. The footer doesn't clip its overflow (the wordmark clips itself). The wordmark sits 32 px (40 at ≥768) below and is cut at 0.66em, just above
+  (40/64) above it. The text lines are centered on the page at every width (`text-center` on their
+  block, polish 2l: the column was already centered, its text started at the left edge) and balanced
+  (`text-wrap: balance`), so a line that wraps splits into two even, centered halves (the © line stays on
+  one line from 320 up; the credits, when filled, wrapped at 519 px and narrower; 8.43). The wordmark is
+  centered too (`text-center` on its box, polish 2l round 2; the word always fits the column: 630 of 720 px
+  from 768, 280 of 288 at 320 at its 80 px phone size). The footer doesn't clip its overflow (the wordmark clips itself). The wordmark sits 32 px (40 at ≥768) below and is cut at 0.66em, just above
   the baseline (caps start at 0.16em with line-height 1), so the top two thirds of the letters show
   and the page bottom crops them like site 1. Its scroll reveal (a 20 px rise) is clipped by a wrapper
   (`overflow-y: clip`) at the same edge, so the hidden wordmark never adds scroll height (polish 2b3,
@@ -819,9 +825,8 @@ reduced motion.
 │  One short line.                                                              │
 │  [ ✉ penmetsa.aarush@gmail.com ]   (Resume ↗)  ◯ GitHub ↗  ◯ LinkedIn ↗       │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│  © 2026 Aarush Penmetsa · Built with Astro                                    │
-│  Design inspired by prasoon-mahawar.dev, andrijaweb.vercel.app and …          │
-│  A A R U S H  (180px wordmark, cropped, decorative)                           │
+│                   © 2026 Aarush Penmetsa · Built with Astro                   │
+│         A A R U S H  (180px wordmark, centered, cropped, decorative)          │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -885,9 +890,8 @@ reduced motion.
 │ [ ✉ penmetsa.aarush@gmail.com  ] │ full width
 │ (       Resume ↗       )  ◯   ◯  │ outline Resume, GitHub, LinkedIn
 ├──────────────────────────────────┤
-│ © 2026 Aarush Penmetsa · Built … │ footer (no controls since M9d)
-│ Design inspired by … (wraps)     │
-│ AARUSH (70px, cropped)           │
+│ © 2026 Aarush Penmetsa · Built … │ footer (no controls since M9d; centered, polish 2l)
+│      AARUSH (80px, cropped)      │ wordmark centered (polish 2l)
 └──────────────────────────────────┘
 
 Menu open (<dialog>, full screen):
@@ -1715,7 +1719,7 @@ reach above the screen, reloads and the footer changed there. The list and rules
 - Tech stack: eyebrow, `h2`, each group heading, each chip.
 - Activity: eyebrow, `h2`, the calendar block (calendar, total, link, legend).
 - Contact: eyebrow, `h2`, the line, the controls row.
-- Footer: the © line, the credits line, the wordmark (M9d removed its controls row).
+- Footer: the © line, the credits line (removed in polish 2l), the wordmark (M9d removed its controls row).
 - Not the hero: it keeps 9a's intro (8.11).
 
 How:
@@ -2909,7 +2913,7 @@ arriving together; the first PR's 1x times in brackets):
 | Tech stack | The group headings fade in together (180, `--dur-base`, opacity only). The tiles pop in reading order, so group by group: from `--reveal-tile-scale` (.94) plus a fade, `--dur-fast`, `--stagger-tile` apart (45 ms as played) from 270; the 12th starts at 765. Past 12 they share the last step. | 990 [660] |
 | Activity | The weeks fade in column by column, left to right (opacity only, `--dur-fast` each): a column starts at its place in the view (`--p`, 0 to 1, the tooltip's) of `--dur-base`, from 180 (the last at 540); its month label goes with it. Then the row under it (total, View profile, legend) and "Updated" fade in (630, `--dur-base`). The brief's diagonal, square by square, was built first and dropped for speed (below; Aarush's pick). | 990 [660] |
 | Let's talk | The line, the email button, Resume, GitHub, LinkedIn rise one step apart, like the hero's intro: 180, 270, 360, 450, 540 (block, `--dur-base`). | 900 [600] |
-| Footer | The © line, the credits and the wordmark fade in (opacity only, `--dur-slow`) at 0, 90, 180. 9c's 20 px rise is gone; the wordmark's clip wrapper (2b3) stays. | 810 [540] |
+| Footer | The © line, the credits and the wordmark fade in (opacity only, `--dur-slow`) at 0, 90, 180; without the credits (polish 2l) the © line and the wordmark at 0, 90. 9c's 20 px rise is gone; the wordmark's clip wrapper (2b3) stays. | 810 [540] |
 
 Experience is on screen at load at 1440x900 and 390x844 (only the education tile plays there); its
 whole sequence plays on shorter screens. More roles or cards add one step each, up to 8 (`MAX_STEPS`).
@@ -3210,3 +3214,62 @@ Measured (final build):
   (Lighthouse, CLS 0, tap targets, no horizontal scroll) and 10 pass. 4, 5, 6 and 8 wait on content: placeholder
   projects with example.com demos and profile-only GitHub links, Git listed without a project, 0 pinned repos
   (PROGRESS, Still placeholder).
+
+### 8.43 Centered footer (polish 2l)
+The footer's © line ("© 2026 Aarush Penmetsa · Built with Astro") and the design-credits line sat left of the
+page's center. **Cause:** not padding, a grid or the scrollbar. The footer is a `page-column` (`margin-inline:
+auto`, 24/24 px or 16/16 px padding) and both paragraphs' boxes were exactly centered (0 px off), and
+`scrollbar-gutter` applies only under the scroll lock (8.31). The lines just kept the default `text-align:
+start` inside the 720 px box, so the © line's middle sat 217 px left of the page center at 1440 and 768 and
+36 px left at 390, the credits' 116 px and 58 px. **Fix:** `text-center text-balance` on the block holding
+the two lines (Footer.astro). The credits paragraph drops its `text-pretty` (it would override the inherited
+balance). The text, the links, their underline growth (8.40), focus rings, colors and every box stay as
+they were.
+
+**Round 2 (Aarush: "I want the big grey text of my name to be laterally centered at the bottom"):** the
+wordmark sat outside that block, on the column's left edge: its letters' middle was 42.75 px left of the page
+center at 1440 and 768 and 55.75 px left at 390. `text-center` on the wordmark's box centers its text box
+(the word's advance width) exactly. The word always fits the column (630 of 720 px from 768 up, 245 of 288
+at 320 and wider), so it is never clipped and never falls back to start alignment. The box, its height,
+the crop at 0.66em, the clip wrapper (8.31) and the fade-in entrance are unchanged.
+
+What remains is in the letters, not the layout: the drawn letters sit 2.5 px right of center from 768 up
+(2.75 in Chrome) and 0.75 px (1.25) at 390. The crop cuts the "A" where its legs are still narrow, so its
+visible left edge sits 16 px inside the text box at 180 px, while the "h" stem ends 11 px inside the right
+edge. Kept as is, with no optical nudge: the word comes from Settings (the name's first word), so a
+correction fitted to "A…h" would be wrong for another name or font.
+
+**Measured** (`qa/polish-2l/`, WebKit and Chrome, reduced motion):
+- `measure.mjs`: each line's ink edges (Range client rects, grouped by line) against half of
+  `documentElement.clientWidth`. Before: 0 px box offset; line offsets -216.99 / -116.21 (1440, 768),
+  -35.99 / -57.73 and -58.08 (390). After: 0.00 in WebKit, 0.01 at most in Chrome, every line.
+- `sweep.mjs`, every width from 320 to 760 and every 10 px to 1440 (509 widths): the worst line offset is
+  0.00 px (WebKit) and 0.01 (Chrome, also with classic scrollbars, `SCROLLBARS=1`); no link breaks across
+  lines (2j's rule, 8.40); the © line is one line everywhere; the credits wrap at 320-519 px into two lines of
+  243 and 242 px ("Design inspired by prasoon-mahawar.dev," / "andrijaweb.vercel.app and thegr8binil.me."),
+  the same break and line count as before, so the footer's height doesn't change. Right after a window is
+  resized down from 1440, Chrome lays the column out 16 px narrower for a moment (a 272 px box at 320, so the
+  286 px © line wraps whatever its alignment); it settles within 400 ms (`WAIT=400`, `resize-probe.mjs`).
+- `underline.mjs`: each link hovered at 2x; the accent-2 underline's ends and pixel count match main's within
+  half a CSS pixel (sub-pixel position, now that the lines start at fractional x) in both engines.
+- `wordmark.mjs` (round 2): the wordmark's text box (its alignment and the canvas advance width) and its
+  visible ink (two 2x screenshots, letters on and transparent, so the background grid cancels out) against
+  the page center. `SWEEP=1 STEP=10`, 115 widths from 320 to 1440 in WebKit and Chrome: text box 0.00 px off
+  at every width; visible ink at most 2.50 px (WebKit) and 2.75 px (Chrome) right; never clipped.
+- Screenshots with a temporary center guide (red, the page center), cyan ticks at each line's ends, yellow
+  at the wordmark's text box and orange at its visible ink, with every offset in the label:
+  `qa/polish-2l/<1440|768|390>.png` (WebKit) and `qa/polish-2l/chrome/` (not committed).
+
+**Round 3 (Aarush: remove the "Design inspired by…" line; the name slightly bigger on mobile):**
+- The credits line is gone: Settings' footer credits is empty (`footerCredits: ''`, what the CMS writes when
+  the field is cleared), and the footer already drops the line when it's empty. The field, its CMS form and
+  the component's support stay, so filling it brings the line back. The wordmark's entrance now follows the
+  © line by one `--stagger-intro` (it waited two, leaving an empty beat where the credits were).
+- The wordmark is 80 px below 768 (`--type-display-size` and its leading, 70 → 80; 180 from 768 up as before).
+  80 is the largest round size whose word still fits the 288 px column at 320 (280 px; 84 would need 294),
+  so it stays centered and is never clipped. Its box grows with it (0.66em: 46 → 53 px), so phone pages
+  are 7 px taller there and lose the credits' two lines above.
+- Measured: `wordmark.mjs` sweep (115 widths, both engines): text box 0.00 px off everywhere, never clipped;
+  the letters as drawn 1.25 px right at 320-767 (1.5 near 767) and 2.5 / 2.75 from 768, as in round 2.
+  `hscroll.mjs`: no horizontal scroll on /, /projects/ or the 404 at 14 widths from 320 to 1440 in either
+  engine. No "Design inspired" text on any built page.

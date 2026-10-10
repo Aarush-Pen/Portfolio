@@ -185,8 +185,40 @@ M11: QA loop and launch (chore/qa):
 - [x] Launch prep: /styleguide deleted; `site` was already https://www.aarushpenmetsa.com; sitemap, canonicals,
   og:url/og:image, JSON-LD and robots.txt use it on a production build (3 pages).
 
+Polish 2l: center the footer (chore/polish-2l):
+- [x] The footer's © line and design-credits line are centered on the page at every width (within 0.01 px,
+  320-1440, WebKit and Chrome). Cause: the column was already centered, but its text started at the left
+  edge (`text-align: start` in the 720 px box: the © line sat 217 px left of center at 1440 and 768, 36 at
+  390). `text-center` and `text-wrap: balance` on the lines' block; a line that wraps (the credits, 519 px
+  and down) splits into two even, centered halves. Text, links, their underline growth, focus, contrast and
+  the layout are unchanged (DESIGN.md 4.8, 8.43).
+- [x] Round 2 (Aarush): the big grey "Aarush" wordmark is centered on the page too, on phones and laptops.
+  It sat on the column's left edge (its letters' middle 43 px left of center at 1440 and 768, 56 at 390);
+  `text-center` on its box puts its text box exactly on the center at every width from 320 to 1440 (WebKit
+  and Chrome), never clipped. The letters as drawn sit 2.5-2.75 px right of center from 768 up and about 1 px
+  at 390, because the crop cuts the "A" narrow (DESIGN.md 8.43).
+- [x] Round 3 (Aarush): the "Design inspired by …" credits line is removed (Settings' footer credits is now
+  empty; the field stays, so filling it brings the line back), and the wordmark is a little bigger on phones:
+  80 px below 768 (was 70; 180 from 768 up as before), the largest round size that still fits at 320. Still
+  centered at every width and never clipped; no horizontal scroll (DESIGN.md 2.3, 4.8, 8.43).
+
 ## Decisions
 (date - decision - why)
+- 2026-10-10 - Polish 2l: the footer lines are centered by `text-center` on their block, not by an offset or
+  by changing the column - the column and the paragraphs' boxes were already centered (0 px off) and the
+  scrollbar gutter only applies under the scroll lock; only the text's alignment inside the box was off.
+- 2026-10-10 - Polish 2l: the credits paragraph drops `text-pretty` for the block's inherited `text-wrap:
+  balance` (the brief: balanced lines on narrow screens). It wraps at the same word and into the same two
+  lines as before, so no height changes.
+- 2026-10-10 - Polish 2l round 3: the footer's credits line is removed (Aarush's call; it was his M8 call to add
+  it, and M11's fresh-eyes review read it as a template hint). Removed by emptying Settings' footer credits, not
+  the field or the code: the CMS keeps the option, as `Leave empty to hide it` already promised.
+- 2026-10-10 - Polish 2l round 3: the phone wordmark is 80 px (`display` 70 -> 80 below 768; site 1's was 70) -
+  "slightly bigger" (+14%), and 80 is the largest round size whose word fits the 288 px column at 320 (84 would
+  overflow and lose its centering). The `display` token is the wordmark's alone, so nothing else changes.
+- 2026-10-10 - Polish 2l round 2: the "Aarush" wordmark is centered too (Aarush's call, after round 1 left it on
+  the left). Centered by its text box, with no optical nudge for the 2.5 px the cropped "A" leaves on the
+  left: the word comes from Settings, so a correction fitted to these letters would be wrong for another name.
 - 2026-10-09 - M11: QA screenshots are WebKit (Playwright 26.6), the Safari check M1 deferred, with Chromium as
   the cross-check; full pages are captured after a scripted scroll so the first-scroll entrances have played.
   The Playwright CLI's cold `--full-page` capture (taken as asked) shows sections past the first screen still
@@ -1248,8 +1280,6 @@ M11: QA loop and launch (chore/qa):
 - M11 fresh-eyes review, left for you (each reverses an earlier call, so I didn't change them):
   - The ↗ on the mobile tech chips read as "leads off the site, but where?" (they move the projects built
     with it to the top). Keep it, swap it for another cue, or drop it (M9d after-PR)?
-  - The footer's "Design inspired by …" line made it wonder whether the site is a template. Keep it, shorten
-    it (e.g. one "Credits" link), or drop it (M8)?
   - "What he's looking for and when" is only in Let's talk: bring back a hero line such as "Seeking a SWE
     internship, Summer 2027" (polish 1 removed the status line)?
   - Dates on projects ("how recent is each one?"): add a month/year field to the CMS and the cards?

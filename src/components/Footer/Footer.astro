@@ -1,7 +1,7 @@
 ---
 /**
- * Footer (DESIGN.md 4.8): copyright and the footer text ("Built with Astro"), a design-credits line for
- * the three reference sites, and the decorative "Aarush" wordmark cropped by the bottom of the page
+ * Footer (DESIGN.md 4.8): copyright and the footer text ("Built with Astro"), an optional credits line
+ * (Settings' footer credits; empty since polish 2l, which hides it), and the decorative "Aarush" wordmark cropped by the bottom of the page
  * (sites 1 and 3 both end this way). Both lines come from Settings, with [label](url) links. The year is the build year; the daily rebuild (M10) keeps it current.
  * No contact controls: Contact ("Let's talk") sits right above with all of them (M9d).
  */
@@ -25,7 +25,9 @@ const link =
 
 <!-- No overflow clip here: the wordmark clips itself (and its wrapper its reveal). -->
 <footer class="page-column mt-section">
-  <div class="border-t border-border pt-6">
+  <!-- The lines are centered on the page (polish 2l): the column already is, but its text started at the
+       left edge. Balanced, so a line that wraps splits into two even halves. -->
+  <div class="border-t border-border pt-6 text-center text-balance">
     <!-- First-scroll entrance (DESIGN.md 8.39): the lines and the wordmark fade in, one
          --stagger-intro apart. -->
     <p data-reveal="fade-slow" class="type-small text-text-subtle">
@@ -33,7 +35,7 @@ const link =
     </p>
     {
       credits.length > 0 && (
-        <p data-reveal="fade-slow" style={revealAt('var(--stagger-intro)')} class="mt-1 type-caption text-pretty text-text-subtle">
+        <p data-reveal="fade-slow" style={revealAt('var(--stagger-intro)')} class="mt-1 type-caption text-text-subtle">
           {credits.map((part) => (part.href ? <a href={part.href} class={link} data-text={part.text}>{part.text}</a> : part.text))}
         </p>
       )
@@ -41,7 +43,8 @@ const link =
   </div>
 
   <!-- Shows the top two thirds of the letters (cap top at 0.16em, baseline at 0.88em with
-       line-height 1), so the page bottom cuts them like a horizon. Drawn as generated content: it's
+       line-height 1), so the page bottom cuts them like a horizon. Centered on the page under the lines
+       (polish 2l); the word always fits the column. Drawn as generated content: it's
        decoration (WCAG 1.4.3 exempts it), so it has no text node for contrast checkers to flag. -->
   <!-- The page's last box. Its entrance only fades (8.39); until polish 2i it rose 20 px from below,
        which added 20 px of scroll height until it landed, and the page shrank under a fling (polish 2b3).
@@ -49,10 +52,10 @@ const link =
   <div class="mt-8 overflow-y-clip md:mt-10">
     <div
       data-reveal="fade-slow"
-      style={revealAt('var(--stagger-intro) * 2')}
+      style={revealAt(`var(--stagger-intro) * ${credits.length > 0 ? 2 : 1}`)}
       aria-hidden="true"
       data-wordmark={firstName}
-      class="h-[0.66em] overflow-hidden type-display whitespace-nowrap text-surface-hover select-none before:content-[attr(data-wordmark)]"
+      class="h-[0.66em] overflow-hidden text-center type-display whitespace-nowrap text-surface-hover select-none before:content-[attr(data-wordmark)]"
     ></div>
   </div>
 </footer>
