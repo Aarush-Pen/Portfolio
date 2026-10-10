@@ -1,0 +1,5 @@
+name: OpenCV
+descriptor: Open-source computer vision library
+group: frameworks.yml
+visible: true
+order: 999
