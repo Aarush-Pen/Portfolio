@@ -2,8 +2,9 @@
 
 Every piece of content on the site (your name and links, projects, technologies, roles, education,
 section headings, the resume) is editable in [Pages CMS](https://pagescms.org). Pages CMS is a form editor for
-files in this repo: each save is a commit to GitHub, and Vercel rebuilds the site from it. There is
-no database and nothing runs in the browser. Design (colors, fonts, spacing, layout, motion) stays
+files in this repo: each save is a commit to GitHub. Saves go to the `drafts` branch, and **Publish**
+sends them all to the live site at once (Editing and publishing, below). There is no database and
+nothing runs in the browser. Design (colors, fonts, spacing, layout, motion) stays
 in code.
 
 What the CMS edits:
@@ -36,31 +37,60 @@ If that name is taken, the CMS adds `-1`. The file keeps its first name when you
    Don't pick "All repositories": the app needs write access, and only to this repo. You can change
    this later at github.com/settings/installations (Pages CMS, Configure).
 3. Back in Pages CMS, open **Aarush-Pen/Portfolio**. It opens on the `main` branch, with the seven
-   entries above in the sidebar plus **Images** and **Documents**.
+   entries above in the sidebar plus **Images** and **Documents**. Switch to `drafts` (repository
+   menu at the top of the sidebar) and bookmark
+   [app.pagescms.org/Aarush-Pen/Portfolio/drafts](https://app.pagescms.org/Aarush-Pen/Portfolio/drafts)
+   to open there from now on.
 
-## Editing on main
+## Editing and publishing
 
-Edit a form and press **Save**. Pages CMS commits the change straight to `main` with a message like
-`content: update src/content/projects/project-one.yml`, and Vercel deploys `main` to production
-(www.aarushpenmetsa.com). There is no pull request or merge step.
+Edit on the `drafts` branch (the bookmark above, or pick `drafts` in the repository menu at the top
+of the sidebar). Edit a form and press **Save**. Pages CMS commits it to `drafts` with a message like
+`content: update src/content/projects/project-one.yml`. The save is stored on GitHub right away, so
+you can move between entries and sections, close the tab, or carry on from another computer without
+losing anything. Vercel doesn't build `drafts` (`vercel.json`), so saving costs no deploys and
+nothing goes live yet.
 
-To try something out before it goes live, use a branch. Open the repository menu at the top of
-the sidebar, choose **Manage branches**, type a new branch name and press **Create**. Edit there,
-and Vercel builds a preview of that branch at
-`portfolio-git-<branch>-aarushpenmetsa.vercel.app` (it asks you to log in to Vercel). Preview builds
-include **/preview/logos** for checking logo crops and **/preview/colors** for picking project colors,
-which production doesn't have. When you're
-happy, merge the branch into `main` on GitHub.
+When everything is ready, publish it all at once:
+1. Go to [github.com/Aarush-Pen/Portfolio/actions](https://github.com/Aarush-Pen/Portfolio/actions)
+   and pick **Publish drafts** in the list on the left.
+2. Press **Run workflow**, keep the branch on `main`, and press the green **Run workflow** button.
+
+It moves every save on `drafts` into `main` (`.github/workflows/publish-drafts.yml`), and Vercel
+deploys that once to www.aarushpenmetsa.com. The finished run lists the files it published. If
+there was nothing new, it says "Nothing to publish" and nothing is deployed. Afterwards `drafts`
+matches `main` again, ready for the next round.
+
+Code changes merged into `main` are copied into `drafts` automatically
+(`.github/workflows/sync-drafts.yml`), so the forms on `drafts` are always current.
+
+Saving on `main` itself still works the old way: every save goes live on its own, one deploy each.
+That's fine for a one-off fix, but Vercel limits how many deploys it runs, so make batches of edits
+on `drafts`.
+
+**If Publish fails with "both changed the same lines"**, the same file was saved differently on `main`
+and on `drafts`. The error names the files. On GitHub, open a pull request from `drafts` into `main`
+(Pull requests, New pull request, base `main`, compare `drafts`), press **Resolve conflicts**, keep
+the version you want, and then merge the pull request. Merging it publishes.
+
+**Previews.** `drafts` has no Vercel preview. To see drafts before publishing, run the site locally
+on that branch (`git checkout drafts && npm run dev`). Or use a branch of your own: open the
+repository menu, choose **Manage branches**, type a new branch name and press **Create**. Edit there,
+and Vercel builds a preview of that branch at `portfolio-git-<branch>-aarushpenmetsa.vercel.app` (it
+asks you to log in to Vercel). Every save there is a preview build, so keep those for small checks.
+Preview builds include **/preview/logos** for checking logo crops and **/preview/colors** for picking
+project colors, which production doesn't have. When you're happy, merge the branch into `main` on
+GitHub.
 
 ## How long until the site updates
 
-Vercel starts building within seconds of the commit, and a build takes about 15 seconds (10-13 s
-measured on this repo). Expect the change on www.aarushpenmetsa.com within about a minute of
-pressing Save. If you still see the old version, reload without the cache (Cmd+Shift+R).
+Publishing takes about 15 seconds. Vercel then starts building within seconds, and a build takes
+about 15 seconds (10-13 s measured on this repo). Expect the changes on www.aarushpenmetsa.com within
+about a minute of pressing Run workflow (or Save, on `main`). If you still see the old version, reload without the cache (Cmd+Shift+R).
 
 Two things refresh on their own schedule:
 - **GitHub stars and the Activity calendar** are fetched while the site builds, so they update on the
-  next build: any content save, or the daily rebuild at 10:17 UTC (6:17 am in Virginia in summer, 5:17
+  next build: any publish, or the daily rebuild at 10:17 UTC (6:17 am in Virginia in summer, 5:17
   am in winter). The "Updated" line under the calendar shows the date of the data on the live site.
 - **Link previews** (LinkedIn, Slack, iMessage) cache the image and text for days. LinkedIn's
   [Post Inspector](https://www.linkedin.com/post-inspector/) refreshes its copy.
@@ -85,7 +115,7 @@ cms:check found 1 problem:
   imageAlt: Required: this field is empty or missing.
 ```
 
-Fix that field in Pages CMS and save again: the new commit starts a new build.
+Fix that field in Pages CMS on `drafts`, save, and run Publish again: that starts a new build.
 
 Common causes:
 
@@ -179,7 +209,7 @@ offers, in this order:
 - **Custom hex**: any color you type in the matching hex field (`#` and six hex digits, e.g. `#ff5a36`).
 
 How to pick: open **/preview/colors** on a branch preview
-(`portfolio-git-<branch>-aarushpenmetsa.vercel.app/preview/colors`, see Editing on main) or with
+(`portfolio-git-<branch>-aarushpenmetsa.vercel.app/preview/colors`, see Previews under Editing and publishing) or with
 `npm run dev` (`localhost:4321/preview/colors`). For every project it shows the image, its five numbered
 image colors, the three colors the card uses now and a live card you can hover; then every preset by
 name. Make the change on a branch, check the page, then merge. Production doesn't build this page.
@@ -334,7 +364,7 @@ A logo sits in a small circle beside the title. **Logo fit** decides how it's pl
 **Logo background** is the plate behind it: Auto (white when the image has transparency, none
 otherwise), White, Dark or None.
 
-Check the crop at **/preview/logos** on a Vercel preview (a branch, see Editing on main) or with
+Check the crop at **/preview/logos** on a Vercel preview (a branch, see Previews under Editing and publishing) or with
 `npm run dev`: it shows every logo at actual size and at 4x with the circle drawn over it, plus the
 numbers Auto chose, which make a good starting point for Manual.
 
