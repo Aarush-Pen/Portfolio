@@ -706,7 +706,10 @@ reduced motion.
   decorative wordmark "Aarush" (`display`, Manrope 800, `--color-surface-hover`, `aria-hidden`).
   No source link: the repo is private.
 - Layout: a 1 px `border` rule at the top of the column, 24 px above the text; the section gap
-  (40/64) above it. The footer doesn't clip its overflow (the wordmark clips itself). The wordmark sits 32 px (40 at ≥768) below and is cut at 0.66em, just above
+  (40/64) above it. Both text lines are centered on the page at every width (`text-center` on their
+  block, polish 2l: the column was already centered, its text started at the left edge) and balanced
+  (`text-wrap: balance`), so a line that wraps splits into two even, centered halves: the credits at 519 px and narrower
+  (the © line stays on one line from 320 up; 8.43). The wordmark stays on the column's left edge. The footer doesn't clip its overflow (the wordmark clips itself). The wordmark sits 32 px (40 at ≥768) below and is cut at 0.66em, just above
   the baseline (caps start at 0.16em with line-height 1), so the top two thirds of the letters show
   and the page bottom crops them like site 1. Its scroll reveal (a 20 px rise) is clipped by a wrapper
   (`overflow-y: clip`) at the same edge, so the hidden wordmark never adds scroll height (polish 2b3,
@@ -819,8 +822,8 @@ reduced motion.
 │  One short line.                                                              │
 │  [ ✉ penmetsa.aarush@gmail.com ]   (Resume ↗)  ◯ GitHub ↗  ◯ LinkedIn ↗       │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│  © 2026 Aarush Penmetsa · Built with Astro                                    │
-│  Design inspired by prasoon-mahawar.dev, andrijaweb.vercel.app and …          │
+│                   © 2026 Aarush Penmetsa · Built with Astro                   │
+│      Design inspired by prasoon-mahawar.dev, andrijaweb.vercel.app and …      │
 │  A A R U S H  (180px wordmark, cropped, decorative)                           │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -885,8 +888,9 @@ reduced motion.
 │ [ ✉ penmetsa.aarush@gmail.com  ] │ full width
 │ (       Resume ↗       )  ◯   ◯  │ outline Resume, GitHub, LinkedIn
 ├──────────────────────────────────┤
-│ © 2026 Aarush Penmetsa · Built … │ footer (no controls since M9d)
-│ Design inspired by … (wraps)     │
+│ © 2026 Aarush Penmetsa · Built … │ footer (no controls since M9d; centered, polish 2l)
+│  Design inspired by prasoon-…,   │ credits: two balanced lines
+│ andrijaweb… and thegr8binil.me.  │
 │ AARUSH (70px, cropped)           │
 └──────────────────────────────────┘
 
@@ -3210,3 +3214,30 @@ Measured (final build):
   (Lighthouse, CLS 0, tap targets, no horizontal scroll) and 10 pass. 4, 5, 6 and 8 wait on content: placeholder
   projects with example.com demos and profile-only GitHub links, Git listed without a project, 0 pinned repos
   (PROGRESS, Still placeholder).
+
+### 8.43 Centered footer (polish 2l)
+The footer's © line ("© 2026 Aarush Penmetsa · Built with Astro") and the design-credits line sat left of the
+page's center. **Cause:** not padding, a grid or the scrollbar. The footer is a `page-column` (`margin-inline:
+auto`, 24/24 px or 16/16 px padding) and both paragraphs' boxes were exactly centered (0 px off), and
+`scrollbar-gutter` applies only under the scroll lock (8.31). The lines just kept the default `text-align:
+start` inside the 720 px box, so the © line's middle sat 217 px left of the page center at 1440 and 768 and
+36 px left at 390, the credits' 116 px and 58 px. **Fix:** `text-center text-balance` on the block holding
+the two lines (Footer.astro). The credits paragraph drops its `text-pretty` (it would override the inherited
+balance). The text, the links, their underline growth (8.40), focus rings, colors and every box stay as
+they were. The wordmark is outside that block, so it stays on the column's left edge.
+
+**Measured** (`qa/polish-2l/`, WebKit and Chrome, reduced motion):
+- `measure.mjs`: each line's ink edges (Range client rects, grouped by line) against half of
+  `documentElement.clientWidth`. Before: 0 px box offset; line offsets -216.99 / -116.21 (1440, 768),
+  -35.99 / -57.73 and -58.08 (390). After: 0.00 in WebKit, 0.01 at most in Chrome, every line.
+- `sweep.mjs`, every width from 320 to 760 and every 10 px to 1440 (509 widths): the worst line offset is
+  0.00 px (WebKit) and 0.01 (Chrome, also with classic scrollbars, `SCROLLBARS=1`); no link breaks across
+  lines (2j's rule, 8.40); the © line is one line everywhere; the credits wrap at 320-519 px into two lines of
+  243 and 242 px ("Design inspired by prasoon-mahawar.dev," / "andrijaweb.vercel.app and thegr8binil.me."),
+  the same break and line count as before, so the footer's height doesn't change. Right after a window is
+  resized down from 1440, Chrome lays the column out 16 px narrower for a moment (a 272 px box at 320, so the
+  286 px © line wraps whatever its alignment); it settles within 400 ms (`WAIT=400`, `resize-probe.mjs`).
+- `underline.mjs`: each link hovered at 2x; the accent-2 underline's ends and pixel count match main's within
+  half a CSS pixel (sub-pixel position, now that the lines start at fractional x) in both engines.
+- Screenshots with a temporary center guide (red, the page center) and cyan ticks at each line's ends:
+  `qa/polish-2l/<1440|768|390>.png` (WebKit) and `qa/polish-2l/chrome/` (not committed).

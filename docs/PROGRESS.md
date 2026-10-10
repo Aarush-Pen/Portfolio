@@ -185,8 +185,24 @@ M11: QA loop and launch (chore/qa):
 - [x] Launch prep: /styleguide deleted; `site` was already https://www.aarushpenmetsa.com; sitemap, canonicals,
   og:url/og:image, JSON-LD and robots.txt use it on a production build (3 pages).
 
+Polish 2l: center the footer (chore/polish-2l):
+- [x] The footer's © line and design-credits line are centered on the page at every width (within 0.01 px,
+  320-1440, WebKit and Chrome). Cause: the column was already centered, but its text started at the left
+  edge (`text-align: start` in the 720 px box: the © line sat 217 px left of center at 1440 and 768, 36 at
+  390). `text-center` and `text-wrap: balance` on the lines' block; a line that wraps (the credits, 519 px
+  and down) splits into two even, centered halves. Text, links, their underline growth, focus, contrast and
+  the layout are unchanged; the wordmark stays on the left (DESIGN.md 4.8, 8.43).
+
 ## Decisions
 (date - decision - why)
+- 2026-10-10 - Polish 2l: the footer lines are centered by `text-center` on their block, not by an offset or
+  by changing the column - the column and the paragraphs' boxes were already centered (0 px off) and the
+  scrollbar gutter only applies under the scroll lock; only the text's alignment inside the box was off.
+- 2026-10-10 - Polish 2l: the credits paragraph drops `text-pretty` for the block's inherited `text-wrap:
+  balance` (the brief: balanced lines on narrow screens). It wraps at the same word and into the same two
+  lines as before, so no height changes.
+- 2026-10-10 - Polish 2l: the cropped "Aarush" wordmark stays on the column's left edge - the tweak named the
+  two text lines and asked to keep the layout; whether to center it too is in Open questions.
 - 2026-10-09 - M11: QA screenshots are WebKit (Playwright 26.6), the Safari check M1 deferred, with Chromium as
   the cross-check; full pages are captured after a scripted scroll so the first-scroll entrances have played.
   The Playwright CLI's cold `--full-page` capture (taken as asked) shows sections past the first screen still
@@ -1257,6 +1273,8 @@ M11: QA loop and launch (chore/qa):
   - The giant cropped "Aarush" looked "clipped, not intentional" to it; both reference sites crop theirs (M8:
     keep). Keep?
   - "Software Engineer" next to "Computer science student": fine, or "Software Engineering student"?
+- Polish 2l: the footer's two lines are centered now, but the cropped "Aarush" wordmark under them still starts
+  at the column's left edge. Center it too, or keep it on the left?
 - M11: Safari closes the menu with a fade now; real-device check on your iPhone when convenient (Playwright's
   WebKit shows the header and menu glass blurred in its video frames, and the fade per frame).
 - Polish 2g: the placeholder covers are gray, so Auto and Image colors give grays until real screenshots
