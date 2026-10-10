@@ -239,8 +239,29 @@ Polish 2n: editable tech stack groups (chore/polish-2n):
   Project One's PostgreSQL tag still filtered); Languages deleted with three technologies in it (the build failed with
   one line each for Java, Python and TypeScript, and the branch's preview kept the last good build). Branch deleted.
 
+CMS drafts and Publish (chore/cms-drafts):
+- [x] Pages CMS edits the `drafts` branch: every Save is a commit there (kept on GitHub across entries, tabs and
+  devices), and Vercel never builds it (`vercel.json`, `git.deploymentEnabled.drafts: false`).
+- [x] Publish drafts (Actions, Run workflow) fast-forwards main to drafts, or merges them with a
+  `content: publish drafts` commit if main moved. That is one production deploy for any number of saves. It then
+  moves drafts up to main and lists the published files in the run summary. "Nothing to publish" when drafts adds
+  nothing; a conflict fails with the file names and how to resolve them.
+- [x] Sync drafts with main merges every push to main into drafts (code PRs, saves made on main), so the forms on
+  drafts stay current and Publish stays a fast-forward; three tries if a CMS save lands mid-run.
+- [x] Both scripts run against a scratch repo: no drafts branch, nothing to publish, fast-forward publish, sync after
+  a code push, merge publish after main moved, conflict (both fail cleanly, nothing pushed). docs/CMS.md: Editing
+  and publishing.
+
 ## Decisions
 (date - decision - why)
+- 2026-10-10 - CMS drafts: CMS saves batch on a `drafts` branch that Vercel skips, and one Publish workflow sends them
+  to main. Saving straight to main made one production deploy per save (15 in ten minutes on 2026-10-10), and Vercel
+  started refusing them. Pages CMS is hosted (app.pagescms.org), so its Save button can't be changed and no in-tab
+  buffer or close-tab warning can be added; that would need a self-hosted fork (Aarush's pick: the drafts branch).
+  Every save is already on GitHub, so nothing is lost when the tab closes, and no popup is needed.
+- 2026-10-10 - CMS drafts: Publish fast-forwards (or merges) and never force-pushes; main stays linear because sync
+  keeps drafts on top of main. A push to drafts by Publish uses the workflow token, which doesn't start Sync, so
+  the two can't loop. Both share a `drafts` concurrency group.
 - 2026-10-10 - Fix: collections drop `filename.field: create`, so Pages CMS names a new entry's file on save from
   the filled-in form. With the box, Pages CMS prefilled it once from the still-empty form (`.yml`, or `-.yml` for
   Experience) and saved that, so a new technology failed with `Invalid extension ""`. The box only let you type the
