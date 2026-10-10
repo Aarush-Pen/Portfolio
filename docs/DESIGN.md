@@ -3168,3 +3168,45 @@ Fixes:
   1.00 → 0.36 at 292 ms, closed by ~320 ms; Chromium 1.00 → 0.42 at 309 ms, gone at ~330. Menu links still
   close at once (the page scrolls to the section). Reduced motion: instant. polish 2b3's lock probe passes in
   both engines; focus returns to the Menu button (ring after Esc).
+
+Measured (final build):
+- **Against the spec** (`qa/m11/audit.mjs`, WebKit): every type style at 390/768/1440 matches 2.3; header 64; gutters
+  16/24; section gaps 40/64; title block → content 16 (Contact's line 8, part of its title block); card padding 16/20;
+  chips 34; no horizontal scroll on any page at 320/360/390/640/768/1024/1440; the one-liner ends at 260 of 844 px at
+  390 and 292 of 900 at 1440. Tap targets 44 px and up except the documented exemptions above.
+- **Against the references** (side-by-side sheets in `qa/round-1/sheets/`): site 1's type scale, heading rhythm
+  (eyebrow tight to the h2, 16 px to content), order and density hold; what differs is on record (gutters 2.5,
+  pill buttons 3.3, no banner/socials/carousel section 1, 10 px calendar cells 4.6, a 180 px wordmark 2.3). Site 2's
+  chip material and site 3's palette and interactions match 4.5 and 8.3-8.13.
+- **WebKit vs Chromium**: page heights equal and every box within 1 px on all three pages at all three widths
+  (`qa/m11/boxes.mjs`; the experience dates sit 1.1 px apart, inline baseline rounding); pixel differences are text
+  rasterization. WebKit's video frames show the header and menu glass blurred (its screenshots never do).
+- **Console**: no errors, warnings or page errors in either engine, on every page and through the menu, overlay,
+  tiles, tags, the pill, copy email and the calendar's keys (`qa/m11/console.mjs`).
+- **Keyboard** (`qa/m11/tab-walk.mjs`, Tab in Chromium, Alt+Tab in WebKit): skip link first; a ring on every stop;
+  none under the sticky header; no hidden or inert stop; the calendar one stop; menu (7 stops) and overlay (23)
+  keep focus inside (native modals hand it to the browser's own UI between last and first) and Esc returns it
+  to the opener with its ring.
+- **Reduced motion** (`qa/m11/reduced.mjs`): nothing hidden at load or after a scroll, no running animation (the
+  tech highlight's 900 ms hold is a constant), no cursor glow or progress bar, `scroll-behavior: auto`, no hero
+  intro, hovering a card moves nothing, the overlay and a tile filter are instant.
+- **axe-core 4.13** (`qa/m11/axe.mjs`, WCAG 2.0/2.1/2.2 A+AA, both engines, every page at 390/1440 plus the menu and
+  the overlay open): 0 violations, 0 best-practice findings. To review, as expected: `aria-controls` on the
+  `aria-haspopup` openers (the dialogs exist), contrast over pseudo-element backgrounds (measured in 8.7, 8.25), the
+  calendar's days (M7's exception).
+- **Lighthouse 13.5 mobile** (local production build, `qa/m11/lighthouse-final/`):
+
+  | Page | Performance | Accessibility | Best practices | SEO | FCP | LCP | TBT | CLS |
+  |---|---|---|---|---|---|---|---|---|
+  | / (3 runs) | 100, 100, 100 | 100 | 100 | 100 | 0.9-1.0 s | 1.8-1.9 s | 0 ms | 0 |
+  | /projects/ | 100 | 100 | 100 | 100 | 0.8 s | 1.7 s | 0 ms | 0 |
+  | /404.html | 100 | 100 | 100 | 63 (noindex, intended) | 0.8 s | 1.5 s | 0 ms | 0 |
+
+  Home page 69.7 KB gzipped (59.3 in M10b, before polish 2a-2k).
+- **CMS round trip** (scratch branch, deleted): one save per Pages CMS section, written with its serialization;
+  `cms:check` passed, the local build and the Vercel preview showed all six edits, and /resume.pdf served the newly
+  chosen, differently named PDF byte for byte (sha256) as `application/pdf`.
+- **Hireability checklist**: 1 (above the fold at 390 and 1440), 2, 3 (header and hero; /resume.pdf 200), 7, 9
+  (Lighthouse, CLS 0, tap targets, no horizontal scroll) and 10 pass. 4, 5, 6 and 8 wait on content: placeholder
+  projects with example.com demos and profile-only GitHub links, Git listed without a project, 0 pinned repos
+  (PROGRESS, Still placeholder).

@@ -19,7 +19,7 @@
 - [x] 10 GitHub data refresh (chore/github-refresh)
 - [x] 10a Project metrics (feat/project-metrics)
 - [x] 10b Pages CMS (feat/cms)
-- [ ] 11 QA loop and launch (chore/qa)
+- [x] 11 QA loop and launch (chore/qa)
 
 ## Tweaks backlog
 Small polish items, worked in batches (one branch per batch, one commit per tweak). Nothing open.
@@ -162,8 +162,64 @@ Polish 2k: uniform project card outline (chore/polish-2k):
   The frosted fill, the accent ring and glare on hover, the education tile's UVA ring, the sizes, focus and
   every animation are unchanged (DESIGN.md 8.8, 8.41).
 
+M11: QA loop and launch (chore/qa):
+- [x] Visual QA in WebKit 26.6 (the Safari check) and Chromium at 1440/768/390, against the three references,
+  DESIGN.md and the hireability checklist, in three rounds (captures in qa/round-1..3/, local). Type, spacing,
+  gutters, header, sections, chips, fold and horizontal scroll all match the spec; layout boxes agree within
+  1 px between the engines. Fixed: the menu's X and Menu button kept a focus ring after a tap (WebKit), project
+  tags had a 22 px hit area (now 30, 44 on touch) and tech tiles 42 (now 44), the menu vanished on close in
+  Safari (now fades as in Chrome), WebKit made the menu dialog itself a Tab stop.
+- [x] Fresh-eyes review (a subagent shown only the 390 and 1440 screenshots, as a recruiter with 30 seconds):
+  it read "UVA CS student who builds full-stack web apps and ML projects" at once and would click Resume, then
+  a Live demo. Fixed from its list: "View all repos" is now "All repos on GitHub", a missing link's note sits
+  above the card's links so link rows line up, and the phone calendar says "last 26 weeks shown". The rest
+  are past decisions or content (Open questions below, and the PR).
+- [x] Cursor glow lit lines raised to "strong" (decided after 9c): 21 / 19.8 / 18.6 / 12.9%.
+- [x] Accessibility: keyboard walk in both engines (skip link first, a ring on every stop, nothing under the
+  header, the calendar one stop, menu and overlay trap focus and return it), reduced motion (nothing hidden,
+  nothing moving), axe-core WCAG 2.0-2.2 A/AA on every page and state: no violations.
+- [x] Lighthouse mobile (local production build): home 100 / 100 / 100 / 100 in three runs, /projects/ 100s,
+  404 100 / 100 / 100 with SEO 63 (its intended noindex). No console errors in either engine.
+- [x] CMS round trip: one Pages-CMS-style save per section on a scratch branch, built locally and on its
+  Vercel preview; every edit showed and /resume.pdf served the newly chosen file byte for byte; branch deleted.
+- [x] Launch prep: /styleguide deleted; `site` was already https://www.aarushpenmetsa.com; sitemap, canonicals,
+  og:url/og:image, JSON-LD and robots.txt use it on a production build (3 pages).
+
 ## Decisions
 (date - decision - why)
+- 2026-10-09 - M11: QA screenshots are WebKit (Playwright 26.6), the Safari check M1 deferred, with Chromium as
+  the cross-check; full pages are captured after a scripted scroll so the first-scroll entrances have played.
+  The Playwright CLI's cold `--full-page` capture (taken as asked) shows sections past the first screen still
+  waiting for their entrance: expected, since nothing scrolls; a visitor never sees that.
+- 2026-10-09 - M11: polish 2f's `lastInput`/`focusWith` moved into Base.astro's head script (`window.lastInput()`,
+  `window.focusWith()`), shared by the overlay and the menu without an import (an import shared by two component
+  scripts becomes an external file and costs FCP, 8.12).
+- 2026-10-09 - M11: project tags get 30 px hit areas with a mouse and 44 on touch, not 44 everywhere - with a
+  fine pointer 44 would reach into the metrics above; on touch the row's free 16 px above and below takes it,
+  and each chip's own box stays on top so wrapped rows never steal a tap.
+- 2026-10-09 - M11: fresh-eyes fixes that change copy: "All repos on GitHub" (was "View all repos"; M4's
+  wording) and " · last 26 weeks shown" after the phone calendar's Updated date (22 below 368 px).
+- 2026-10-09 - M11: a card's missing-link note now sits above its links (it was under them) so link rows line
+  up across a row; DESIGN.md 4.4 only said "pinned to the card bottom".
+- 2026-10-09 - M11: in browsers without an `overlay` transition (WebKit 26) the menu's X and Esc fade it out
+  first and close it after `--dur-base-out`; Chrome keeps the CSS fade. Menu links still close at once, since
+  the page scrolls to the section (a delayed close would scroll a locked page).
+- 2026-10-09 - M11: the menu `<dialog>` is `tabindex="-1"` - WebKit made it a Tab stop (a ring around the
+  whole screen); Chrome didn't.
+- 2026-10-09 - M11: internal links to /projects end in a slash (`/projects/`), matching its canonical and
+  sitemap entry; both forms serve 200 on Vercel.
+- 2026-10-09 - M11: left as they are, from the fresh-eyes review (past decisions; Open questions): the ↗ on
+  mobile tech chips, the footer's design credits, the cropped wordmark, no "seeking an internship" line, no
+  Contact in the nav, "Software Engineer" as the title.
+- 2026-10-09 - M11: the CMS test wrote each save with Pages CMS's own serialization (qa/m11/cms-edit.mjs, from
+  M10b's round trip) instead of the CMS UI, which needs Aarush's GitHub sign-in; it was pushed to a scratch
+  branch so Vercel built it, then deleted. Its preview deployment stays in Vercel's list.
+- 2026-10-09 - M11: Lighthouse numbers come from the local production build (`astro preview`) - Vercel previews
+  send `x-robots-tag: noindex`, which would sink SEO there.
+- 2026-10-09 - M11: unblurred bands behind the open menu in Playwright's bundled Chromium are its headless
+  shell's compositor: system Chrome blurs evenly and WebKit's video frames show the header and menu blurred.
+- 2026-10-09 - M11: `qa/polish-2d/break-9e.mjs` fails 33 cases in Chrome and 31 in WebKit, the same cases on
+  main (expectations from before polish 2e and 2i: a grid of five, no inline entrance styles); no page errors.
 - 2026-10-09 - M11: the cursor glow's lit lines are "strong" (decided after 9c, folded into M11 by Aarush):
   pink / purple / blue / cyan 21 / 19.8 / 18.6 / 12.9% (bold was 16.8 / 14.5 / 13.9 / 9.3), soft fill and
   balance unchanged. Solved for 4.5:1 for every text color on a lit pixel, with the OKLCH mixes between
@@ -1189,12 +1245,26 @@ Polish 2k: uniform project card outline (chore/polish-2k):
   applies from 768 up; "all widths" there means 768 and 1440.
 
 ## Open questions for Aarush
+- M11 fresh-eyes review, left for you (each reverses an earlier call, so I didn't change them):
+  - The ↗ on the mobile tech chips read as "leads off the site, but where?" (they move the projects built
+    with it to the top). Keep it, swap it for another cue, or drop it (M9d after-PR)?
+  - The footer's "Design inspired by …" line made it wonder whether the site is a template. Keep it, shorten
+    it (e.g. one "Credits" link), or drop it (M8)?
+  - "What he's looking for and when" is only in Let's talk: bring back a hero line such as "Seeking a SWE
+    internship, Summer 2027" (polish 1 removed the status line)?
+  - Dates on projects ("how recent is each one?"): add a month/year field to the CMS and the cards?
+  - Contact in the desktop nav (polish 1 removed it)?
+  - The giant cropped "Aarush" looked "clipped, not intentional" to it; both reference sites crop theirs (M8:
+    keep). Keep?
+  - "Software Engineer" next to "Computer science student": fine, or "Software Engineering student"?
+- M11: Safari closes the menu with a fade now; real-device check on your iPhone when convenient (Playwright's
+  WebKit shows the header and menu glass blurred in its video frames, and the fade per frame).
 - Polish 2g: the placeholder covers are gray, so Auto and Image colors give grays until real screenshots
   land; the placeholders keep their old presets. Switch each real project to Auto (or an image color) when
   its screenshot is in?
-- Polish 2f: `qa/polish-2d/break-9e.mjs` fails six cases on main too, expectations from before polish 2e
-  (a landed overlay closing to a bare URL, a grid of five). Update the script to 2e's rules next time
-  it's touched?
+- `qa/polish-2d/break-9e.mjs` now fails 33 cases in Chrome and 31 in WebKit, on main too: expectations from
+  before polish 2e (a grid of five, a landed overlay closing to a bare URL) and 2i (cards with inline
+  entrance styles count as "leftover"). Rewrite it to today's rules before the next overlay change?
 - GITHUB_TOKEN: set in Vercel for Production and Preview, and builds there fetch live data. There's
   still no local .env, so `npm run dev` and local builds keep the 2026-10-01 github.json ("Updated
   October 1, 2026"). Add the token to .env if you want fresh data locally.
@@ -1230,8 +1300,6 @@ Polish 2k: uniform project card outline (chore/polish-2k):
   brighter glare would need it to skip the text area (e.g. only over the image). Want that?
 - M9b: project accents on the placeholders are pink, aqua and orange to show the range; pick each real
   project's accent when the content lands (M10b's CMS form).
-- Safari: Playwright's WebKit showed the glass, glow, wave and arrows like Chrome; check the header's
-  backdrop blur in real Safari in M11.
 - M9d: a tech chip links when a visible project uses it (since M10b projects pick technologies from the
   list, so the spelling always matches). Add Astro / Tailwind CSS / Git to a project if you want those
   chips to link.
@@ -1245,15 +1313,25 @@ Polish 2k: uniform project card outline (chore/polish-2k):
   any (Percentage, Result)?
 
 ## Still placeholder
-- Projects (5: four featured, Project Five not), including their metrics (made-up numbers chosen to show
-  every type); their GitHub URLs are the profile, so no stars show
-- Experience: 2 placeholder roles (one is current, so "Present" shows), the degree and coursework
-- The resume (src/assets/documents/resume.pdf, a placeholder page)
-- Photos and project images (src/assets/media/site/avatar.svg and src/assets/media/projects/project-1..5.svg)
-- Contact line wording (Sections, Contact)
-- Experience logos: src/assets/media/logos/placeholder-square.png and placeholder-wide.png
-- Tech stack set (src/content/technologies/)
-- Bio (Settings; search data only)
+Checked in M11 (src/content/ TODOs, "Placeholder", example.com, placeholder media):
+- Projects: all five (Project One to Five; Five not featured): titles, summaries ("Placeholder. One line on
+  what it is and why it exists."), roles, made-up metrics, gray SVG covers
+  (src/assets/media/projects/project-1..5.svg) and their alt text ("Placeholder image for Project N").
+- Project links: every GitHub URL is the profile (https://github.com/Aarush-Pen), so no stars show (five build
+  warnings); Live demo is https://example.com on Projects One, Two, Four and Five; Project Three's note
+  reads "No live demo. TODO, one line on why (e.g. it needs a local GPU)."
+- Project colors: the placeholders keep presets (violet, pink, aqua, orange, rose); Auto once covers are real.
+- Experience: two roles ("Role Title", "Organization · City, ST"; "Software Engineering Intern",
+  "Company Name · City, ST"), placeholder bullets, and placeholder logos
+  (src/assets/media/logos/placeholder-square.png, placeholder-wide.png).
+- Education: "Degree and major (TODO)" and coursework "Course One, Course Two, Course Three".
+- Tech stack: the placeholder set (12); Git is listed but no project or role uses it (hireability item 6).
+- Hero photo: src/assets/media/site/avatar.svg (placeholder silhouette).
+- Link preview: src/assets/media/site/og.png (no photo yet; regenerate from /preview/og or upload in Settings).
+- Resume: src/assets/documents/resume.pdf, a placeholder page.
+- Bio (Settings; search data only): "Placeholder. …".
+- Contact line (Sections, Contact): my wording, marked TODO.
+- GitHub profile: 0 pinned repos (hireability item 8).
 
 ## Remove or exclude before launch
 - /styleguide: deleted in M11 (with the `tokens.ts` lists only it read).
