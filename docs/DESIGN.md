@@ -709,7 +709,8 @@ reduced motion.
   (40/64) above it. Both text lines are centered on the page at every width (`text-center` on their
   block, polish 2l: the column was already centered, its text started at the left edge) and balanced
   (`text-wrap: balance`), so a line that wraps splits into two even, centered halves: the credits at 519 px and narrower
-  (the © line stays on one line from 320 up; 8.43). The wordmark stays on the column's left edge. The footer doesn't clip its overflow (the wordmark clips itself). The wordmark sits 32 px (40 at ≥768) below and is cut at 0.66em, just above
+  (the © line stays on one line from 320 up; 8.43). The wordmark is centered too (`text-center` on its box,
+  polish 2l round 2; the word always fits the column: 630 of 720 px from 768, 245 of 288 at 320). The footer doesn't clip its overflow (the wordmark clips itself). The wordmark sits 32 px (40 at ≥768) below and is cut at 0.66em, just above
   the baseline (caps start at 0.16em with line-height 1), so the top two thirds of the letters show
   and the page bottom crops them like site 1. Its scroll reveal (a 20 px rise) is clipped by a wrapper
   (`overflow-y: clip`) at the same edge, so the hidden wordmark never adds scroll height (polish 2b3,
@@ -824,7 +825,7 @@ reduced motion.
 ├──────────────────────────────────────────────────────────────────────────────┤
 │                   © 2026 Aarush Penmetsa · Built with Astro                   │
 │      Design inspired by prasoon-mahawar.dev, andrijaweb.vercel.app and …      │
-│  A A R U S H  (180px wordmark, cropped, decorative)                           │
+│         A A R U S H  (180px wordmark, centered, cropped, decorative)          │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -891,7 +892,7 @@ reduced motion.
 │ © 2026 Aarush Penmetsa · Built … │ footer (no controls since M9d; centered, polish 2l)
 │  Design inspired by prasoon-…,   │ credits: two balanced lines
 │ andrijaweb… and thegr8binil.me.  │
-│ AARUSH (70px, cropped)           │
+│      AARUSH (70px, cropped)      │ wordmark centered (polish 2l)
 └──────────────────────────────────┘
 
 Menu open (<dialog>, full screen):
@@ -3224,7 +3225,20 @@ start` inside the 720 px box, so the © line's middle sat 217 px left of the pag
 36 px left at 390, the credits' 116 px and 58 px. **Fix:** `text-center text-balance` on the block holding
 the two lines (Footer.astro). The credits paragraph drops its `text-pretty` (it would override the inherited
 balance). The text, the links, their underline growth (8.40), focus rings, colors and every box stay as
-they were. The wordmark is outside that block, so it stays on the column's left edge.
+they were.
+
+**Round 2 (Aarush: "I want the big grey text of my name to be laterally centered at the bottom"):** the
+wordmark sat outside that block, on the column's left edge: its letters' middle was 42.75 px left of the page
+center at 1440 and 768 and 55.75 px left at 390. `text-center` on the wordmark's box centers its text box
+(the word's advance width) exactly. The word always fits the column (630 of 720 px from 768 up, 245 of 288
+at 320 and wider), so it is never clipped and never falls back to start alignment. The box, its height,
+the crop at 0.66em, the clip wrapper (8.31) and the fade-in entrance are unchanged.
+
+What remains is in the letters, not the layout: the drawn letters sit 2.5 px right of center from 768 up
+(2.75 in Chrome) and 0.75 px (1.25) at 390. The crop cuts the "A" where its legs are still narrow, so its
+visible left edge sits 16 px inside the text box at 180 px, while the "h" stem ends 11 px inside the right
+edge. Kept as is, with no optical nudge: the word comes from Settings (the name's first word), so a
+correction fitted to "A…h" would be wrong for another name or font.
 
 **Measured** (`qa/polish-2l/`, WebKit and Chrome, reduced motion):
 - `measure.mjs`: each line's ink edges (Range client rects, grouped by line) against half of
@@ -3239,5 +3253,10 @@ they were. The wordmark is outside that block, so it stays on the column's left 
   286 px © line wraps whatever its alignment); it settles within 400 ms (`WAIT=400`, `resize-probe.mjs`).
 - `underline.mjs`: each link hovered at 2x; the accent-2 underline's ends and pixel count match main's within
   half a CSS pixel (sub-pixel position, now that the lines start at fractional x) in both engines.
-- Screenshots with a temporary center guide (red, the page center) and cyan ticks at each line's ends:
+- `wordmark.mjs` (round 2): the wordmark's text box (its alignment and the canvas advance width) and its
+  visible ink (two 2x screenshots, letters on and transparent, so the background grid cancels out) against
+  the page center. `SWEEP=1 STEP=10`, 115 widths from 320 to 1440 in WebKit and Chrome: text box 0.00 px off
+  at every width; visible ink at most 2.50 px (WebKit) and 2.75 px (Chrome) right; never clipped.
+- Screenshots with a temporary center guide (red, the page center), cyan ticks at each line's ends, yellow
+  at the wordmark's text box and orange at its visible ink, with every offset in the label:
   `qa/polish-2l/<1440|768|390>.png` (WebKit) and `qa/polish-2l/chrome/` (not committed).

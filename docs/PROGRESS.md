@@ -191,7 +191,12 @@ Polish 2l: center the footer (chore/polish-2l):
   edge (`text-align: start` in the 720 px box: the © line sat 217 px left of center at 1440 and 768, 36 at
   390). `text-center` and `text-wrap: balance` on the lines' block; a line that wraps (the credits, 519 px
   and down) splits into two even, centered halves. Text, links, their underline growth, focus, contrast and
-  the layout are unchanged; the wordmark stays on the left (DESIGN.md 4.8, 8.43).
+  the layout are unchanged (DESIGN.md 4.8, 8.43).
+- [x] Round 2 (Aarush): the big grey "Aarush" wordmark is centered on the page too, on phones and laptops.
+  It sat on the column's left edge (its letters' middle 43 px left of center at 1440 and 768, 56 at 390);
+  `text-center` on its box puts its text box exactly on the center at every width from 320 to 1440 (WebKit
+  and Chrome), never clipped. The letters as drawn sit 2.5-2.75 px right of center from 768 up and about 1 px
+  at 390, because the crop cuts the "A" narrow (DESIGN.md 8.43).
 
 ## Decisions
 (date - decision - why)
@@ -201,8 +206,9 @@ Polish 2l: center the footer (chore/polish-2l):
 - 2026-10-10 - Polish 2l: the credits paragraph drops `text-pretty` for the block's inherited `text-wrap:
   balance` (the brief: balanced lines on narrow screens). It wraps at the same word and into the same two
   lines as before, so no height changes.
-- 2026-10-10 - Polish 2l: the cropped "Aarush" wordmark stays on the column's left edge - the tweak named the
-  two text lines and asked to keep the layout; whether to center it too is in Open questions.
+- 2026-10-10 - Polish 2l round 2: the "Aarush" wordmark is centered too (Aarush's call, after round 1 left it on
+  the left). Centered by its text box, with no optical nudge for the 2.5 px the cropped "A" leaves on the
+  left: the word comes from Settings, so a correction fitted to these letters would be wrong for another name.
 - 2026-10-09 - M11: QA screenshots are WebKit (Playwright 26.6), the Safari check M1 deferred, with Chromium as
   the cross-check; full pages are captured after a scripted scroll so the first-scroll entrances have played.
   The Playwright CLI's cold `--full-page` capture (taken as asked) shows sections past the first screen still
@@ -1273,8 +1279,6 @@ Polish 2l: center the footer (chore/polish-2l):
   - The giant cropped "Aarush" looked "clipped, not intentional" to it; both reference sites crop theirs (M8:
     keep). Keep?
   - "Software Engineer" next to "Computer science student": fine, or "Software Engineering student"?
-- Polish 2l: the footer's two lines are centered now, but the cropped "Aarush" wordmark under them still starts
-  at the column's left edge. Center it too, or keep it on the left?
 - M11: Safari closes the menu with a fade now; real-device check on your iPhone when convenient (Playwright's
   WebKit shows the header and menu glass blurred in its video frames, and the fade per frame).
 - Polish 2g: the placeholder covers are gray, so Auto and Image colors give grays until real screenshots
