@@ -2,7 +2,7 @@
 /**
  * Projects (DESIGN.md 4.4, 8.17, 8.19, 8.21): a card per featured project in src/content/projects/
  * (sorted by `featuredOrder`), then "View all projects" (the All projects overlay; /projects without
- * JS) and "View all repos" (GitHub).
+ * JS) and "All repos on GitHub".
  *
  * Tech to projects (M9d, 9e, polish 2e). A tech tile (Tech stack) or a card's tag is a button (polish
  * 2b: no link preview) that pushes #projects?tech=<slug>: the page scrolls here and the grid shows four
@@ -142,10 +142,9 @@ const section = (await getSections()).projects;
     <Button href="/projects" label="View all projects" icon="grid" data-all-projects-open />
     <FillLink
       href={site.github.repos}
-      label="View all repos"
+      label="All repos on GitHub"
       icon="github"
       brand="github"
-      ariaLabel="View all repos on GitHub"
       outline
     />
   </div>

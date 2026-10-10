@@ -524,7 +524,8 @@ reduced motion.
   first one's image has a gentle scroll parallax) · "View all N <Tech> projects ↗" under the grid while
   more than four use the chosen technology (8.33) · two buttons at the end (site 1's "show all" position, M9e): "View
   all projects" (outline Button, grid icon; opens the All projects overlay, 8.21, or /projects without
-  JS) and "View all repos ↗" (an outline FillLink: GitHub's green fill, label and outline, arrow nudge).
+  JS) and "All repos on GitHub ↗" (an outline FillLink: GitHub's green fill, label and outline, arrow
+  nudge; "View all repos" until M11, when the fresh-eyes review couldn't tell the two apart).
   Side by side and centered from 640, stacked full width below. They replace M4's "All repos on GitHub".
 - Data (M9e): `visible` (default true; hidden projects show nowhere), `featured` (default false: the
   grid is a curated set), `featuredOrder` (the grid; empty means `allOrder`'s place) and `allOrder` (All
@@ -3134,3 +3135,6 @@ Fixes:
   are: the calendar's 10 px days (M7, 2.5.8's essential exception) and the footer's inline text links
   (2.5.8's inline exception).
 - **Glow lit lines "strong"** (decided after 9c, built here): 8.6 and 8.7.
+- **"All repos on GitHub"** (fresh-eyes review: "I can't tell 'View all projects' from 'View all repos'
+  without clicking both"): the GitHub button names where it goes, M4's wording. Its accessible name is the
+  label plus "(opens in a new tab)". Fits beside "View all projects" from 640 and full width below.
