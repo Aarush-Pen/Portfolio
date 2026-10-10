@@ -1,5 +1,0 @@
-name: FastAPI
-descriptor: Python web APIs
-group: frameworks.yml
-visible: true
-order: 40
