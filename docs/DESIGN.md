@@ -3104,3 +3104,14 @@ Fixes:
   shows only after a keyboard open or close (Enter, Space, Esc), in WebKit and Chrome
   (`qa/m11/menu-focus.mjs`); the overlay's close tests still pass 27/27 in both engines and with the
   fallback (`qa/polish-2d/close-focus.mjs`), and polish 2f's X probe passes.
+- **Tap targets** (`qa/m11/audit.mjs` probes each control's effective hit area with `elementFromPoint`,
+  1 px steps). Project-card tags (polish 2b's buttons, the grid's and the overlay's) were 22 px tall,
+  under WCAG 2.5.8's 24, and the tech tiles 42, not the 44 their comment promised: an absolute box's
+  insets count from inside the parent's 1 px border. Tags now reach 4 px past the chip all round (30 ×
+  chip + 8; neighbors' areas meet, never overlap) and on touch (`pointer: coarse`) 11 px above and below,
+  44 px, into the row's free 16 px; a chip's own box (`::before`, `z-index: 2`) sits above every extended
+  area (`::after`, 1), so wrapped rows hand the gap between them to the lower row and no tap on a chip
+  ever lands on its neighbor (`qa/m11/tag-hit.mjs`, also with the tags forced onto two rows). Tiles
+  reach 44 (`inset: -6px -1px`; an upper tile cedes 2 px to the row below, as designed). Left as they
+  are: the calendar's 10 px days (M7, 2.5.8's essential exception) and the footer's inline text links
+  (2.5.8's inline exception).
