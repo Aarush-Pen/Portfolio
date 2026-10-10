@@ -1,15 +1,24 @@
-# Publishes the CMS drafts: moves everything saved on the drafts branch into main, which Vercel deploys
-# once. Pages CMS edits drafts (docs/CMS.md, Editing and publishing); Vercel never builds that branch
-# (vercel.json), so saving there costs no deploys. Run it from GitHub: Actions > Publish drafts > Run
-# workflow.
+# Publishes the CMS drafts: builds everything saved on the drafts branch and, only if the build passes,
+# moves it into main, which Vercel deploys once. Pages CMS edits drafts (docs/CMS.md, Editing and
+# publishing) and runs this from its Publish button in the sidebar (`actions` in .pages.yml); it also
+# runs from GitHub (Actions > Publish drafts > Run workflow). Vercel never builds drafts (vercel.json),
+# so saving there costs no deploys.
 #
-# main normally fast-forwards to drafts (sync-drafts.yml keeps drafts on top of main). If main has
-# moved on, the drafts are merged with a "content: publish drafts" commit. Afterwards drafts is moved
-# up to main, so the next round of edits starts level. Nothing is ever force-pushed.
+# The build is the same `npm run build` Vercel runs (cms:check, then Astro's schemas), so content that
+# would fail on Vercel stops here and main keeps the last good version. main normally fast-forwards to
+# drafts (sync-drafts.yml keeps drafts on top of main); if main has moved on, the drafts are merged
+# with a "content: publish drafts" commit. Afterwards drafts is moved up to main, so the next round
+# starts level. Nothing is ever force-pushed.
 name: Publish drafts
 
 on:
   workflow_dispatch:
+    inputs:
+      # Sent by Pages CMS (who pressed Publish, from which branch); not used, and empty from GitHub.
+      payload:
+        description: Pages CMS payload as JSON
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -23,13 +32,14 @@ jobs:
   publish:
     name: Publish drafts to main
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Merge drafts into main
+        id: merge
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -37,37 +47,85 @@ jobs:
 
           if ! git ls-remote --exit-code --heads origin drafts >/dev/null; then
             echo "::notice::There is no drafts branch yet, so there is nothing to publish."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git fetch origin main drafts
           if [ -z "$(git rev-list origin/main..origin/drafts)" ]; then
-            echo "::notice::Nothing to publish: drafts has no saves that main doesn't already have."
+            echo "::notice::Nothing to publish: drafts has no saves that aren't live already. (Saves made on main go live by themselves.)"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          before=$(git rev-parse origin/main)
+          echo "before=$(git rev-parse origin/main)" >> "$GITHUB_OUTPUT"
           git checkout -B main origin/main
           if ! git merge --ff-only origin/drafts 2>/dev/null; then
             if ! git merge --no-ff origin/drafts -m "content: publish drafts"; then
               files=$(git diff --name-only --diff-filter=U | paste -sd ',' - | sed 's/,/, /g')
               git merge --abort
-              echo "::error::Drafts and main both changed the same lines in: $files. On GitHub, open a pull request from drafts into main, press Resolve conflicts, keep the version you want, and merge the pull request: that publishes (docs/CMS.md)."
+              echo "::error::Nothing was published: drafts and main both changed the same lines in $files. On GitHub, open a pull request from drafts into main, press Resolve conflicts, keep the version you want, and merge the pull request: that publishes (docs/CMS.md)."
               exit 1
             fi
           fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        if: steps.merge.outputs.publish == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        if: steps.merge.outputs.publish == 'true'
+        run: npm ci --no-audit --no-fund
+
+      # No GITHUB_TOKEN reaches the build, so the GitHub data comes from the seed (fetch-github.mjs);
+      # Vercel fetches it fresh when it builds main.
+      - name: Build the drafts as Vercel will
+        if: steps.merge.outputs.publish == 'true'
+        run: |
+          set -uo pipefail
+          if npm run build > build.log 2>&1; then
+            exit 0
+          fi
+          # cms:check and Astro name the file and the field; show those lines first.
+          problems=$(grep -E "cms:check found|^  - |Error\]|^  [A-Za-z]+: " build.log | head -20 || true)
+          [ -n "$problems" ] || problems=$(tail -5 build.log)
+          {
+            echo "## Nothing was published: the build failed"
+            echo
+            echo "Fix these in Pages CMS on drafts, save, and press Publish again. The live site is unchanged."
+            echo
+            echo '```'
+            echo "$problems"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r line; do
+            [ -n "$line" ] && echo "::error::$line"
+          done <<< "$problems"
+          echo "--- full build log ---"
+          cat build.log
+          exit 1
+
+      - name: Push to main
+        if: steps.merge.outputs.publish == 'true'
+        env:
+          BEFORE: ${{ steps.merge.outputs.before }}
+        run: |
+          set -euo pipefail
           git push origin main
 
           # A save made while this ran leaves drafts ahead of the old tip; the next Publish picks it up.
           if ! git push origin main:drafts; then
-            echo "::warning::Published, but drafts got a new save while publishing. Run Publish again to send it too."
+            echo "::warning::Published, but drafts got a new save while publishing. Press Publish again to send it too."
           fi
 
           {
-            echo "## Published to main"
+            echo "## Published"
             echo
             echo '```'
-            git diff --stat "$before" main
+            git diff --stat "$BEFORE" main
             echo '```'
             echo
-            echo "Vercel is building it now; the site updates in about a minute."
+            echo "Vercel is deploying it now; www.aarushpenmetsa.com updates in about a minute."
           } >> "$GITHUB_STEP_SUMMARY"
