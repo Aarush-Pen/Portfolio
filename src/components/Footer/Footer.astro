@@ -43,7 +43,8 @@ const link =
   </div>
 
   <!-- Shows the top two thirds of the letters (cap top at 0.16em, baseline at 0.88em with
-       line-height 1), so the page bottom cuts them like a horizon. Drawn as generated content: it's
+       line-height 1), so the page bottom cuts them like a horizon. Centered on the page under the lines
+       (polish 2l); the word always fits the column. Drawn as generated content: it's
        decoration (WCAG 1.4.3 exempts it), so it has no text node for contrast checkers to flag. -->
   <!-- The page's last box. Its entrance only fades (8.39); until polish 2i it rose 20 px from below,
        which added 20 px of scroll height until it landed, and the page shrank under a fling (polish 2b3).
@@ -54,7 +55,7 @@ const link =
       style={revealAt('var(--stagger-intro) * 2')}
       aria-hidden="true"
       data-wordmark={firstName}
-      class="h-[0.66em] overflow-hidden type-display whitespace-nowrap text-surface-hover select-none before:content-[attr(data-wordmark)]"
+      class="h-[0.66em] overflow-hidden text-center type-display whitespace-nowrap text-surface-hover select-none before:content-[attr(data-wordmark)]"
     ></div>
   </div>
 </footer>
