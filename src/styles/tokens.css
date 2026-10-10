@@ -328,8 +328,8 @@
     /* Type scale (2.3). Phone values here, >=768 overrides below. */
     --type-display-family: var(--font-display);
     --type-display-weight: 800;
-    --type-display-size: 4.375rem;
-    --type-display-leading: 4.375rem;
+    --type-display-size: 5rem;
+    --type-display-leading: 5rem;
 
     --type-h1-family: var(--font-display);
     --type-h1-weight: 700;
