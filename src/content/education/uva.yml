@@ -1,8 +1,17 @@
-# TODO: degree and major (BRIEF.md says FILL IN), and 3-5 real courses (or delete coursework).
 school: University of Virginia
-degree: Degree and major (TODO)
+degree: Bachelor's in Computer science
 location: Charlottesville, VA
-graduation: '2028-05'
-coursework: [Course One, Course Two, Course Three]
+graduation: 2028-05
+coursework:
+  - Data Structures & Algorithms
+  - Computer Systems
+  - Discrete Math
+  - Data Privacy in ML
 visible: true
 order: 999
+logo: ../../assets/media/logos/622f3dc9ae7f8f3715381b2b-1.png
+logoFit: auto
+logoZoom: 100
+logoOffsetX: 0
+logoOffsetY: 0
+logoBackground: auto
