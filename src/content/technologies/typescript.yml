@@ -2,4 +2,4 @@ name: TypeScript
 descriptor: Typed JavaScript
 group: languages.yml
 visible: true
-order: 20
+order: 30
