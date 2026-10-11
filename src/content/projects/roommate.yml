@@ -1,0 +1,29 @@
+title: RoomMate
+summary: Roommate-matching mobile app built with a team at Project Code,
+  featuring real-time chat and in-app payments
+role: Backend, team of 13
+image: ../../assets/media/projects/new-project.png
+imageAlt: RoomMate App Screen
+imageFocus: center
+technologies:
+  - react-native.yml
+  - supabase.yml
+  - stripe.yml
+github: https://github.com/Project-Code-UVA/Roommate
+showGithub: true
+showStars: false
+demo: https://None
+showDemo: false
+linkNote: No live demo yet
+metrics:
+  - text: Built 6 messaging, authentication, and sign-up screens in React Native
+    type: other
+  - text: Integrated Stripe payments through secure webhook endpoints
+    type: money
+featured: true
+featuredOrder: 30
+allOrder: 999
+visible: true
+accent: image-1
+shimmerFrom: image-1
+shimmerTo: image-3
