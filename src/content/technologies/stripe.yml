@@ -1,0 +1,5 @@
+name: Stripe
+descriptor: Payment Management System
+group: developer-tools.yml
+visible: true
+order: 50
