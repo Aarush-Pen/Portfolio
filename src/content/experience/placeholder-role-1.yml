@@ -5,7 +5,10 @@ start: 2026-10
 end: 2027-01
 current: true
 bullets:
-  - AI assisted software engineering intern
+  - Created a Python scraping pipeline that crawls real estate news and uses NLP
+    entity extraction to parse tenant data
+  - Automated unifying duplicate tenants and dates, and flagged tenants entering
+    their ideal pre-expiration window
 technologies:
   - typescript.yml
   - react.yml
