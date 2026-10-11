@@ -24,6 +24,6 @@ featured: true
 featuredOrder: 30
 allOrder: 999
 visible: true
-accent: lavender
-shimmerFrom: lavender
-shimmerTo: image-3
+accent: image-1
+shimmerFrom: image-1
+shimmerTo: image-1
