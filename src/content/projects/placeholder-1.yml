@@ -9,7 +9,7 @@ technologies:
   - typescript.yml
   - react.yml
   - nodejs.yml
-github: https://github.com/Aarush-Pen
+github: https://github.com/Aarush-Pen/NeuroTech-UVA
 showGithub: true
 showStars: false
 demo: https://neuro-tech-uva.vercel.app
