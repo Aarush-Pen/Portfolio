@@ -2,4 +2,4 @@ name: PostgreSQL
 descriptor: Relational database
 group: developer-tools.yml
 visible: true
-order: 40
+order: 45
