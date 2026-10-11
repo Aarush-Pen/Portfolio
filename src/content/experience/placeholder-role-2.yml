@@ -1,15 +1,19 @@
-# TODO: placeholder. Replace with a real role. An ongoing role has `current: true` and no end.
-role: Role Title
-organization: Organization
-location: City, ST
-start: '2025-09'
+role: Undergraduate Teaching Assistant
+organization: University of Virginia
+location: Charlottesville, VA
+start: 2026-07
+end: 2026-12
 current: true
 bullets:
-  - Placeholder. What you did and what changed because of it.
-technologies: [python.yml]
+  - Support a 200-student Java course in Data Structures & Algorithms as 1 of 18
+    TAs
+  - Help 20+ students each week in labs and office hours debug Java and reason
+    through hash tables, trees, and Big-O runtime
+technologies:
+  - java.yml
 visible: true
-order: 999
-logo: ../../assets/media/logos/placeholder-square.png
+order: 10
+logo: ../../assets/media/logos/uva-symbol.png
 logoFit: auto
 logoZoom: 100
 logoOffsetX: 0
