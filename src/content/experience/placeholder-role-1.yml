@@ -1,19 +1,20 @@
-# TODO: placeholder. Replace with a real role.
 role: Software Engineering Intern
-organization: Company Name
-location: City, ST
-start: '2026-05'
-end: '2026-08'
-current: false
+organization: Cronin Capital
+location: Remote
+start: 2026-10
+end: 2027-01
+current: true
 bullets:
-  - Placeholder. What you built and its impact, with a number (e.g. cut build time 30%).
-  - Placeholder. A second outcome, also with a number.
-technologies: [typescript.yml, react.yml, postgresql.yml]
+  - AI assisted software engineering intern
+technologies:
+  - typescript.yml
+  - react.yml
+  - javascript.yml
 visible: true
-order: 999
-logo: ../../assets/media/logos/placeholder-wide.png
+order: 5
+logo: ../../assets/media/logos/1630582000987.jpeg
 logoFit: auto
-logoZoom: 100
+logoZoom: 106
 logoOffsetX: 0
 logoOffsetY: 0
 logoBackground: auto
