@@ -1,0 +1,5 @@
+name: Supabase
+descriptor: All-in-one backend application
+group: developer-tools.yml
+visible: true
+order: 40
