@@ -335,10 +335,14 @@
     --type-display-size: 5rem;
     --type-display-leading: 5rem;
 
+    /* The name (polish rhythm): fluid, 36 px at a 390 px screen to 52 px at 1440 (16 / 1050 px per px), held
+       at those ends; line height 1.05, tracked in 2%. Beside the hero photo it fits on one line from about
+       467 px; narrower, it wraps at its space. */
     --type-h1-family: var(--font-display);
     --type-h1-weight: 700;
-    --type-h1-size: 1.875rem;
-    --type-h1-leading: 2.25rem;
+    --type-h1-size: clamp(2.25rem, 1.8786rem + 1.5238vw, 3.25rem);
+    --type-h1-leading: 1.05;
+    --type-h1-tracking: -0.02em;
 
     /* Section headings (polish rhythm): fluid, 24 px at a 390 px screen to 30 px at 1440 (a straight line
        between them, 6 / 1050 px per px), held at those ends; line height 1.2. Card titles (h3) keep 20. */
@@ -356,10 +360,11 @@
        (7.9 px <768, 7.3 px from 768). Experience logos align their top to it (4.3). */
     --type-h3-cap-top: calc(var(--type-h3-leading) / 2 - var(--type-h3-size) * 0.337);
 
+    /* The hero's role line and one-liner (polish rhythm): 18 px at every width. */
     --type-lead-family: var(--font-display);
     --type-lead-weight: 400;
-    --type-lead-size: 1rem;
-    --type-lead-leading: 1.5rem;
+    --type-lead-size: 1.125rem;
+    --type-lead-leading: 1.75rem;
 
     --type-body-family: var(--font-sans);
     --type-body-weight: 400;
@@ -445,12 +450,8 @@
     :root {
       --type-display-size: 11.25rem;
       --type-display-leading: 11.25rem;
-      --type-h1-size: 2.25rem;
-      --type-h1-leading: 2.5rem;
       --type-h3-size: 1.25rem;
       --type-h3-leading: 1.75rem;
-      --type-lead-size: 1.25rem;
-      --type-lead-leading: 1.75rem;
 
       --space-section: 6rem;
       --space-edge: 4rem;
@@ -523,6 +524,7 @@
   font-size: var(--type-h1-size);
   line-height: var(--tw-leading, var(--type-h1-leading));
   font-weight: var(--tw-font-weight, var(--type-h1-weight));
+  letter-spacing: var(--tw-tracking, var(--type-h1-tracking));
 }
 @utility type-h2 {
   font-family: var(--type-h2-family);
