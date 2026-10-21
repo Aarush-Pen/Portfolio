@@ -93,7 +93,7 @@ full palette); the rows below are kept current.
 | `--color-border` | `#323228` | site 3 `--bline` | Dividers, card borders (decorative) |
 | `--color-border-strong` | `#6b6b5a` | derived; ≥3:1 for UI boundaries | Outline buttons, card hover border, timeline rule |
 | `--color-text` | `#ffffe3` | site 3 `--primarytext` | Headings, body |
-| `--color-text-muted` | `#d1d1d1` | site 3 `--sectext` | Lead, descriptions |
+| `--color-text-muted` | `#d2d2c8` | site 3 `--sectext` `#d1d1d1`, warmed (color system): OKLCH .861/.014/107, `#d1d1d1`'s lightness at `--color-text`'s hue | Lead, descriptions |
 | `--color-text-subtle` | `#9a9a8b` | derived; replaces site 3 `--placeholder #454533` (fails) | Dates, meta, chips |
 | `--color-accent` | `#a374ff` | site 3 `--accentv` | Eyebrows, active nav/menu item, project title hover, focus ring, GitHub levels |
 | `--color-accent-2` | `#18a0fb` | site 3 `--accentb` | Supporting accent (M9a, 8.3) |
@@ -123,7 +123,7 @@ boundaries and focus indicators need 3:1.
 | Pair | Ratio | Result |
 |---|---|---|
 | text `#ffffe3` on bg / surface / surface-hover | 18.79 / 17.33 / 15.70 | PASS |
-| muted `#d1d1d1` on bg / surface / surface-hover | 12.51 / 11.53 / 10.44 | PASS |
+| muted `#d2d2c8` on bg (black) / surface / surface-hover | 13.79 / 11.56 / 10.48 | PASS (`#d1d1d1` before the color system: 13.75 / 11.53 / 10.44) |
 | subtle `#9a9a8b` on bg / surface / surface-hover | 6.70 / 6.18 / 5.60 | PASS |
 | accent `#a374ff` on bg / surface / surface-hover | 5.91 / 5.45 / 4.94 | PASS |
 | link-hover `#18a0fb` on bg / surface | 6.78 / 6.25 | PASS |
@@ -458,7 +458,7 @@ reduced motion.
   status fade); the Resume sweep, icon fills and email trace (3.3).
 - Location line (polish 1): the `map-pin` icon (16 px, from `ui/Icon`, drawn for the site like the
   rest of the set; decorative) + a visually hidden "Location:" + "Virginia", `small` (the status
-  line's size), `text-muted`, no pill or frost. Muted on bg is 12.51:1.
+  line's size), `text-muted`, no pill or frost. Muted on bg is 13.79:1 (on black, color system).
 - Photo and name row (polish 1; until then the avatar was 72 px with the name on its own line 16 px
   below): the photo is 124 px below 768 and 128 px from 768, the old avatar + gap + name line
   (72 + 16 + 36 or 40), so the row is as tall as before and the role line sits exactly where it did
@@ -1096,7 +1096,7 @@ through `getComputedStyle`; output and stitched captures in `reference/thegr8bin
 | `--color-border-strong` | `#6b6b5a` | derived, ≥3:1 | Control outlines (unchanged) |
 | `--color-border-card` | `#2e2e2e` | polish 2k, neutral, the M9c card border's level (42-47) | The project cards' resting outline, featured and All projects (8.8, 8.41): 1.55:1 on black, decorative (the card isn't a control) |
 | `--color-text` | `#ffffe3` | site 3 `--primarytext` | Unchanged |
-| `--color-text-muted` | `#d1d1d1` | site 3 `--sectext` | Unchanged |
+| `--color-text-muted` | `#d2d2c8` | site 3 `--sectext` `#d1d1d1`, warmed (color system), OKLCH .861/.014/107 | Body copy, leads, metric text. The page's most-used text color was the one cool neutral between the cream text and the olive neutrals (subtle, borders, all h 107); it now has their hue at a low chroma, at `#d1d1d1`'s OKLCH lightness, so every ratio moved by under 0.05 |
 | `--color-text-subtle` | `#9a9a8b` | derived (site 3's `#454533` fails) | Unchanged |
 | `--color-accent` | `#a374ff` | site 3 `--accentv` | The main accent: active nav, focus ring, sweeps, strokes, GitHub levels, glow top left, Experience eyebrow (unchanged) |
 | `--color-accent-2` | `#18a0fb` | site 3 `--accentb` | Link hover, CTA fill (`--color-link-hover` and `--color-cta` become aliases of it), glow top right, Projects eyebrow, a wash |
@@ -1270,7 +1270,7 @@ pixels (line maxima within 0.1). M9c re-ran it on black (`qa/m9c/palette-black.m
 | Color | bg | surface | surface-hover | brightest area | frost card | lit: bold | lit: strong (M11) |
 |---|---|---|---|---|---|---|---|
 | text `#ffffe3` | 20.67 | 17.33 | 15.70 | 20.25 | 17.75 | 15.77 | 14.69 |
-| text-muted `#d1d1d1` | 13.75 | 11.53 | 10.44 | 13.47 | 11.81 | 10.49 | 9.77 |
+| text-muted `#d2d2c8` (color system; `#d1d1d1` was 13.75 / 11.53 / 10.44 / 13.47 / 11.81 / 10.49 / 9.77) | 13.79 | 11.56 | 10.48 | 13.51 | 11.84 | 10.55 | 9.82 |
 | text-subtle `#9a9a8b` | 7.37 | 6.18 | 5.60 | 7.22 | 6.33 | 5.62 | 5.24 |
 | accent `#a374ff` | 6.50 | 5.45 | 4.94 | 6.37 | 5.58 | 4.96 | 4.62 |
 | accent-2 `#18a0fb` | 7.46 | 6.25 | 5.67 | 7.31 | 6.41 | 5.69 | 5.30 |
@@ -1310,7 +1310,13 @@ pixels (line maxima within 0.1). M9c re-ran it on black (`qa/m9c/palette-black.m
   the glass), so the nav keeps a visible edge without the old washes.
 - M9a's numbers, for the record: brightest area `#171b26` (text 16.92, accent 5.32, LinkedIn 3.02);
   lit "bold" text 12.65, accent 3.98, LinkedIn 2.26.
-- Nav hover preview `color-mix(in oklab, accent 55%, text-muted)` = `#b6a1ed`: 9.31 on black.
+- Nav hover preview `color-mix(in oklab, accent 55%, text-muted)` = `#b6a2ea`: 9.35 on black (`#b6a1ed`, 9.31, before the color system warmed the muted gray).
+- Color system re-run (`qa/color-system/`: `palette-black.mjs` and `glow-strong.mjs` are the 9c and M11 models with
+  today's colors and strong alphas; `glass-contrast.mjs`, `lit-check.mjs` and polish 2a's `edu-contrast.mjs` read
+  rendered pixels in Chrome/Chromium): warm muted `#d2d2c8` is 13.79 on black, 11.66 on the glass card's brightest
+  corner `#181818`, 9.82 on the brightest strong lit pixel along the ramp (model) and 9.70 rendered; under a hovered
+  card's glare peak 11.10 (body) and 11.18 (links); on the education tile under the glow 11.55. Every other text
+  color's numbers are unchanged; the floor is still accent-4 4.59 (model) / 4.52 (Chromium) on a lit pixel.
 
 ### 8.8 Glass and faux frost
 Until polish 2a at most three elements used `backdrop-filter` at once: the header (title bar), the
@@ -1373,7 +1379,7 @@ Rewritten in polish 2c: the purple slides along the bar like one color, in the d
   length) next to a visually hidden copy of the whole label, so screen readers and voice control get
   the word. `aria-current="true"` marks the active item. The letters themselves change color: no
   pill, underline or overlay.
-- Colors: rest `text-muted`, active `accent`, hover/focus preview `#b6a1ed` (8.7). They stay in
+- Colors: rest `text-muted`, active `accent`, hover/focus preview `#b6a2ea` (8.7). They stay in
   ColorWaveLabel's CSS; the script only animates between them.
 - Activation (click, or the scroll-spy), `src/scripts/color-wave.ts`:
   - **Direction follows travel along the bar.** Moving to an item on the right, the old item drains
@@ -1484,7 +1490,7 @@ hover or keyboard focus of its own link:
 |---|---|---|---|---|
 | Link color | text links, footer, menu (the header name until polish 2j) | `color` → accent-2 | fast, ease-out | fast-out, ease-in-out |
 | Nav wave | header nav (8.9) | letter `color` (Web Animations since polish 2c) | fast per letter, as a front crossing the bar in `--wave-sweep` (250 ms) reaches it; items crossed light in passing; ≤ ~450 ms in all | same |
-| Nav hover preview | header nav | letter `color` → `#b6a1ed` | fast, 20 ms apart, left to right | fast-out, right to left |
+| Nav hover preview | header nav | letter `color` → `#b6a2ea` | fast, 20 ms apart, left to right | fast-out, right to left |
 | Arrow nudge | every link arrow (8.10) | `translate: 2px -2px` | fast, ease-bounce (polish 2h: to ~4.5 px and back to 2; ease-out until then); on a link with a fill, 0.8x the fill's slow (336 ms) | fast-out, ease-in-out; with a fill, 0.8x slow-out (437 ms) |
 | Resume sweep | ResumeButton | strip/window `transform` | slow, ease-in-out (polish 2h; ease-out until then) | slow-out, ease-in-out |
 | Brand icon fill | SocialLink | `clip-path` | slow, ease-in-out (polish 2h; ease-out until then) | slow-out, ease-in-out |

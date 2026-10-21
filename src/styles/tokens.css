@@ -35,7 +35,9 @@
      sheen and the blurred page behind can't tint it. Neutral, at the level of the M9c card border. */
   --color-border-card: #2e2e2e;
   --color-text: #ffffe3;
-  --color-text-muted: #d1d1d1;
+  /* A warm gray (color system): #d1d1d1's lightness at the cream text's hue, so the most-used text color
+     sits with the cream and the olive neutrals instead of reading cool beside them. */
+  --color-text-muted: #d2d2c8; /* .861 .014 107 */
   --color-text-subtle: #9a9a8b;
   --color-accent: #a374ff;
   --color-accent-2: #18a0fb;
