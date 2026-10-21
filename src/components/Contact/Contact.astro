@@ -14,7 +14,7 @@ const section = (await getSections()).contact;
 
 ---
 
-<section id="contact" aria-labelledby="contact-title" class="section-accent-4 pt-section">
+<section id="contact" aria-labelledby="contact-title" class="section-accent-5 pt-section">
   {section.eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
   <!-- The underline (polish 2j, DESIGN.md 8.40) is the wrapper's: as wide as the heading's text. -->
   <h2 data-reveal="heading" id="contact-title" class:list={['type-h2', section.eyebrow && 'max-sm:mt-1']}><span class="talk-heading"><RevealLines text={section.heading} /></span></h2>

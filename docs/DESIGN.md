@@ -99,6 +99,7 @@ full palette); the rows below are kept current.
 | `--color-accent-2` | `#18a0fb` | site 3 `--accentb` | Supporting accent (M9a, 8.3) |
 | `--color-accent-3` | `#17f1d1` | site 3 `--accentc` | Supporting accent (M9a, 8.3) |
 | `--color-accent-4` | `#ee46d3` | site 3 `--accentp` | Supporting accent (M9a, 8.3) |
+| `--color-accent-5` | `var(--color-project-amber)` (`#f9ad26`) | the amber project preset (color system) | Contact's section color (eyebrow), so each section owns one (8.4) |
 | `--color-link-hover` | `var(--color-accent-2)` | site 3 `--accentb` | Nav/text/footer link hover (site 3 `hover:text-accentb`) |
 | `--color-cta` | `var(--color-accent-2)` | site 3 CTA circle fill | Primary button hover fill |
 | `--color-on-cta` | `#0e100f` | derived (see fail below) | Text on CTA/accent fills |
@@ -128,6 +129,7 @@ boundaries and focus indicators need 3:1.
 | accent `#a374ff` on bg / surface / surface-hover | 5.91 / 5.45 / 4.94 | PASS |
 | link-hover `#18a0fb` on bg / surface | 6.78 / 6.25 | PASS |
 | cyan / yellow / pink / green on bg | 13.22 / 13.21 / 5.87 / 11.10 | PASS |
+| accent-5 (amber) `#f9ad26` on bg (black) / surface / lowest lit pixel (Contact eyebrow, color system) | 11.03 / 9.25 / 7.85 | PASS |
 | live `#0ae448` on a card at rest (`#171715`) / surface-hover (the users dot, M10a) | 10.43 / 9.27 | PASS 3:1 (non-text; the text beside it carries the meaning) |
 | uva-blue-light / uva-orange vs bg (decorative border) | 4.78 / 6.13 | PASS (3:1 not required) |
 | every color over the M9a background at its brightest | see 8.7 | PASS (text 4.5:1, UI 3:1) |
@@ -1101,7 +1103,8 @@ through `getComputedStyle`; output and stitched captures in `reference/thegr8bin
 | `--color-accent` | `#a374ff` | site 3 `--accentv` | The main accent: active nav, focus ring, sweeps, strokes, GitHub levels, glow top left, Experience eyebrow (unchanged) |
 | `--color-accent-2` | `#18a0fb` | site 3 `--accentb` | Link hover, CTA fill (`--color-link-hover` and `--color-cta` become aliases of it), glow top right, Projects eyebrow, a wash |
 | `--color-accent-3` | `#17f1d1` | site 3 `--accentc` | Glow bottom right, Stack eyebrow, the brand gradient's end (was `highlight-cyan`) |
-| `--color-accent-4` | `#ee46d3` | site 3 `--accentp` | Glow bottom left, Activity and Contact eyebrows, a wash (was `highlight-pink`, unused) |
+| `--color-accent-4` | `#ee46d3` | site 3 `--accentp` | Glow bottom left, Activity eyebrow (Contact's too until the color system), a wash (was `highlight-pink`, unused) |
+| `--color-accent-5` | `var(--color-project-amber)` (`#f9ad26`, OKLCH .80/.16/75) | color system | Contact eyebrow. An alias, so the preset and the section share one amber. Amber because it's the one family the sections didn't have (violet, blue, aqua, pink) and is far from all four, and it sits after pink going down the page as the brand gradient's journey continues warm. Not in the brand gradient or the cursor glow |
 | `--color-metric` | `#ffd074` | site 3 `--accenty` | Numbers only: the project metrics since M10a, the impact number before (was `highlight-yellow`, value unchanged) |
 | `--color-on-cta` | `#0e100f` | derived | Text on accent fills (unchanged) |
 | `--color-status` | `#0ae448` | site 3 `--bgreen` | Status dot (unchanged; the dot went in polish 1; since M10a `--color-live` aliases it, and /styleguide, its other user, went in M11) |
@@ -1123,8 +1126,11 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
   the scroll-progress bar, the favicon bar and the OG image's top rule. Yellow leaves the gradient
   so it only ever means "a number".
 - **Section eyebrows** follow the same journey down the page (each section sets `--section-accent`):
-  Experience accent, Projects accent-2, Stack accent-3, Activity and Contact accent-4, 404 accent.
-  Every one is ≥5.28:1 on the brightest background.
+  Experience accent, Projects accent-2, Stack accent-3, Activity accent-4, Contact accent-5 (amber,
+  color system; it shared Activity's pink before, so two sections in a row read as one), 404 accent.
+  Every section owns one color. Every one is ≥4.59:1 on the brightest lit pixel (accent-4; amber 7.85).
+  Inside Contact only the eyebrow reads `--section-accent` (no tags or rings there); its first-scroll
+  entrance (opacity and letter-spacing, 8.39) is amber from the first frame.
 - **Tags** (`ui/TagList`, projects; experience until polish 2j): border `color-mix(section accent 35%, border)`,
   text stays `text-subtle`. Decorative border.
 - **Active states**: nav and menu active item, GitHub calendar, project title hover: accent.
@@ -1276,6 +1282,7 @@ pixels (line maxima within 0.1). M9c re-ran it on black (`qa/m9c/palette-black.m
 | accent-2 `#18a0fb` | 7.46 | 6.25 | 5.67 | 7.31 | 6.41 | 5.69 | 5.30 |
 | accent-3 `#17f1d1` | 14.54 | 12.19 | 11.04 | 14.25 | 12.49 | 11.09 | 10.33 |
 | accent-4 `#ee46d3` | 6.45 | 5.41 | 4.90 | 6.32 | 5.54 | 4.92 | 4.59 |
+| accent-5 `#f9ad26` (color system) | 11.03 | 9.25 | 8.38 | 10.81 | 9.47 | 8.44 | 7.85 |
 | metric `#ffd074` | 14.53 | 12.18 | 11.03 | 14.23 | 12.47 | 11.08 | 10.32 |
 | github `#2da44e` | 6.53 | 5.48 | 4.96 | 6.40 | 5.61 | 4.98 | 4.64 |
 | UI: border-strong `#6b6b5a` | 3.88 | 3.25 | 2.94 | 3.80 | 3.33 | 2.96 | 2.75 |

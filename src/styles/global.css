@@ -190,7 +190,7 @@ html[data-scroll-lock] body {
   }
 }
 
-/* A section's accent (DESIGN.md 8.4): section-accent, section-accent-2 ... section-accent-4. Eyebrows
+/* A section's accent (DESIGN.md 8.4): section-accent, section-accent-2 ... section-accent-5. Eyebrows
    and tags inside read --section-accent. */
 @utility section-* {
   --section-accent: --value(--color-*);
