@@ -94,7 +94,7 @@ full palette); the rows below are kept current.
 | `--color-border-strong` | `#6b6b5a` | derived; ≥3:1 for UI boundaries | Outline buttons, card hover border, timeline rule |
 | `--color-text` | `#ffffe3` | site 3 `--primarytext` | Headings, body |
 | `--color-text-muted` | `#d2d2c8` | site 3 `--sectext` `#d1d1d1`, warmed (color system): OKLCH .861/.014/107, `#d1d1d1`'s lightness at `--color-text`'s hue | Lead, descriptions |
-| `--color-text-subtle` | `#9a9a8b` | derived; replaces site 3 `--placeholder #454533` (fails) | Dates, meta, chips |
+| `--color-text-subtle` | `#9a9a8b` | derived; replaces site 3 `--placeholder #454533` (fails) | Dates, meta, chips, project metric text |
 | `--color-accent` | `#a374ff` | site 3 `--accentv` | Eyebrows, active nav/menu item, project title hover, focus ring, GitHub levels |
 | `--color-accent-2` | `#18a0fb` | site 3 `--accentb` | Supporting accent (M9a, 8.3) |
 | `--color-accent-3` | `#17f1d1` | site 3 `--accentc` | Supporting accent (M9a, 8.3) |
@@ -103,7 +103,7 @@ full palette); the rows below are kept current.
 | `--color-link-hover` | `var(--color-accent-2)` | site 3 `--accentb` | Nav/text/footer link hover (site 3 `hover:text-accentb`) |
 | `--color-cta` | `var(--color-accent-2)` | site 3 CTA circle fill | Primary button hover fill |
 | `--color-on-cta` | `#0e100f` | derived (see fail below) | Text on CTA/accent fills |
-| ~~`--color-metric`~~ | ~~`#ffd074`~~ | site 3 `--accenty` | Removed (color system). Was the project metrics' text and icons (M10a; the impact number until then; `highlight-yellow` before M9a). Metric text is now `text-muted`, the icon the card's accent (8.4) |
+| ~~`--color-metric`~~ | ~~`#ffd074`~~ | site 3 `--accenty` | Removed (color system). Was the project metrics' text and icons (M10a; the impact number until then; `highlight-yellow` before M9a). Metric text is now `text-subtle` (card text tiers, 8.4), the icon the card's accent |
 | `--color-status` | `#0ae448` | site 3 `--bgreen` | Read through `--color-live` (the users metric's dot); the hero's status dot until polish 1, /styleguide's pass labels until M11 |
 | `--color-live` | `var(--color-status)` | M10a | The users metric's dot on project cards (4.4, 8.23) |
 | `--color-github` | `#2da44e` | GitHub green (M9) | FillLink icon fill and GitHub label hover (SocialLink, project cards) |
@@ -579,7 +579,7 @@ reduced motion.
   `src/data/metric-types.ts`, one line per type.
   - Look: 12 px under the summary, a row that wraps (16 px between metrics, 4 px between lines). Each is
     a 14 px icon centered on the first line, 6 px, then the text in `small` (one step below the card's
-    `body`), text in `text-muted`, icon in the card's accent (`--card-accent`; color system, it was all
+    `body`), text in `text-subtle` (a tier under the summary's muted; `text-muted` in the color system), icon in the card's accent (`--card-accent`; color system, it was all
     `--color-metric` yellow). Same for every type; only the users dot is green (`--color-live`). Until
     M10a: one line, a semibold yellow number and muted text.
   - Accessibility: a `<ul role="list">`; the icon is `aria-hidden` and a visually hidden "<label>: "
@@ -1101,14 +1101,14 @@ through `getComputedStyle`; output and stitched captures in `reference/thegr8bin
 | `--color-border-strong` | `#6b6b5a` | derived, ≥3:1 | Control outlines (unchanged) |
 | `--color-border-card` | `#2e2e2e` | polish 2k, neutral, the M9c card border's level (42-47) | The project cards' resting outline, featured and All projects (8.8, 8.41): 1.55:1 on black, decorative (the card isn't a control) |
 | `--color-text` | `#ffffe3` | site 3 `--primarytext` | Unchanged |
-| `--color-text-muted` | `#d2d2c8` | site 3 `--sectext` `#d1d1d1`, warmed (color system), OKLCH .861/.014/107 | Body copy, leads, metric text. The page's most-used text color was the one cool neutral between the cream text and the olive neutrals (subtle, borders, all h 107); it now has their hue at a low chroma, at `#d1d1d1`'s OKLCH lightness, so every ratio moved by under 0.05 |
+| `--color-text-muted` | `#d2d2c8` | site 3 `--sectext` `#d1d1d1`, warmed (color system), OKLCH .861/.014/107 | Body copy, leads (metric text too, until the card text tiers made it `text-subtle`, 8.4). The page's most-used text color was the one cool neutral between the cream text and the olive neutrals (subtle, borders, all h 107); it now has their hue at a low chroma, at `#d1d1d1`'s OKLCH lightness, so every ratio moved by under 0.05 |
 | `--color-text-subtle` | `#9a9a8b` | derived (site 3's `#454533` fails) | Unchanged |
 | `--color-accent` | `#a374ff` | site 3 `--accentv` | The main accent: active nav, focus ring, sweeps, strokes, GitHub levels, glow top left, Experience eyebrow (unchanged) |
 | `--color-accent-2` | `#18a0fb` | site 3 `--accentb` | Link hover, CTA fill (`--color-link-hover` and `--color-cta` become aliases of it), glow top right, Projects eyebrow, a wash |
 | `--color-accent-3` | `#17f1d1` | site 3 `--accentc` | Glow bottom right, Stack eyebrow, the brand gradient's end (was `highlight-cyan`) |
 | `--color-accent-4` | `#ee46d3` | site 3 `--accentp` | Glow bottom left, Activity eyebrow (Contact's too until the color system), a wash (was `highlight-pink`, unused) |
 | `--color-accent-5` | `var(--color-project-amber)` (`#f9ad26`, OKLCH .80/.16/75) | color system | Contact eyebrow. An alias, so the preset and the section share one amber. Amber because it's the one family the sections didn't have (violet, blue, aqua, pink) and is far from all four, and it sits after pink going down the page as the brand gradient's journey continues warm. Not in the brand gradient or the cursor glow |
-| ~~`--color-metric`~~ | ~~`#ffd074`~~ | site 3 `--accenty` | Removed in the color system: nothing reads it. It was the project metrics' text and icons (M10a) and the impact number before. A fixed yellow on every card clashed with each card's own accent and made a result line the loudest text on the card; now the text is `text-muted` and only the icon carries the card's accent |
+| ~~`--color-metric`~~ | ~~`#ffd074`~~ | site 3 `--accenty` | Removed in the color system: nothing reads it. It was the project metrics' text and icons (M10a) and the impact number before. A fixed yellow on every card clashed with each card's own accent and made a result line the loudest text on the card; now the text is `text-subtle` (`text-muted` in the color system, until the card text tiers) and only the icon carries the card's accent |
 | `--color-on-cta` | `#0e100f` | derived | Text on accent fills (unchanged) |
 | `--color-status` | `#0ae448` | site 3 `--bgreen` | Status dot (unchanged; the dot went in polish 1; since M10a `--color-live` aliases it, and /styleguide, its other user, went in M11) |
 | `--color-github` / `--color-linkedin` | `#2da44e` / `#0a66c2` | brands | SocialLink (unchanged) |
@@ -1156,8 +1156,13 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
   frame under reduced motion.
 - **Project cards** (M9b, 8.15): each card's `accent` tints its glare, hover ring and tag borders;
   the links keep GitHub green and `--color-demo`. Since the color system the accent also colors the
-  metrics' icons (their text is `text-muted`, the users dot stays `--color-live`); before, metrics were
-  all `--color-metric` yellow. Icons are `aria-hidden` (the label is read before the text) and the
+  metrics' icons (the users dot stays `--color-live`); before, metrics were all `--color-metric` yellow.
+  Card text tiers (polish/card-text, Aarush: the card read as too wordy): the color system left the
+  summary and the metric text both `text-muted`, one block of gray. The metric text is now `text-subtle`,
+  the role line's and link note's color, so the card reads title (cream), summary (muted), then the
+  metrics and meta (subtle), with the accent icons marking each metric. Tried the other way, metrics in
+  cream: they're the longest lines on the card and became its loudest text. Measured (`metrics.mjs`):
+  metric text 6.46:1 at rest, 5.81 at worst under the hovered glare. Icons are `aria-hidden` (the label is read before the text) and the
   accents clear 3:1 (8.37); measured lowest 3.03 for RoomMate's image violet `#7d3cf3` under the hovered
   glare, 3.34 at rest (`qa/color-system/metrics.mjs`). (9a only moved
   them onto the renamed tokens.)
@@ -2273,8 +2278,8 @@ bolt. `qa/metrics/detect.mjs` runs 34 cases.
 **Look.** 12 px under the summary, a row that wraps (16 px between metrics, 4 px between lines). Each
 metric: a 14 px icon in a box as tall as the text's line (20 px), so it centers on the first line,
 6 px, then the text in `small` (14/20, one step below the card's `body`). Icon and text are
-`--color-metric`, the same for every type, except the users dot in `--color-live` (color system: the text is
-`text-muted` and the icon the card's `--card-accent`, 8.4; `--color-metric` is gone). A `<ul
+`--color-metric`, the same for every type, except the users dot in `--color-live` (color system: the icon is the card's
+`--card-accent`, 8.4, and `--color-metric` is gone; the text is `text-subtle` since the card text tiers). A `<ul
 role="list">`; the icon is `aria-hidden`, and a visually hidden "<label>: " goes before the text
 ("Users: 120 weekly active users"), as the hero does with "Location:", so the icon and its color are
 never the only signal.

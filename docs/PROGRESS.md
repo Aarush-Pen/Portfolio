@@ -257,6 +257,11 @@ CMS drafts and Publish (chore/cms-drafts):
   file and field. docs/CMS.md: Editing
   and publishing.
 
+Card text tiers (polish/card-text):
+- [x] Project cards read in tiers instead of one block of gray: the metric text is `text-subtle` (like the role
+  line and the link note), a step under the summary's `text-muted`; the icons keep the card's accent, the users
+  dot stays green. 6.46:1 at rest, 5.81 under the hovered glare.
+
 Color system (polish/color-system):
 - [x] `--color-text-muted` is a warm gray, `#d2d2c8` (OKLCH .861 / .014 / 107): `#d1d1d1`'s lightness at the cream
   text's hue. Contrast re-run (models and rendered pixels, `qa/color-system/`): 13.79:1 on black, 11.10 under a hovered
@@ -279,6 +284,9 @@ Color system (polish/color-system):
 - 2026-10-21 - Color system: the education tile's resting edge is a real 1 px `border-border-card` border (the ring's
   `::before` already sat over its transparent border), so the ring cross-fades over it by opacity alone; the glint
   only shows with the ring, so at rest the tile matches a project card's edge exactly.
+- 2026-10-21 - Card text tiers: metrics went dimmer (`text-subtle`), not brighter - in cream they were the card's
+  loudest text and its longest lines, which made it read wordier; dimmer, the summary leads and the accent icons
+  still mark each result (compared side by side, `qa/card-text/variants.png`).
 - 2026-10-10 - CMS drafts: CMS saves batch on a `drafts` branch that Vercel skips, and one Publish workflow sends them
   to main. Saving straight to main made one production deploy per save (15 in ten minutes on 2026-10-10), and Vercel
   started refusing them. Pages CMS is hosted (app.pagescms.org), so its Save button can't be changed and no in-tab
