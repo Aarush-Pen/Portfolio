@@ -257,8 +257,28 @@ CMS drafts and Publish (chore/cms-drafts):
   file and field. docs/CMS.md: Editing
   and publishing.
 
+Color system (polish/color-system):
+- [x] `--color-text-muted` is a warm gray, `#d2d2c8` (OKLCH .861 / .014 / 107): `#d1d1d1`'s lightness at the cream
+  text's hue. Contrast re-run (models and rendered pixels, `qa/color-system/`): 13.79:1 on black, 11.10 under a hovered
+  card's glare, 9.70 on a rendered lit line; every text color still clears 4.5:1 (floor: accent-4 4.52 rendered).
+- [x] Five section colors: `--color-accent-5` aliases `--color-project-amber`, and Contact uses it (only its eyebrow
+  reads `--section-accent`; amber from the entrance's first frame; 11.03:1 on black, 7.85 on a lit line).
+- [x] Metrics: text in the warm muted gray, only the icon in the card's accent; the users dot stays `--color-live`.
+  `--color-metric` had no other reader and is removed. Icons are decorative; lowest 3.03:1 (RoomMate's image violet
+  under the hovered glare).
+- [x] Education tile: at rest the neutral `--color-border-card` edge (`#2e2e2e`, the project cards'); the UVA ring
+  fades in on hover (fine pointer) or `:focus-within` over `--dur-base` / ease-out, back on `--dur-base-out` /
+  ease-in-out; one frame under reduced motion; never on touch. Checked in Chrome and WebKit.
+
 ## Decisions
 (date - decision - why)
+- 2026-10-21 - Color system: the warm muted gray is `#d2d2c8` (chroma .014) of the hexes at `#d1d1d1`'s OKLCH lightness
+  and the cream's hue (h 107); it's the closest in lightness (.8610 vs .8607) with chroma mid-range of .010-.015.
+- 2026-10-21 - Color system: "the -out timing" for the education ring is `--dur-base-out` on `--ease-in-out`, the pair
+  the project cards and the `--io-*` controls use on the way back.
+- 2026-10-21 - Color system: the education tile's resting edge is a real 1 px `border-border-card` border (the ring's
+  `::before` already sat over its transparent border), so the ring cross-fades over it by opacity alone; the glint
+  only shows with the ring, so at rest the tile matches a project card's edge exactly.
 - 2026-10-10 - CMS drafts: CMS saves batch on a `drafts` branch that Vercel skips, and one Publish workflow sends them
   to main. Saving straight to main made one production deploy per save (15 in ten minutes on 2026-10-10), and Vercel
   started refusing them. Pages CMS is hosted (app.pagescms.org), so its Save button can't be changed and no in-tab

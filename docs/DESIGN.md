@@ -93,24 +93,25 @@ full palette); the rows below are kept current.
 | `--color-border` | `#323228` | site 3 `--bline` | Dividers, card borders (decorative) |
 | `--color-border-strong` | `#6b6b5a` | derived; ≥3:1 for UI boundaries | Outline buttons, card hover border, timeline rule |
 | `--color-text` | `#ffffe3` | site 3 `--primarytext` | Headings, body |
-| `--color-text-muted` | `#d1d1d1` | site 3 `--sectext` | Lead, descriptions |
+| `--color-text-muted` | `#d2d2c8` | site 3 `--sectext` `#d1d1d1`, warmed (color system): OKLCH .861/.014/107, `#d1d1d1`'s lightness at `--color-text`'s hue | Lead, descriptions |
 | `--color-text-subtle` | `#9a9a8b` | derived; replaces site 3 `--placeholder #454533` (fails) | Dates, meta, chips |
 | `--color-accent` | `#a374ff` | site 3 `--accentv` | Eyebrows, active nav/menu item, project title hover, focus ring, GitHub levels |
 | `--color-accent-2` | `#18a0fb` | site 3 `--accentb` | Supporting accent (M9a, 8.3) |
 | `--color-accent-3` | `#17f1d1` | site 3 `--accentc` | Supporting accent (M9a, 8.3) |
 | `--color-accent-4` | `#ee46d3` | site 3 `--accentp` | Supporting accent (M9a, 8.3) |
+| `--color-accent-5` | `var(--color-project-amber)` (`#f9ad26`) | the amber project preset (color system) | Contact's section color (eyebrow), so each section owns one (8.4) |
 | `--color-link-hover` | `var(--color-accent-2)` | site 3 `--accentb` | Nav/text/footer link hover (site 3 `hover:text-accentb`) |
 | `--color-cta` | `var(--color-accent-2)` | site 3 CTA circle fill | Primary button hover fill |
 | `--color-on-cta` | `#0e100f` | derived (see fail below) | Text on CTA/accent fills |
-| `--color-metric` | `#ffd074` | site 3 `--accenty` | Project metrics, text and icons (M10a; the impact number until then. Was `highlight-yellow`; M9a renamed it and replaced `highlight-cyan`/`-pink` with accent-3/-4) |
+| ~~`--color-metric`~~ | ~~`#ffd074`~~ | site 3 `--accenty` | Removed (color system). Was the project metrics' text and icons (M10a; the impact number until then; `highlight-yellow` before M9a). Metric text is now `text-muted`, the icon the card's accent (8.4) |
 | `--color-status` | `#0ae448` | site 3 `--bgreen` | Read through `--color-live` (the users metric's dot); the hero's status dot until polish 1, /styleguide's pass labels until M11 |
 | `--color-live` | `var(--color-status)` | M10a | The users metric's dot on project cards (4.4, 8.23) |
 | `--color-github` | `#2da44e` | GitHub green (M9) | FillLink icon fill and GitHub label hover (SocialLink, project cards) |
 | `--color-demo` | `#8cc3fc` | derived (M9b, 8.15): OKLCH .80/.10/250 | Live demo icon fill and label hover on project cards |
 | `--color-project-*` | 18 presets: violet `= accent`, blue `= accent-2`, aqua `= accent-3`, pink `= accent-4`, orange `#ff8709`, rose `#fe626c`, and 12 more (8.37) | M9b, 8.15 (orange is site 3 `--borange`); polish 2g | A project card's accent (glare, ring, tags) and title shimmer |
 | `--color-linkedin` | `#0a66c2` | LinkedIn blue (M9) | SocialLink icon fill and LinkedIn label underline |
-| `--color-uva-blue-light` | `#6c7eb1` | Jefferson Blue `#232d4b` (1.41:1 on bg, disappears) lightened in OKLCH, M9a; was UVA Cyan `#009fdf` | Education tile border, blue end |
-| `--color-uva-orange` | `#e57200` | UVA Rotunda Orange | Education tile border, orange part |
+| `--color-uva-blue-light` | `#6c7eb1` | Jefferson Blue `#232d4b` (1.41:1 on bg, disappears) lightened in OKLCH, M9a; was UVA Cyan `#009fdf` | Education tile ring on hover or focus inside (color system; always on before), blue end |
+| `--color-uva-orange` | `#e57200` | UVA Rotunda Orange | Education tile ring on hover or focus inside, orange part |
 | `--color-logo-light` | `#ffffff` | derived (M5a) | White plate behind experience logos with transparency and behind tech logos too dark for their chip; light backdrop on /preview/logos |
 
 Also measured on site 3 and not used: `--bblue #00bad5`, `--bviolet #9d95ff`, `--bpink #fec5fb`,
@@ -123,13 +124,14 @@ boundaries and focus indicators need 3:1.
 | Pair | Ratio | Result |
 |---|---|---|
 | text `#ffffe3` on bg / surface / surface-hover | 18.79 / 17.33 / 15.70 | PASS |
-| muted `#d1d1d1` on bg / surface / surface-hover | 12.51 / 11.53 / 10.44 | PASS |
+| muted `#d2d2c8` on bg (black) / surface / surface-hover | 13.79 / 11.56 / 10.48 | PASS (`#d1d1d1` before the color system: 13.75 / 11.53 / 10.44) |
 | subtle `#9a9a8b` on bg / surface / surface-hover | 6.70 / 6.18 / 5.60 | PASS |
 | accent `#a374ff` on bg / surface / surface-hover | 5.91 / 5.45 / 4.94 | PASS |
 | link-hover `#18a0fb` on bg / surface | 6.78 / 6.25 | PASS |
-| cyan / yellow / pink / green on bg | 13.22 / 13.21 / 5.87 / 11.10 | PASS |
+| cyan / yellow / pink / green on bg | 13.22 / 13.21 / 5.87 / 11.10 | PASS (yellow unused since the color system) |
+| accent-5 (amber) `#f9ad26` on bg (black) / surface / lowest lit pixel (Contact eyebrow, color system) | 11.03 / 9.25 / 7.85 | PASS |
 | live `#0ae448` on a card at rest (`#171715`) / surface-hover (the users dot, M10a) | 10.43 / 9.27 | PASS 3:1 (non-text; the text beside it carries the meaning) |
-| uva-blue-light / uva-orange vs bg (decorative border) | 4.78 / 6.13 | PASS (3:1 not required) |
+| uva-blue-light / uva-orange vs bg (decorative border) | 4.78 / 6.13 (on black 5.26 / 6.74) | PASS (3:1 not required; hover only since the color system, the resting edge is `border-card`, decorative) |
 | every color over the M9a background at its brightest | see 8.7 | PASS (text 4.5:1, UI 3:1) |
 | logo ring `border #323228` vs logo-light / surface (decorative) | 12.94 / 1.36 | Edge for white plates; logos are decorative |
 | on-cta `#0e100f` on cta `#18a0fb` | 6.78 | PASS |
@@ -458,7 +460,7 @@ reduced motion.
   status fade); the Resume sweep, icon fills and email trace (3.3).
 - Location line (polish 1): the `map-pin` icon (16 px, from `ui/Icon`, drawn for the site like the
   rest of the set; decorative) + a visually hidden "Location:" + "Virginia", `small` (the status
-  line's size), `text-muted`, no pill or frost. Muted on bg is 12.51:1.
+  line's size), `text-muted`, no pill or frost. Muted on bg is 13.79:1 (on black, color system).
 - Photo and name row (polish 1; until then the avatar was 72 px with the name on its own line 16 px
   below): the photo is 124 px below 768 and 128 px from 768, the old avatar + gap + name line
   (72 + 16 + 36 or 40), so the row is as tall as before and the role line sits exactly where it did
@@ -530,8 +532,10 @@ reduced motion.
   follows the heading at 16 px.
   - Border (M9a, 8.4): one 1 px ring, a gradient from `--color-uva-blue-light` on the left to
     `--color-uva-orange` on the right (mixed in OKLab), drawn by a masked pseudo-element over the
-    tile's transparent border. Until M9a it was a split border (UVA Cyan on the left, orange on the
-    right, offset 10%), two clipped copies of one real border.
+    tile's border. Until M9a it was a split border (UVA Cyan on the left, orange on the
+    right, offset 10%), two clipped copies of one real border. Since the color system the ring shows
+    only on hover (fine pointer) or focus inside; at rest the border itself is `--color-border-card`,
+    the project cards' edge (8.4).
   - The school name is bold (`small`, 700, muted). Coursework is `small` 14/20 at 400 instead of
     `body`, so the degree reads first.
 - Interactions: none (entries and the tile aren't links; the section has no controls). Logos get no
@@ -575,8 +579,9 @@ reduced motion.
   `src/data/metric-types.ts`, one line per type.
   - Look: 12 px under the summary, a row that wraps (16 px between metrics, 4 px between lines). Each is
     a 14 px icon centered on the first line, 6 px, then the text in `small` (one step below the card's
-    `body`), icon and text in `--color-metric`. Same for every type; only the users dot is green
-    (`--color-live`). Until M10a: one line, a semibold yellow number and muted text.
+    `body`), text in `text-muted`, icon in the card's accent (`--card-accent`; color system, it was all
+    `--color-metric` yellow). Same for every type; only the users dot is green (`--color-live`). Until
+    M10a: one line, a semibold yellow number and muted text.
   - Accessibility: a `<ul role="list">`; the icon is `aria-hidden` and a visually hidden "<label>: "
     goes before the text ("Users: 120 weekly active users"), as the hero does with "Location:". The
     text always carries the meaning, so the icon and its color are never the only signal.
@@ -1096,18 +1101,19 @@ through `getComputedStyle`; output and stitched captures in `reference/thegr8bin
 | `--color-border-strong` | `#6b6b5a` | derived, ≥3:1 | Control outlines (unchanged) |
 | `--color-border-card` | `#2e2e2e` | polish 2k, neutral, the M9c card border's level (42-47) | The project cards' resting outline, featured and All projects (8.8, 8.41): 1.55:1 on black, decorative (the card isn't a control) |
 | `--color-text` | `#ffffe3` | site 3 `--primarytext` | Unchanged |
-| `--color-text-muted` | `#d1d1d1` | site 3 `--sectext` | Unchanged |
+| `--color-text-muted` | `#d2d2c8` | site 3 `--sectext` `#d1d1d1`, warmed (color system), OKLCH .861/.014/107 | Body copy, leads, metric text. The page's most-used text color was the one cool neutral between the cream text and the olive neutrals (subtle, borders, all h 107); it now has their hue at a low chroma, at `#d1d1d1`'s OKLCH lightness, so every ratio moved by under 0.05 |
 | `--color-text-subtle` | `#9a9a8b` | derived (site 3's `#454533` fails) | Unchanged |
 | `--color-accent` | `#a374ff` | site 3 `--accentv` | The main accent: active nav, focus ring, sweeps, strokes, GitHub levels, glow top left, Experience eyebrow (unchanged) |
 | `--color-accent-2` | `#18a0fb` | site 3 `--accentb` | Link hover, CTA fill (`--color-link-hover` and `--color-cta` become aliases of it), glow top right, Projects eyebrow, a wash |
 | `--color-accent-3` | `#17f1d1` | site 3 `--accentc` | Glow bottom right, Stack eyebrow, the brand gradient's end (was `highlight-cyan`) |
-| `--color-accent-4` | `#ee46d3` | site 3 `--accentp` | Glow bottom left, Activity and Contact eyebrows, a wash (was `highlight-pink`, unused) |
-| `--color-metric` | `#ffd074` | site 3 `--accenty` | Numbers only: the project metrics since M10a, the impact number before (was `highlight-yellow`, value unchanged) |
+| `--color-accent-4` | `#ee46d3` | site 3 `--accentp` | Glow bottom left, Activity eyebrow (Contact's too until the color system), a wash (was `highlight-pink`, unused) |
+| `--color-accent-5` | `var(--color-project-amber)` (`#f9ad26`, OKLCH .80/.16/75) | color system | Contact eyebrow. An alias, so the preset and the section share one amber. Amber because it's the one family the sections didn't have (violet, blue, aqua, pink) and is far from all four, and it sits after pink going down the page as the brand gradient's journey continues warm. Not in the brand gradient or the cursor glow |
+| ~~`--color-metric`~~ | ~~`#ffd074`~~ | site 3 `--accenty` | Removed in the color system: nothing reads it. It was the project metrics' text and icons (M10a) and the impact number before. A fixed yellow on every card clashed with each card's own accent and made a result line the loudest text on the card; now the text is `text-muted` and only the icon carries the card's accent |
 | `--color-on-cta` | `#0e100f` | derived | Text on accent fills (unchanged) |
 | `--color-status` | `#0ae448` | site 3 `--bgreen` | Status dot (unchanged; the dot went in polish 1; since M10a `--color-live` aliases it, and /styleguide, its other user, went in M11) |
 | `--color-github` / `--color-linkedin` | `#2da44e` / `#0a66c2` | brands | SocialLink (unchanged) |
-| `--color-uva-blue-light` | `#6c7eb1` | Jefferson Blue `#232d4b` lightened in OKLCH (L .60, C .08, h 269) | Education border, left end. Candidates: L .55 `#5e6fa1` (3.88:1), L .60 `#6c7eb1` (4.78:1), L .65 `#7b8dc1` (5.84:1). Replaces `--color-uva-blue` (UVA Cyan `#009fdf`) |
-| `--color-uva-orange` | `#e57200` | Rotunda Orange, exact | Education border, right end (unchanged) |
+| `--color-uva-blue-light` | `#6c7eb1` | Jefferson Blue `#232d4b` lightened in OKLCH (L .60, C .08, h 269) | Education ring (hover or focus inside, color system), left end. Candidates: L .55 `#5e6fa1` (3.88:1), L .60 `#6c7eb1` (4.78:1), L .65 `#7b8dc1` (5.84:1). Replaces `--color-uva-blue` (UVA Cyan `#009fdf`) |
+| `--color-uva-orange` | `#e57200` | Rotunda Orange, exact | Education ring (hover or focus inside, color system), right end |
 | `--color-logo-light` | `#ffffff` | derived | Logo plates (unchanged) |
 | `--color-live` | `var(--color-status)` (`#0ae448`) | M10a | The users metric's dot (8.23): 10.43:1 on a card at rest, 9.20 at the glare's peak (3:1 needed) |
 | `--color-demo` | `#8cc3fc` | derived (M9b), OKLCH .80/.10/250 | Live demo fills on project cards (8.15) |
@@ -1123,8 +1129,11 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
   the scroll-progress bar, the favicon bar and the OG image's top rule. Yellow leaves the gradient
   so it only ever means "a number".
 - **Section eyebrows** follow the same journey down the page (each section sets `--section-accent`):
-  Experience accent, Projects accent-2, Stack accent-3, Activity and Contact accent-4, 404 accent.
-  Every one is ≥5.28:1 on the brightest background.
+  Experience accent, Projects accent-2, Stack accent-3, Activity accent-4, Contact accent-5 (amber,
+  color system; it shared Activity's pink before, so two sections in a row read as one), 404 accent.
+  Every section owns one color. Every one is ≥4.59:1 on the brightest lit pixel (accent-4; amber 7.85).
+  Inside Contact only the eyebrow reads `--section-accent` (no tags or rings there); its first-scroll
+  entrance (opacity and letter-spacing, 8.39) is amber from the first frame.
 - **Tags** (`ui/TagList`, projects; experience until polish 2j): border `color-mix(section accent 35%, border)`,
   text stays `text-subtle`. Decorative border.
 - **Active states**: nav and menu active item, GitHub calendar, project title hover: accent.
@@ -1134,8 +1143,23 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 - **Education tile**: one 1 px ring, `linear-gradient(in oklab to right, uva-blue-light,
   uva-orange)`, drawn as a masked pseudo-element (`mask-composite: exclude`) so the glass (8.8) can
   sit inside it; since polish 2a the glass's top-left glint is layered over it. Replaces M5's clip-path split. Straight, left to right (Aarush; the preview also showed 100°).
+  Color system: the ring always on made education the loudest item in Experience, louder than the roles
+  above it. At rest the tile's 1 px border is now `--color-border-card` (`#2e2e2e`, opaque), the project
+  cards' edge, and the ring (`::before`, glint included) sits over it at opacity 0. On hover (fine
+  pointer) or `:focus-within` it fades to 1 over `--dur-base` on `--ease-out`, and back over
+  `--dur-base-out` on `--ease-in-out` (the cards' in/out pair). Opacity is the only thing that moves.
+  Reduced motion zeroes the durations, so it swaps at once; touch never shows it. The tile has no
+  focusable content today, so `:focus-within` is for when it does. The entrance's UVA sweep (8.39) is
+  unchanged and runs over the neutral edge. Measured (`qa/color-system/edu.mjs`): the resting ring
+  reads `#2e2e2e` all round in Chrome and WebKit; hovered, the same pixels as before (`#7788b7` left,
+  `#da7632` bottom right); in, opacity .62 at 49 ms and .95 by 132 ms; out, under .05 by 264 ms; one
+  frame under reduced motion.
 - **Project cards** (M9b, 8.15): each card's `accent` tints its glare, hover ring and tag borders;
-  the links keep GitHub green and `--color-demo`; the metric stays `--color-metric`. (9a only moved
+  the links keep GitHub green and `--color-demo`. Since the color system the accent also colors the
+  metrics' icons (their text is `text-muted`, the users dot stays `--color-live`); before, metrics were
+  all `--color-metric` yellow. Icons are `aria-hidden` (the label is read before the text) and the
+  accents clear 3:1 (8.37); measured lowest 3.03 for RoomMate's image violet `#7d3cf3` under the hovered
+  glare, 3.34 at rest (`qa/color-system/metrics.mjs`). (9a only moved
   them onto the renamed tokens.)
 - **`theme-color`**: `bg`, unchanged. **Favicon and OG image**: rebuilt from tokens; og.png
   regenerated; icon links carry `?v=<hash>` so a cached icon is replaced.
@@ -1270,13 +1294,14 @@ pixels (line maxima within 0.1). M9c re-ran it on black (`qa/m9c/palette-black.m
 | Color | bg | surface | surface-hover | brightest area | frost card | lit: bold | lit: strong (M11) |
 |---|---|---|---|---|---|---|---|
 | text `#ffffe3` | 20.67 | 17.33 | 15.70 | 20.25 | 17.75 | 15.77 | 14.69 |
-| text-muted `#d1d1d1` | 13.75 | 11.53 | 10.44 | 13.47 | 11.81 | 10.49 | 9.77 |
+| text-muted `#d2d2c8` (color system; `#d1d1d1` was 13.75 / 11.53 / 10.44 / 13.47 / 11.81 / 10.49 / 9.77) | 13.79 | 11.56 | 10.48 | 13.51 | 11.84 | 10.55 | 9.82 |
 | text-subtle `#9a9a8b` | 7.37 | 6.18 | 5.60 | 7.22 | 6.33 | 5.62 | 5.24 |
 | accent `#a374ff` | 6.50 | 5.45 | 4.94 | 6.37 | 5.58 | 4.96 | 4.62 |
 | accent-2 `#18a0fb` | 7.46 | 6.25 | 5.67 | 7.31 | 6.41 | 5.69 | 5.30 |
 | accent-3 `#17f1d1` | 14.54 | 12.19 | 11.04 | 14.25 | 12.49 | 11.09 | 10.33 |
 | accent-4 `#ee46d3` | 6.45 | 5.41 | 4.90 | 6.32 | 5.54 | 4.92 | 4.59 |
-| metric `#ffd074` | 14.53 | 12.18 | 11.03 | 14.23 | 12.47 | 11.08 | 10.32 |
+| accent-5 `#f9ad26` (color system) | 11.03 | 9.25 | 8.38 | 10.81 | 9.47 | 8.44 | 7.85 |
+| metric `#ffd074` (removed in the color system) | 14.53 | 12.18 | 11.03 | 14.23 | 12.47 | 11.08 | 10.32 |
 | github `#2da44e` | 6.53 | 5.48 | 4.96 | 6.40 | 5.61 | 4.98 | 4.64 |
 | UI: border-strong `#6b6b5a` | 3.88 | 3.25 | 2.94 | 3.80 | 3.33 | 2.96 | 2.75 |
 | UI: linkedin `#0a66c2` | 3.69 | 3.10 | 2.80 | 3.62 | 3.17 | 2.82 | 2.62 |
@@ -1310,7 +1335,13 @@ pixels (line maxima within 0.1). M9c re-ran it on black (`qa/m9c/palette-black.m
   the glass), so the nav keeps a visible edge without the old washes.
 - M9a's numbers, for the record: brightest area `#171b26` (text 16.92, accent 5.32, LinkedIn 3.02);
   lit "bold" text 12.65, accent 3.98, LinkedIn 2.26.
-- Nav hover preview `color-mix(in oklab, accent 55%, text-muted)` = `#b6a1ed`: 9.31 on black.
+- Nav hover preview `color-mix(in oklab, accent 55%, text-muted)` = `#b6a2ea`: 9.35 on black (`#b6a1ed`, 9.31, before the color system warmed the muted gray).
+- Color system re-run (`qa/color-system/`: `palette-black.mjs` and `glow-strong.mjs` are the 9c and M11 models with
+  today's colors and strong alphas; `glass-contrast.mjs`, `lit-check.mjs` and polish 2a's `edu-contrast.mjs` read
+  rendered pixels in Chrome/Chromium): warm muted `#d2d2c8` is 13.79 on black, 11.66 on the glass card's brightest
+  corner `#181818`, 9.82 on the brightest strong lit pixel along the ramp (model) and 9.70 rendered; under a hovered
+  card's glare peak 11.10 (body) and 11.18 (links); on the education tile under the glow 11.55. Every other text
+  color's numbers are unchanged; the floor is still accent-4 4.59 (model) / 4.52 (Chromium) on a lit pixel.
 
 ### 8.8 Glass and faux frost
 Until polish 2a at most three elements used `backdrop-filter` at once: the header (title bar), the
@@ -1353,7 +1384,8 @@ while either is open the page is inert, and the other can't open.
     gone) under a glint, white 28% at the top-left corner fading out by 35% of the diagonal
     (`--glass-card-glint`), and see-through, so the sheen brightened it toward the top-left: 106 at the
     corner, 65 mid-top, 40-47 elsewhere. The education tile's own UVA ring replaces the edge and keeps the
-    glint over its blue end; it's the token's only use now.
+    glint over its blue end; it's the token's only use now. (Color system: that ring only shows on hover
+    or focus inside; at rest the tile's own border is `border-card`, 8.4.)
   - `--shadow-glass-card` (2.7).
   - No `backdrop-filter` support: `--glass-card-solid`, surface at 90% (the M9c frost's fill).
   - Project cards: a `.card-glass` layer at `inset: -1px` behind the content (`z-index: -1`), so the
@@ -1373,7 +1405,7 @@ Rewritten in polish 2c: the purple slides along the bar like one color, in the d
   length) next to a visually hidden copy of the whole label, so screen readers and voice control get
   the word. `aria-current="true"` marks the active item. The letters themselves change color: no
   pill, underline or overlay.
-- Colors: rest `text-muted`, active `accent`, hover/focus preview `#b6a1ed` (8.7). They stay in
+- Colors: rest `text-muted`, active `accent`, hover/focus preview `#b6a2ea` (8.7). They stay in
   ColorWaveLabel's CSS; the script only animates between them.
 - Activation (click, or the scroll-spy), `src/scripts/color-wave.ts`:
   - **Direction follows travel along the bar.** Moving to an item on the right, the old item drains
@@ -1484,7 +1516,7 @@ hover or keyboard focus of its own link:
 |---|---|---|---|---|
 | Link color | text links, footer, menu (the header name until polish 2j) | `color` → accent-2 | fast, ease-out | fast-out, ease-in-out |
 | Nav wave | header nav (8.9) | letter `color` (Web Animations since polish 2c) | fast per letter, as a front crossing the bar in `--wave-sweep` (250 ms) reaches it; items crossed light in passing; ≤ ~450 ms in all | same |
-| Nav hover preview | header nav | letter `color` → `#b6a1ed` | fast, 20 ms apart, left to right | fast-out, right to left |
+| Nav hover preview | header nav | letter `color` → `#b6a2ea` | fast, 20 ms apart, left to right | fast-out, right to left |
 | Arrow nudge | every link arrow (8.10) | `translate: 2px -2px` | fast, ease-bounce (polish 2h: to ~4.5 px and back to 2; ease-out until then); on a link with a fill, 0.8x the fill's slow (336 ms) | fast-out, ease-in-out; with a fill, 0.8x slow-out (437 ms) |
 | Resume sweep | ResumeButton | strip/window `transform` | slow, ease-in-out (polish 2h; ease-out until then) | slow-out, ease-in-out |
 | Brand icon fill | SocialLink | `clip-path` | slow, ease-in-out (polish 2h; ease-out until then) | slow-out, ease-in-out |
@@ -2241,7 +2273,8 @@ bolt. `qa/metrics/detect.mjs` runs 34 cases.
 **Look.** 12 px under the summary, a row that wraps (16 px between metrics, 4 px between lines). Each
 metric: a 14 px icon in a box as tall as the text's line (20 px), so it centers on the first line,
 6 px, then the text in `small` (14/20, one step below the card's `body`). Icon and text are
-`--color-metric`, the same for every type, except the users dot in `--color-live`. A `<ul
+`--color-metric`, the same for every type, except the users dot in `--color-live` (color system: the text is
+`text-muted` and the icon the card's `--card-accent`, 8.4; `--color-metric` is gone). A `<ul
 role="list">`; the icon is `aria-hidden`, and a visually hidden "<label>: " goes before the text
 ("Users: 120 weekly active users"), as the hero does with "Location:", so the icon and its color are
 never the only signal.
@@ -2761,8 +2794,9 @@ A project's Accent, Shimmer start and Shimmer end each pick one of: **Auto: matc
 color 1-5**, a **preset** by name, or **Custom hex**; the shimmer fields also offer **Match accent**.
 How the card applies the colors (glare, ring, tags, the shimmer's band, 8.15), every animation and the
 GitHub and Live demo fills are unchanged. Any hue is allowed now (Aarush's pick): M9b kept greens,
-blues and yellow out of the accents, but the accent never colors the links or the metrics, so they
-keep their meaning.
+blues and yellow out of the accents, but the accent never colors the links or the metric text, so they
+keep their meaning (since the color system it colors the metric icons, which are decorative; the users
+dot keeps `--color-live`).
 
 **Presets** (`tokens.css`, the one list: the schema, the CMS dropdowns via cms:check and
 /preview/colors read the names from it). 18, round the hue wheel from violet; the 12 new colors

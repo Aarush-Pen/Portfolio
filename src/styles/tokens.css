@@ -35,14 +35,18 @@
      sheen and the blurred page behind can't tint it. Neutral, at the level of the M9c card border. */
   --color-border-card: #2e2e2e;
   --color-text: #ffffe3;
-  --color-text-muted: #d1d1d1;
+  /* A warm gray (color system): #d1d1d1's lightness at the cream text's hue, so the most-used text color
+     sits with the cream and the olive neutrals instead of reading cool beside them. */
+  --color-text-muted: #d2d2c8; /* .861 .014 107 */
   --color-text-subtle: #9a9a8b;
   --color-accent: #a374ff;
   --color-accent-2: #18a0fb;
   --color-accent-3: #17f1d1;
   --color-accent-4: #ee46d3;
-  /* Project metrics only (M10a; impact numbers until then): yellow always means "a number". */
-  --color-metric: #ffd074;
+  /* Contact's section color (color system): the amber preset, so each of the five sections owns one
+     hue (Experience accent, Projects -2, Stack -3, Activity -4, Contact -5). Eyebrow only: it stays
+     out of the brand gradient and the cursor glow. 11.03:1 on black, 7.85 on a lit line. */
+  --color-accent-5: var(--color-project-amber);
   --color-link-hover: var(--color-accent-2);
   --color-cta: var(--color-accent-2);
   --color-on-cta: #0e100f;
@@ -86,7 +90,7 @@
   --color-github: #2da44e;
   --color-linkedin: #0a66c2;
 
-  /* Education tile border, a gradient from blue to orange (8.4). Orange is UVA's Rotunda Orange.
+  /* Education tile ring on hover or focus inside, a gradient from blue to orange (8.4). Orange is UVA's Rotunda Orange.
      UVA's Jefferson Blue (#232d4b) measures 1.41:1 on bg and disappears, so the blue is Jefferson
      Blue lightened in OKLCH (L .60, C .08, h 269): 4.78:1 on bg. */
   --color-uva-blue-light: #6c7eb1;
@@ -166,8 +170,8 @@
   /* Glass cards (8.8, polish 2a): the education tile and every project card, real frosted glass at
      rest. The page behind blurs and saturates under a white sheen, 7% at the top-left corner to 2% at
      the bottom-right; very faint grain (plain gray specks: on a near-clear fill an overlay blend would
-     act the same); a 1 px edge in --color-border-card all round (polish 2k; the education tile's UVA ring
-     replaces it and keeps the top-left glint); a soft drop shadow.
+     act the same); a 1 px edge in --color-border-card all round (polish 2k; on hover or focus inside, the
+     education tile's UVA ring fades in over it and keeps the top-left glint); a soft drop shadow.
      The sheen's ends are numbers so src/lib/shimmer.ts can model the card. */
   --glass-card-sheen-start: 0.07;
   --glass-card-sheen-end: 0.02;
