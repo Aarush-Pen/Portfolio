@@ -340,10 +340,12 @@
     --type-h1-size: 1.875rem;
     --type-h1-leading: 2.25rem;
 
+    /* Section headings (polish rhythm): fluid, 24 px at a 390 px screen to 30 px at 1440 (a straight line
+       between them, 6 / 1050 px per px), held at those ends; line height 1.2. Card titles (h3) keep 20. */
     --type-h2-family: var(--font-display);
     --type-h2-weight: 700;
-    --type-h2-size: 1.25rem;
-    --type-h2-leading: 1.75rem;
+    --type-h2-size: clamp(1.5rem, 1.3607rem + 0.5714vw, 1.875rem);
+    --type-h2-leading: 1.2;
 
     --type-h3-family: var(--font-display);
     --type-h3-weight: 700;
@@ -445,8 +447,6 @@
       --type-display-leading: 11.25rem;
       --type-h1-size: 2.25rem;
       --type-h1-leading: 2.5rem;
-      --type-h2-size: 1.5rem;
-      --type-h2-leading: 2rem;
       --type-h3-size: 1.25rem;
       --type-h3-leading: 1.75rem;
       --type-lead-size: 1.25rem;
