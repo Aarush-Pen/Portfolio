@@ -4,7 +4,8 @@
  * tab its five groups rise 12 px and fade in, 60 ms apart (DESIGN.md 8.11). Everything is in the
  * HTML from the start: the intro is CSS, behind a class the head script adds, so without JS (or
  * under reduced motion) nothing is hidden or moves. Its own 64 px grid sits behind it (grid-backdrop);
- * the cursor window lights its lines (DESIGN.md 8.6).
+ * the cursor window lights its lines (DESIGN.md 8.6). No bottom padding: the section gap below it is the
+ * whole space to Experience (2.5), as between every two sections.
  */
 import { Image } from 'astro:assets';
 import CopyEmailButton from '../ui/CopyEmailButton.astro';
@@ -19,7 +20,7 @@ const densities = site.photo.format === 'svg' ? {} : { densities: [1, 2, 3] };
 
 ---
 
-<section id="hero" aria-labelledby="hero-title" class="grid-backdrop pt-edge pb-8 md:pb-10">
+<section id="hero" aria-labelledby="hero-title" class="grid-backdrop pt-edge">
   <!-- The photo is as tall as the old photo + gap + name stack (72 + 16 + the h1's line), so the role
        line hasn't moved. The name is centered on the photo; the location hangs below it (absolute),
        so it never pulls the name off center. On phones under ~410 px the name wraps at its one space. -->

@@ -53,9 +53,8 @@
     scroll-margin-top: var(--header-height);
   }
 
-  /* A section lands with its eyebrow --space-edge under the header (40 px on phones, 64 from 768), as
-     before polish 2m: its top padding is the section gap, 16 px taller than that on phones. The same as
-     the rule above from 640 up. */
+  /* A section lands with its eyebrow --space-edge under the header (40 px below 768, 64 from 768): its
+     top padding is the section gap (72 / 96 px), so the margin takes the difference back off. */
   section[id].pt-section {
     scroll-margin-top: calc(var(--header-height) - var(--space-section) + var(--space-edge));
   }

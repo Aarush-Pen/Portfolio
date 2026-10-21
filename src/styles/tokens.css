@@ -264,7 +264,7 @@
   --font-sans: 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Spacing (2.5): Tailwind's 4 px scale. Steps in use: 1 2 3 4 5 6 8 10 16 24. */
+  /* Spacing (2.5): Tailwind's 4 px scale. Steps in use: 1 2 3 4 5 6 8 10 16 18 24. */
   --spacing: 0.25rem;
 
   /* Breakpoints (2.6). The layout changes only at sm, md and lg. */
@@ -384,11 +384,14 @@
     --type-menu-size: 2.5rem;
     --type-menu-leading: 2.75rem;
 
-    /* Layout spacing (2.5). The section gap is 56 px on phones (polish 2m: 40 until then), so each
-       section reads as its own block; 40 at 640-767, 64 from 768. The page's edges (the hero's top, the
-       404, the /projects page's top, the overlay's bottom) keep the gap's old values: --space-edge. */
+    /* Layout spacing (2.5). The section gap is the whole visual gap between two sections (polish rhythm):
+       72 px below 768, 96 from 768. It's each section's top padding and the footer's top margin, and no
+       section adds space after its last item, so the gap from one section's last visible item to the
+       next one's eyebrow is exactly this. (56 / 40 / 64 at <640 / 640-767 / >=768 until then.) The page's
+       edges (the hero's top, the 404, the /projects page's top, the overlay's bottom) keep their own
+       values: --space-edge. */
     --gutter: 1rem;
-    --space-section: 3.5rem;
+    --space-section: 4.5rem;
     --space-edge: 2.5rem;
     --space-card: 1rem;
     --header-height: 4rem;
@@ -429,7 +432,6 @@
   @media (width >= 40rem) {
     :root {
       --gutter: 1.5rem;
-      --space-section: 2.5rem;
     }
   }
 
@@ -446,7 +448,7 @@
       --type-lead-size: 1.25rem;
       --type-lead-leading: 1.75rem;
 
-      --space-section: 4rem;
+      --space-section: 6rem;
       --space-edge: 4rem;
       --space-card: 1.25rem;
       --logo-size: 2.25rem;
