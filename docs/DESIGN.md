@@ -110,8 +110,8 @@ full palette); the rows below are kept current.
 | `--color-demo` | `#8cc3fc` | derived (M9b, 8.15): OKLCH .80/.10/250 | Live demo icon fill and label hover on project cards |
 | `--color-project-*` | 18 presets: violet `= accent`, blue `= accent-2`, aqua `= accent-3`, pink `= accent-4`, orange `#ff8709`, rose `#fe626c`, and 12 more (8.37) | M9b, 8.15 (orange is site 3 `--borange`); polish 2g | A project card's accent (glare, ring, tags) and title shimmer |
 | `--color-linkedin` | `#0a66c2` | LinkedIn blue (M9) | SocialLink icon fill and LinkedIn label underline |
-| `--color-uva-blue-light` | `#6c7eb1` | Jefferson Blue `#232d4b` (1.41:1 on bg, disappears) lightened in OKLCH, M9a; was UVA Cyan `#009fdf` | Education tile border, blue end |
-| `--color-uva-orange` | `#e57200` | UVA Rotunda Orange | Education tile border, orange part |
+| `--color-uva-blue-light` | `#6c7eb1` | Jefferson Blue `#232d4b` (1.41:1 on bg, disappears) lightened in OKLCH, M9a; was UVA Cyan `#009fdf` | Education tile ring on hover or focus inside (color system; always on before), blue end |
+| `--color-uva-orange` | `#e57200` | UVA Rotunda Orange | Education tile ring on hover or focus inside, orange part |
 | `--color-logo-light` | `#ffffff` | derived (M5a) | White plate behind experience logos with transparency and behind tech logos too dark for their chip; light backdrop on /preview/logos |
 
 Also measured on site 3 and not used: `--bblue #00bad5`, `--bviolet #9d95ff`, `--bpink #fec5fb`,
@@ -131,7 +131,7 @@ boundaries and focus indicators need 3:1.
 | cyan / yellow / pink / green on bg | 13.22 / 13.21 / 5.87 / 11.10 | PASS (yellow unused since the color system) |
 | accent-5 (amber) `#f9ad26` on bg (black) / surface / lowest lit pixel (Contact eyebrow, color system) | 11.03 / 9.25 / 7.85 | PASS |
 | live `#0ae448` on a card at rest (`#171715`) / surface-hover (the users dot, M10a) | 10.43 / 9.27 | PASS 3:1 (non-text; the text beside it carries the meaning) |
-| uva-blue-light / uva-orange vs bg (decorative border) | 4.78 / 6.13 | PASS (3:1 not required) |
+| uva-blue-light / uva-orange vs bg (decorative border) | 4.78 / 6.13 (on black 5.26 / 6.74) | PASS (3:1 not required; hover only since the color system, the resting edge is `border-card`, decorative) |
 | every color over the M9a background at its brightest | see 8.7 | PASS (text 4.5:1, UI 3:1) |
 | logo ring `border #323228` vs logo-light / surface (decorative) | 12.94 / 1.36 | Edge for white plates; logos are decorative |
 | on-cta `#0e100f` on cta `#18a0fb` | 6.78 | PASS |
@@ -532,8 +532,10 @@ reduced motion.
   follows the heading at 16 px.
   - Border (M9a, 8.4): one 1 px ring, a gradient from `--color-uva-blue-light` on the left to
     `--color-uva-orange` on the right (mixed in OKLab), drawn by a masked pseudo-element over the
-    tile's transparent border. Until M9a it was a split border (UVA Cyan on the left, orange on the
-    right, offset 10%), two clipped copies of one real border.
+    tile's border. Until M9a it was a split border (UVA Cyan on the left, orange on the
+    right, offset 10%), two clipped copies of one real border. Since the color system the ring shows
+    only on hover (fine pointer) or focus inside; at rest the border itself is `--color-border-card`,
+    the project cards' edge (8.4).
   - The school name is bold (`small`, 700, muted). Coursework is `small` 14/20 at 400 instead of
     `body`, so the degree reads first.
 - Interactions: none (entries and the tile aren't links; the section has no controls). Logos get no
@@ -1110,8 +1112,8 @@ through `getComputedStyle`; output and stitched captures in `reference/thegr8bin
 | `--color-on-cta` | `#0e100f` | derived | Text on accent fills (unchanged) |
 | `--color-status` | `#0ae448` | site 3 `--bgreen` | Status dot (unchanged; the dot went in polish 1; since M10a `--color-live` aliases it, and /styleguide, its other user, went in M11) |
 | `--color-github` / `--color-linkedin` | `#2da44e` / `#0a66c2` | brands | SocialLink (unchanged) |
-| `--color-uva-blue-light` | `#6c7eb1` | Jefferson Blue `#232d4b` lightened in OKLCH (L .60, C .08, h 269) | Education border, left end. Candidates: L .55 `#5e6fa1` (3.88:1), L .60 `#6c7eb1` (4.78:1), L .65 `#7b8dc1` (5.84:1). Replaces `--color-uva-blue` (UVA Cyan `#009fdf`) |
-| `--color-uva-orange` | `#e57200` | Rotunda Orange, exact | Education border, right end (unchanged) |
+| `--color-uva-blue-light` | `#6c7eb1` | Jefferson Blue `#232d4b` lightened in OKLCH (L .60, C .08, h 269) | Education ring (hover or focus inside, color system), left end. Candidates: L .55 `#5e6fa1` (3.88:1), L .60 `#6c7eb1` (4.78:1), L .65 `#7b8dc1` (5.84:1). Replaces `--color-uva-blue` (UVA Cyan `#009fdf`) |
+| `--color-uva-orange` | `#e57200` | Rotunda Orange, exact | Education ring (hover or focus inside, color system), right end |
 | `--color-logo-light` | `#ffffff` | derived | Logo plates (unchanged) |
 | `--color-live` | `var(--color-status)` (`#0ae448`) | M10a | The users metric's dot (8.23): 10.43:1 on a card at rest, 9.20 at the glare's peak (3:1 needed) |
 | `--color-demo` | `#8cc3fc` | derived (M9b), OKLCH .80/.10/250 | Live demo fills on project cards (8.15) |
@@ -1141,6 +1143,17 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 - **Education tile**: one 1 px ring, `linear-gradient(in oklab to right, uva-blue-light,
   uva-orange)`, drawn as a masked pseudo-element (`mask-composite: exclude`) so the glass (8.8) can
   sit inside it; since polish 2a the glass's top-left glint is layered over it. Replaces M5's clip-path split. Straight, left to right (Aarush; the preview also showed 100°).
+  Color system: the ring always on made education the loudest item in Experience, louder than the roles
+  above it. At rest the tile's 1 px border is now `--color-border-card` (`#2e2e2e`, opaque), the project
+  cards' edge, and the ring (`::before`, glint included) sits over it at opacity 0. On hover (fine
+  pointer) or `:focus-within` it fades to 1 over `--dur-base` on `--ease-out`, and back over
+  `--dur-base-out` on `--ease-in-out` (the cards' in/out pair). Opacity is the only thing that moves.
+  Reduced motion zeroes the durations, so it swaps at once; touch never shows it. The tile has no
+  focusable content today, so `:focus-within` is for when it does. The entrance's UVA sweep (8.39) is
+  unchanged and runs over the neutral edge. Measured (`qa/color-system/edu.mjs`): the resting ring
+  reads `#2e2e2e` all round in Chrome and WebKit; hovered, the same pixels as before (`#7788b7` left,
+  `#da7632` bottom right); in, opacity .62 at 49 ms and .95 by 132 ms; out, under .05 by 264 ms; one
+  frame under reduced motion.
 - **Project cards** (M9b, 8.15): each card's `accent` tints its glare, hover ring and tag borders;
   the links keep GitHub green and `--color-demo`. Since the color system the accent also colors the
   metrics' icons (their text is `text-muted`, the users dot stays `--color-live`); before, metrics were
@@ -1371,7 +1384,8 @@ while either is open the page is inert, and the other can't open.
     gone) under a glint, white 28% at the top-left corner fading out by 35% of the diagonal
     (`--glass-card-glint`), and see-through, so the sheen brightened it toward the top-left: 106 at the
     corner, 65 mid-top, 40-47 elsewhere. The education tile's own UVA ring replaces the edge and keeps the
-    glint over its blue end; it's the token's only use now.
+    glint over its blue end; it's the token's only use now. (Color system: that ring only shows on hover
+    or focus inside; at rest the tile's own border is `border-card`, 8.4.)
   - `--shadow-glass-card` (2.7).
   - No `backdrop-filter` support: `--glass-card-solid`, surface at 90% (the M9c frost's fill).
   - Project cards: a `.card-glass` layer at `inset: -1px` behind the content (`z-index: -1`), so the

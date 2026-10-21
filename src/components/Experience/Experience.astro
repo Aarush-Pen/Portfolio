@@ -56,14 +56,14 @@ const eduAt = (i: number) =>
     )
   }
 
-  <!-- Education sits apart from the roles, in its own tile. Not a link, so no hover state. -->
+  <!-- Education sits apart from the roles, in its own tile. Not a link: hovering it only shows the UVA ring. -->
   {
     education.length > 0 && (
       <div class:list={['grid gap-4', roles.length > 0 ? 'mt-6 md:mt-8' : 'mt-4']}>
         {education.map((entry, i) => {
           const logo = logos.get(entry.id);
           return (
-            <div data-reveal="edu" style={eduAt(i)} class="edu-tile glass-card rounded-md border border-transparent p-card">
+            <div data-reveal="edu" style={eduAt(i)} class="edu-tile glass-card rounded-md border border-border-card p-card">
               <!-- The entrance's light, once around the ring (8.39). Decoration only. -->
               <span class="edu-sweep" aria-hidden="true"><span></span></span>
               {logo ? (
@@ -162,11 +162,13 @@ const eduAt = (i: number) =>
     margin-top: var(--type-h3-cap-top);
   }
 
-  /* Education tile border (DESIGN.md 8.4): one 1 px ring, a gradient from UVA's light Jefferson Blue
-     on the left to Rotunda Orange on the right, mixed in OKLab so the middle doesn't go muddy, under
-     the glass's top-left glint (8.8). It's a masked pseudo-element over the tile's transparent border
-     (the content box is cut out), so whatever fills the tile shows through only inside the ring. It
-     replaces the glass card's own edge. */
+  /* Education tile border (DESIGN.md 8.4). At rest the tile has the project cards' edge: a 1 px
+     --color-border-card border, opaque, so it's no louder than the roles above it. The UVA ring, a
+     gradient from UVA's light Jefferson Blue on the left to Rotunda Orange on the right, mixed in OKLab
+     so the middle doesn't go muddy, under the glass's top-left glint (8.8), fades in over that border
+     while the tile is hovered (fine pointer) or has focus inside: --dur-base on ease-out in, the -out
+     timing back. Reduced motion zeroes the durations, so it swaps at once. It's a masked
+     pseudo-element over the border (the content box is cut out); opacity is all that moves. */
   .edu-tile::before {
     content: '';
     position: absolute;
@@ -184,6 +186,20 @@ const eduAt = (i: number) =>
     mask:
       linear-gradient(black 0 0) content-box exclude,
       linear-gradient(black 0 0);
+    opacity: 0;
+    transition: opacity var(--dur-base-out) var(--ease-in-out);
+  }
+
+  .edu-tile:focus-within::before {
+    opacity: 1;
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .edu-tile:hover::before {
+      opacity: 1;
+      transition: opacity var(--dur-base) var(--ease-out);
+    }
   }
 
   /* First-scroll entrance (DESIGN.md 8.39), at --reveal-pace (the --reveal-* timings). Each role rises (ScrollReveal's `entry`) while its circle,
