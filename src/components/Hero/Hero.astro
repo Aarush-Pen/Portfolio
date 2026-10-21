@@ -59,9 +59,11 @@ const densities = site.photo.format === 'svg' ? {} : { densities: [1, 2, 3] };
        between two controls.
        Phone: [Resume][GitHub][LinkedIn] (icons only), then the email pill across the row. 640-767:
        the same two rows, email at its own width. >=768: one row. Visual order is DOM order at every
-       width. -->
+       width. Every two neighbors are 24 px apart edge to edge (polish rhythm): a pill's border to a bare
+       link's icon or text is a 12 px gap plus the link's own 12 px padding, GitHub and LinkedIn touch
+       (their paddings make the 24), and the rows are 24 px apart. Every control keeps its 44 px target. -->
   <div
-    class="intro-item mt-6 grid grid-cols-[1fr_auto] gap-x-2 gap-y-3 sm:flex sm:flex-wrap sm:items-center sm:gap-3 md:mt-8"
+    class="intro-item mt-6 grid grid-cols-[1fr_auto] gap-x-3 gap-y-6 sm:flex sm:flex-wrap sm:items-center md:mt-8"
     style="--n: 4"
   >
     <ResumeButton />
