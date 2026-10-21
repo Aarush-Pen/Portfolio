@@ -31,11 +31,11 @@ const tileAt = (tech: (typeof groups)[number]['items'][number]) =>
 
 <section id="stack" aria-labelledby="stack-title" class="section-accent-3 pt-section">
   {section.eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
-  <h2 data-reveal="heading" id="stack-title" class:list={['type-h2', section.eyebrow && 'max-sm:mt-1']}><RevealLines text={section.heading} /></h2>
+  <h2 data-reveal="heading" id="stack-title" class:list={['type-h2', section.eyebrow && 'mt-eyebrow']}><RevealLines text={section.heading} /></h2>
 
   <!-- Phones (polish 2m): more air around and between the groups, their headings and the tile rows; the tiles
        keep 8 px between them in a row, so they wrap as before. -->
-  <div class="mt-4 grid gap-4 max-sm:mt-6 max-sm:gap-6">
+  <div class="mt-heading grid gap-4 max-sm:gap-6">
     {
       groups.map(({ id, name, items }) => {
         // From the group's file name ("developer-tools.yml"): unique, and safe in an id, whatever the name.

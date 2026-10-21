@@ -111,6 +111,8 @@ export const layoutSpacing = [
   'space-section',
   'space-edge',
   'space-card',
+  'space-eyebrow',
+  'space-heading',
   'header-height',
   'logo-size',
 ].map((name) => ({ name, ...responsive(name) }));

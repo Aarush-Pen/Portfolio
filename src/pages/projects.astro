@@ -29,8 +29,8 @@ const projects = await getProjects();
 
   <section aria-labelledby="all-projects-page-title" class="section-accent-2 pt-edge">
     <p class="type-eyebrow text-(--section-accent)">Projects</p>
-    <h1 id="all-projects-page-title" class="type-h2">All projects</h1>
-    <AllProjectsGrid projects={projects} heading="h2" class="mt-4" />
+    <h1 id="all-projects-page-title" class="mt-eyebrow type-h2">All projects</h1>
+    <AllProjectsGrid projects={projects} heading="h2" class="mt-heading" />
     <div class="mt-6 flex justify-center">
       <Button href={back.href} label={back.label} />
     </div>

@@ -394,6 +394,10 @@
     --space-section: 4.5rem;
     --space-edge: 2.5rem;
     --space-card: 1rem;
+    /* Section headers (polish rhythm): 4 px from the eyebrow to the h2 at every width; from the h2 to the
+       section's first content, 16 px below 768 and 20 from 768. */
+    --space-eyebrow: 0.25rem;
+    --space-heading: 1rem;
     --header-height: 4rem;
     /* Experience logo circle (4.3). From 768 it spans the title's cap top to the org line's
        baseline. */
@@ -451,6 +455,7 @@
       --space-section: 6rem;
       --space-edge: 4rem;
       --space-card: 1.25rem;
+      --space-heading: 1.25rem;
       --logo-size: 2.25rem;
     }
   }
@@ -491,6 +496,8 @@
   --spacing-section: var(--space-section);
   --spacing-edge: var(--space-edge);
   --spacing-card: var(--space-card);
+  --spacing-eyebrow: var(--space-eyebrow);
+  --spacing-heading: var(--space-heading);
   --spacing-header: var(--header-height);
   --spacing-logo: var(--logo-size);
 
