@@ -47,8 +47,6 @@
      hue (Experience accent, Projects -2, Stack -3, Activity -4, Contact -5). Eyebrow only: it stays
      out of the brand gradient and the cursor glow. 11.03:1 on black, 7.85 on a lit line. */
   --color-accent-5: var(--color-project-amber);
-  /* Project metrics only (M10a; impact numbers until then): yellow always means "a number". */
-  --color-metric: #ffd074;
   --color-link-hover: var(--color-accent-2);
   --color-cta: var(--color-accent-2);
   --color-on-cta: #0e100f;

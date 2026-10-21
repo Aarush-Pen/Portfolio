@@ -5,8 +5,9 @@
  * text. The icon is decorative; screen readers get the type's label before the text instead ("Users:
  * 120 weekly active users").
  *
- * Every metric looks the same: `small` text in the metric yellow, a 14 px icon in the same color,
- * centered on the first line. Only the users dot is green (--color-live). It's still at rest.
+ * Every metric looks the same: `small` text in the muted gray, a 14 px icon in the card's accent
+ * (--card-accent), centered on the first line. Only the users dot is green (--color-live). It's still
+ * at rest.
  *
  * Hover (fine pointer) or keyboard focus on the card (8.15 C14): each icon makes one small move that
  * fits it, starting with the tags at --card-delay-tags, one --stagger apart; the users dot pulses for
@@ -47,7 +48,7 @@ const items = metrics.map(({ text, type }) => {
   items.length > 0 && (
     <ul role="list" class:list={['flex flex-wrap gap-x-4 gap-y-1', className]}>
       {items.map(({ text, icon, label, motion }, i) => (
-        <li class="metric flex gap-1.5 type-small text-metric" data-icon={icon} data-motion={motion} style={`--i: ${i}`}>
+        <li class="metric flex gap-1.5 type-small text-text-muted" data-icon={icon} data-motion={motion} style={`--i: ${i}`}>
           <!-- The icon box is the text's line height, so the icon centers on the first line. -->
           <span class="metric-glyph flex h-5 shrink-0 items-center">
             <Icon name={icon} class="size-3.5" />
@@ -70,6 +71,11 @@ const items = metrics.map(({ text, type }) => {
     --metric-delay: calc(var(--card-delay-tags) + var(--i, 0) * var(--stagger));
     --metric-motion: none;
     --metric-anim: none;
+  }
+
+  /* The icon takes the card's accent, like its glare, ring and tags; the text stays muted. */
+  .metric-glyph {
+    color: var(--card-accent);
   }
 
   /* The users dot: green, with its pulse ring (the icon's first path, a copy of the dot) hidden at

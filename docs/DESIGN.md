@@ -103,7 +103,7 @@ full palette); the rows below are kept current.
 | `--color-link-hover` | `var(--color-accent-2)` | site 3 `--accentb` | Nav/text/footer link hover (site 3 `hover:text-accentb`) |
 | `--color-cta` | `var(--color-accent-2)` | site 3 CTA circle fill | Primary button hover fill |
 | `--color-on-cta` | `#0e100f` | derived (see fail below) | Text on CTA/accent fills |
-| `--color-metric` | `#ffd074` | site 3 `--accenty` | Project metrics, text and icons (M10a; the impact number until then. Was `highlight-yellow`; M9a renamed it and replaced `highlight-cyan`/`-pink` with accent-3/-4) |
+| ~~`--color-metric`~~ | ~~`#ffd074`~~ | site 3 `--accenty` | Removed (color system). Was the project metrics' text and icons (M10a; the impact number until then; `highlight-yellow` before M9a). Metric text is now `text-muted`, the icon the card's accent (8.4) |
 | `--color-status` | `#0ae448` | site 3 `--bgreen` | Read through `--color-live` (the users metric's dot); the hero's status dot until polish 1, /styleguide's pass labels until M11 |
 | `--color-live` | `var(--color-status)` | M10a | The users metric's dot on project cards (4.4, 8.23) |
 | `--color-github` | `#2da44e` | GitHub green (M9) | FillLink icon fill and GitHub label hover (SocialLink, project cards) |
@@ -128,7 +128,7 @@ boundaries and focus indicators need 3:1.
 | subtle `#9a9a8b` on bg / surface / surface-hover | 6.70 / 6.18 / 5.60 | PASS |
 | accent `#a374ff` on bg / surface / surface-hover | 5.91 / 5.45 / 4.94 | PASS |
 | link-hover `#18a0fb` on bg / surface | 6.78 / 6.25 | PASS |
-| cyan / yellow / pink / green on bg | 13.22 / 13.21 / 5.87 / 11.10 | PASS |
+| cyan / yellow / pink / green on bg | 13.22 / 13.21 / 5.87 / 11.10 | PASS (yellow unused since the color system) |
 | accent-5 (amber) `#f9ad26` on bg (black) / surface / lowest lit pixel (Contact eyebrow, color system) | 11.03 / 9.25 / 7.85 | PASS |
 | live `#0ae448` on a card at rest (`#171715`) / surface-hover (the users dot, M10a) | 10.43 / 9.27 | PASS 3:1 (non-text; the text beside it carries the meaning) |
 | uva-blue-light / uva-orange vs bg (decorative border) | 4.78 / 6.13 | PASS (3:1 not required) |
@@ -577,8 +577,9 @@ reduced motion.
   `src/data/metric-types.ts`, one line per type.
   - Look: 12 px under the summary, a row that wraps (16 px between metrics, 4 px between lines). Each is
     a 14 px icon centered on the first line, 6 px, then the text in `small` (one step below the card's
-    `body`), icon and text in `--color-metric`. Same for every type; only the users dot is green
-    (`--color-live`). Until M10a: one line, a semibold yellow number and muted text.
+    `body`), text in `text-muted`, icon in the card's accent (`--card-accent`; color system, it was all
+    `--color-metric` yellow). Same for every type; only the users dot is green (`--color-live`). Until
+    M10a: one line, a semibold yellow number and muted text.
   - Accessibility: a `<ul role="list">`; the icon is `aria-hidden` and a visually hidden "<label>: "
     goes before the text ("Users: 120 weekly active users"), as the hero does with "Location:". The
     text always carries the meaning, so the icon and its color are never the only signal.
@@ -1105,7 +1106,7 @@ through `getComputedStyle`; output and stitched captures in `reference/thegr8bin
 | `--color-accent-3` | `#17f1d1` | site 3 `--accentc` | Glow bottom right, Stack eyebrow, the brand gradient's end (was `highlight-cyan`) |
 | `--color-accent-4` | `#ee46d3` | site 3 `--accentp` | Glow bottom left, Activity eyebrow (Contact's too until the color system), a wash (was `highlight-pink`, unused) |
 | `--color-accent-5` | `var(--color-project-amber)` (`#f9ad26`, OKLCH .80/.16/75) | color system | Contact eyebrow. An alias, so the preset and the section share one amber. Amber because it's the one family the sections didn't have (violet, blue, aqua, pink) and is far from all four, and it sits after pink going down the page as the brand gradient's journey continues warm. Not in the brand gradient or the cursor glow |
-| `--color-metric` | `#ffd074` | site 3 `--accenty` | Numbers only: the project metrics since M10a, the impact number before (was `highlight-yellow`, value unchanged) |
+| ~~`--color-metric`~~ | ~~`#ffd074`~~ | site 3 `--accenty` | Removed in the color system: nothing reads it. It was the project metrics' text and icons (M10a) and the impact number before. A fixed yellow on every card clashed with each card's own accent and made a result line the loudest text on the card; now the text is `text-muted` and only the icon carries the card's accent |
 | `--color-on-cta` | `#0e100f` | derived | Text on accent fills (unchanged) |
 | `--color-status` | `#0ae448` | site 3 `--bgreen` | Status dot (unchanged; the dot went in polish 1; since M10a `--color-live` aliases it, and /styleguide, its other user, went in M11) |
 | `--color-github` / `--color-linkedin` | `#2da44e` / `#0a66c2` | brands | SocialLink (unchanged) |
@@ -1141,7 +1142,11 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
   uva-orange)`, drawn as a masked pseudo-element (`mask-composite: exclude`) so the glass (8.8) can
   sit inside it; since polish 2a the glass's top-left glint is layered over it. Replaces M5's clip-path split. Straight, left to right (Aarush; the preview also showed 100°).
 - **Project cards** (M9b, 8.15): each card's `accent` tints its glare, hover ring and tag borders;
-  the links keep GitHub green and `--color-demo`; the metric stays `--color-metric`. (9a only moved
+  the links keep GitHub green and `--color-demo`. Since the color system the accent also colors the
+  metrics' icons (their text is `text-muted`, the users dot stays `--color-live`); before, metrics were
+  all `--color-metric` yellow. Icons are `aria-hidden` (the label is read before the text) and the
+  accents clear 3:1 (8.37); measured lowest 3.03 for RoomMate's image violet `#7d3cf3` under the hovered
+  glare, 3.34 at rest (`qa/color-system/metrics.mjs`). (9a only moved
   them onto the renamed tokens.)
 - **`theme-color`**: `bg`, unchanged. **Favicon and OG image**: rebuilt from tokens; og.png
   regenerated; icon links carry `?v=<hash>` so a cached icon is replaced.
@@ -1283,7 +1288,7 @@ pixels (line maxima within 0.1). M9c re-ran it on black (`qa/m9c/palette-black.m
 | accent-3 `#17f1d1` | 14.54 | 12.19 | 11.04 | 14.25 | 12.49 | 11.09 | 10.33 |
 | accent-4 `#ee46d3` | 6.45 | 5.41 | 4.90 | 6.32 | 5.54 | 4.92 | 4.59 |
 | accent-5 `#f9ad26` (color system) | 11.03 | 9.25 | 8.38 | 10.81 | 9.47 | 8.44 | 7.85 |
-| metric `#ffd074` | 14.53 | 12.18 | 11.03 | 14.23 | 12.47 | 11.08 | 10.32 |
+| metric `#ffd074` (removed in the color system) | 14.53 | 12.18 | 11.03 | 14.23 | 12.47 | 11.08 | 10.32 |
 | github `#2da44e` | 6.53 | 5.48 | 4.96 | 6.40 | 5.61 | 4.98 | 4.64 |
 | UI: border-strong `#6b6b5a` | 3.88 | 3.25 | 2.94 | 3.80 | 3.33 | 2.96 | 2.75 |
 | UI: linkedin `#0a66c2` | 3.69 | 3.10 | 2.80 | 3.62 | 3.17 | 2.82 | 2.62 |
@@ -2254,7 +2259,8 @@ bolt. `qa/metrics/detect.mjs` runs 34 cases.
 **Look.** 12 px under the summary, a row that wraps (16 px between metrics, 4 px between lines). Each
 metric: a 14 px icon in a box as tall as the text's line (20 px), so it centers on the first line,
 6 px, then the text in `small` (14/20, one step below the card's `body`). Icon and text are
-`--color-metric`, the same for every type, except the users dot in `--color-live`. A `<ul
+`--color-metric`, the same for every type, except the users dot in `--color-live` (color system: the text is
+`text-muted` and the icon the card's `--card-accent`, 8.4; `--color-metric` is gone). A `<ul
 role="list">`; the icon is `aria-hidden`, and a visually hidden "<label>: " goes before the text
 ("Users: 120 weekly active users"), as the hero does with "Location:", so the icon and its color are
 never the only signal.
@@ -2774,8 +2780,9 @@ A project's Accent, Shimmer start and Shimmer end each pick one of: **Auto: matc
 color 1-5**, a **preset** by name, or **Custom hex**; the shimmer fields also offer **Match accent**.
 How the card applies the colors (glare, ring, tags, the shimmer's band, 8.15), every animation and the
 GitHub and Live demo fills are unchanged. Any hue is allowed now (Aarush's pick): M9b kept greens,
-blues and yellow out of the accents, but the accent never colors the links or the metrics, so they
-keep their meaning.
+blues and yellow out of the accents, but the accent never colors the links or the metric text, so they
+keep their meaning (since the color system it colors the metric icons, which are decorative; the users
+dot keeps `--color-live`).
 
 **Presets** (`tokens.css`, the one list: the schema, the CMS dropdowns via cms:check and
 /preview/colors read the names from it). 18, round the hue wheel from violet; the 12 new colors
