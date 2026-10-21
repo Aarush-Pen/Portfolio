@@ -64,8 +64,23 @@ const eduAt = (i: number) =>
           const logo = logos.get(entry.id);
           return (
             <div data-reveal="edu" style={eduAt(i)} class="edu-tile glass-card rounded-md border border-border-card p-card">
-              <!-- The entrance's light, once around the ring (8.39). Decoration only. -->
-              <span class="edu-sweep" aria-hidden="true"><span></span></span>
+              <!-- The entrance's light, once around the ring (8.39): dashes running along the tile's
+                   edge, the ring's own UVA gradient for the trail, a lighter one for the head. Decoration only. -->
+              <svg class="edu-sweep" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id={`edu-light-${i}`}>
+                    <stop offset="0" class="edu-light-blue" />
+                    <stop offset="1" class="edu-light-orange" />
+                  </linearGradient>
+                  <linearGradient id={`edu-light-head-${i}`}>
+                    <stop offset="0" class="edu-light-blue edu-light-bright" />
+                    <stop offset="1" class="edu-light-orange edu-light-bright" />
+                  </linearGradient>
+                </defs>
+                <rect class="edu-light edu-light-tail" width="100%" height="100%" pathLength="100" stroke={`url(#edu-light-${i})`} />
+                <rect class="edu-light edu-light-mid" width="100%" height="100%" pathLength="100" stroke={`url(#edu-light-${i})`} />
+                <rect class="edu-light edu-light-head" width="100%" height="100%" pathLength="100" stroke={`url(#edu-light-head-${i})`} />
+              </svg>
               {logo ? (
                 <div class="tile-with-logo">
                   <span class="tile-logo">
@@ -233,37 +248,63 @@ const eduAt = (i: number) =>
   }
 
   /* The education tile's sweep: as the tile rises, a light in UVA's colors runs once around its ring,
-     clockwise, and fades. A wide conic wedge turns (transform only) inside a copy of the ring's mask. */
+     clockwise from the top-left corner, and fades. Each part is a dash on a rounded rect the size of the
+     tile's border box with pathLength 100, so it moves the same distance along the ring every frame,
+     corners included (a wedge turning about the center, as before, crawled through the middle of the
+     long edges and jumped up to 186 px a frame across their ends on a 5:1 tile). The 2 px stroke is
+     centered on the box's edge and the SVG clips its outer half, which leaves exactly the 1 px border
+     ring, rounded like the tile (rx = the tile's radius). Three dashes share one head: a long faint
+     trail, a shorter brighter one, and a short head in the lighter colors. */
   .edu-sweep {
     position: absolute;
     inset: -1px;
-    padding: 1px;
-    border-radius: inherit;
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
     overflow: hidden;
     opacity: 0;
     pointer-events: none;
-    -webkit-mask:
-      linear-gradient(black 0 0) content-box,
-      linear-gradient(black 0 0);
-    -webkit-mask-composite: xor;
-    mask:
-      linear-gradient(black 0 0) content-box exclude,
-      linear-gradient(black 0 0);
   }
 
-  .edu-sweep > span {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 120%;
-    aspect-ratio: 1;
-    translate: -50% -50%;
-    background-image: conic-gradient(
-      transparent 0deg 280deg,
-      var(--color-uva-blue-light) 330deg,
-      color-mix(in oklab, var(--color-uva-orange), var(--color-text) 50%) 357deg,
-      transparent 360deg
-    );
+  .edu-light {
+    --len: 28;
+    rx: var(--radius-md);
+    fill: none;
+    stroke-width: 2px;
+    stroke-dasharray: var(--len) calc(100 - var(--len));
+    stroke-dashoffset: calc(var(--len) * 1px);
+  }
+
+  .edu-light-tail {
+    opacity: 0.35;
+  }
+
+  .edu-light-mid {
+    --len: 14;
+    opacity: 0.6;
+  }
+
+  .edu-light-head {
+    --len: 5;
+  }
+
+  .edu-light-blue {
+    stop-color: var(--color-uva-blue-light);
+  }
+
+  .edu-light-orange {
+    stop-color: var(--color-uva-orange);
+  }
+
+  .edu-light-bright {
+    stop-color: color-mix(in oklab, var(--edu-stop), var(--color-text) 50%);
+  }
+
+  .edu-light-blue.edu-light-bright {
+    --edu-stop: var(--color-uva-blue-light);
+  }
+
+  .edu-light-orange.edu-light-bright {
+    --edu-stop: var(--color-uva-orange);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -271,17 +312,19 @@ const eduAt = (i: number) =>
       animation: edu-sweep-fade var(--reveal-slow) var(--ease-in-out) var(--reveal-delay, 0ms) both;
     }
 
-    :global(html.js) .edu-tile[data-reveal-state='shown'] .edu-sweep > span {
-      animation: edu-sweep-turn var(--reveal-slow) var(--ease-sweep) var(--reveal-delay, 0ms) both;
+    :global(html.js) .edu-tile[data-reveal-state='shown'] .edu-light {
+      animation: edu-sweep-run var(--reveal-slow) var(--ease-sweep) var(--reveal-delay, 0ms) both;
     }
   }
 
-  @keyframes edu-sweep-turn {
+  /* The head goes once round, 0 to 100 along the path; each dash ends at the head. In px (user units,
+     which pathLength scales like plain numbers): Chromium doesn't interpolate a unitless calc() here. */
+  @keyframes edu-sweep-run {
     from {
-      rotate: 0deg;
+      stroke-dashoffset: calc(var(--len) * 1px);
     }
     to {
-      rotate: 360deg;
+      stroke-dashoffset: calc((var(--len) - 100) * 1px);
     }
   }
 
