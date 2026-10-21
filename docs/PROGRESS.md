@@ -257,6 +257,20 @@ CMS drafts and Publish (chore/cms-drafts):
   file and field. docs/CMS.md: Editing
   and publishing.
 
+Spacing and type rhythm (polish/rhythm):
+- [x] Every section is 96 px from the next from 768 (72 below, 640-767 included), hero → Experience through Contact →
+  footer, from `--space-section` alone (the hero lost its bottom padding). Landings still put each eyebrow 40 / 64 px
+  under the header.
+- [x] Every section header: 4 px eyebrow → heading, 20 px (16 below 768) heading → content, Contact and /projects too.
+- [x] Section headings are fluid, 24 px at 390 to 30 at 1440 (line 1.2); card titles unchanged. Line masks still work.
+- [x] Hero: the name grows from 36 px at 390 to 52 at 1440 (line 1.05, -2%), on one line from ~467 px; role line and
+  one-liner 18 px (role 500). Everything down to the email pill is above the fold at 390 x 844; below 368 px the
+  photo is 96 px so nothing scrolls sideways at 320.
+- [x] Tech stack: 12 px label → tiles, 24 px between groups, every width.
+- [x] Hero and Contact buttons: every two neighbors (and stacked rows) 24 px apart edge to edge, 44 px targets kept.
+- [x] Activity: the graph and its legend end flush with the column at every width (days stay 10 px squares).
+- [x] `qa/rhythm/measure.mjs` prints every gap; before/after in DESIGN.md 8.46. Lighthouse mobile 100s, CLS 0.
+
 Card text tiers (polish/card-text):
 - [x] Project cards read in tiers instead of one block of gray: the metric text is `text-subtle` (like the role
   line and the link note), a step under the summary's `text-muted`; the icons keep the card's accent, the users
@@ -287,6 +301,18 @@ Color system (polish/color-system):
 - 2026-10-21 - Card text tiers: metrics went dimmer (`text-subtle`), not brighter - in cream they were the card's
   loudest text and its longest lines, which made it read wordier; dimmer, the summary leads and the accent icons
   still mark each result (compared side by side, `qa/card-text/variants.png`).
+- 2026-10-21 - Rhythm: a visual gap counts any drawn edge (card and tile outlines, chips, the footer rule), not only
+  edges at 3:1 - Aarush's pick; with faint edges looked through, the education tile's padding counts as gap and one
+  section token can't make every boundary equal (`measure.mjs` keeps STRICT=1 for the other rule).
+- 2026-10-21 - Rhythm: the name keeps the 36 → 52 px clamp and wraps below ~467 px, instead of staying on one line
+  from 410 (Aarush's pick): at 410 the clamp's 36 px name is 288 px wide and only 238 px fit beside the photo.
+- 2026-10-21 - Rhythm: below 368 px the hero photo is 96 px (124 above) - at 320 the name's "Penmetsa" at 36 px
+  didn't fit beside a 124 px photo and the page scrolled sideways; a width-tuned font size would break when the
+  name changes in Pages CMS.
+- 2026-10-21 - Rhythm: in Let's talk from 768 the email pill is 48 px from Resume at rest with a mouse, 24 once grown -
+  its box holds its grown size (nothing moves on hover), so a 24 px resting gap would mean the grown pill touching Resume.
+- 2026-10-21 - Rhythm: Activity spreads its weeks across the column rather than growing the days; at 640-767 26 weeks
+  spread ~16 px apart (a wider view there would need another week count in the GitHub data: left for later).
 - 2026-10-10 - CMS drafts: CMS saves batch on a `drafts` branch that Vercel skips, and one Publish workflow sends them
   to main. Saving straight to main made one production deploy per save (15 in ten minutes on 2026-10-10), and Vercel
   started refusing them. Pages CMS is hosted (app.pagescms.org), so its Save button can't be changed and no in-tab

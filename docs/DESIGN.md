@@ -167,17 +167,22 @@ so on a Mac it renders as system-ui. We self-host Inter so it looks the same eve
 | Token | <640 | ≥768 | Family / weight | Site 1 measured | Use |
 |---|---|---|---|---|---|
 | `display` | 80/80 | 180/180 | Manrope 800 | Clash Display Bold 70/70 → 180/180 | Footer wordmark (aria-hidden); phones 70 → 80 in polish 2l (Aarush) |
-| `h1` | 30/36 | 36/40 | Manrope 700 | name 30/36 → 36/40 | Name |
-| `h2` | 20/28 | 24/32 | Manrope 700 | section titles 20/28 → 24/32 | Section titles |
+| `h1` | 36 → 52 fluid, line 1.05, −0.02em | (same clamp) | Manrope 700 | name 30/36 → 36/40 | Name. Polish rhythm: `clamp()` from 36 px at a 390 px screen to 52 at 1440 (was 30/36 → 36/40); one line beside the photo from ~467 px, wraps at its space below |
+| `h2` | 24 → 30 fluid, line 1.2 | (same clamp) | Manrope 700 | section titles 20/28 → 24/32 | Section titles. Polish rhythm: `clamp()` from 24 px at 390 to 30 at 1440 (was 20/28 → 24/32) |
 | `h3` | 18/28 | 20/28 | Manrope 700 | project title 16/24 → 24/32; site 2 card name 18/28 | Project, role titles |
-| `lead` | 16/24 | 20/28 | Manrope 400 | role line 16/24 → 20/28 | Hero one-liner |
+| `lead` | 18/28 | 18/28 | Manrope 400 | role line 16/24 → 20/28 | Hero role line (500, `text`) and one-liner (400, `text-muted`); the 404's line. Polish rhythm: 18/28 at every width (was 16/24 → 20/28) |
 | `body` | 16/24 | 16/24 | Inter 400 | 16/24 (cert titles) | Paragraphs, bullets |
 | `small` | 14/20 | 14/20 | Inter 500 | meta, dates 14/20 | Dates, descriptors, buttons, project metrics |
 | `eyebrow` | 14/20 | 14/20 | Inter 400 | Inter 300 14/20 olive | Section kicker above h2 (300 → 400: thin strokes break up on dark bg) |
 | `caption` | 12/16 | 12/16 | Inter 500 | org names, chips 12/16 | Tags, legend |
 | `menu` | 40/44 | — | Manrope 400 | site 3 menu 48/48 w300 | Mobile menu links (smaller than site 3 so the list fits 390×664; 4 items since M9, 3 since polish 1) |
 
-Letter spacing: normal everywhere (site 1 measured normal, except one decorative line at 1 px).
+Letter spacing: normal everywhere (site 1 measured normal, except one decorative line at 1 px), except the name:
+`h1` is tracked in 2% (`--type-h1-tracking`, polish rhythm) at its larger size.
+
+Fluid sizes (polish rhythm): `h1` and `h2` are a straight line between their sizes at a 390 px and a 1440 px
+screen, held at both ends (`clamp(rem, rem + vw, rem)`, so browser text zoom still scales them). At 768: h1
+41.8 px, h2 26.2. `h3` (card and role titles) is unchanged: 18 below 768, 20 from 768.
 Measure: body copy max 65ch.
 
 ### 2.4 Fonts
@@ -203,29 +208,44 @@ it's on screen. On a slow first visit, that one view shows the fallbacks.
 Site 1 uses the Tailwind 4 px scale (measured frequency: 8 ×107, 4 ×78, 16 ×34, 32 ×19, 12 ×17,
 40 ×10, 20 ×8, 24 ×5, 64 ×1). Tokens: `1=4 2=8 3=12 4=16 5=20 6=24 8=32 10=40 14=56 16=64 24=96`
 (14 = 56 added in polish 2m, for the phone section gap).
-- Section gap `--space-section`: **56 px at <640** (polish 2m; 40 until then), 40 at 640-767, 64 at ≥768
-  (site 1 measured 32-40 px; I lengthen it at desktop because we drop the illustrations that separated
-  site 1's sections). It's every section's top padding and the footer's top margin, so it is the gap
-  between every two sections (88 above Experience on phones: the hero's 32 px bottom padding plus 56).
+- Section gap `--space-section`: **72 px below 768, 96 from 768** (polish rhythm; 56 / 40 / 64 at <640 /
+  640-767 / ≥768 since polish 2m, site 1 measured 32-40 px). It's every section's top padding and the
+  footer's top margin, and no section adds space after its last item (the hero lost its 32 / 40 px bottom
+  padding), so it is the whole visual gap between every two sections, hero → Experience through Contact →
+  footer: the space from the last visible item of one to the first of the next (8.46 has the rule).
 - Page edge `--space-edge`: 40 px (<768), 64 (≥768), the section gap's values before polish 2m. The hero's
   top padding, the /projects page's top, the 404's padding and the All projects overlay's bottom use it:
   they're the page's edges, not gaps between sections, so phones didn't move them.
 - Landing: a section reached by a nav link or a `#fragment` lands with its eyebrow `--space-edge` under
-  the header at every width (40 px on phones, 64 from 768): its `scroll-margin-top` is `--header-height -
-  --space-section + --space-edge` (48 px on phones; the header's 64 from 640 up, as for every other id).
-- Section title block → content: 16 px (Experience, Projects at every width; all sections from 640 up).
+  the header at every width (40 px below 768, 64 from 768): its `scroll-margin-top` is `--header-height -
+  --space-section + --space-edge` (32 px at every width since polish rhythm: 64 − 72 + 40, 64 − 96 + 64).
+- Section header (polish rhythm), the same in every section and on /projects: eyebrow → h2 `--space-eyebrow`
+  4 px; h2 → first content `--space-heading` 16 px below 768, 20 from 768 (`mt-eyebrow`, `mt-heading`). Until
+  then: eyebrow → h2 0 (4 on phones in Tech stack, Activity, Let's talk), h2 → content 16 (8 in Let's talk;
+  24 / 24 / 12 on phones in the dense sections).
   Card internal padding: 16 px (<640), 20 px (≥768).
+- Tech stack (polish rhythm): group label → tiles 12 px and group → group 24 px at every width (the phone
+  values from 2m; 8 and 16 from 640 until then).
+- Button rows, hero and Let's talk (polish rhythm): every two neighboring controls are 24 px apart from visible
+  edge to visible edge (a pill's border, a bare link's icon or text), rows too. Pill → pill a 24 px gap; pill →
+  bare link a 12 px gap plus the link's 12 px padding; GitHub → LinkedIn touch (their paddings make 24). Every
+  target stays 44 px. One exception: the email pill's box keeps its grown size (3.3), so in Let's talk from 768,
+  where it leads the row, it is 48 px from Resume at rest with a mouse and 24 once grown (hover, focus, touch).
+- Activity (polish rhythm): the calendar's weeks spread across the column (`justify-content: space-between`, the
+  column gap 3 px at least: 3.7 for the year at 720, 3.9 for 26 weeks at 358; ~16 at 640-767, where 26 weeks
+  spread over up to 720 px), so the graph and the legend line end flush with the column's right edge. Days stay
+  10 px squares, 3 px apart in a column.
 - Phone steps for the dense sections (polish 2m, <640 only; from 640 up they keep the values in section
   4): Tech stack, GitHub activity and Let's talk put 4 px between eyebrow and heading and 24 px between
   heading and content. Inside them:
 
   | <640 | Before 2m | Now |
   |---|---|---|
-  | Tech stack: between groups · group heading → chips · between chip rows | 16 · 8 · 8 | 24 · 12 · 12 (chips keep 8 px apart in a row, so they wrap as before) |
+  | Tech stack: between groups · group heading → chips · between chip rows | 16 · 8 · 8 | 24 · 12 · 12 (chips keep 8 px apart in a row, so they wrap as before; every width since polish rhythm) |
   | Activity: calendar → total · total → "View profile" row · that row → "Updated" | 8 · 0 · 0 | 16 · 8 · 8 (text to text about 12 → 20) |
-  | Let's talk: heading → line · line → email pill · pill → links · between links | 8 · 16 · 12 · 8 | 12 · 24 · 16 · 12 (every link 44 px tall; Resume 8 px narrower) |
+  | Let's talk: heading → line · line → email pill · pill → links · between links | 8 · 16 · 12 · 8 | 12 · 24 · 16 · 12 (every link 44 px tall; Resume 8 px narrower). Polish rhythm: 16 · 24 · 24 · 24 visible (header and button-row rules above) |
   | Let's talk line height (16 px text, wraps to 3 lines at 360-390) | 24 | 26 |
-  | Footer: above the rule · rule → © line · © line → wordmark | 40 · 24 · 32 | 56 · 32 · 40 |
+  | Footer: above the rule · rule → © line · © line → wordmark | 40 · 24 · 32 | 56 · 32 · 40 (above the rule 72 since polish rhythm: the section gap) |
 
 - Header height: 64 px (site 1 measured).
 - Experience logo circle `--logo-size`: 32 px (<768), 36 px (≥768), switching where the h3 grows to
@@ -3349,6 +3369,12 @@ correction fitted to "A…h" would be wrong for another name or font.
   engine. No "Design inspired" text on any built page.
 
 ### 8.44 Mobile spacing (polish 2m)
+Superseded in part by polish rhythm (8.46): the section gap is 72 px below 768 (the 640-767 dip to 40 is gone)
+and 96 from 768, the hero has no bottom padding, section headers share one spacing (4 px eyebrow → h2, 16 / 20
+px h2 → content, so the phones' 4 / 24 px in the dense sections became 4 / 16), Tech stack's 24 / 12 px apply at
+every width, and the button rows space every two controls 24 px apart edge to edge. The rest of this section
+(the footer's inner spacing, Activity's text lines, the landing rule) still holds. Below is as measured then.
+
 Phones (<640) read the lower sections as crowded: Experience and Projects space big padded cards 16-24 px
 apart, while Tech stack, GitHub activity, Let's talk and the footer packed small items 8 px (or 0) apart under
 40 px section gaps. The new values are in 2.5 (one section-gap token, `--space-section` 56 px on phones; page
@@ -3414,3 +3440,53 @@ Spacing as before: groups 16 apart, heading to tiles 8, the first group 16 under
 24, rows 12). No horizontal scroll at any width; no entrance left hidden after a full scroll. A tag on a
 project whose technology's group is hidden still filters ("Showing 1 PostgreSQL project first", WebKit and
 Chrome; `hidden-tag.mjs`). Captures: `qa/polish-2n/<width>.png` (WebKit) and `qa/polish-2n/chrome/`.
+
+### 8.46 Spacing and type rhythm (polish rhythm)
+One rhythm for the whole page: every section 96 px from the next (72 below 768), every section header the same,
+bigger and fluid headings, even button rows and a flush activity graph. Values are in 2.3 and 2.5.
+
+**How a gap is measured** (`qa/rhythm/measure.mjs`, Chrome, reduced motion): from the bottom of the last visible
+item in one block to the top of the first in the next. Visible: text (each line's line box: the text's range
+grown by half-leading to its line height), images and icons, and anything drawn with a border or background
+other than the page's black (pills, glass cards and the education tile, chips, calendar cells, the footer's
+rule) as its border box. Items are clipped by overflow-hidden ancestors (the email button's rolled-away label
+doesn't count), an SVG that paints nothing is skipped (the email pill's hover outline at rest), and a border on
+some sides only counts as those lines. `STRICT=1` counts only edges at 3:1 or more against the page, looking
+through faint outlines (`#2e2e2e`, `#323228`) to the text inside: the rule the brief's "measured today" numbers
+follow (85 to the education tile's text, 81 past the footer's rule). Aarush chose the default (any drawn edge):
+under STRICT the tile's 21 px padding counts as gap, so one gap token can't make every boundary equal.
+
+| Before → after | 1440 / 768 | 390 |
+|---|---|---|
+| Sections: hero→Exp, Exp→Proj, Proj→Stack, Stack→Act, Act→Contact, Contact→footer | 103.5, 63.5, 63.5, 63.5, 64, 64 → 95.5, 95.5, 95.5, 95.5, 96, 96 | 87.5, 55.5, 55.5, 55.5, 56, 56 → 71.5 ×4, 72, 72 |
+| Eyebrow → h2 (every section) | 0 → 4 (3.8 at 768) | 0 / 4 → 3.6 |
+| h2 → first content | 16 (Contact 8.5) → 20-20.7 | 16.5 / 24 / 12.5 → 16.4-16.9 |
+| Tech stack: label → tiles · group → group | 8.5 · 15.5 → 12.5 · 23.5 | 12.5 · 23.5 (unchanged) |
+| Button rows, neighbor to neighbor | hero 24 · 24 · 24; Contact 36 · 24 · 24 → hero 24 ×3; Contact 48 (rest) / 24 (grown) · 24 · 24 | hero 20 · 24, rows 12; Contact 24 · 36, rows 16 → 24 everywhere |
+| Activity graph / legend short of the column's right edge | 34 / 34 → 0 / 0 | 23 / 23 → 0 / 0 |
+| h1 / role / one-liner / h2 / h3 (px) | 36, 20, 20, 24, 20 → 52 (41.8 at 768), 18, 18, 30 (26.2), 20 | 30, 16, 16, 20, 18 → 36, 18, 18, 24, 18 |
+
+The ±0.5 px are sub-pixel: the gaps' margins are exact (72 / 96, 4, 16 / 20, 12, 24) and the measured text
+boxes and chips sit on half pixels; at 768 and 390 the fluid h2's fractional line box (31.4, 28.8 px) moves
+its text box by up to 0.4 px.
+
+**Notes**
+- Name: Aarush kept the size clamp over "one line from 410 px": "Aarush Penmetsa" is 7.93 em wide at -0.02em,
+  so beside the 124 px photo it fits on one line from ~467 px (36.3 px type at 410 would need 288 of 238 px);
+  below that it wraps at its space, as at 390 before. Below 368 px the photo is 96 px (`max-[23rem]:size-24`):
+  at 320 "Penmetsa" (154 px at 36) didn't fit beside a 124 px photo and the page scrolled sideways by 6 px.
+- At 390 x 844 the photo, name, role line, one-liner, Resume and the email pill end at 496 px. The intro (8.11)
+  plays unchanged, five groups 60 ms apart (`qa/rhythm/intro.mjs`, sheets `intro-1440.png`, `intro-390.png`).
+- Headings' line masks (8.39) at the new sizes (`masks.mjs`, Chrome and WebKit, 1440 / 768 / 390 / 320): no ink
+  while hidden; shown, the ink is pixel-identical to the heading with the mask off (nothing clipped).
+- The 404 and /projects share `h1`, `lead` and the header spacing (/projects only); the 404's footer is 72 / 96
+  px below its content.
+
+**Measured** (local production build): `measure.mjs` before/after above (`before.txt`, `after.txt`, the STRICT
+runs `before-strict.txt`, `after-strict.txt`); no horizontal scroll at 32 widths from 320 to 1920 on /, /projects/
+and the 404, Chrome and WebKit (`hscroll.mjs`); Lighthouse mobile 100 / 100 / 100 / 100 in three runs (LCP 1.9 s,
+TBT 0, CLS 0); no layout shift on a full first scroll at 1440, 768, 390 (`qa/polish-2i/scroll-cls.mjs`); no
+entrance left hidden (`qa/polish-2m/reveals.mjs`); the 2b3 fling test passes (WebKit); nav jumps land each
+eyebrow 40 px (below 768) or 64 px under the header (`qa/polish-2m/jump.mjs`), fresh `#activity`/`#stack` visits
+within 1 px.
+
