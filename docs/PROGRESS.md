@@ -355,8 +355,15 @@ Skim-proof scroll entrances (polish/motion-skim):
 - [x] No long task during the skim at 4x CPU; Lighthouse 100 ×3, CLS 0; the polish 2i entrance rules pass.
 - [x] Print fallback fixed: without `beforeprint`, print media left 40 pieces invisible.
 
+Activity gap (fix/activity-gap):
+- [x] From 768 the Less-More key joins the total and View profile on one row, so the text sits 11 px under the
+  tiles (it was 35); the 40 px before View profile is unchanged, phones are unchanged. Lighthouse 100 ×3, CLS 0.
+
 ## Decisions
 (date - decision - why)
+- 2026-10-21 - Activity gap: read "reduce the horizontal gap … keep the horizontal gap the same" as the vertical
+  gap between the tiles and the text row (keeping the 40 px between the total and View profile); the space was
+  the key's own row, so from 768 the key moved onto the text row.
 - 2026-10-21 - Motion skim: durations and pace stay (the brief keeps every kind's look), so at normal speed a
   group lands within ~250 ms only for blocks, cards, eyebrows and tiles; headings take 630 ms (their lines
   rise over `--reveal-slow` at pace 1.5) and fade-slow ~450. Skims and jumps skip them, so readers moving fast

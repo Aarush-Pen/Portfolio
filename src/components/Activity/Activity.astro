@@ -30,37 +30,33 @@ const textAt = revealAt(BODY, 'var(--dur-base)', 'var(--stagger-intro)');
   {section.eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
   <h2 data-reveal="heading" id="activity-title" class:list={['type-h2', section.eyebrow && 'mt-eyebrow']}><RevealLines text={section.heading} /></h2>
 
-  <!-- One layout at every width (fix/activity-mobile): the calendar, its Less-More key right under it on the
-       right (it belongs to the graph), then the total and when it was fetched, then the profile link. Each
-       on its own line, so nothing wraps differently from one phone width to the next. The calendar spreads
-       its weeks across the column and the key ends on its right edge (polish rhythm). -->
+  <!-- The calendar, then its Less-More key, the total, when it was fetched and the profile link (DESIGN.md
+       4.6): on phones each on its own line, so nothing wraps differently from one width to the next; from
+       768 one row under the cells. The calendar spreads its weeks across the column and the key ends on its
+       right edge (polish rhythm). -->
   <div class="mt-heading">
     {calendar && <ContributionCalendar calendar={calendar} describedBy="activity-summary" />}
-    {
-      calendar && (
-        <div data-reveal="fade" style={textAt} aria-hidden="true" data-legend class="mt-2 flex items-center justify-end gap-1.5 type-caption text-text-subtle">
-          Less
-          <span class="flex gap-0.75">
-            {legend.map((color) => (
-              <span class:list={['size-2.5 rounded-xs', color]} />
-            ))}
-          </span>
-          More
-        </div>
-      )
-    }
-
-    <!-- From 768 the link moves up beside the total (a grid: the total and the link on the first row, Updated
-         under them; no top margin, since the 44 px row already puts the total 11 px under the key); below, each
-         is its own line. The DOM order (total, Updated, link) never changes. -->
-    <div data-reveal="fade" style={textAt} class:list={[calendar && 'mt-2 md:mt-0 md:grid md:grid-cols-[auto_1fr] md:items-center md:gap-x-7']}>
+    <!-- Below 768, each on its own line: the key (right-aligned, 8 px under the cells), the total, Updated, the
+         link. From 768, a grid: the total, the link and the key on the first row (the key at the right end),
+         Updated under them; no top margin, since the 44 px row already puts the total 12 px under the cells.
+         The DOM order (key, which screen readers skip; total, Updated, link) never changes. -->
+    <div data-reveal="fade" style={textAt} class:list={[calendar && 'mt-2 md:mt-0 md:grid md:grid-cols-[auto_auto_1fr] md:items-center md:gap-x-7']}>
       {
         calendar && (
           <>
-            <p id="activity-summary" class="type-small text-text-muted md:col-start-1 md:row-start-1">
+            <div aria-hidden="true" data-legend class="flex items-center justify-end gap-1.5 type-caption text-text-subtle md:col-start-3 md:row-start-1">
+              Less
+              <span class="flex gap-0.75">
+                {legend.map((color) => (
+                  <span class:list={['size-2.5 rounded-xs', color]} />
+                ))}
+              </span>
+              More
+            </div>
+            <p id="activity-summary" class="mt-2 type-small text-text-muted md:col-start-1 md:row-start-1 md:mt-0">
               {calendar.summary}{calendar.busiestMonth && <span class="sr-only">, most active in {calendar.busiestMonth}</span>}
             </p>
-            <p class="mt-1 type-caption text-text-subtle md:col-span-2 md:row-start-2 md:mt-0">
+            <p class="mt-1 type-caption text-text-subtle md:col-span-3 md:row-start-2 md:mt-0">
               Updated <time datetime={calendar.updated.datetime}>{calendar.updated.label}</time>
               {/* Below 768 the calendar is cropped to the latest weeks while the total stays the year's (M11:
                   a recruiter read the two as contradicting). Matches ContributionCalendar's crop widths. */}
