@@ -269,6 +269,24 @@ content:
             - { name: center, label: Center }
             - { name: top, label: Top }
             - { name: bottom, label: Bottom }
+      - name: imageFrame
+        label: Image frame
+        type: select
+        default: none
+        description: "How the card shows the image (its box stays 16:10). None: edge to edge. Browser: in a browser window with the live demo's address, the screenshot from the top; upload a desktop screenshot about 2:1 (e.g. 2880 x 1440). Phone: in a phone outline, with up to 2 More images beside it (the Image in the middle); upload portrait phone screenshots (e.g. 1179 x 2556)."
+        options:
+          values:
+            - { name: none, label: None }
+            - { name: browser, label: Browser }
+            - { name: phone, label: Phone }
+      - name: moreImages
+        label: More images
+        type: image
+        description: "Phone frame only: up to 2 more phone screenshots, shown beside the Image (the Image alt text should describe all of them). Ignored by the other frames."
+        list: { max: 2, collapsible: false }
+        options:
+          media: images
+          path: src/assets/media/projects
       - name: technologies
         label: Technologies used
         type: reference

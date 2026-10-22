@@ -2,7 +2,7 @@
  * `npm run cms:check`, also the first step of every build (npm "prebuild"). Fails the build, naming the
  * file and field, when the Pages CMS forms (.pages.yml) and the site disagree:
  * 1. A select's options differ from the list the code uses: metric types (src/data/metric-types.ts),
- *    card colors (the presets in tokens.css), image focus and logo options
+ *    card colors (the presets in tokens.css), image focus and frame, and logo options
  *    (src/data/content-options.ts). A select's default isn't an option.
  * 2. A reference points at a file that doesn't exist (a deleted technology still listed on a project
  *    or role, a deleted tech group a technology is still in), or a reference field doesn't store the
@@ -18,7 +18,7 @@
  */
 import { access, readdir, readFile } from 'node:fs/promises';
 import { parse } from 'yaml';
-import { imageFocusOptions, logoBackgroundOptions, logoFitOptions } from '../src/data/content-options.ts';
+import { imageFocusOptions, imageFrameOptions, logoBackgroundOptions, logoFitOptions } from '../src/data/content-options.ts';
 import { metricTypeOptions } from '../src/data/metric-types.ts';
 import { CUSTOM, HEX_PATTERN, accentChoices, choiceLabel, colorFields, presetNames, shimmerChoices } from '../src/lib/project-colors.ts';
 
@@ -45,6 +45,7 @@ const entryByName = new Map(entries.map((entry) => [entry.name, entry]));
 const selectSources = {
   'projects.metrics.type': [metricTypeOptions, 'src/data/metric-types.ts'],
   'projects.imageFocus': [imageFocusOptions, 'src/data/content-options.ts'],
+  'projects.imageFrame': [imageFrameOptions, 'src/data/content-options.ts'],
   'projects.accent': [accentChoices(projectPresets), 'src/lib/project-colors.ts and the presets in src/styles/tokens.css'],
   'projects.shimmerFrom': [shimmerChoices(projectPresets), 'src/lib/project-colors.ts and the presets in src/styles/tokens.css'],
   'projects.shimmerTo': [shimmerChoices(projectPresets), 'src/lib/project-colors.ts and the presets in src/styles/tokens.css'],

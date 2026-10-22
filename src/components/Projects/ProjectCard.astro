@@ -17,10 +17,10 @@
  * resting spot) and the links fill; no tilt, magnet, title grow or shimmer, image zoom or tag lift, and
  * no script. The same glass.
  */
-import { Image, Picture } from 'astro:assets';
 import FillLink from '../ui/FillLink.astro';
 import TagList from '../ui/TagList.astro';
 import ProjectMetrics from './ProjectMetrics.astro';
+import ProjectFrame from './ProjectFrame.astro';
 import ProjectStars from './ProjectStars.astro';
 import { cardColors } from '../../lib/card-colors';
 import { techSlug, type Project } from '../../lib/projects';
@@ -40,7 +40,7 @@ interface Props {
 }
 
 const { project, parallax = false, lite = false, idPrefix = '', sizes, heading: Heading = 'h3' } = Astro.props;
-const { title, role, summary, metrics, linkNote, image, imageAlt, imageFocus } = project.data;
+const { title, role, summary, metrics, linkNote } = project.data;
 const { tech: tags, stars, links } = project;
 const { github, demo } = links;
 const titleId = `${idPrefix}project-${project.id}`;
@@ -55,28 +55,9 @@ const colors = [
   `--shimmer-to: ${shimmerTo.css}`,
 ].join('; ');
 
-// Screenshots: cropped to 16:10 around the focus at build time, in AVIF and WebP (with the original
-// format as the fallback), 360/720/1080 px wide. Rendered width: 352 px from 768 up, half the column at
-// 640-767, the full column below 640. A source smaller than a width isn't enlarged (its own width is
-// used), so CSS crops it the same way (object-fit and object-position). SVG placeholders scale on their
-// own and can't be converted, so they stay one file.
-const isSvg = image.format === 'svg';
-const imageProps = {
-  src: image,
-  alt: imageAlt,
-  width: 720,
-  height: 450,
-  loading: 'lazy',
-  class: 'card-image aspect-16/10 w-full object-cover',
-  // The crop's focus, and the point the hover zoom grows from.
-  style: `object-position: ${imageFocus}; --image-focus: ${imageFocus}`,
-} as const;
-const responsive = {
-  widths: [360, 720, 1080],
-  sizes: sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(50vw - 2rem), calc(100vw - 2rem)',
-  fit: 'cover' as const,
-  position: imageFocus,
-};
+// The image's rendered width: 352 px from 768 up, half the column at 640-767, the full column below 640
+// (ProjectFrame crops and sizes it for its frame).
+const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(50vw - 2rem), calc(100vw - 2rem)';
 ---
 
 <!-- The article never moves, so it's a steady hover target while the surface inside lifts and tilts.
@@ -96,17 +77,8 @@ const responsive = {
     <!-- The content and the glare in their own isolated group: the glare's blend makes its group a
          separate layer, and a backdrop-filter inside that layer would see nothing of the page. -->
     <div class="card-body relative isolate flex flex-1 flex-col">
-      <!-- width/height reserve the 16:10 box before the image loads, so nothing shifts. The frame clips
-           only the zooming image, so focus rings near the card edge are never cut off. -->
-      <div class="card-frame">
-        {
-          isSvg ? (
-            <Image {...imageProps} />
-          ) : (
-            <Picture {...imageProps} {...responsive} formats={['avif', 'webp']} pictureAttributes={{ class: 'block' }} />
-          )
-        }
-      </div>
+      <!-- The 16:10 image box: the image edge to edge, or in a browser or phone frame (imageFrame). -->
+      <ProjectFrame project={project} sizes={imageSizes} />
 
       <div class="flex flex-1 flex-col p-card">
         <!-- The title row: the title, and the GitHub stars on the right, centered on its first line (the
@@ -261,12 +233,6 @@ const responsive = {
     pointer-events: none;
   }
 
-  .card-frame {
-    overflow: clip;
-    border-bottom: 1px solid var(--color-border);
-    border-radius: calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0 0;
-  }
-
   /* The shimmer's band (8.15): solid text color, a soft edge into the card's shimmerFrom, then
      shimmerTo, and back, in OKLab so the middle doesn't dip in lightness. Declared here, not in
      tokens.css, so the card's own colors resolve. The soft edges stay outside the part that shows at
@@ -288,7 +254,7 @@ const responsive = {
     transition: scale var(--card-base) var(--card-ease) calc(var(--on) * var(--card-delay-title));
   }
 
-  .card-image {
+  .card :global(.card-image) {
     --image-scale: 1;
     display: block;
     transform-origin: var(--image-focus, center);
@@ -317,7 +283,7 @@ const responsive = {
       scale: calc(1 + var(--on) * (var(--card-title-grow) - 1));
     }
 
-    .card:not([data-lite]) .card-image {
+    .card:not([data-lite]) :global(.card-image) {
       scale: calc(var(--image-scale) * (1 + var(--on) * (var(--card-zoom) - 1)));
     }
 
@@ -326,7 +292,7 @@ const responsive = {
        shows. Longhands on purpose (the minifier folds animation-timeline into the shorthand, which
        browsers then drop). No support or reduced motion: the image stands still at its normal size. */
     @supports (animation-timeline: view()) {
-      .card[data-parallax] .card-image {
+      .card[data-parallax] :global(.card-image) {
         --image-scale: var(--parallax-scale);
         animation-name: card-parallax;
         animation-duration: auto;

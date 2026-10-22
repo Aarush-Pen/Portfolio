@@ -1,0 +1,269 @@
+---
+/**
+ * A project card's image box (DESIGN.md 4.4): 16:10 at every width and in every frame, so a card's height
+ * never depends on its frame. `imageFrame` picks what's inside:
+ * - none: the image edge to edge (cropped to 16:10 around `imageFocus`).
+ * - browser: a browser window inset evenly on the surface: a bar with three dots and the live demo's
+ *   hostname, then the screenshot from its top.
+ * - phone: the image, plus up to 2 `moreImages`, each in a phone outline on the surface over a faint glow
+ *   in the card's accent. With 3, the image is the middle one, a little larger and in front.
+ * Everything inside the box is sized in container units (cqw: 1% of the box's width), so the frames scale
+ * with the card and nothing reaches the box's edge at any width.
+ *
+ * Every screenshot is the card's `.card-image` (ProjectCard's hover zoom and the first card's parallax),
+ * clipped by its own window or screen. Images go through astro:assets with explicit dimensions, lazily;
+ * phone screens get widths for their small size.
+ */
+import { Image, Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Project } from '../../lib/projects';
+
+interface Props {
+  project: Project;
+  /** The card's image `sizes` (its rendered width); framed screenshots scale it down. */
+  sizes: string;
+}
+
+const { project, sizes } = Astro.props;
+const { image, imageAlt, imageFocus, imageFrame, moreImages } = project.data;
+
+/** Each width in a `sizes` list times `k` (a framed screenshot is a fraction of the card's width). */
+const scaled = (list: string, k: number) =>
+  list
+    .split(',')
+    .map((part) => {
+      const [, condition = '', width] = /^\s*(\([^)]*\)\s+)?(.+?)\s*$/.exec(part) ?? [];
+      return `${condition}calc(${width} * ${k})`;
+    })
+    .join(', ');
+
+// The frames' proportions, as fractions of the box's width (the CSS below uses the same numbers in cqw).
+// Browser: a 4.5% inset all round and an 8% bar (28 px on a 352 px card), so the view is 91% wide and
+// 62.5 - 9 - 8 = 45.5% tall: 2:1.
+const BROWSER_VIEW = 0.91;
+// Phone: 9:19.5 (a modern phone), a 4.5% bezel, so the screen is 0.91 wide by 19.5 / 9 - 0.09 tall.
+const SCREEN_ASPECT = 0.91 / (19.5 / 9 - 0.09);
+// The widest phone: 24% of the box (one phone); the middle of three is 20.5% at 1.14x.
+const PHONE_VIEW = 0.24 * 0.91;
+
+const host = (() => {
+  if (!project.links.demo) return undefined;
+  try {
+    return new URL(project.links.demo).hostname.replace(/^www\./, '');
+  } catch {
+    return undefined;
+  }
+})();
+
+type Shot = { src: ImageMetadata; alt: string };
+const main: Shot = { src: image, alt: imageAlt };
+const extras: Shot[] = moreImages.map((src) => ({ src, alt: '' }));
+// The phones, left to right: the image in the middle when there are three, first otherwise.
+const phones: Shot[] = extras.length === 2 ? [extras[0], main, extras[1]] : [main, ...extras];
+
+/**
+ * An image at `width` × `height` (its explicit dimensions), and the responsive files: cropped to that
+ * shape around `position` at build time, in each of `widths`. An SVG can't be converted: it stays one file.
+ */
+const shot = (src: ImageMetadata, alt: string, [width, height]: [number, number], cls: string, position: string, widths: number[], list: string) => ({
+  svg: src.format === 'svg',
+  base: {
+    src,
+    alt,
+    width,
+    height,
+    loading: 'lazy' as const,
+    class: `card-image ${cls}`,
+    // The crop's focus, and the point the hover zoom grows from.
+    style: `object-position: ${position}; --image-focus: ${position}`,
+  },
+  responsive: { widths, sizes: list, fit: 'cover' as const, position },
+});
+const bare = shot(image, imageAlt, [720, 450], 'aspect-16/10 w-full object-cover', imageFocus, [360, 720, 1080], sizes);
+const browser = shot(image, imageAlt, [640, 320], 'size-full object-cover', 'top', [320, 640, 960], scaled(sizes, BROWSER_VIEW));
+const screens = phones.map(({ src, alt }) =>
+  shot(src, alt, [320, Math.round(320 / SCREEN_ASPECT)], 'size-full object-cover', imageFocus, [160, 320, 480], scaled(sizes, PHONE_VIEW)),
+);
+---
+<!-- width/height reserve every image's box before it loads, so nothing shifts. -->
+{
+  imageFrame === 'browser' ? (
+    <div class="card-frame">
+      <div class="frame-box browser-box">
+        <div class="browser">
+          <div class="browser-bar" aria-hidden="true">
+            <span class="browser-dots">
+              <span />
+              <span />
+              <span />
+            </span>
+            {host && <span class="browser-host type-caption text-text-subtle">{host}</span>}
+          </div>
+          <div class="browser-view">
+            {browser.svg ? (
+              <Image {...browser.base} />
+            ) : (
+              <Picture {...browser.base} {...browser.responsive} formats={['avif', 'webp']} pictureAttributes={{ class: 'block size-full' }} />
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  ) : imageFrame === 'phone' ? (
+    <div class="card-frame">
+      <div class="frame-box phones" data-count={screens.length}>
+        {screens.map(({ svg, base, responsive }, i) => (
+          <div class="phone" data-front={(screens.length === 3 && i === 1) || undefined}>
+            <div class="phone-screen">
+              {svg ? (
+                <Image {...base} />
+              ) : (
+                <Picture {...base} {...responsive} formats={['avif', 'webp']} pictureAttributes={{ class: 'block size-full' }} />
+              )}
+            </div>
+            <span class="phone-notch" aria-hidden="true" />
+          </div>
+        ))}
+      </div>
+    </div>
+  ) : (
+    <div class="card-frame">
+      {bare.svg ? <Image {...bare.base} /> : <Picture {...bare.base} {...bare.responsive} formats={['avif', 'webp']} pictureAttributes={{ class: 'block' }} />}
+    </div>
+  )
+}
+
+<style>
+  /* The frame clips only the zooming image (so focus rings near the card's edge are never cut off) and
+     rounds it into the card's top corners. */
+  .card-frame {
+    overflow: clip;
+    border-bottom: 1px solid var(--color-border);
+    border-radius: calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0 0;
+  }
+
+  /* A framed image's box: 16:10 like a bare image, on the surface. Its width is the container (cqw). */
+  .frame-box {
+    aspect-ratio: 16 / 10;
+    container-type: inline-size;
+    background-color: var(--color-surface);
+  }
+
+  /* Browser: one even inset; the window's corners are the card's inner radius. (Inset, not the box's
+     padding: a container's own cqw resolve against the container above it.) */
+  .browser-box {
+    position: relative;
+  }
+
+  .browser {
+    position: absolute;
+    inset: 4.5cqw;
+    display: flex;
+    flex-direction: column;
+    overflow: clip;
+    border: 1px solid var(--color-border);
+    border-radius: calc(var(--radius-md) - 1px);
+    background-color: var(--color-bg);
+  }
+
+  /* 8% of the box: 28 px at 352. Dots on the left; the hostname centered on the bar (the empty third
+     column mirrors the dots), cut with an ellipsis when it's long. */
+  .browser-bar {
+    display: grid;
+    flex: none;
+    grid-template-columns: 1fr minmax(0, auto) 1fr;
+    align-items: center;
+    gap: 0.5rem;
+    height: 8cqw;
+    padding-inline: 0.625rem;
+    background-color: var(--color-surface-hover);
+  }
+
+  .browser-dots {
+    display: flex;
+    gap: 0.3125rem;
+  }
+
+  .browser-dots > span {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-border-strong);
+  }
+
+  .browser-host {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .browser-view {
+    flex: 1;
+    min-height: 0;
+    overflow: clip;
+  }
+
+  /* Phones: centered in a row on the surface, over a faint glow in the card's accent. */
+  .phones {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8cqw;
+    background-image: radial-gradient(
+      ellipse 45% 60% at 50% 50%,
+      color-mix(in oklab, var(--card-accent) 14%, transparent),
+      transparent
+    );
+  }
+
+  /* One phone: 24% of the box wide, 52% tall (5.25% free above and below). Two: 22% wide, 8% apart.
+     Three: 20.5% wide, the middle one 1.14x and in front, overlapping each neighbor by about 1.4%. */
+  .phone {
+    --w: 24cqw;
+    position: relative;
+    flex: none;
+    width: var(--w);
+    /* 9:19.5. A height, not aspect-ratio: WebKit lets the screenshot inside stretch an aspect-ratio box. */
+    height: calc(var(--w) * 19.5 / 9);
+    padding: calc(var(--w) * 0.045);
+    border: 1px solid var(--color-border-strong);
+    border-radius: calc(var(--w) * 0.14);
+    background-color: var(--color-bg);
+  }
+
+  .phones[data-count='2'] .phone {
+    --w: 22cqw;
+  }
+
+  .phones[data-count='3'] {
+    gap: 0;
+  }
+
+  .phones[data-count='3'] .phone {
+    --w: 20.5cqw;
+  }
+
+  .phone[data-front] {
+    z-index: 1;
+    scale: 1.14;
+    box-shadow: var(--shadow-glass);
+  }
+
+  .phone-screen {
+    height: 100%;
+    overflow: clip;
+    border-radius: calc(var(--w) * (0.14 - 0.045));
+  }
+
+  /* The notch: a small pill at the top of the screen, in the phone's body color. */
+  .phone-notch {
+    position: absolute;
+    top: calc(var(--w) * 0.085);
+    left: 50%;
+    width: 32%;
+    height: calc(var(--w) * 0.075);
+    translate: -50% 0;
+    border-radius: var(--radius-full);
+    background-color: var(--color-bg);
+  }
+</style>

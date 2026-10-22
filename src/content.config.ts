@@ -1,7 +1,7 @@
 import { defineCollection, reference, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { imageFocusOptions, logoBackgroundOptions, logoFitOptions } from './data/content-options';
+import { imageFocusOptions, imageFrameOptions, logoBackgroundOptions, logoFitOptions } from './data/content-options';
 import { metricTypeOptions } from './data/metric-types';
 import { fromSettings } from './lib/content-paths';
 import { unsafeLinks } from './lib/inline-links';
@@ -128,6 +128,17 @@ const projects = defineCollection({
           imageAlt: z.string().trim().min(1, 'Describe the image for screen readers'),
           /** The part of the image kept when it's cropped to the card (CSS object-position too). */
           imageFocus: blank(z.enum(imageFocusOptions).default('center')),
+          /**
+           * How the image box shows it (DESIGN.md 4.4): none (edge to edge), browser (a browser window, the
+           * screenshot from the top, the live demo's hostname in its bar) or phone (the image and moreImages
+           * as phone screens). The box stays 16:10 either way.
+           */
+          imageFrame: blank(z.enum(imageFrameOptions).default('none')),
+          /** Phone frame only: up to 2 more screens beside the image (the image is the middle one with 3). */
+          moreImages: z.preprocess(
+            (list) => (Array.isArray(list) ? list.filter((item) => String(item ?? '').trim() !== '') : list === '' || list === null ? undefined : list),
+            z.array(image()).max(2, 'At most 2 more images').default([]),
+          ),
           /** The technologies on its card, in order: entries of the technologies collection, by file name. */
           technologies: z.array(reference('technologies')).min(1).max(6, 'At most 6 technologies'),
           /** The repo (or profile) on GitHub. Its stars are fetched at build time when it's a repo. */
