@@ -359,8 +359,21 @@ Activity gap (fix/activity-gap):
 - [x] From 768 the Less-More key joins the total and View profile on one row, so the text sits 11 px under the
   tiles (it was 35); the 40 px before View profile is unchanged, phones are unchanged. Lighthouse 100 ×3, CLS 0.
 
+Resume name and search data (chore/resume-seo):
+- [x] /resume.pdf is sent as `Content-Disposition: inline; filename="Aarush-Penmetsa-Resume.pdf"` (a header
+  rule in vercel.json; the URL is unchanged), so a saved copy has the name. Noted in docs/CMS.md.
+- [x] Person structured data: `alumniOf` (UVA), `worksFor` (the first current role on the timeline),
+  `knowsAbout` (the Tech stack's technologies, in page order) and `image` (Settings' photo as a 512 px JPG,
+  left out while it's the placeholder SVG). Lighthouse SEO 100.
+
 ## Decisions
 (date - decision - why)
+- 2026-10-21 - Search data: `image` is left out whenever the photo is an SVG, not only the placeholder file -
+  a real photo is a PNG, JPG or WebP (the Hero already treats an SVG as the placeholder), and the URL is a
+  512 px JPG made by the build, since the original upload isn't always emitted.
+- 2026-10-21 - Search data: `worksFor` is the first visible role with "Current role" on, in timeline order;
+  `knowsAbout` is the chips the Tech stack shows (visible technologies in visible groups), even when the
+  Tech stack section is hidden. getTechGroups() is now loaded once per build so this doesn't redo the logos.
 - 2026-10-21 - Activity gap: read "reduce the horizontal gap … keep the horizontal gap the same" as the vertical
   gap between the tiles and the text row (keeping the 40 px between the total and View profile); the space was
   the key's own row, so from 768 the key moved onto the text row.
