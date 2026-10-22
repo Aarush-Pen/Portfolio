@@ -834,8 +834,9 @@ reduced motion.
   polish 2l it read "Design inspired by prasoon-mahawar.dev, andrijaweb.vercel.app and thegr8binil.me.", each
   linked). Settings' footer credits field stays and is empty, which drops the line; filling it brings it
   back (Settings' footer text and footer credits since M10b, with `[label](url)` links) ·
-  decorative wordmark: the full name from Settings, "Aarush Penmetsa" (`display` weight, Manrope 800,
-  `--color-surface-hover`, `aria-hidden`); "Aarush" (the first name) until polish/elements.
+  decorative wordmark: the first name from Settings, "Aarush" (`display` weight, Manrope 800,
+  `--color-surface-hover`, `aria-hidden`), as wide as the column (polish/footer-first-name; polish/elements
+  showed the full name, "Aarush Penmetsa", at 81 px, and before that "Aarush" at the display size).
   No source link: the repo is private.
 - Layout: a 1 px `border` rule at the top of the column, 24 px above the text (32 on phones, polish 2m);
   the section gap (56/40/64, 2.5) above it. The text lines are centered on the page at every width (`text-center` on their
@@ -844,16 +845,15 @@ reduced motion.
   one line from 320 up; the credits, when filled, wrapped at 519 px and narrower; 8.43). The wordmark is
   centered too (`text-center` on its box, polish 2l round 2). The footer doesn't clip its overflow (the
   wordmark clips itself). The wordmark sits 32 px (40 at <640 since polish 2m, and at ≥768) below.
-- Wordmark size and fade (polish/elements): it fills the column at every width, with no script. Its font
-  size is `min(display size, 100cqw / em)`: the wrapper is a size container (`container: wordmark`), and
-  `em` is the name's width in em, summed at build time from a table of Manrope 800 advance widths
-  (`src/data/wordmark-widths.ts`, per character the wider of Manrope and its Arial Bold fallback, since
-  fonts are `optional`; kerning only narrows a word, so it's an upper bound: 8.87 for "Aarush Penmetsa",
-  8.65 rendered). Measured: 97.6% of the column at every width from 458 px (81.2 px type in the 720 px
-  column from 768, 66.8 at 640, 48.1 at 458), Chrome and WebKit. Below 640, where the full name would be
-  under 48 px (a column under 48 × 8.87 = 426 px: viewports under 458), it's the first name instead, at the
-  display size (80 px; 280 px wide, 97% of the column at 320): a container query written at build time
-  for the name, switching the generated content and the em. The box is 0.8em tall (line-height 1; capitals
+- Wordmark size and fade (polish/elements; first name only since polish/footer-first-name): it fills the
+  column at every width, with no script. Its font size is `100cqw / em`, uncapped: the wrapper is a size
+  container (`container: wordmark`), and `em` is the first name's width in em, summed at build time from a
+  table of Manrope 800 advance widths (`src/data/wordmark-widths.ts`, per character the wider of Manrope and
+  its Arial Bold fallback, since fonts are `optional`; kerning only narrows a word, so it's an upper bound:
+  3.56 for "Aarush"). Measured (Chrome and WebKit): 98.3% of the column at every width, 202.4 px type in the
+  720 px column from 768 (box 162 px), 166.5 at 640, 100.7 at 390, 81 at 320; no horizontal scroll from 320
+  to 1920. (Polish/elements showed the full name at 81.2 px from 768 and switched to "Aarush" at the 80 px
+  display size below 458 px with a build-time container query; that switch is gone.) The box is 0.8em tall (line-height 1; capitals
   from 0.16em, baseline 0.88em) and a mask fades it: solid to 40% of the box (0.32em, just under the cap
   tops), transparent at its bottom, so the name fades into the page's end instead of being cut (until
   polish/elements: a hard crop at 0.66em, which read as a rendering bug). The box's height follows only the

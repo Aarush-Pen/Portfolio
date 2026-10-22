@@ -159,7 +159,7 @@ use steps of 10 (10, 20, 30) so a new item can go between two others (15). New e
 
 | Field | What it does |
 |---|---|
-| Name | Your full name: header, hero, page titles, footer, the footer wordmark (sized to fit; the first name on narrow phones). |
+| Name | Your full name: header, hero, page titles, footer, the footer wordmark (your first name, as wide as the page column). |
 | Title | Your role, e.g. Software Engineer. The role line under your name, page titles, search data. |
 | Affiliation | After the title in the role line: "Software Engineer · UVA '28". Empty: the title alone. |
 | Location | Under your name, after a map pin. Empty hides the line. |
