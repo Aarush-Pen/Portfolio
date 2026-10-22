@@ -339,6 +339,12 @@ Footer first name (polish/footer-first-name):
 - [x] The footer wordmark is the first name only, as wide as the column at every width (202 px type from 768,
   101 at 390; it was the full name at 81 px), with the same fade mask, fixed box and fade-in entrance.
 
+Activity on phones (fix/activity-mobile):
+- [x] The Less-More key right-aligned under the graph at every width. Below 768: the total, "Updated", and "View
+  profile" each on its own line with room above the link, the same at every phone width. From 768: "View
+  profile" beside the total, "Updated" under them (Aarush, after the first version). DESIGN.md 4.6. Lighthouse
+  100 ×3, CLS 0.
+
 Skim-proof scroll entrances (polish/motion-skim):
 - [x] Entrances start as a piece nears the screen (5% below it; it was 12% onto it), a group's staggers spread
   over 180 ms at most (`--stagger-cap`, the calendar's column wipe too), and a fast move (over 2 screens a
@@ -357,6 +363,8 @@ Skim-proof scroll entrances (polish/motion-skim):
   never wait.
 - 2026-10-21 - Motion skim: the stagger cap is applied per observer callback (the pieces of a section arriving
   together); a tall section scrolled slowly arrives in several such groups, each capped.
+- 2026-10-21 - Activity: the key moved under the graph at every width (not only phones); from 768 the link sits
+  beside the total, placed by a grid so the reading order stays total, Updated, link everywhere.
 - 2026-10-21 - Elements: the GPA and honors are their own line after the date, not on the date's line - from
   640 px the date is on the title row's right, and the extra text widened that column so the degree wrapped onto
   two lines at 1440. Below 640 the line sits right under the date, as asked.

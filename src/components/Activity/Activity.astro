@@ -30,54 +30,55 @@ const textAt = revealAt(BODY, 'var(--dur-base)', 'var(--stagger-intro)');
   {section.eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
   <h2 data-reveal="heading" id="activity-title" class:list={['type-h2', section.eyebrow && 'mt-eyebrow']}><RevealLines text={section.heading} /></h2>
 
-  <!-- The column's width (polish rhythm): the calendar spreads its weeks across it and the legend line ends
-       on its right edge, both flush with the column. -->
-  <!-- Phones (polish 2m): each line of text under the calendar gets more room. The header's spacing is the
-       same in every section (--space-eyebrow, --space-heading). -->
+  <!-- One layout at every width (fix/activity-mobile): the calendar, its Less-More key right under it on the
+       right (it belongs to the graph), then the total and when it was fetched, then the profile link. Each
+       on its own line, so nothing wraps differently from one phone width to the next. The calendar spreads
+       its weeks across the column and the key ends on its right edge (polish rhythm). -->
   <div class="mt-heading">
     {calendar && <ContributionCalendar calendar={calendar} describedBy="activity-summary" />}
+    {
+      calendar && (
+        <div data-reveal="fade" style={textAt} aria-hidden="true" data-legend class="mt-2 flex items-center justify-end gap-1.5 type-caption text-text-subtle">
+          Less
+          <span class="flex gap-0.75">
+            {legend.map((color) => (
+              <span class:list={['size-2.5 rounded-xs', color]} />
+            ))}
+          </span>
+          More
+        </div>
+      )
+    }
 
-    <!-- One row from 768 px, where the 44 px link row already leaves 12 px above the text. Below, the
-         total takes the first line and the link (pulled onto the column edge) and the legend share
-         the second. -->
-    <div data-reveal="fade" style={textAt} class:list={['flex flex-wrap items-center gap-x-1 max-sm:gap-y-2', calendar && 'mt-2 max-sm:mt-4 md:mt-0']}>
+    <!-- From 768 the link moves up beside the total (a grid: the total and the link on the first row, Updated
+         under them; no top margin, since the 44 px row already puts the total 11 px under the key); below, each
+         is its own line. The DOM order (total, Updated, link) never changes. -->
+    <div data-reveal="fade" style={textAt} class:list={[calendar && 'mt-2 md:mt-0 md:grid md:grid-cols-[auto_1fr] md:items-center md:gap-x-7']}>
       {
         calendar && (
-          <p id="activity-summary" class="type-small text-text-muted">
-            {calendar.summary}{calendar.busiestMonth && <span class="sr-only">, most active in {calendar.busiestMonth}</span>}
-          </p>
+          <>
+            <p id="activity-summary" class="type-small text-text-muted md:col-start-1 md:row-start-1">
+              {calendar.summary}{calendar.busiestMonth && <span class="sr-only">, most active in {calendar.busiestMonth}</span>}
+            </p>
+            <p class="mt-1 type-caption text-text-subtle md:col-span-2 md:row-start-2 md:mt-0">
+              Updated <time datetime={calendar.updated.datetime}>{calendar.updated.label}</time>
+              {/* Below 768 the calendar is cropped to the latest weeks while the total stays the year's (M11:
+                  a recruiter read the two as contradicting). Matches ContributionCalendar's crop widths. */}
+              <span class="md:hidden max-[23rem]:hidden"> · <span class="whitespace-nowrap">last {NARROW_WEEKS} weeks shown</span></span>
+              <span class="hidden max-[23rem]:inline"> · <span class="whitespace-nowrap">last {TINY_WEEKS} weeks shown</span></span>
+            </p>
+          </>
         )
       }
+      <!-- The link's 44 px box reaches 12 px above its text: with mt-1 its text sits 16 px under the line above.
+           -ml-3 puts its icon on the column's edge. From 768, beside the total: its own 12 px padding plus the
+           grid's 28 px gap put the icon 40 px after the text. -->
       <SocialLink
         network="github"
         label="View profile"
         ariaLabel="View profile on GitHub"
-        class={calendar ? 'max-md:-ml-3' : '-ml-3'}
+        class:list={['-ml-3', calendar && 'mt-1 md:col-start-2 md:row-start-1 md:mt-0 md:ml-0 md:justify-self-start']}
       />
-      {
-        calendar && (
-          <div aria-hidden="true" class="ml-auto flex items-center gap-1.5 type-caption text-text-subtle">
-            Less
-            <span class="flex gap-0.75">
-              {legend.map((color) => (
-                <span class:list={['size-2.5 rounded-xs', color]} />
-              ))}
-            </span>
-            More
-          </div>
-        )
-      }
     </div>
-    {
-      calendar && (
-        <p data-reveal="fade" style={textAt} class="type-caption text-text-subtle max-sm:mt-2">
-          Updated <time datetime={calendar.updated.datetime}>{calendar.updated.label}</time>
-          {/* Below 768 the calendar is cropped to the latest weeks while the total stays the year's (M11:
-              a recruiter read the two as contradicting). Matches ContributionCalendar's crop widths. */}
-          <span class="md:hidden max-[23rem]:hidden"> · <span class="whitespace-nowrap">last {NARROW_WEEKS} weeks shown</span></span>
-          <span class="hidden max-[23rem]:inline"> · <span class="whitespace-nowrap">last {TINY_WEEKS} weeks shown</span></span>
-        </p>
-      )
-    }
   </div>
 </section>
