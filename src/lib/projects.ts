@@ -157,8 +157,6 @@ export interface TechLink {
    * With JS every tile puts its projects first in the section (DESIGN.md 8.33).
    */
   featured: boolean;
-  /** How many visible projects use it: the count on its tech chip ("React · 2"). */
-  count: number;
 }
 
 /**
@@ -176,7 +174,7 @@ export function techLinks(projects: readonly Project[]): Map<string, TechLink> {
       if (known && known.name !== name) {
         throw new Error(`Projects tag both "${known.name}" and "${name}" (both #projects?tech=${slug}): use one spelling`);
       }
-      bySlug.set(slug, { name, slug, featured: Boolean(known?.featured) || shown.has(project), count: (known?.count ?? 0) + 1 });
+      bySlug.set(slug, { name, slug, featured: Boolean(known?.featured) || shown.has(project) });
     }
   }
   return bySlug;

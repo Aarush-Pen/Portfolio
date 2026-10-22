@@ -6,10 +6,10 @@
  * with the same classes and contents (polish 2b: no link preview) that shows the first four projects
  * built with it in the grid, from every visible project (polish 2e), and pushes #projects?tech=<slug>. Only
  * those chips get a hover state; the others stay static, since a hover would say they're clickable.
- * At every width they also show how many visible projects use them, after the name ("React · 2"), so a
- * chip reads as "these projects", not as a link off the site (polish/elements; until then an arrow on
- * phones). Its accessible name says the same: "React, 2 projects. Show them first".
+ * Below 768 px (the mobile layout, mostly touch, so no hover to find them by) they also carry the
+ * link arrow at rest.
  */
+import Icon from '../ui/Icon.astro';
 import type { TechLink } from '../../lib/projects';
 import type { TechEntry } from '../../lib/tech';
 
@@ -22,17 +22,16 @@ interface Props {
 const { tech, link } = Astro.props;
 const { name, logo } = tech;
 const Tag = link ? 'a' : 'div';
-const label = link && `${name}, ${link.count} project${link.count === 1 ? '' : 's'}. Show them first`;
 ---
 
 <!-- Faux frost (DESIGN.md 8.8): the background shows faintly through. -->
 <Tag
   href={link && (link.featured ? '#projects' : '/projects/')}
   data-tech-link={link?.slug}
-  aria-label={label}
   class:list={[
     'frost flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5',
-    link && 'tech-link press cursor-pointer transition-[scale,border-color,translate] press-timing',
+    // The arrow's glyph has its own side bearing, so the padding after it is 2 px less (mobile only).
+    link && 'tech-link press cursor-pointer transition-[scale,border-color,translate] press-timing max-md:pr-2',
   ]}
 >
   <!-- Decorative: the name next to it is the text. A logo too dark for the chip sits on a white plate
@@ -48,9 +47,9 @@ const label = link && `${name}, ${link.count} project${link.count === 1 ? '' : '
       set:html={logo.body}
     />
   </span>
-  <span class="tech-name type-small text-text-muted">
-    {name}{link && <span class="text-text-subtle"> · {link.count}</span>}
-  </span>
+  <span class="tech-name type-small text-text-muted">{name}</span>
+  <!-- The resting cue, mobile layout only: the expanded layout has hover. -->
+  {link && <Icon name="arrow-up-right" class="link-arrow -ml-1.5 size-3 text-text-subtle md:hidden" />}
 </Tag>
 
 <style>
