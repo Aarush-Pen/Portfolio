@@ -779,7 +779,8 @@ reduced motion.
 
 **6. GitHub activity** (site 1, rebuilt; M7)
 - Purpose: evidence of steady work.
-- Content: eyebrow "On GitHub" + `h2` "Activity" · contribution calendar · "N contributions in the
+- Content (listed by kind; the page order since fix/activity-mobile is calendar, legend, total, Updated, View
+  profile): eyebrow "On GitHub" + `h2` "Activity" · contribution calendar · "N contributions in the
   last year" (`small`, muted; a visually hidden ", most active in <Month YYYY>" follows) · Less→More
   legend (`caption` subtle, the five level colors, `aria-hidden`) · "View profile ↗", a GitHub
   SocialLink (M9: the icon fills green from the bottom and the label turns green, 5.94:1) ·
@@ -795,13 +796,24 @@ reduced motion.
   aligned" in the M1 spec); the calendar itself stays left-aligned with the heading. Month labels
   (`caption` subtle) sit above the first column whose Sunday is in that month, plus one on the first
   column of a cropped view; a label needs 3 columns before the next and isn't drawn in the last one.
-- Footer row: as wide as the calendar (`w-min`), so the legend ends on its right edge. ≥768: one row,
-  total · View profile · legend (pushed right); 12 px from the cells to the text. <768: total on the
-  first line; the link (pulled 12 px left onto the column edge) and the legend share the second.
-  "Updated" sits on its own line under the row at every width, left-aligned with the total, with no
-  margin: the 44 px link row already leaves 12 px under the text above it. Phones (<640, polish 2m, 2.5):
-  the calendar sits 24 under the h2 and 16 above the total, and 8 px separate the total, the link row and
-  "Updated".
+- Under the calendar (fix/activity-mobile): the Less-More key at every width, right-aligned so it ends on
+  the calendar's right edge, 8 px under the cells (it belongs to the graph, as on GitHub). Then:
+  - Below 768 (phones and 640-767), each on its own line: the total (`small`, muted) 8 px under the key;
+    "Updated …" (`caption`, subtle) 4 px under it; "View profile ↗" with its icon on the column's edge
+    (pulled 12 px left), its text 16-18 px under "Updated" (its 44 px box reaches 12 px above the text).
+    Measured at 320, 360, 390, 430, 640 and 767: the same order and gaps at each (cells → key 8, key →
+    total 7, total → Updated 6, Updated → link text 18 px).
+  - From 768 (Aarush, after the first version), "View profile ↗" sits beside the total on one line, the
+    shared baseline, its icon 40 px after the text (the grid's 28 px gap and the link's 12 px padding; 16 px
+    in the first version, then 32, widened at Aarush's request);
+    "Updated" goes under the pair. A two-column grid (`auto 1fr`) places them, so the DOM order (total,
+    Updated, link: what a screen reader hears) is the same at every width. The 44 px link row puts the
+    total 11 px under the key (no extra margin). Measured at 768, 1024 and 1440.
+  - No horizontal scroll from 320 to 1920. Until then it was one wrapping row (total, link,
+  key) whose wrap depended on the width: at 390 the total took a line and the link shared the next with
+  the key, the link's text 23 px under the total; at 430 the link joined the total and the key dropped to
+  a third line; from 640 all three shared one row, with "Updated" under it. Captures: `qa/activity/
+  before-<w>.png` and `after-<w>.png`. Lighthouse 100 ×3, CLS 0.
 - Interactions (M7): the calendar is an ARIA grid (week rows named "Week of March 1, 2026", day
   cells named "3 contributions on March 4, 2026") with one Tab stop, the newest day. Arrow keys move
   by day (up/down) and week (left/right), Home/End jump to the first/last day shown. Hovering,
