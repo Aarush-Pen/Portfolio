@@ -572,7 +572,8 @@ reduced motion.
     tile's border. Until M9a it was a split border (UVA Cyan on the left, orange on the
     right, offset 10%), two clipped copies of one real border. Since the color system the ring shows
     only on hover (fine pointer) or focus inside; at rest the border itself is `--color-border-card`,
-    the project cards' edge (8.4).
+    the project cards' edge (8.4). Its entrance is the plain block rise; the UVA light that ran once around
+    the ring as it scrolled in (8.39) was removed in polish/elements (Aarush's call).
   - The school name is bold (`small`, 700, muted). Coursework is `small` 14/20 at 400 instead of
     `body`, so the degree reads first.
 - Interactions: none (entries and the tile aren't links; the section has no controls). Logos get no
@@ -1254,8 +1255,8 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
   pointer) or `:focus-within` it fades to 1 over `--dur-base` on `--ease-out`, and back over
   `--dur-base-out` on `--ease-in-out` (the cards' in/out pair). Opacity is the only thing that moves.
   Reduced motion zeroes the durations, so it swaps at once; touch never shows it. The tile has no
-  focusable content today, so `:focus-within` is for when it does. The entrance's UVA sweep (8.39) is
-  unchanged and runs over the neutral edge. Measured (`qa/color-system/edu.mjs`): the resting ring
+  focusable content today, so `:focus-within` is for when it does. The entrance's UVA sweep (8.39) ran
+  over the neutral edge until polish/elements removed it. Measured (`qa/color-system/edu.mjs`): the resting ring
   reads `#2e2e2e` all round in Chrome and WebKit; hovered, the same pixels as before (`#7788b7` left,
   `#da7632` bottom right); in, opacity .62 at 49 ms and .95 by 132 ms; out, under .05 by 264 ms; one
   frame under reduced motion.
@@ -3090,7 +3091,7 @@ arriving together; the first PR's 1x times in brackets):
 
 | Section | Sequence | Ends |
 |---|---|---|
-| Experience | Roles rise (block: 20 px, scale .98, `--dur-base`) two steps apart: 180, 360. Each role's logo circle, or dot, pops from `--reveal-pop-scale` (.8) and fades in with it (`--dur-base`, scale on `--ease-spring`). The dashed rule below a role draws downward (`scale: 1 0` → 1 from its top, `--dur-base`, `--ease-in-out`) one step after its role (270), reaching the next circle as that role lands. The education tile rises one step after the last role (450); a light in UVA's colors (light Jefferson Blue tail, Rotunda Orange head mixed 50% toward the text color) runs once around its ring, clockwise, over `--dur-slow` on `--ease-sweep`, fading in and out (15% / 75%). Since the education-entrance fix it starts at the top-left corner and is three dashes on an SVG rounded rect over the ring (`pathLength` 100, `stroke-dashoffset`), so it moves at an even pace along the ring (below); it was a conic wedge (120% of the tile's width, square) turning with `rotate` inside a copy of the ring's mask. | 1080 [720] |
+| Experience | Roles rise (block: 20 px, scale .98, `--dur-base`) two steps apart: 180, 360. Each role's logo circle, or dot, pops from `--reveal-pop-scale` (.8) and fades in with it (`--dur-base`, scale on `--ease-spring`). The dashed rule below a role draws downward (`scale: 1 0` → 1 from its top, `--dur-base`, `--ease-in-out`) one step after its role (270), reaching the next circle as that role lands. The education tile rises one step after the last role (450), and nothing else moves on it (polish/elements, Aarush: the light below is gone; until then a light in UVA's colors (light Jefferson Blue tail, Rotunda Orange head mixed 50% toward the text color) runs once around its ring, clockwise, over `--dur-slow` on `--ease-sweep`, fading in and out (15% / 75%). Since the education-entrance fix it starts at the top-left corner and is three dashes on an SVG rounded rect over the ring (`pathLength` 100, `stroke-dashoffset`), so it moves at an even pace along the ring (below); it was a conic wedge (120% of the tile's width, square) turning with `rotate` inside a copy of the ring's mask). | 1080 [720] |
 | Projects | 9c's cards: rise 16 px over `--dur-slow`, `--stagger-card` apart: 180, 270, 360, 450. The View all buttons rise one card step after the last card (540, `--dur-base`). | 1080 [720] |
 | Tech stack | The group headings fade in together (180, `--dur-base`, opacity only). The tiles pop in reading order, so group by group: from `--reveal-tile-scale` (.94) plus a fade, `--dur-fast`, `--stagger-tile` apart (45 ms as played) from 270; the 12th starts at 765. Past 12 they share the last step. | 990 [660] |
 | Activity | The weeks fade in column by column, left to right (opacity only, `--dur-fast` each): a column starts at its place in the view (`--p`, 0 to 1, the tooltip's) of `--dur-base`, from 180 (the last at 540); its month label goes with it. Then the row under it (total, View profile, legend) and "Updated" fade in (630, `--dur-base`). The brief's diagonal, square by square, was built first and dropped for speed (below; Aarush's pick). | 990 [660] |
@@ -3188,7 +3189,8 @@ whole sequence plays on shorter screens. More roles or cards add one step each, 
   fast 18.1, 390 steady 17.6); 390 fast in ten valid runs: 17.4-18.1 in nine (10-13 frames over 20 ms;
   main 6-12), 24.7 in one, the same rate as at 1.3. A/B with each part off (eyebrows, headings, tiles,
   calendar): all within the runs' noise. Lighthouse 100 / 100 / 100 / 100, CLS 0.
-- **The UVA light, smoothed** (fix/edu-entrance, Aarush: "stuttering on scroll"). The conic wedge turned
+- **The UVA light, smoothed** (fix/edu-entrance, Aarush: "stuttering on scroll"; removed entirely in
+  polish/elements, Aarush: "get rid of the glowy scroll animation around the education card"). The conic wedge turned
   at an even angle about the tile's center, but on a 5:1 tile (720x138 at 1440 and 768) equal angles are
   very unequal distances along the ring: the light crawled through the middle of the long edges and
   jumped across their ends, up to 186 px in one 60 Hz frame (127 at 120 Hz; median 20), 2.6x the largest

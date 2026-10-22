@@ -332,6 +332,8 @@ Smaller elements (polish/elements):
   uva.yml left empty.
 - [x] Mobile menu: GitHub and LinkedIn as 44 px icon squares between Resume and the email, the row joining the
   links' entrance stagger.
+- [x] Education tile: the UVA light that ran around its ring on the first scroll-in is gone (Aarush, after the
+  PR); the tile still rises in with the roles, and the UVA ring still shows on hover.
 - [x] Lighthouse mobile 100 ×3 (CLS 0); build, astro check, cms:check pass.
 
 ## Decisions
