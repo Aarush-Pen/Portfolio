@@ -321,9 +321,8 @@ Project card follow-ups (fix/project-cards-followups):
   without overlapping; unchanged with a mouse (DESIGN.md 8.48).
 
 Smaller elements (polish/elements):
-- [x] Tech chips: a linked chip shows how many visible projects use it ("React · 2", the count in `text-subtle`,
-  5.56:1 lowest) at every width, instead of the phones-only arrow; accessible name "React, 2 projects. Show them
-  first". Static chips show no count.
+- [x] Tech chips: tried a project count on linked chips ("React · 2") in place of the phones-only arrow; reverted
+  after the preview (Aarush): the arrow below 768 px and nothing from 768, as on main.
 - [x] Footer wordmark: the full name, fitted to the column (97.6% of it) with no script, fading out through a
   mask instead of the hard crop; the first name below 640 px where the full name would be under 48 px (viewports
   under 458). Decorative generated content, fixed box height, the fade-in entrance kept.
@@ -1508,9 +1507,8 @@ Smaller elements (polish/elements):
   applies from 768 up; "all widths" there means 768 and 1440.
 
 ## Open questions for Aarush
-- Elements: the chip counts make Frameworks two rows from 768 px (it was one). Fine, or shorten something?
 - M11 fresh-eyes review, left for you (each reverses an earlier call, so I didn't change them):
-  - (Done in polish/elements: the counts replaced the arrow.) The ↗ on the mobile tech chips read as "leads off the site, but where?" (they move the projects built
+  - (polish/elements tried counts instead; Aarush kept the arrow.) The ↗ on the mobile tech chips read as "leads off the site, but where?" (they move the projects built
     with it to the top). Keep it, swap it for another cue, or drop it (M9d after-PR)?
   - "What he's looking for and when" is only in Let's talk: bring back a hero line such as "Seeking a SWE
     internship, Summer 2027" (polish 1 removed the status line)?

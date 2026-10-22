@@ -743,12 +743,7 @@ reduced motion.
   CMS wrap onto the next row when a row is full.
 - Chip: faux frost (M9a, 8.8; it was a `surface` fill), 1 px `--color-border` border, `radius-md`,
   padding 6 × 10, gap 8, 34 px tall:
-  logo 20 × 20, then the name (`small`, muted). A linked chip (below) adds its project count after the
-  name, at every width: "React · 2", the " · 2" in `text-subtle` (5.56:1 at its lowest on rendered pixels,
-  the cursor glow lit behind the chip; `qa/elements/count-contrast.mjs`). The count is the number of
-  visible projects using it (`TechLink.count`, `src/lib/projects.ts`). Its accessible name is "React, 2
-  projects. Show them first" (`aria-label`, "1 project" for one), so the button needs no separate
-  description. Static chips show no count.
+  logo 20 × 20, then the name (`small`, muted).
 - Logos (M10b): found by name at build time in the `devicon` package (MIT; full color, "original"
   first, then "plain" and the wordmarks) and then `simple-icons` (CC0; one-color paths filled with the
   brand color), matching slugs, alternative names, titles, aliases and near spellings (`src/lib/tech-icons.ts`;
@@ -761,21 +756,24 @@ reduced motion.
   chip (rule in 2.2) sits on a 20 px white plate (`radius-sm`) at 14 px.
 - Layout: chips wrap with an 8 px gap. Heading → chips 8; groups 16 apart, so the groups read as one
   section. Phones (<640, polish 2m, 2.5): rows 12 apart, heading → chips 12, groups 24 apart, the first
-  group 24 under the h2. Rows per group (Languages / Frameworks / Developer Tools) with today's content,
-  since polish/elements: 2/2/1 from 640 up, 3/3/2 at 390, 4/3/2 at 360, 4/3/3 at 320. The counts made
-  Frameworks two rows from 768 (it was one); below 768 the rows are unchanged, the count taking about the
-  arrow's room.
+  group 24 under the h2. At 1440 and 768 each group is one row; Frameworks (six chips) wraps to two rows
+  at 390 and 640-767 and three at 320-360 (polish 2n, 8.45).
 - Interactions (M9d, 8.19): a chip that a visible project uses leads to the projects and moves the
-  projects built with it to the top (`#projects?tech=<slug>`); its count says how many. Since polish 2b it's a
+  projects built with it to the top (`#projects?tech=<slug>`). Since polish 2b it's a
   `<button type="button">` (no `href`, no `title`, so no link preview and no tooltip on hover); the
   HTML has a plain link to `#projects` (or `/projects`) that the script swaps for the button on load,
   so it still works without JS. Only those chips get a hover and focus state, and a pointer cursor: the border takes the section's cyan (70% into the
   border) and the name turns `text`, at the in/out timing, with the `.97` press (polish 2h) and a 44 px hit
-  area. The count is the resting cue that a chip leads somewhere, at every width (polish/elements). Until
-  then, below 768 only, linked chips carried the link arrow (`arrow-up-right`, 12 px, `text-subtle`),
-  which read as leaving the site, though the chip only reorders the projects. The others stay static, with no hover, since a hover would say they're clickable (Astro,
+  area. Below 768 (the mobile layout, mostly touch, where hover can't show which chips link; Aarush's
+  call) linked chips also carry the link arrow at rest: `arrow-up-right`, 12 px, `text-subtle`, 2 px
+  after the name, with the chip's right padding 8 px instead of 10 (the glyph's own side bearing
+  makes up the rest); it nudges on focus like every link arrow (8.10). From 768 there's no arrow. In M9d,
+  with five projects linking most chips, it wrapped Frameworks onto a third row at 390 and a second at
+  640-767 (+42 px); rows now depend on which chips link. The others stay static, with no hover, since a hover would say they're clickable (Astro,
   Tailwind CSS and Git today: this site's own stack, used by no project yet). No marquee. Until M9d:
   no chip was a link, so none had a hover and nothing in the section was focusable.
+- Polish/elements tried a project count on every linked chip ("React · 2") in place of the arrow; Aarush
+  went back to the arrow on phones and nothing from 768 after the preview.
 - Superseded (M6 first build, before the preview): site 2's 78 px cards with a 56 px tinted tile and a
   2-4 word descriptor, in 3/2/2 columns.
 
