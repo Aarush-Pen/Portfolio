@@ -142,7 +142,8 @@ Common causes:
 | `... isn't a color: write # and six hex digits` | A project's Accent hex, Shimmer start hex or Shimmer end hex: write it like `#ff5a36`. |
 | `... is Custom hex, but ... hex is empty` | Fill in that hex field, or pick another color. |
 
-The build also prints warnings that don't stop it: a technology with no logo, a "Show GitHub stars"
+The build also prints warnings that don't stop it: a metric longer than 40 characters (it wraps onto a
+second line), a technology with no logo, a "Show GitHub stars"
 toggle on without a repo URL, a repo whose stars couldn't be read, a project color the build had to
 lighten (see Project colors), two tech groups with the same name. A hidden tech group prints a note
 listing the technologies it leaves out of the Tech stack.
@@ -182,17 +183,22 @@ use steps of 10 (10, 20, 30) so a new item can go between two others (15). New e
 | Title | The card's heading. Also names the file when the project is created. |
 | Summary | One line on what it is and why, 140 characters at most. |
 | Your role | Under the title, e.g. "Solo" or "Backend lead, team of 3". |
+| Start | The month you started. Shown after Your role: "Solo, full-stack · Dec 2025 – Present". Empty: no dates show. |
+| End | The month you finished. Empty for a one-month project ("Dec 2025") or while Current is on. |
+| Current | Still working on it: shows "Present" and ignores End. Dates never change the order (Featured order and All-projects order do). |
 | Image | Any size or shape; upload at least 1600 px wide (images below). |
 | Image alt text | Required. Describes the image for screen readers. |
-| Image focus | Center, Top or Bottom: the part kept when the image is cropped to the card's 16:10 frame. |
+| Image focus | Center, Top or Bottom: the part kept when the image is cropped to the card's 16:10 frame (and each phone screen's). The Browser frame always shows a screenshot from the top. |
+| Image frame | How the card shows the image; the image box stays 16:10 either way. None: edge to edge. Browser: in a browser window with the live demo's address in its bar. Phone: in a phone outline, with the More images beside it. What to upload: below. |
+| More images | Phone frame only: up to 2 more phone screenshots. With 3 screens the Image is the middle one, a little larger and in front. Ignored by the other frames. The Image alt text should describe all the screens. |
 | Technologies used | 1-6 technologies, shown as tags in this order. Each tag also filters the projects. New technologies are added under Technologies first. |
 | GitHub URL | The repo. Used by the GitHub button and the stars. |
 | Show GitHub link | The GitHub button shows when this is on and the URL is filled. |
 | Show GitHub stars | The star count beside the title shows when this is on and the GitHub URL is a repo (`https://github.com/owner/repo`), whether or not the GitHub button shows. Counts are fetched at build time, never typed in; the build warns if this is on without a repo URL. |
 | Live demo URL | The live site. |
 | Show live demo link | The Live demo button shows when this is on and the URL is filled. |
-| Missing link note | Required whenever a button doesn't show: one line on why ("No live demo: it needs a local GPU."). |
-| Metrics | Up to 3 results under the summary, each a Text ("120 weekly active users") and an Icon. Icon "Auto" picks it from the text: users/active → users, % → percentage, ms/faster/latency → speed, $ → money, hours/minutes/saved → time, downloads/installs → downloads, anything else → other. |
+| Missing link note | Required whenever a button doesn't show: one line on why ("No live demo: it needs a local GPU."). Shown after the links, on the same row; keep it short so it fits beside them. |
+| Metrics | Up to 3 results under the summary, each a Text ("120 weekly active users") and an Icon. Keep each Text to 40 characters so it fits on one line (the build warns when it's longer, without failing). Icon "Auto" picks it from the text: users/active → users, % → percentage, ms/faster/latency → speed, $ → money, hours/minutes/saved → time, downloads/installs → downloads, anything else → other. |
 | Featured | In the Projects section's grid, which always shows 4: the first 4 featured projects by Featured order (filled from the All-projects order if fewer than 4 are featured). Every visible project is in View all projects either way. Picking a technology shows the first 4 projects built with it, in All-projects order (filled with the others), and "View all N … projects" when more than 4 use it. |
 | Featured order | Position in the grid. Empty: uses the all-projects order. |
 | All-projects order | Position in View all projects and on /projects, and in the grid while a technology is chosen. |
@@ -350,7 +356,14 @@ resizes them. File names are made safe on upload ("My Screenshot.PNG" becomes
   16:10 frame around the Image focus, then writes AVIF and WebP (with the original format as a
   fallback) at 360, 720 and 1080 px; browsers download the smallest that fits. An image smaller
   than that isn't enlarged at build time; the browser crops it the same way, but it will look soft.
-  SVGs are used as they are.
+  SVGs are used as they are. What to upload depends on the Image frame:
+  - None: a 16:10 image, 1600 x 1000 or larger (anything else is cropped to it).
+  - Browser: a desktop screenshot of the site without the browser's own toolbar, about 2:1 (e.g. 2880 x
+    1440, a 1440 x 720 window at 2x). The window shows it from the top, cropped to 2:1; files at 320, 640
+    and 960 px.
+  - Phone: portrait phone screenshots (e.g. 1179 x 2556 from an iPhone), the Image and up to 2 More
+    images. Each is cropped to the screen (about 9:20.5) around the Image focus; files at 160, 320 and
+    480 px. Screenshots with the status bar look most like a phone.
 - **Photo**: shown in a 128 px circle, cropped to a square from the center; files at 1x-3x. Use a
   square photo at least 400 px wide.
 - **Link preview image**: cropped to 1200 x 630 from the center. Not SVG (link previews don't read it).
