@@ -115,19 +115,19 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
 
         <TagList tags={tags} slugs={tags.map(techSlug)} class="mt-4" />
 
-        <!-- Pinned to the bottom so links line up across a row. A missing link's reason sits above them
-             (M11), so a card with a note keeps its links on the same line as its neighbor's. -->
+        <!-- Pinned to the bottom so links line up across a row. A missing link's reason follows them on
+             the same row (wrapping beside them from 640 px; below, it may drop under them). -->
         <div class="mt-auto pt-4">
-          {linkNote && <p class="type-small text-text-subtle">{linkNote}</p>}
           {
-            (github || demo) && (
-              <div class="-mx-3 flex flex-wrap items-center">
+            (github || demo || linkNote) && (
+              <div class="-mx-3 flex flex-wrap items-center sm:flex-nowrap">
                 {github && (
                   <FillLink href={github} label="GitHub" icon="github" brand="github" ariaLabel={`GitHub repo for ${title}`} data-magnet={!lite || undefined} />
                 )}
                 {demo && (
                   <FillLink href={demo} label="Live demo" icon="globe" brand="demo" ariaLabel={`Live demo of ${title}`} data-magnet={!lite || undefined} />
                 )}
+                {linkNote && <p class="min-w-0 px-3 type-small text-text-subtle">{linkNote}</p>}
               </div>
             )
           }

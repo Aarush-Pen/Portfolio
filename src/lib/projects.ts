@@ -22,10 +22,28 @@ export type Project = CollectionEntry<'projects'> & {
 };
 
 const warned = new Set<string>();
-function warnOnce(message: string) {
+function warnOnce(message: string, tag = 'projects') {
   if (warned.has(message)) return;
   warned.add(message);
-  console.warn(`[projects] warning: ${message}`);
+  console.warn(`[${tag}] warning: ${message}`);
+}
+
+/**
+ * The longest metric that fits on one line in a 352 px card (DESIGN.md 4.4): `small` text (about 7 px a
+ * character) in the 290 px beside the 14 px icon. Longer ones wrap and make the card taller than its
+ * neighbor, so the build warns (never fails). Measured: qa/project-cards-v2/metric-width.mjs.
+ */
+export const METRIC_MAX = 40;
+
+function checkMetrics(entry: CollectionEntry<'projects'>) {
+  entry.data.metrics.forEach(({ text }, i) => {
+    if (text.length <= METRIC_MAX) return;
+    warnOnce(
+      `"${entry.data.title}" (src/content/projects/${entry.id}.yml) Metric ${i + 1}: "${text}" is ${text.length} ` +
+        `characters; ${METRIC_MAX} fit on one line in a card, so it wraps. Shorten it in Pages CMS (Projects, Metrics).`,
+      'metrics',
+    );
+  });
 }
 
 /** "Dec 2025 – Present", "Jun – Aug 2026", "Dec 2025" (a start month alone); none without a start month. */
@@ -64,6 +82,7 @@ export async function getProjects(): Promise<Project[]> {
   const projects = await Promise.all(
     entries.map(async (entry): Promise<Project> => {
       const { github, showGithub, demo, showDemo } = entry.data;
+      checkMetrics(entry);
       return {
         ...entry,
         tech: await techNames(entry.data.technologies, `Project "${entry.data.title}" (src/content/projects/${entry.id}.yml)`),

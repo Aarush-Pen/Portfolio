@@ -364,7 +364,7 @@ content:
             label: Text
             type: string
             required: true
-            description: "What the card shows, e.g. 120 weekly active users or 40% faster load time."
+            description: "What the card shows, e.g. 120 weekly active users or 40% faster load time. 40 characters at most, so it fits on one line in the card (the build warns when it's longer)."
           - name: type
             label: Icon
             type: select
