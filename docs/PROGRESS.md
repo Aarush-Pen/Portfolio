@@ -296,8 +296,38 @@ Education entrance (fix/edu-entrance):
   the ring, moving at an even pace (about 50 px a frame at 60 Hz), corners included; starts at the top-left
   corner. Same frame cost as before in Chrome (4x CPU) and WebKit; reduced motion still shows nothing.
 
+Project cards v2 (feat/project-cards-v2):
+- [x] Image frames: `imageFrame` (none | browser | phone, default none) and `moreImages` (up to 2, phone only) in
+  the schema, Pages CMS (after Image focus) and docs/CMS.md. The image box stays 16:10 in every frame (219.75 px
+  on a 352 px card, as before). Browser: an inset window with a 28 px bar (dots, the demo's hostname), the
+  screenshot from the top. Phone: 1-3 phone outlines on a faint accent glow, the middle of three larger and in
+  front. astro:assets files sized for each frame; the overlay's cards use them too (DESIGN.md 4.4, 8.47).
+- [x] Card balance: the link note sits on the link row after the links; metrics over 40 characters print a
+  `[metrics]` build warning (the CMS field says so). Neurotech's empty band: ~110 → 64 px today, 24 px once
+  RoomMate's metrics fit one line.
+- [x] Project dates: optional `start` / `end` months and `current`, shown after the role ("Solo, full-stack ·
+  Dec 2025 – Present") via src/lib/dates.ts; nothing without a start; ordering unchanged.
+- [x] "View all projects" and the All projects overlay render only with more than four visible projects;
+  /projects is still built.
+- [x] Tag hit areas on `::before`: 30 px tall on fine pointers, 44 on coarse, never overlapping a neighbor's.
+- [x] Lighthouse mobile 100 ×3, CLS 0; no horizontal scroll 320-1920 (Chrome, WebKit).
+
 ## Decisions
 (date - decision - why)
+- 2026-10-21 - Project cards v2: the metric limit is 40 characters, not the brief's 48 - `small` text runs ~7 px a
+  character and the column beside the icon is 290 px, so 48-character metrics measured 334-349 px and wrapped in
+  Chrome and WebKit (qa/project-cards-v2/metric-width.mjs). 40 keeps the goal (one line in a 352 px card).
+- 2026-10-21 - Project cards v2: with three phones the Image is the middle (front) one, the More images either side;
+  with two, the Image comes first. The extra screens get empty alt text: the Image alt describes the set (CMS says so).
+- 2026-10-21 - Project cards v2: on coarse pointers wrapped tag rows are 22 px apart (8 px otherwise), so the 44 px
+  areas of two rows meet without overlapping. Single-row tags (every card today) look the same.
+- 2026-10-21 - Project cards v2: across, a tag's area is the chip plus half the gap a side (never overlapping), so
+  a tag narrower than 36 px (a one- or two-letter name like C or Go) gets under 44 px of width on touch. Every tag
+  on the cards today is 51 px or wider.
+- 2026-10-21 - Project cards v2: the link note kept its `text-subtle` color (the "muted text" of the brief read as
+  the style, not the `text-muted` token), so it stays a tier under the links.
+- 2026-10-21 - Project cards v2: the phone's height is set from its width (not `aspect-ratio`): WebKit let the
+  screenshot stretch an aspect-ratio box to 191.5 px instead of 182.
 - 2026-10-21 - Education entrance: the light is SVG dashes (`pathLength` 100, `stroke-dashoffset`), not a turning
   conic wedge or `offset-path` - a dash moves at an even pace along any rounded rect in both engines and takes
   the ring's own gradient for its color; `offset-path: inset()` support in Safari wasn't certain.
@@ -1442,6 +1472,12 @@ Education entrance (fix/edu-entrance):
   applies from 768 up; "all widths" there means 768 and 1440.
 
 ## Open questions for Aarush
+- Project cards v2: the metric limit is 40 characters (48 wrapped when measured). RoomMate's two metrics are 70 and
+  59; e.g. "Built 6 chat, auth and sign-up screens" (38) and "Stripe payments via secure webhooks" (35) fit.
+- Project cards v2: with ≤ 4 projects there's no overlay, so an old shared `/#all-projects` link just opens the
+  page at the top. Should it go to /projects instead?
+- Project cards v2: one- or two-letter tags (C, Go) get a hit area under 44 px wide on touch (no overlap wins).
+  Want a minimum chip width on touch instead (a 36 px chip; the look changes slightly)?
 - M11 fresh-eyes review, left for you (each reverses an earlier call, so I didn't change them):
   - The ↗ on the mobile tech chips read as "leads off the site, but where?" (they move the projects built
     with it to the top). Keep it, swap it for another cue, or drop it (M9d after-PR)?

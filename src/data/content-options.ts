@@ -8,6 +8,9 @@
 /** How a project image is cropped to the card's 16:10 frame: the part that stays in view. */
 export const imageFocusOptions = ['center', 'top', 'bottom'] as const;
 
+/** What the card's 16:10 image box shows (DESIGN.md 4.4): the image edge to edge, in a browser window, or in phones. */
+export const imageFrameOptions = ['none', 'browser', 'phone'] as const;
+
 /** Experience and education logos (DESIGN.md 4.3). */
 export const logoFitOptions = ['auto', 'manual'] as const;
 export const logoBackgroundOptions = ['auto', 'white', 'dark', 'none'] as const;

@@ -1,7 +1,7 @@
 import { defineCollection, reference, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { imageFocusOptions, logoBackgroundOptions, logoFitOptions } from './data/content-options';
+import { imageFocusOptions, imageFrameOptions, logoBackgroundOptions, logoFitOptions } from './data/content-options';
 import { metricTypeOptions } from './data/metric-types';
 import { fromSettings } from './lib/content-paths';
 import { unsafeLinks } from './lib/inline-links';
@@ -120,6 +120,12 @@ const projects = defineCollection({
           summary: z.string().trim().min(1).max(140, 'Keep the summary to 140 characters or fewer'),
           /** My part in it, e.g. "Solo" or "Backend lead, team of 3". */
           role: blank(z.string().trim().optional()),
+          /** When it was built, after the role: "Dec 2025 – Present". Empty: no dates show. */
+          start: blank(month.optional()),
+          /** Empty for a one-month project ("Dec 2025") or while it's current. */
+          end: blank(month.optional()),
+          /** Still working on it: "<start> – Present", and the end month is ignored. */
+          current: blank(z.boolean().default(false)),
           /**
            * Any size or shape, in src/assets/media/ (../../assets/media/x.png from the entry). The build
            * crops it to 16:10 around `imageFocus` and serves AVIF and WebP at 360, 720 and 1080 px.
@@ -128,6 +134,17 @@ const projects = defineCollection({
           imageAlt: z.string().trim().min(1, 'Describe the image for screen readers'),
           /** The part of the image kept when it's cropped to the card (CSS object-position too). */
           imageFocus: blank(z.enum(imageFocusOptions).default('center')),
+          /**
+           * How the image box shows it (DESIGN.md 4.4): none (edge to edge), browser (a browser window, the
+           * screenshot from the top, the live demo's hostname in its bar) or phone (the image and moreImages
+           * as phone screens). The box stays 16:10 either way.
+           */
+          imageFrame: blank(z.enum(imageFrameOptions).default('none')),
+          /** Phone frame only: up to 2 more screens beside the image (the image is the middle one with 3). */
+          moreImages: z.preprocess(
+            (list) => (Array.isArray(list) ? list.filter((item) => String(item ?? '').trim() !== '') : list === '' || list === null ? undefined : list),
+            z.array(image()).max(2, 'At most 2 more images').default([]),
+          ),
           /** The technologies on its card, in order: entries of the technologies collection, by file name. */
           technologies: z.array(reference('technologies')).min(1).max(6, 'At most 6 technologies'),
           /** The repo (or profile) on GitHub. Its stars are fetched at build time when it's a repo. */
@@ -179,6 +196,14 @@ const projects = defineCollection({
         .refine((p) => (p.showGithub && p.github && p.showDemo && p.demo) || p.linkNote, {
           message: 'Add a link note (one line on why) when the GitHub or demo button is hidden or has no URL',
           path: ['linkNote'],
+        })
+        .refine((p) => p.start || !(p.end || p.current), {
+          message: 'Add a start month: the dates only show with one',
+          path: ['start'],
+        })
+        .refine((p) => p.current || !p.end || !p.start || p.end >= p.start, {
+          message: 'The end month is before the start month',
+          path: ['end'],
         })
         .refine((p) => p.accent !== CUSTOM || p.accentHex, customHex('Accent', 'accentHex'))
         .refine((p) => p.shimmerFrom !== CUSTOM || p.shimmerFromHex, customHex('Shimmer start', 'shimmerFromHex'))

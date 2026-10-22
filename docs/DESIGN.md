@@ -573,6 +573,9 @@ reduced motion.
   JS) and "All repos on GitHub ↗" (an outline FillLink: GitHub's green fill, label and outline, arrow
   nudge; "View all repos" until M11, when the fresh-eyes review couldn't tell the two apart).
   Side by side and centered from 640, stacked full width below. They replace M4's "All repos on GitHub".
+  Since project-cards-v2 (8.47), "View all projects" and the All projects overlay render only when more
+  projects are visible than the grid's four: otherwise the overlay would repeat the grid, a second copy of
+  every card in the DOM. "All repos on GitHub" then stands alone, centered. /projects is built either way.
 - Data (M9e): `visible` (default true; hidden projects show nowhere), `featured` (default false: the
   grid is a curated set), `featuredOrder` (the grid; empty means `allOrder`'s place) and `allOrder` (All
   projects; empty sorts last, then by title). They replace `order`. `src/lib/projects.ts` reads them
@@ -580,23 +583,64 @@ reduced motion.
   with `technologies` (1-6 references to the technologies collection, by file name; the tags, in
   order), `showGithub` / `showDemo` (a button shows when its toggle is on and its URL is filled; a
   missing one needs `linkNote`) and `showStars` (below).
+- Image box (project-cards-v2, 8.47; `ProjectFrame.astro`): 16:10 for every frame, so a card's height
+  never depends on it, clipped to the card's top corners with a 1 px `--color-border` line under it.
+  `imageFrame` picks what's inside (`none` by default); everything in a frame is sized in container units
+  of the box (cqw), so it scales with the card:
+  - `none`: the image edge to edge (below).
+  - `browser`: a window inset 4.5% of the box's width on every side, on `--color-surface`, corners
+    `radius-md` - 1 px (the card's inner radius), a 1 px `--color-border` edge. Its bar is 8% of the box
+    (28 px on a 352 px card) in `--color-surface-hover`: three 8 px dots in `--color-border-strong` 5 px
+    apart, and the live demo's hostname (`www.` dropped; none without a shown demo link) centered in
+    `type-caption` `text-text-subtle`, cut with an ellipsis. The screenshot fills the rest (2:1), cropped
+    from its top (`imageFocus` is ignored). The bar is `aria-hidden`: the Live demo link says where it goes.
+  - `phone`: the image, plus up to 2 `moreImages`, each in a 9:19.5 phone: a 1 px `--color-border-strong`
+    outline, corners 14% of its width, a 4.5% bezel in `--color-bg`, a notch (a pill 32% of the phone
+    wide, in the bezel color) near the top of the screen. Centered in a row on `--color-surface` over a
+    faint glow (an ellipse of the card's accent at 14%). One phone: 24% of the box wide (52% tall). Two:
+    22% wide, 8% apart. Three: 20.5% wide with no gap, the image in the middle at 1.14x, in front of its
+    neighbors (overlapping each by ~1.4%) with `--shadow-glass`. Every phone clears the box's edge (at
+    352 px: 18 px for one, 21 for three; 13-15 px at 320). Screens crop around `imageFocus`; the extra
+    screens have empty alt text (the image's alt describes the set).
+  - Files: every screenshot is an astro:assets `<Picture>` with explicit dimensions, lazy: the browser's
+    2:1 at 320/640/960 px, each phone screen at 160/320/480 px, their `sizes` the card's scaled by the
+    frame (91% and 21.8% of the card). The hover zoom (C8) and the first card's parallax move each
+    screenshot inside its own window or screen; the glare and tilt cover the whole card as before. The
+    All projects cards (lite) use the same frames.
 - Card: image (16:10, explicit 720 × 450 box, in a frame that clips it to the card's top corners).
   Since M10b a raster image is an Astro `<Picture>`: AVIF and WebP (the source format as the
   fallback) at 360/720/1080 px, cropped to 16:10 at build time around `imageFocus` (center, top or
   bottom), which also sets `object-position` (the crop for sources smaller than a width, which aren't
   enlarged) and the hover zoom's origin. SVG placeholders stay one `<Image>` file (they can't be
-  converted). Then the `h3` title with the GitHub stars on its right (below), role (`small`, subtle), one-line
+  converted). Then the `h3` title with the GitHub stars on its right (below), role (`small`, subtle) and,
+  since project-cards-v2, the dates after it ("Solo, full-stack · Dec 2025 – Present"; below), one-line
   what-and-why (`body`, muted), a row of
   0-3 metrics (below; M10a, replacing the impact line), tech tags (`caption` chips, 1 px decorative
   border in the card's accent), then "GitHub ↗" and "Live demo ↗" as FillLinks (GitHub green and
-  `--color-demo` liquid fills, 8.15), pinned to the card bottom, or a short reason (`small`, subtle)
-  when one is missing. The reason sits above the links (M11; it was under them), so the link rows of a
-  row's cards stay on one line.
+  `--color-demo` liquid fills, 8.15), pinned to the card bottom, and a short reason (`small`, subtle)
+  when one is missing. Since project-cards-v2 the reason is on the link row, after the links (12 px of
+  its own padding, like a link's), wrapping beside them from 640 px; below 640 it may drop under them.
+  (M11 put it on its own line above the links; under them before that.)
+- Dates (project-cards-v2): optional `start` and `end` months ("YYYY-MM", the experience entries'
+  `month` type) and `current`. Formatted by `src/lib/dates.ts` as on the timeline: "Dec 2025 – Present"
+  (current), "Jun – Aug 2026", "Dec 2025 – Jan 2026", "Dec 2025" (start alone, or end = start). After the
+  role and " · " on the role line, `type-small` `text-text-subtle`; the line may break after the dot,
+  never inside the dates; `<time>` elements, the dash read as "to". Nothing shows without `start`; the
+  schema rejects an end (or current) without a start, and an end before the start. Dates never sort:
+  Featured order and All-projects order stay the only order.
+- Balance (project-cards-v2): a row's cards share a height and the links sit at the bottom, so the shorter
+  card has an empty band above its links (Neurotech: ~110 px on main). The band comes from the taller
+  card's extra lines, so the content rules keep it small: the link note shares the link row, the dates
+  share the role line, and every metric should fit one line (below; 8.47).
 - Metrics (M10a, 8.23; `ProjectMetrics.astro`): `metrics` is a list of 0-3 rows, each `text` (what the
   card shows, a number where possible) and an optional `type` (`auto`, the default, or `users`,
   `percent`, `speed`, `time`, `money`, `downloads`, `other`). `auto` is detected from the text
   at build time; an explicit type always wins. Each type maps to an icon and an accessible label in
   `src/data/metric-types.ts`, one line per type.
+  - Length (project-cards-v2): at most 40 characters, which fit one line in a 352 px card (the text column is
+    290 px at about 7 px a character; 48 measured 334-349 px). Longer ones wrap, so the build prints
+    `[metrics] warning: "<title>" (<file>) Metric N: "<text>" is N characters; 40 fit on one line ...` and
+    goes on; the CMS field states the limit.
   - Look: 12 px under the summary, a row that wraps (16 px between metrics, 4 px between lines). Each is
     a 14 px icon centered on the first line, 6 px, then the text in `small` (one step below the card's
     `body`), text in `text-subtle` (a tier under the summary's muted; `text-muted` in the color system), icon in the card's accent (`--card-accent`; color system, it was all
@@ -639,6 +683,13 @@ reduced motion.
   LCP is the hero one-liner (M5).
 - Layout: 1440/768: 2 × 2 grid, gap 16 px, cards 352 px wide. 640-767: 2 columns. 390: 1 column.
   Cards in a row share a height.
+- Tag targets (project-cards-v2; M11 had the same areas on `::after`): each tag button is 16 px of text
+  in a 22 px chip, so its `::before` reaches past the chip, from inside its 1 px border. Fine pointers:
+  4 px past the border on every side (half the 8 px gap), 30 px tall, so neighbors' areas meet and never
+  overlap. Coarse pointers: 11 px above and below, 44 px tall, and the rows of wrapped tags sit 22 px apart
+  (8 elsewhere) so stacked areas meet too. Across, the area is the chip plus 4 px a side: 44 px or wider
+  for any tag 36 px wide or more (every tag on the site today: the narrowest, React, is 59 px); a one- or
+  two-letter tag (C, Go) stays narrower rather than overlap its neighbors.
 - Interactions (M9b, 8.15): hover or keyboard focus inside plays a sequence within ~300 ms: lift,
   accent ring and glare at 0; the title grows 4% and shimmers at 60 ms; the image zooms 4% at
   120 ms; the tags lift 40 ms apart from 160 ms, and each metric icon makes its own small move from
@@ -1657,7 +1708,7 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
 | C5 | Tilt | fine pointer over the card | surface `perspective(1000px) rotateX() rotateY()`, at most 6° per axis; the side under the pointer rises toward the viewer | continuous | lerp .12 per 60 Hz frame (dt-corrected) | 99% back within slow-out |
 | C6 | Title grow | hover or focus | `h3` `scale 1 → 1.04`, origin left | 60 ms | base | base-out |
 | C7 | Title shimmer | hover or focus | a band from the card's `shimmerFrom` to its `shimmerTo` (default purple → pink) sweeps through the letters (`background-position`, `background-clip: text`), then the title is plain text color | 60 ms | `--dur-shimmer` 630 ms, `--ease-sweep`, once (M9c; was slow 420 ms, `--ease-in-out`) | removed at once |
-| C8 | Image zoom | hover or focus | `img` `scale 1 → 1.04` inside its frame | 120 ms | slow | slow-out |
+| C8 | Image zoom | hover or focus | `img` `scale 1 → 1.04` inside its frame (a browser frame's window, each phone's screen; project-cards-v2) | 120 ms | slow | slow-out |
 | C9 | Tags lift | hover or focus | each tag `translateY(-2px)` | 160 ms + 40 ms per tag | fast | fast-out, together |
 | C10 | Link fill | the link's own hover or focus | the icon's brand copy rises (`clip-path`): GitHub green, Live demo `--color-demo`; the label takes the color | 0 | slow | slow-out |
 | C11 | Arrow nudge | same | 2 px up and right (8.10) | 0 | fast | fast-out |
@@ -1679,7 +1730,10 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
   CSS) and the tilt (`transform`, JS) and holds, bottom to top: the glass (`glass-card`, `inset: -1px`,
   `z-index: -1`; polish 2a, the M9c frost layer before), then `.card-body` (isolated, so the glare's
   blend stays inside it, 8.8) with the image frame (`overflow: clip`, so only the image is clipped),
-  the body and the glare clip, then the flash and the ring (`::after`).
+  the body and the glare clip, then the flash and the ring (`::after`). Since project-cards-v2 the image
+  frame is `ProjectFrame.astro` (4.4): every screenshot in it carries `.card-image`, which the card styles
+  with `:global()`, so C8's zoom and the parallax reach a framed screenshot inside its own window or
+  phone screen, and the frame's surface, bar and outlines stay still.
 - State: `--on` is 1 on fine-pointer `:hover` or `:has(:focus-visible)` (a mouse click on a link
   doesn't count, M4). Every effect reads it (`opacity: var(--on)`, `translate`, `scale` and the
   delays multiply it), and card-level `--card-fast/-base/-slow/-ease` switch between the in and out
@@ -3508,3 +3562,30 @@ entrance left hidden (`qa/polish-2m/reveals.mjs`); the 2b3 fling test passes (We
 eyebrow 40 px (below 768) or 64 px under the header (`qa/polish-2m/jump.mjs`), fresh `#activity`/`#stack` visits
 within 1 px.
 
+### 8.47 Project cards v2 (project-cards-v2)
+Image frames, card balance, dates, "View all projects" only when there's more, and the tag targets; the specs
+are in 4.4. Not changed: the 2-column grid and every interaction (lift, tilt, glare, magnet, shimmer, the
+FLIP reorder, 8.15-8.22, 8.33).
+
+**Measured** (local production build; scripts and captures in `qa/project-cards-v2/`; for the captures Neurotech
+was set to `browser` and RoomMate to `phone` in the working tree only, never committed, and Neurotech got
+"Dec 2025 – Present"):
+- Image box (`check.mjs`, Chrome and WebKit, 320 / 390 / 640 / 768 / 1024 / 1440 / 1920): the frame is 219.75 px
+  tall on a 352 px card in every frame, as main's bare image (218.75 + its 1 px line). Smallest gap from a phone
+  or the browser window to the box's edge: browser 15.8 px (12.9 at 320 and 640-767), one phone 18.4 (15.0),
+  three phones 20.8 (17.0). No horizontal scroll at any width.
+- WebKit let a screenshot stretch an `aspect-ratio` phone (84 × 191.5 instead of 182), so the phone's height is
+  `calc(var(--w) * 19.5 / 9)`. Both engines: 84 × 182.
+- Metrics (`metric-fit.mjs`, `metric-width.mjs`): `small` runs 6.7-7.3 px a character, so 48 characters are
+  334-349 px against the 290 px column: they wrap in Chrome and WebKit. 40 fit. The limit is 40.
+- Balance (`band.mjs`): the empty band above Neurotech's links at 1440 and 768 is 64 px (on main ~110: the link
+  note had its own line); with RoomMate's metrics shortened to one line each it's 24 px (RoomMate's second
+  metric). At 390 (one column) there's none.
+- Tags (`tag-hit.mjs`): fine pointer 59-99 × 30 px, coarse 59-99 × 44 px, no two areas overlapping, at 1440, 390
+  and 320.
+- With four throwaway projects added (6 visible; `overlay.mjs`): "View all projects" and the overlay render, and
+  the overlay's lite cards show the browser and three-phone frames; with 2 visible, neither is in the HTML.
+- Lighthouse mobile, three runs: 100 / 100 / 100 / 100 each (FCP 0.9 s, LCP 1.9 s, TBT 0, CLS 0).
+- Screenshots (1440, 768, 390): `frames-<w>` (browser and one phone), `frames-hover-1440/768` (the browser card
+  hovered: lift, tilt, ring, glare, zoom), `phone3-<w>` and `phone3-hover-<w>` (RoomMate's image three times, to
+  show the layout), `none-<w>` (both bare), `short-<w>` (RoomMate's metrics shortened), `overlay-<w>`.
