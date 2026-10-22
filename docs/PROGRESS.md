@@ -340,14 +340,15 @@ Footer first name (polish/footer-first-name):
   101 at 390; it was the full name at 81 px), with the same fade mask, fixed box and fade-in entrance.
 
 Activity on phones (fix/activity-mobile):
-- [x] One layout at every width: the Less-More key right-aligned under the graph, then the total, "Updated", and
-  "View profile" on its own line with room above it. Phones no longer wrap the link and key differently from
-  one width to the next (DESIGN.md 4.6). Lighthouse 100 ×3, CLS 0.
+- [x] The Less-More key right-aligned under the graph at every width. Below 768: the total, "Updated", and "View
+  profile" each on its own line with room above the link, the same at every phone width. From 768: "View
+  profile" beside the total, "Updated" under them (Aarush, after the first version). DESIGN.md 4.6. Lighthouse
+  100 ×3, CLS 0.
 
 ## Decisions
 (date - decision - why)
-- 2026-10-21 - Activity: the key moved under the graph at every width (not only phones), so desktop and phones
-  share one order; desktop's text block is ~60 px taller than the old single row.
+- 2026-10-21 - Activity: the key moved under the graph at every width (not only phones); from 768 the link sits
+  beside the total, placed by a grid so the reading order stays total, Updated, link everywhere.
 - 2026-10-21 - Elements: the GPA and honors are their own line after the date, not on the date's line - from
   640 px the date is on the title row's right, and the extra text widened that column so the degree wrapped onto
   two lines at 1440. Below 640 the line sits right under the date, as asked.

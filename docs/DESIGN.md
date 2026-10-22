@@ -796,13 +796,19 @@ reduced motion.
   aligned" in the M1 spec); the calendar itself stays left-aligned with the heading. Month labels
   (`caption` subtle) sit above the first column whose Sunday is in that month, plus one on the first
   column of a cropped view; a label needs 3 columns before the next and isn't drawn in the last one.
-- Under the calendar (fix/activity-mobile; one layout at every width): the Less-More key, right-aligned
-  so it ends on the calendar's right edge, 8 px under the cells (it belongs to the graph, as on GitHub);
-  then the total (`small`, muted) 8 px below; "Updated …" (`caption`, subtle) 4 px under it; then "View
-  profile ↗" on its own line, its icon on the column's edge (pulled 12 px left), its text 16-18 px under
-  "Updated" (its 44 px box reaches 12 px above the text). Measured at 320, 360, 390, 430, 640, 768 and
-  1440: the same order and gaps at each (cells → key 8, key → total 7, total → Updated 6, Updated → link
-  text 18 px), no horizontal scroll from 320 to 1920. Until then it was one wrapping row (total, link,
+- Under the calendar (fix/activity-mobile): the Less-More key at every width, right-aligned so it ends on
+  the calendar's right edge, 8 px under the cells (it belongs to the graph, as on GitHub). Then:
+  - Below 768 (phones and 640-767), each on its own line: the total (`small`, muted) 8 px under the key;
+    "Updated …" (`caption`, subtle) 4 px under it; "View profile ↗" with its icon on the column's edge
+    (pulled 12 px left), its text 16-18 px under "Updated" (its 44 px box reaches 12 px above the text).
+    Measured at 320, 360, 390, 430, 640 and 767: the same order and gaps at each (cells → key 8, key →
+    total 7, total → Updated 6, Updated → link text 18 px).
+  - From 768 (Aarush, after the first version), "View profile ↗" sits beside the total on one line, the
+    shared baseline, its icon 16 px after the text (the grid's 4 px gap and the link's 12 px padding);
+    "Updated" goes under the pair. A two-column grid (`auto 1fr`) places them, so the DOM order (total,
+    Updated, link: what a screen reader hears) is the same at every width. The 44 px link row puts the
+    total 11 px under the key (no extra margin). Measured at 768, 1024 and 1440.
+  - No horizontal scroll from 320 to 1920. Until then it was one wrapping row (total, link,
   key) whose wrap depended on the width: at 390 the total took a line and the link shared the next with
   the key, the link's text 23 px under the total; at 430 the link joined the total and the key dropped to
   a third line; from 640 all three shared one row, with "Updated" under it. Captures: `qa/activity/
