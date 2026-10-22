@@ -364,7 +364,7 @@ content:
             label: Text
             type: string
             required: true
-            description: "What the card shows, e.g. 120 weekly active users or 40% faster load time. 40 characters at most, so it fits on one line in the card (the build warns when it's longer)."
+            description: "What the card shows, e.g. 120 weekly active users or 40% faster load time. 60 characters at most, about two lines in the card; 40 or fewer fit on one line (the build warns over 60)."
           - name: type
             label: Icon
             type: select

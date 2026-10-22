@@ -29,18 +29,19 @@ function warnOnce(message: string, tag = 'projects') {
 }
 
 /**
- * The longest metric that fits on one line in a 352 px card (DESIGN.md 4.4): `small` text (about 7 px a
- * character) in the 290 px beside the 14 px icon. Longer ones wrap and make the card taller than its
- * neighbor, so the build warns (never fails). Measured: qa/project-cards-v2/metric-width.mjs.
+ * The longest a metric should be (DESIGN.md 4.4; Aarush's pick): about two lines in a 352 px card, where
+ * `small` text (about 7 px a character) has 290 px beside the 14 px icon, so about 40 fit on one line.
+ * Longer ones make the card taller than its neighbor, so the build warns (never fails). Measured:
+ * qa/project-cards-v2/metric-width.mjs.
  */
-export const METRIC_MAX = 40;
+export const METRIC_MAX = 60;
 
 function checkMetrics(entry: CollectionEntry<'projects'>) {
   entry.data.metrics.forEach(({ text }, i) => {
     if (text.length <= METRIC_MAX) return;
     warnOnce(
       `"${entry.data.title}" (src/content/projects/${entry.id}.yml) Metric ${i + 1}: "${text}" is ${text.length} ` +
-        `characters; ${METRIC_MAX} fit on one line in a card, so it wraps. Shorten it in Pages CMS (Projects, Metrics).`,
+        `characters; keep metrics to ${METRIC_MAX} (about two lines in a card). Shorten it in Pages CMS (Projects, Metrics).`,
       'metrics',
     );
   });
