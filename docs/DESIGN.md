@@ -796,19 +796,20 @@ reduced motion.
   aligned" in the M1 spec); the calendar itself stays left-aligned with the heading. Month labels
   (`caption` subtle) sit above the first column whose Sunday is in that month, plus one on the first
   column of a cropped view; a label needs 3 columns before the next and isn't drawn in the last one.
-- Under the calendar (fix/activity-mobile): the Less-More key at every width, right-aligned so it ends on
-  the calendar's right edge, 8 px under the cells (it belongs to the graph, as on GitHub). Then:
-  - Below 768 (phones and 640-767), each on its own line: the total (`small`, muted) 8 px under the key;
-    "Updated …" (`caption`, subtle) 4 px under it; "View profile ↗" with its icon on the column's edge
-    (pulled 12 px left), its text 16-18 px under "Updated" (its 44 px box reaches 12 px above the text).
-    Measured at 320, 360, 390, 430, 640 and 767: the same order and gaps at each (cells → key 8, key →
-    total 7, total → Updated 6, Updated → link text 18 px).
-  - From 768 (Aarush, after the first version), "View profile ↗" sits beside the total on one line, the
-    shared baseline, its icon 40 px after the text (the grid's 28 px gap and the link's 12 px padding; 16 px
-    in the first version, then 32, widened at Aarush's request);
-    "Updated" goes under the pair. A two-column grid (`auto 1fr`) places them, so the DOM order (total,
-    Updated, link: what a screen reader hears) is the same at every width. The 44 px link row puts the
-    total 11 px under the key (no extra margin). Measured at 768, 1024 and 1440.
+- Under the calendar (fix/activity-mobile, fix/activity-gap):
+  - Below 768 (phones and 640-767), each on its own line: the Less-More key, right-aligned so it ends on the
+    calendar's right edge, 8 px under the cells (it belongs to the graph, as on GitHub); the total (`small`,
+    muted) 8 px under the key; "Updated …" (`caption`, subtle) 4 px under it; "View profile ↗" with its icon
+    on the column's edge (pulled 12 px left), its text 16-18 px under "Updated" (its 44 px box reaches 12 px
+    above the text). Measured at 320, 360, 390, 430, 640 and 767: the same order and gaps at each (cells →
+    key 8, key → total 7, total → Updated 6, Updated → link text 18 px).
+  - From 768, one row under the cells: the total, "View profile ↗" 40 px after it (its icon; the grid's 28 px
+    gap and the link's 12 px padding; 16, then 32 px in earlier versions, widened at Aarush's request) on the
+    shared baseline, and the key at the row's right end, on the calendar's right edge; "Updated" under the
+    row. The 44 px row puts the total's text 11 px under the cells (no margin). A three-column grid (`auto
+    auto 1fr`) places them, so the DOM order (key, which screen readers skip; total, Updated, link) is the
+    same at every width. Measured at 768, 1024 and 1440. (fix/activity-mobile first put the key on its own
+    line under the cells at every width, which left the total 35 px under them; Aarush asked for less.)
   - No horizontal scroll from 320 to 1920. Until then it was one wrapping row (total, link,
   key) whose wrap depended on the width: at 390 the total took a line and the link shared the next with
   the key, the link's text 23 px under the total; at 430 the link joined the total and the key dropped to
