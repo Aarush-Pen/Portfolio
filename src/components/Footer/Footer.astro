@@ -1,9 +1,9 @@
 ---
 /**
  * Footer (DESIGN.md 4.8): copyright and the footer text ("Built with Astro"), an optional credits line
- * (Settings' footer credits; empty since polish 2l, which hides it), and the decorative wordmark: the full
- * name, fitted to the column, fading out toward the bottom of the page (sites 1 and 3 both end on a big
- * name). Both lines come from Settings, with [label](url) links. The year is the build year; the daily rebuild (M10) keeps it current.
+ * (Settings' footer credits; empty since polish 2l, which hides it), and the decorative wordmark: the
+ * first name, as wide as the column, fading out toward the bottom of the page (sites 1 and 3 both end on a
+ * big name). Both lines come from Settings, with [label](url) links. The year is the build year; the daily rebuild (M10) keeps it current.
  * No contact controls: Contact ("Let's talk") sits right above with all of them (M9d).
  */
 import { parseLinks } from '../../lib/inline-links';
@@ -16,17 +16,9 @@ const site = await getSite();
 const year = new Date().getFullYear();
 const firstName = site.name.split(' ')[0];
 
-// The wordmark fills the column: its font size is the column's width (100cqw) over the name's width in em
-// (an upper bound from the font's advance widths, so it never overflows), at most the display size. Below
-// 640 px, where the full name would come out under 48 px, it's the first name instead: that switch is a
-// container query at the column width where the full name reaches 48 px, written here per name.
-const fullEm = wordmarkEm(site.name);
-const firstEm = wordmarkEm(firstName);
-const shortBelow = Math.ceil(48 * fullEm);
-const wordmarkCss =
-  firstName === site.name
-    ? ''
-    : `@media (width<40rem){@container wordmark (width<${shortBelow}px){.wordmark[data-wordmark-short]{--wordmark-em:var(--wordmark-first-em)}.wordmark[data-wordmark-short]::before{content:attr(data-wordmark-short)}}}`;
+// The wordmark fills the column: its font size is the column's width (100cqw) over the first name's width
+// in em (an upper bound from the font's advance widths, so it never overflows).
+const wordmarkEmWidth = wordmarkEm(firstName);
 const text = site.footerText ? parseLinks(site.footerText) : [];
 const credits = site.footerCredits ? parseLinks(site.footerCredits) : [];
 
@@ -56,7 +48,7 @@ const link =
     }
   </div>
 
-  <!-- The full name (the first name on narrow phones), as wide as the column, centered under the lines,
+  <!-- The first name, as wide as the column, centered under the lines,
        fading from solid at the top of its capitals to nothing at the bottom of its box. Drawn as generated
        content: it's decoration (WCAG 1.4.3 exempts it), so it has no text node for contrast checkers to
        flag. -->
@@ -67,14 +59,12 @@ const link =
   <div class="wordmark-column mt-8 overflow-y-clip max-sm:mt-10 md:mt-10">
     <div
       data-reveal="fade-slow"
-      style={`${revealAt(`var(--stagger-intro) * ${credits.length > 0 ? 2 : 1}`)}; --wordmark-full-em: ${fullEm.toFixed(4)}; --wordmark-first-em: ${firstEm.toFixed(4)}`}
+      style={`${revealAt(`var(--stagger-intro) * ${credits.length > 0 ? 2 : 1}`)}; --wordmark-em: ${wordmarkEmWidth.toFixed(4)}`}
       aria-hidden="true"
-      data-wordmark={site.name}
-      data-wordmark-short={firstName}
+      data-wordmark={firstName}
       class="wordmark overflow-hidden text-center type-display whitespace-nowrap text-surface-hover select-none before:content-[attr(data-wordmark)]"
     ></div>
   </div>
-  {wordmarkCss && <Fragment set:html={`<style>${wordmarkCss}</style>`} />}
 </footer>
 
 <style>
@@ -82,12 +72,11 @@ const link =
     container: wordmark / inline-size;
   }
 
-  /* The column's width over the name's width in em, capped at the display size; line-height 1. The box
+  /* The column's width over the first name's width in em, so it spans the column; line-height 1. The box
      stops at 0.8em, a little above the baseline (0.88em; capitals from 0.16em). The mask keeps the letters
      solid to 0.32em (just under the cap tops), then fades them to transparent at the box's bottom. */
   .wordmark {
-    --wordmark-em: var(--wordmark-full-em);
-    font-size: min(var(--type-display-size), 100cqw / var(--wordmark-em));
+    font-size: calc(100cqw / var(--wordmark-em));
     line-height: 1;
     height: 0.8em;
     mask-image: linear-gradient(to bottom, black 40%, transparent);

@@ -335,6 +335,10 @@ Smaller elements (polish/elements):
   PR); the tile still rises in with the roles, and the UVA ring still shows on hover.
 - [x] Lighthouse mobile 100 ×3 (CLS 0); build, astro check, cms:check pass.
 
+Footer first name (polish/footer-first-name):
+- [x] The footer wordmark is the first name only, as wide as the column at every width (202 px type from 768,
+  101 at 390; it was the full name at 81 px), with the same fade mask, fixed box and fade-in entrance.
+
 ## Decisions
 (date - decision - why)
 - 2026-10-21 - Elements: the GPA and honors are their own line after the date, not on the date's line - from
