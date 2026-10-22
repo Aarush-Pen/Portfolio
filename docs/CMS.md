@@ -142,8 +142,8 @@ Common causes:
 | `... isn't a color: write # and six hex digits` | A project's Accent hex, Shimmer start hex or Shimmer end hex: write it like `#ff5a36`. |
 | `... is Custom hex, but ... hex is empty` | Fill in that hex field, or pick another color. |
 
-The build also prints warnings that don't stop it: a metric longer than 40 characters (it wraps onto a
-second line), a technology with no logo, a "Show GitHub stars"
+The build also prints warnings that don't stop it: a metric longer than 60 characters (over about two
+lines), a technology with no logo, a "Show GitHub stars"
 toggle on without a repo URL, a repo whose stars couldn't be read, a project color the build had to
 lighten (see Project colors), two tech groups with the same name. A hidden tech group prints a note
 listing the technologies it leaves out of the Tech stack.
@@ -198,7 +198,7 @@ use steps of 10 (10, 20, 30) so a new item can go between two others (15). New e
 | Live demo URL | The live site. |
 | Show live demo link | The Live demo button shows when this is on and the URL is filled. |
 | Missing link note | Required whenever a button doesn't show: one line on why ("No live demo: it needs a local GPU."). Shown after the links, on the same row; keep it short so it fits beside them. |
-| Metrics | Up to 3 results under the summary, each a Text ("120 weekly active users") and an Icon. Keep each Text to 40 characters so it fits on one line (the build warns when it's longer, without failing). Icon "Auto" picks it from the text: users/active → users, % → percentage, ms/faster/latency → speed, $ → money, hours/minutes/saved → time, downloads/installs → downloads, anything else → other. |
+| Metrics | Up to 3 results under the summary, each a Text ("120 weekly active users") and an Icon. Keep each Text to 60 characters, about two lines; 40 or fewer fit on one line (the build warns over 60, without failing). Icon "Auto" picks it from the text: users/active → users, % → percentage, ms/faster/latency → speed, $ → money, hours/minutes/saved → time, downloads/installs → downloads, anything else → other. |
 | Featured | In the Projects section's grid, which always shows 4: the first 4 featured projects by Featured order (filled from the All-projects order if fewer than 4 are featured). Every visible project is in View all projects either way. Picking a technology shows the first 4 projects built with it, in All-projects order (filled with the others), and "View all N … projects" when more than 4 use it. |
 | Featured order | Position in the grid. Empty: uses the all-projects order. |
 | All-projects order | Position in View all projects and on /projects, and in the grid while a technology is chosen. |
