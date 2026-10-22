@@ -9,12 +9,22 @@ import Activity from '../components/Activity/Activity.astro';
 import Contact from '../components/Contact/Contact.astro';
 import Footer from '../components/Footer/Footer.astro';
 import ScrollReveal from '../components/ui/ScrollReveal.astro';
+import { getImage } from 'astro:assets';
+import { getExperience } from '../lib/experience';
 import { getSections, getSite } from '../lib/site';
+import { getTechGroups } from '../lib/tech';
 
 const site = await getSite();
 const sections = await getSections();
 
-// Person structured data, so search engines tie the page to the GitHub and LinkedIn profiles.
+// Person structured data, so search engines tie the page to the GitHub and LinkedIn profiles, the
+// school, the current role and the Tech stack.
+const currentRole = (await getExperience()).roles.find((role) => role.end === 'present');
+// The placeholder photo is an SVG; a real one is a PNG, JPG or WebP. Sent as a 512 px JPG.
+const photo =
+  site.photo.format === 'svg'
+    ? undefined
+    : await getImage({ src: site.photo, width: Math.min(512, site.photo.width), format: 'jpg' });
 const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -22,7 +32,11 @@ const person = {
   jobTitle: site.title,
   description: site.bio,
   url: Astro.site?.href,
+  image: photo && new URL(photo.src, Astro.site).href,
   sameAs: [site.github.url, site.linkedin],
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of Virginia', url: 'https://www.virginia.edu' },
+  worksFor: currentRole && { '@type': 'Organization', name: currentRole.org },
+  knowsAbout: (await getTechGroups()).flatMap(({ items }) => items.map((tech) => tech.name)),
 };
 // "<" escaped so no value can close the script element.
 const personJson = JSON.stringify(person).replaceAll('<', '\\u003c');

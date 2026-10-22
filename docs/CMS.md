@@ -171,7 +171,7 @@ use steps of 10 (10, 20, 30) so a new item can go between two others (15). New e
 | Email | The address the copy-email buttons show and copy (hero, Contact, mobile menu). |
 | GitHub username | Profile links ("View all repos", GitHub buttons) and whose Activity calendar shows. |
 | LinkedIn URL | The LinkedIn buttons. |
-| Resume (PDF) | Served at /resume.pdf, whatever the file is called (below). |
+| Resume (PDF) | Served at /resume.pdf, whatever the file is called; saved copies are named in `vercel.json` (below). |
 | Link preview image | The picture in link previews, cropped to 1200 x 630. PNG, JPG or WebP. |
 | Link preview alt text | Describes that picture. Empty: "<name>, <role line>. <one-liner>", which describes the default image. |
 | Footer text | After "© <year> <name> · " in the footer. Links are written `[label](https://...)`. |
@@ -400,6 +400,10 @@ numbers Auto chose, which make a good starting point for Manual.
 1. Settings, **Resume (PDF)**: upload the new PDF (or pick one already in Documents) and Save.
 2. About a minute later www.aarushpenmetsa.com/resume.pdf serves the new file, whatever it's called.
    Every Resume button links there, so nothing else changes.
+
+A saved or downloaded copy is called **Aarush-Penmetsa-Resume.pdf**, whatever the uploaded file is
+called. That name isn't in Pages CMS: it's the `Content-Disposition` header for /resume.pdf in
+`vercel.json` (change it there, in a commit).
 
 Older PDFs stay in Documents until you delete them there. Don't delete the one Settings points at:
 the build fails until you pick another.

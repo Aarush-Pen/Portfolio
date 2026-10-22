@@ -4,5 +4,11 @@
     "deploymentEnabled": {
       "drafts": false
     }
-  }
+  },
+  "headers": [
+    {
+      "source": "/resume.pdf",
+      "headers": [{ "key": "Content-Disposition", "value": "inline; filename=\"Aarush-Penmetsa-Resume.pdf\"" }]
+    }
+  ]
 }

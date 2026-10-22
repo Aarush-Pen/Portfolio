@@ -132,9 +132,17 @@ export const byOrder = (a: { order: number; name: string }, b: { order: number; 
 
 /**
  * The Tech stack: the visible groups by `order`, each with its visible technologies by `order`. Groups with
- * none are left out. A hidden group hides its technologies here only: projects still tag them.
+ * none are left out. A hidden group hides its technologies here only: projects still tag them. Loaded
+ * once per build (the section and the Person structured data both read it).
  */
-export async function getTechGroups(): Promise<TechGroup[]> {
+export function getTechGroups(): Promise<TechGroup[]> {
+  techGroups ??= loadTechGroups();
+  return techGroups;
+}
+
+let techGroups: Promise<TechGroup[]> | undefined;
+
+async function loadTechGroups(): Promise<TechGroup[]> {
   const groups = (await getCollection('techGroups')).sort((a, b) => byOrder(a.data, b.data));
   const technologies = [...(await getTechnologies()).values()];
   // cms:check stops a build on this first; this covers `npm run dev`, which doesn't run it.
