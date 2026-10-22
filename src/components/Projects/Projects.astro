@@ -70,7 +70,7 @@ const section = (await getSections()).projects;
   {links.map(({ slug }) => <span id={`projects?tech=${slug}`} aria-hidden="true" class="absolute top-0" />)}
 
   {section.eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
-  <div class="relative">
+  <div class:list={['relative', section.eyebrow && 'mt-eyebrow']}>
     <!-- Focus lands here when the pill's clear button goes away under it. -->
     <h2 data-reveal="heading" id="projects-title" tabindex="-1" class="w-fit type-h2"><RevealLines text={section.heading} /></h2>
     <!-- On the heading's line and out of the flow, so showing it never moves the cards. Hidden until a
@@ -95,7 +95,7 @@ const section = (await getSections()).projects;
   <p id="tech-link-hint" hidden>Moves the projects built with it to the top</p>
 
   <!-- Relative: a card leaving the grid sinks out where it was, out of the flow (tech-order.ts). -->
-  <ul role="list" data-cards data-orders={JSON.stringify(orders)} class="relative mt-4 grid gap-4 sm:grid-cols-2">
+  <ul role="list" data-cards data-orders={JSON.stringify(orders)} class="relative mt-heading grid gap-4 sm:grid-cols-2">
     {
       cards.map((project, i) =>
         i < shown.length ? (

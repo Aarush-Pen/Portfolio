@@ -4,7 +4,8 @@
  * tab its five groups rise 12 px and fade in, 60 ms apart (DESIGN.md 8.11). Everything is in the
  * HTML from the start: the intro is CSS, behind a class the head script adds, so without JS (or
  * under reduced motion) nothing is hidden or moves. Its own 64 px grid sits behind it (grid-backdrop);
- * the cursor window lights its lines (DESIGN.md 8.6).
+ * the cursor window lights its lines (DESIGN.md 8.6). No bottom padding: the section gap below it is the
+ * whole space to Experience (2.5), as between every two sections.
  */
 import { Image } from 'astro:assets';
 import CopyEmailButton from '../ui/CopyEmailButton.astro';
@@ -19,12 +20,13 @@ const densities = site.photo.format === 'svg' ? {} : { densities: [1, 2, 3] };
 
 ---
 
-<section id="hero" aria-labelledby="hero-title" class="grid-backdrop pt-edge pb-8 md:pb-10">
+<section id="hero" aria-labelledby="hero-title" class="grid-backdrop pt-edge">
   <!-- The photo is as tall as the old photo + gap + name stack (72 + 16 + the h1's line), so the role
        line hasn't moved. The name is centered on the photo; the location hangs below it (absolute),
-       so it never pulls the name off center. On phones under ~410 px the name wraps at its one space. -->
+       so it never pulls the name off center. Under ~467 px the name wraps at its one space. -->
   <div class="flex items-center gap-4">
-    <!-- Above the fold: loaded eagerly. 128 px from 768 (124 below); a photo is cropped square. -->
+    <!-- Above the fold: loaded eagerly. 128 px from 768 (124 below, 96 under 368 px so the name's longer word
+         still fits beside it at 320); a photo is cropped square. -->
     <Image
       src={site.photo}
       alt={site.photoAlt}
@@ -33,7 +35,7 @@ const densities = site.photo.format === 'svg' ? {} : { densities: [1, 2, 3] };
       {...densities}
       fit="cover"
       loading="eager"
-      class="intro-item size-31 shrink-0 rounded-full border border-border md:size-32"
+      class="intro-item size-31 shrink-0 rounded-full border border-border max-[23rem]:size-24 md:size-32"
       style="--n: 0"
     />
     <div class="intro-item relative min-w-0" style="--n: 1">
@@ -50,16 +52,18 @@ const densities = site.photo.format === 'svg' ? {} : { densities: [1, 2, 3] };
     </div>
   </div>
 
-  <p class="intro-item mt-2 type-lead text-text" style="--n: 2">{site.roleLine}</p>
+  <p class="intro-item mt-2 type-lead font-medium text-text" style="--n: 2">{site.roleLine}</p>
   <p class="intro-item mt-3 max-w-measure type-lead text-text-muted" style="--n: 3">{site.oneLiner}</p>
 
   <!-- The email pill comes last, so the room it keeps for growing on hover (copy icon) never sits
        between two controls.
        Phone: [Resume][GitHub][LinkedIn] (icons only), then the email pill across the row. 640-767:
        the same two rows, email at its own width. >=768: one row. Visual order is DOM order at every
-       width. -->
+       width. Every two neighbors are 24 px apart edge to edge (polish rhythm): a pill's border to a bare
+       link's icon or text is a 12 px gap plus the link's own 12 px padding, GitHub and LinkedIn touch
+       (their paddings make the 24), and the rows are 24 px apart. Every control keeps its 44 px target. -->
   <div
-    class="intro-item mt-6 grid grid-cols-[1fr_auto] gap-x-2 gap-y-3 sm:flex sm:flex-wrap sm:items-center sm:gap-3 md:mt-8"
+    class="intro-item mt-6 grid grid-cols-[1fr_auto] gap-x-3 gap-y-6 sm:flex sm:flex-wrap sm:items-center md:mt-8"
     style="--n: 4"
   >
     <ResumeButton />

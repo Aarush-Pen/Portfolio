@@ -264,7 +264,7 @@
   --font-sans: 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Spacing (2.5): Tailwind's 4 px scale. Steps in use: 1 2 3 4 5 6 8 10 16 24. */
+  /* Spacing (2.5): Tailwind's 4 px scale. Steps in use: 1 2 3 4 5 6 8 10 16 18 24. */
   --spacing: 0.25rem;
 
   /* Breakpoints (2.6). The layout changes only at sm, md and lg. */
@@ -335,15 +335,21 @@
     --type-display-size: 5rem;
     --type-display-leading: 5rem;
 
+    /* The name (polish rhythm): fluid, 36 px at a 390 px screen to 52 px at 1440 (16 / 1050 px per px), held
+       at those ends; line height 1.05, tracked in 2%. Beside the hero photo it fits on one line from about
+       467 px; narrower, it wraps at its space. */
     --type-h1-family: var(--font-display);
     --type-h1-weight: 700;
-    --type-h1-size: 1.875rem;
-    --type-h1-leading: 2.25rem;
+    --type-h1-size: clamp(2.25rem, 1.8786rem + 1.5238vw, 3.25rem);
+    --type-h1-leading: 1.05;
+    --type-h1-tracking: -0.02em;
 
+    /* Section headings (polish rhythm): fluid, 24 px at a 390 px screen to 30 px at 1440 (a straight line
+       between them, 6 / 1050 px per px), held at those ends; line height 1.2. Card titles (h3) keep 20. */
     --type-h2-family: var(--font-display);
     --type-h2-weight: 700;
-    --type-h2-size: 1.25rem;
-    --type-h2-leading: 1.75rem;
+    --type-h2-size: clamp(1.5rem, 1.3607rem + 0.5714vw, 1.875rem);
+    --type-h2-leading: 1.2;
 
     --type-h3-family: var(--font-display);
     --type-h3-weight: 700;
@@ -354,10 +360,11 @@
        (7.9 px <768, 7.3 px from 768). Experience logos align their top to it (4.3). */
     --type-h3-cap-top: calc(var(--type-h3-leading) / 2 - var(--type-h3-size) * 0.337);
 
+    /* The hero's role line and one-liner (polish rhythm): 18 px at every width. */
     --type-lead-family: var(--font-display);
     --type-lead-weight: 400;
-    --type-lead-size: 1rem;
-    --type-lead-leading: 1.5rem;
+    --type-lead-size: 1.125rem;
+    --type-lead-leading: 1.75rem;
 
     --type-body-family: var(--font-sans);
     --type-body-weight: 400;
@@ -384,13 +391,20 @@
     --type-menu-size: 2.5rem;
     --type-menu-leading: 2.75rem;
 
-    /* Layout spacing (2.5). The section gap is 56 px on phones (polish 2m: 40 until then), so each
-       section reads as its own block; 40 at 640-767, 64 from 768. The page's edges (the hero's top, the
-       404, the /projects page's top, the overlay's bottom) keep the gap's old values: --space-edge. */
+    /* Layout spacing (2.5). The section gap is the whole visual gap between two sections (polish rhythm):
+       72 px below 768, 96 from 768. It's each section's top padding and the footer's top margin, and no
+       section adds space after its last item, so the gap from one section's last visible item to the
+       next one's eyebrow is exactly this. (56 / 40 / 64 at <640 / 640-767 / >=768 until then.) The page's
+       edges (the hero's top, the 404, the /projects page's top, the overlay's bottom) keep their own
+       values: --space-edge. */
     --gutter: 1rem;
-    --space-section: 3.5rem;
+    --space-section: 4.5rem;
     --space-edge: 2.5rem;
     --space-card: 1rem;
+    /* Section headers (polish rhythm): 4 px from the eyebrow to the h2 at every width; from the h2 to the
+       section's first content, 16 px below 768 and 20 from 768. */
+    --space-eyebrow: 0.25rem;
+    --space-heading: 1rem;
     --header-height: 4rem;
     /* Experience logo circle (4.3). From 768 it spans the title's cap top to the org line's
        baseline. */
@@ -429,7 +443,6 @@
   @media (width >= 40rem) {
     :root {
       --gutter: 1.5rem;
-      --space-section: 2.5rem;
     }
   }
 
@@ -437,18 +450,13 @@
     :root {
       --type-display-size: 11.25rem;
       --type-display-leading: 11.25rem;
-      --type-h1-size: 2.25rem;
-      --type-h1-leading: 2.5rem;
-      --type-h2-size: 1.5rem;
-      --type-h2-leading: 2rem;
       --type-h3-size: 1.25rem;
       --type-h3-leading: 1.75rem;
-      --type-lead-size: 1.25rem;
-      --type-lead-leading: 1.75rem;
 
-      --space-section: 4rem;
+      --space-section: 6rem;
       --space-edge: 4rem;
       --space-card: 1.25rem;
+      --space-heading: 1.25rem;
       --logo-size: 2.25rem;
     }
   }
@@ -489,6 +497,8 @@
   --spacing-section: var(--space-section);
   --spacing-edge: var(--space-edge);
   --spacing-card: var(--space-card);
+  --spacing-eyebrow: var(--space-eyebrow);
+  --spacing-heading: var(--space-heading);
   --spacing-header: var(--header-height);
   --spacing-logo: var(--logo-size);
 
@@ -514,6 +524,7 @@
   font-size: var(--type-h1-size);
   line-height: var(--tw-leading, var(--type-h1-leading));
   font-weight: var(--tw-font-weight, var(--type-h1-weight));
+  letter-spacing: var(--tw-tracking, var(--type-h1-tracking));
 }
 @utility type-h2 {
   font-family: var(--type-h2-family);

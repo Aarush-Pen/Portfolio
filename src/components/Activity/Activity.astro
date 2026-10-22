@@ -28,11 +28,13 @@ const textAt = revealAt(BODY, 'var(--dur-base)', 'var(--stagger-intro)');
 
 <section id="activity" aria-labelledby="activity-title" class="section-accent-4 pt-section">
   {section.eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
-  <h2 data-reveal="heading" id="activity-title" class:list={['type-h2', section.eyebrow && 'max-sm:mt-1']}><RevealLines text={section.heading} /></h2>
+  <h2 data-reveal="heading" id="activity-title" class:list={['type-h2', section.eyebrow && 'mt-eyebrow']}><RevealLines text={section.heading} /></h2>
 
-  <!-- As wide as the calendar, so the legend ends on its right edge. -->
-  <!-- Phones (polish 2m): the heading, the calendar and each line of text under it get more room. -->
-  <div class="mt-4 w-min max-sm:mt-6">
+  <!-- The column's width (polish rhythm): the calendar spreads its weeks across it and the legend line ends
+       on its right edge, both flush with the column. -->
+  <!-- Phones (polish 2m): each line of text under the calendar gets more room. The header's spacing is the
+       same in every section (--space-eyebrow, --space-heading). -->
+  <div class="mt-heading">
     {calendar && <ContributionCalendar calendar={calendar} describedBy="activity-summary" />}
 
     <!-- One row from 768 px, where the 44 px link row already leaves 12 px above the text. Below, the

@@ -32,13 +32,13 @@ const eduAt = (i: number) =>
 
 <section id="experience" aria-labelledby="experience-title" class="section-accent pt-section">
   {section.eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
-  <h2 data-reveal="heading" id="experience-title" class="type-h2"><RevealLines text={section.heading} /></h2>
+  <h2 data-reveal="heading" id="experience-title" class:list={['type-h2', section.eyebrow && 'mt-eyebrow']}><RevealLines text={section.heading} /></h2>
 
   <!-- Vertical timeline: a 9 px accent-ringed node, or the org's logo, on each title, joined by a
        dashed rule. -->
   {
     roles.length > 0 && (
-      <ol role="list" class:list={['timeline mt-4', rolesHaveLogos && 'has-logos']}>
+      <ol role="list" class:list={['timeline mt-heading', rolesHaveLogos && 'has-logos']}>
         {roles.map((entry, i) => {
           const logo = logos.get(entry.id);
           return (
@@ -59,7 +59,7 @@ const eduAt = (i: number) =>
   <!-- Education sits apart from the roles, in its own tile. Not a link: hovering it only shows the UVA ring. -->
   {
     education.length > 0 && (
-      <div class:list={['grid gap-4', roles.length > 0 ? 'mt-6 md:mt-8' : 'mt-4']}>
+      <div class:list={['grid gap-4', roles.length > 0 ? 'mt-6 md:mt-8' : 'mt-heading']}>
         {education.map((entry, i) => {
           const logo = logos.get(entry.id);
           return (

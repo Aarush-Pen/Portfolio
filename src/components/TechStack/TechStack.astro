@@ -31,11 +31,12 @@ const tileAt = (tech: (typeof groups)[number]['items'][number]) =>
 
 <section id="stack" aria-labelledby="stack-title" class="section-accent-3 pt-section">
   {section.eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
-  <h2 data-reveal="heading" id="stack-title" class:list={['type-h2', section.eyebrow && 'max-sm:mt-1']}><RevealLines text={section.heading} /></h2>
+  <h2 data-reveal="heading" id="stack-title" class:list={['type-h2', section.eyebrow && 'mt-eyebrow']}><RevealLines text={section.heading} /></h2>
 
-  <!-- Phones (polish 2m): more air around and between the groups, their headings and the tile rows; the tiles
-       keep 8 px between them in a row, so they wrap as before. -->
-  <div class="mt-4 grid gap-4 max-sm:mt-6 max-sm:gap-6">
+  <!-- 24 px between groups and 12 px from a group's label to its tiles at every width (polish rhythm; phones
+       had them since polish 2m). On phones the tile rows keep 12 px between them; the tiles keep 8 px between
+       them in a row, so they wrap as before. -->
+  <div class="mt-heading grid gap-6">
     {
       groups.map(({ id, name, items }) => {
         // From the group's file name ("developer-tools.yml"): unique, and safe in an id, whatever the name.
@@ -45,7 +46,7 @@ const tileAt = (tech: (typeof groups)[number]['items'][number]) =>
             <h3 data-reveal="fade" style={revealAt(BODY)} id={headingId} class="type-small text-text-subtle">
               {name}
             </h3>
-            <ul role="list" aria-labelledby={headingId} class="mt-2 flex flex-wrap gap-2 max-sm:mt-3 max-sm:gap-y-3">
+            <ul role="list" aria-labelledby={headingId} class="mt-3 flex flex-wrap gap-2 max-sm:gap-y-3">
               {items.map((tech) => (
                 <li data-reveal="tile" style={tileAt(tech)}>
                   <TechChip tech={tech} link={links.get(techSlug(tech.name))} />
