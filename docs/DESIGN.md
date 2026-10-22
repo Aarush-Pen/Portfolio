@@ -573,9 +573,8 @@ reduced motion.
   JS) and "All repos on GitHub ↗" (an outline FillLink: GitHub's green fill, label and outline, arrow
   nudge; "View all repos" until M11, when the fresh-eyes review couldn't tell the two apart).
   Side by side and centered from 640, stacked full width below. They replace M4's "All repos on GitHub".
-  Since project-cards-v2 (8.47), "View all projects" and the All projects overlay render only when more
-  projects are visible than the grid's four: otherwise the overlay would repeat the grid, a second copy of
-  every card in the DOM. "All repos on GitHub" then stands alone, centered. /projects is built either way.
+  Both always render (8.48): project-cards-v2 showed "View all projects" and the overlay only with more
+  than four visible projects, and Aarush put them back right after.
 - Data (M9e): `visible` (default true; hidden projects show nowhere), `featured` (default false: the
   grid is a curated set), `featuredOrder` (the grid; empty means `allOrder`'s place) and `allOrder` (All
   projects; empty sorts last, then by title). They replace `order`. `src/lib/projects.ts` reads them
@@ -631,16 +630,17 @@ reduced motion.
 - Balance (project-cards-v2): a row's cards share a height and the links sit at the bottom, so the shorter
   card has an empty band above its links (Neurotech: ~110 px on main). The band comes from the taller
   card's extra lines, so the content rules keep it small: the link note shares the link row, the dates
-  share the role line, and every metric should fit one line (below; 8.47).
+  share the role line, and metrics stay short (below; 8.47, 8.48).
 - Metrics (M10a, 8.23; `ProjectMetrics.astro`): `metrics` is a list of 0-3 rows, each `text` (what the
   card shows, a number where possible) and an optional `type` (`auto`, the default, or `users`,
   `percent`, `speed`, `time`, `money`, `downloads`, `other`). `auto` is detected from the text
   at build time; an explicit type always wins. Each type maps to an icon and an accessible label in
   `src/data/metric-types.ts`, one line per type.
-  - Length (project-cards-v2): at most 40 characters, which fit one line in a 352 px card (the text column is
-    290 px at about 7 px a character; 48 measured 334-349 px). Longer ones wrap, so the build prints
-    `[metrics] warning: "<title>" (<file>) Metric N: "<text>" is N characters; 40 fit on one line ...` and
-    goes on; the CMS field states the limit.
+  - Length (project-cards-v2; 60 since 8.48, Aarush's pick): at most 60 characters, about two lines in a
+    352 px card. The text column is 290 px at about 7 px a character, so 40 or fewer fit on one line (48
+    measured 334-349 px). Over 60 the build prints `[metrics] warning: "<title>" (<file>) Metric N: "<text>"
+    is N characters; keep metrics to 60 (about two lines in a card) ...` and goes on; the CMS field states
+    the limit and the one-line length.
   - Look: 12 px under the summary, a row that wraps (16 px between metrics, 4 px between lines). Each is
     a 14 px icon centered on the first line, 6 px, then the text in `small` (one step below the card's
     `body`), text in `text-subtle` (a tier under the summary's muted; `text-muted` in the color system), icon in the card's accent (`--card-accent`; color system, it was all
@@ -687,9 +687,9 @@ reduced motion.
   in a 22 px chip, so its `::before` reaches past the chip, from inside its 1 px border. Fine pointers:
   4 px past the border on every side (half the 8 px gap), 30 px tall, so neighbors' areas meet and never
   overlap. Coarse pointers: 11 px above and below, 44 px tall, and the rows of wrapped tags sit 22 px apart
-  (8 elsewhere) so stacked areas meet too. Across, the area is the chip plus 4 px a side: 44 px or wider
-  for any tag 36 px wide or more (every tag on the site today: the narrowest, React, is 59 px); a one- or
-  two-letter tag (C, Go) stays narrower rather than overlap its neighbors.
+  (8 elsewhere) so stacked areas meet too. Across, the area is the chip plus 4 px a side, and on coarse
+  pointers a chip is at least 36 px wide with its name centered (8.48), so every area is at least 44 px
+  wide: C's chip goes from 27 to 36 px on touch and is unchanged with a mouse. No two areas overlap.
 - Interactions (M9b, 8.15): hover or keyboard focus inside plays a sequence within ~300 ms: lift,
   accent ring and glare at 0; the title grows 4% and shimmers at 60 ms; the image zooms 4% at
   120 ms; the tags lift 40 ms apart from 160 ms, and each metric icon makes its own small move from
@@ -3589,3 +3589,17 @@ was set to `browser` and RoomMate to `phone` in the working tree only, never com
 - Screenshots (1440, 768, 390): `frames-<w>` (browser and one phone), `frames-hover-1440/768` (the browser card
   hovered: lift, tilt, ring, glare, zoom), `phone3-<w>` and `phone3-hover-<w>` (RoomMate's image three times, to
   show the layout), `none-<w>` (both bare), `short-<w>` (RoomMate's metrics shortened), `overlay-<w>`.
+
+### 8.48 Project card follow-ups (fix/project-cards-followups)
+Aarush's answers to 8.47's open questions.
+- "View all projects" and the All projects overlay always render again, whatever the number of projects (as
+  before 8.47). A shared `/#all-projects` link opens the overlay as it did before, so no redirect to /projects
+  is needed. Measured (`overlay-back.mjs`, Chrome and WebKit, 1440 and 390, 2 projects): the button opens the
+  overlay (`#all-projects`, 2 cards), Esc closes it, a fresh `/#all-projects` opens it.
+- Metrics: the warning's limit is 60 characters (was 40), about two lines in a 352 px card; 40 or fewer still
+  fit on one line. RoomMate's first metric (70) still warns; its second (59) no longer does.
+- Tags on coarse pointers: `min-width: 2.25rem` (36 px) and centered text on every tag button's chip, so a
+  one- or two-letter name gets a 44 px area too. Measured with a C tag added to Neurotech in the working tree
+  only (`tag-hit.mjs`): touch C 44 × 44, mouse C 35 × 30 (unchanged), no overlaps at 390 and 320;
+  `tags-c-touch-390.png`, `tags-c-mouse-390.png`.
+

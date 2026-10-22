@@ -312,8 +312,19 @@ Project cards v2 (feat/project-cards-v2):
 - [x] Tag hit areas on `::before`: 30 px tall on fine pointers, 44 on coarse, never overlapping a neighbor's.
 - [x] Lighthouse mobile 100 ×3, CLS 0; no horizontal scroll 320-1920 (Chrome, WebKit).
 
+Project card follow-ups (fix/project-cards-followups):
+- [x] "View all projects" and the All projects overlay always render again; a shared `/#all-projects` opens the
+  overlay as before (Chrome, WebKit), so it needs no redirect to /projects.
+- [x] The metric warning's limit is 60 characters (about two lines; 40 still fit one). RoomMate's 70-character
+  metric still warns.
+- [x] On touch, a tag chip is at least 36 px wide, name centered, so every tag's area is 44 × 44 (C included)
+  without overlapping; unchanged with a mouse (DESIGN.md 8.48).
+
 ## Decisions
 (date - decision - why)
+- 2026-10-21 - Project card follow-ups (Aarush): the overlay and "View all projects" stay whatever the project
+  count; metrics warn over 60 characters (two lines accepted); short tags get a 36 px chip on touch rather than
+  a narrower area. These replace the 40-character limit and the narrow-tag exception below.
 - 2026-10-21 - Project cards v2: the metric limit is 40 characters, not the brief's 48 - `small` text runs ~7 px a
   character and the column beside the icon is 290 px, so 48-character metrics measured 334-349 px and wrapped in
   Chrome and WebKit (qa/project-cards-v2/metric-width.mjs). 40 keeps the goal (one line in a 352 px card).
@@ -1472,12 +1483,6 @@ Project cards v2 (feat/project-cards-v2):
   applies from 768 up; "all widths" there means 768 and 1440.
 
 ## Open questions for Aarush
-- Project cards v2: the metric limit is 40 characters (48 wrapped when measured). RoomMate's two metrics are 70 and
-  59; e.g. "Built 6 chat, auth and sign-up screens" (38) and "Stripe payments via secure webhooks" (35) fit.
-- Project cards v2: with ≤ 4 projects there's no overlay, so an old shared `/#all-projects` link just opens the
-  page at the top. Should it go to /projects instead?
-- Project cards v2: one- or two-letter tags (C, Go) get a hit area under 44 px wide on touch (no overlap wins).
-  Want a minimum chip width on touch instead (a 36 px chip; the look changes slightly)?
 - M11 fresh-eyes review, left for you (each reverses an earlier call, so I didn't change them):
   - The ↗ on the mobile tech chips read as "leads off the site, but where?" (they move the projects built
     with it to the top). Keep it, swap it for another cue, or drop it (M9d after-PR)?
