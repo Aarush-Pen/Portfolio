@@ -13,8 +13,12 @@
  * pops from .94; `entry`, `edu` and `calendar` are blocks whose parts the Experience and Activity
  * sections choreograph themselves (the timeline, the calendar's column wipe).
  *
- * A piece starts once it's a little way onto the screen (12% of the screen's height above the bottom
- * edge); one at the very end of the page that can't get that far plays once it's wholly on screen.
+ * Skim-proof (polish/motion-skim): a piece starts as soon as it's about to come onto the screen (5% of
+ * the screen's height below the bottom edge), and a group that arrives together spreads its starts over
+ * 180 ms at most (--stagger-cap: each step is min(its stagger, the cap / the group's size)), so a section
+ * reads within about 250 ms of arriving. When the reader moves fast (over 2 screen heights a second in the
+ * last 100 ms) or has just jumped (a nav link, an anchor, a tech tile: for 1 s), every waiting piece on or
+ * above the screen is simply shown, with no entrance.
  *
  * Nothing is hidden by CSS alone: the script hides only pieces below what the visitor sees when it runs,
  * and only while <html> has the `js` class, so without JS everything is simply there. It hides nothing
@@ -41,7 +45,7 @@
 
   /* The entrances' timings: the motion tokens at --reveal-pace (a little slower than the UI's, so the
      first scroll is easy to follow). Inherited by each piece's parts (heading words, timeline markers,
-     calendar columns, the UVA light). The script stretches the starts (--reveal-at) the same way. */
+     calendar columns). The script stretches the starts (--reveal-at) the same way. */
   [data-reveal] {
     --reveal-fast: calc(var(--dur-fast) * var(--reveal-pace));
     --reveal-base: calc(var(--dur-base) * var(--reveal-pace));
@@ -69,8 +73,10 @@
   [data-reveal='entry'] {
     --reveal-total: calc(var(--reveal-step) + var(--reveal-base));
   }
+  /* The calendar's columns are a group too: their starts spread over at most --stagger-cap. */
   [data-reveal='calendar'] {
-    --reveal-total: calc(var(--reveal-base) + var(--reveal-fast));
+    --reveal-spread: min(var(--reveal-base), var(--stagger-cap));
+    --reveal-total: calc(var(--reveal-spread) + var(--reveal-fast));
   }
 
   /* Heading words: inline-blocks always (the same layout with or without JS), masked while they play. */
@@ -149,13 +155,17 @@
     }
   }
 
+  /* Printing shows everything (the script also reveals all on beforeprint). !important: the hidden
+     rules above are more specific, and they used to win here. */
   @media print {
     html.js [data-reveal-state='hidden'],
     html.js [data-reveal-state='hidden'] .reveal-word > span {
-      opacity: 1;
-      translate: none;
-      scale: none;
-      letter-spacing: normal;
+      opacity: 1 !important;
+      translate: none !important;
+      scale: none !important;
+    }
+    html.js [data-reveal-state='hidden'][data-reveal='eyebrow'] {
+      letter-spacing: 0em !important;
     }
   }
 </style>
@@ -182,18 +192,46 @@
     const timers = new WeakMap<HTMLElement, number>();
     const starts = new WeakMap<HTMLElement, number>();
 
+    /** What the entrances animate (on the piece and its parts: heading words, markers, weeks). */
+    const ENTRANCE = new Set(['opacity', 'translate', 'scale', 'letter-spacing']);
+
     // Played: back to no state, so nothing of the entrance is left on the piece. Called before it
     // played (fast scroll, focus, print), it just appears: without the state there's no transition.
-    const done = (block: HTMLElement) => {
+    // Called mid-entrance (`land`, a fast move), its running transitions jump to their end: dropping the
+    // state alone leaves them running (transition-property falls back to `all`).
+    const done = (block: HTMLElement, land = false) => {
+      if (land && block.dataset.revealState === 'shown') {
+        for (const animation of block.getAnimations({ subtree: true })) {
+          if (animation instanceof CSSTransition && ENTRANCE.has(animation.transitionProperty)) animation.finish();
+        }
+      }
       window.clearTimeout(timers.get(block));
       block.removeAttribute('data-reveal-state');
       block.style.removeProperty('--reveal-delay');
       observer.unobserve(block);
-      landing.unobserve(block);
     };
 
     /** The section a piece belongs to: its sequence's clock. */
     const sectionOf = (block: HTMLElement) => block.closest('section, footer');
+
+    /** The longest a group's starts may spread over (ms; --stagger-cap), whatever the pace. */
+    const cap = ms('--stagger-cap');
+
+    /**
+     * A group's starts with each step held to min(its own step, cap / the group's size), in order, so the
+     * whole group spreads over less than the cap. `starts` are ms from the group's first piece.
+     */
+    const capped = (group: HTMLElement[], starts: Map<HTMLElement, number>) => {
+      const sorted = [...group].sort((a, b) => starts.get(a)! - starts.get(b)!);
+      const step = cap / sorted.length;
+      const out = new Map<HTMLElement, number>();
+      let at = 0;
+      sorted.forEach((block, i) => {
+        if (i > 0) at += Math.min(starts.get(block)! - starts.get(sorted[i - 1])!, step);
+        out.set(block, at);
+      });
+      return out;
+    };
 
     /** Sets a piece's parts up just before it plays; returns any time it adds to its kind's. */
     const prepare = (block: HTMLElement) => {
@@ -215,43 +253,95 @@
 
     const play = (entries: IntersectionObserverEntry[]) => {
       const arriving: HTMLElement[] = [];
+      const moving = skipping();
       for (const entry of entries) {
         const block = entry.target as HTMLElement;
         if (!entry.isIntersecting || block.dataset.revealState !== 'hidden') continue;
-        // Scrolled past before it could play: it just appears.
-        if (entry.boundingClientRect.bottom <= 0) done(block);
+        // Scrolled past before it could play, or arriving while the reader moves fast: it just appears.
+        if (moving || entry.boundingClientRect.bottom <= 0) done(block);
         else arriving.push(block);
       }
-      // Each section's pieces that arrive together play from the earliest one's start.
-      const first = new Map<Element | null, number>();
+      // Each section's pieces that arrive together play from the earliest one's start, their steps capped.
+      const groups = new Map<Element | null, HTMLElement[]>();
       for (const block of arriving) {
         const section = sectionOf(block);
-        first.set(section, Math.min(first.get(section) ?? Infinity, starts.get(block) ?? 0));
+        groups.set(section, [...(groups.get(section) ?? []), block]);
+      }
+      const delays = new Map<HTMLElement, number>();
+      for (const group of groups.values()) {
+        const first = Math.min(...group.map((block) => starts.get(block) ?? 0));
+        const relative = new Map(group.map((block) => [block, (starts.get(block) ?? 0) - first]));
+        for (const [block, delay] of capped(group, relative)) delays.set(block, delay);
       }
       for (const block of arriving) {
-        const delay = (starts.get(block) ?? 0) - (first.get(sectionOf(block)) ?? 0);
+        const delay = delays.get(block) ?? 0;
         const total = ms('--reveal-total', block) + prepare(block);
         block.style.setProperty('--reveal-delay', `${delay}ms`);
         block.dataset.revealState = 'shown';
         observer.unobserve(block);
-        landing.unobserve(block);
         // Clean up by time, not transitionend: a piece hidden mid-entrance (a filtered-out card)
         // never fires one.
         timers.set(block, window.setTimeout(() => done(block), delay + total + 50));
       }
     };
 
-    // Once a piece is a little way onto the screen (its top 12% of the screen's height above the bottom
-    // edge), so the visitor sees it play. The root reaches far above the screen too, so a piece flung
-    // past in one frame (which never intersects the screen itself) is still reported.
-    const observer = new IntersectionObserver(play, { rootMargin: '100000px 0px -12% 0px' });
-    // A piece at the very end of the page (the footer's lines and wordmark at some widths) may never
-    // reach that line: it plays once it's (almost) wholly on screen. Only those pieces, or a short piece
-    // anywhere would play as soon as it entered.
-    const landing = new IntersectionObserver((entries) => play(entries.filter((entry) => entry.intersectionRatio >= 0.95)), {
-      threshold: 0.95,
-    });
-    const endOfPage = () => document.documentElement.scrollHeight - window.innerHeight * 0.2;
+    // As soon as a piece is about to come onto the screen (5% of the screen's height below its bottom
+    // edge), so it's under way as it appears (until polish/motion-skim it waited until its top was 12%
+    // of the screen up, and a skimming reader saw blank space). The root reaches far above the screen
+    // too, so a piece flung past in one frame (which never intersects the screen itself) is still
+    // reported.
+    const observer = new IntersectionObserver(play, { rootMargin: '100000px 0px 5% 0px' });
+
+    // Fast moves and jumps: every waiting piece on or above the screen just appears. Fast is over
+    // SKIP_SPEED screen heights a second across the last SKIP_WINDOW ms of scrolling; a jump is a click on
+    // an in-page link or a tech tile or tag (they scroll to the projects), or a hash change, for JUMP_MS.
+    const SKIP_SPEED = 2;
+    const SKIP_WINDOW = 100;
+    const JUMP_MS = 1000;
+    const samples: { t: number; y: number }[] = [];
+    let fastAt = -Infinity;
+    let jumpUntil = -Infinity;
+    const skipping = () => performance.now() < jumpUntil || performance.now() - fastAt < 50;
+    // Waiting pieces, and entrances already under way (they land at once: without the state there's no
+    // transition), on or above the screen.
+    const showPassed = () => {
+      const waiting = [...document.querySelectorAll<HTMLElement>('[data-reveal-state]')];
+      // Reads first, then writes, so this lays the page out once.
+      const passed = waiting.filter((block) => block.getBoundingClientRect().top < window.innerHeight);
+      for (const block of passed) done(block, true);
+    };
+    addEventListener(
+      'scroll',
+      () => {
+        const t = performance.now();
+        samples.push({ t, y: window.scrollY });
+        // Keep the newest sample older than the window as the window's start.
+        while (samples.length > 2 && t - samples[1].t >= SKIP_WINDOW) samples.shift();
+        // No scroll event between two samples means the page stood still there, so a window that starts
+        // before the newest older sample starts at its position.
+        const start = samples[0];
+        const span = Math.min(t - start.t, SKIP_WINDOW);
+        const speed = span > 0 ? (Math.abs(window.scrollY - start.y) / span) * 1000 : 0;
+        if (speed > SKIP_SPEED * window.innerHeight) fastAt = t;
+        if (skipping()) showPassed();
+      },
+      { passive: true },
+    );
+    const jumped = () => {
+      jumpUntil = performance.now() + JUMP_MS;
+      showPassed();
+    };
+    document.addEventListener(
+      'click',
+      (event) => {
+        const el = (event.target as Element).closest('a[href*="#"], button[data-tech-link]');
+        if (el instanceof HTMLAnchorElement && (el.pathname !== location.pathname || el.origin !== location.origin)) return;
+        if (el) jumpUntil = performance.now() + JUMP_MS;
+      },
+      { capture: true },
+    );
+    addEventListener('hashchange', jumped);
+    addEventListener('popstate', jumped);
 
     // What the visitor sees as the page opens: the screen, or, with a /#link on a fresh visit, the
     // target and a screen after it (the browser may not have scrolled there yet), and everything
@@ -275,10 +365,9 @@
     for (const block of hidden) {
       block.dataset.revealState = 'hidden';
       observer.observe(block);
-      if (block.getBoundingClientRect().top + window.scrollY > endOfPage()) landing.observe(block);
     }
 
-    const revealAll = () => document.querySelectorAll<HTMLElement>('[data-reveal-state]').forEach(done);
+    const revealAll = () => document.querySelectorAll<HTMLElement>('[data-reveal-state]').forEach((block) => done(block, true));
     // Focus inside a hidden piece (Tab, or find-in-page landing there) shows it at once.
     document.addEventListener('focusin', (event) => {
       const block = (event.target as Element).closest<HTMLElement>('[data-reveal-state="hidden"]');

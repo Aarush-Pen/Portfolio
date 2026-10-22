@@ -345,8 +345,24 @@ Activity on phones (fix/activity-mobile):
   profile" beside the total, "Updated" under them (Aarush, after the first version). DESIGN.md 4.6. Lighthouse
   100 ×3, CLS 0.
 
+Skim-proof scroll entrances (polish/motion-skim):
+- [x] Entrances start as a piece nears the screen (5% below it; it was 12% onto it), a group's staggers spread
+  over 180 ms at most (`--stagger-cap`, the calendar's column wipe too), and a fast move (over 2 screens a
+  second) or a jump (in-page link, tech tile or tag, hash change; for 1 s) shows every waiting or running
+  piece on or above the screen at once. Looks, durations and pace unchanged.
+- [x] `qa/motion-skim/skim.mjs` passes in Chromium and WebKit at 1440 and 390 (main: 0% of pieces visible
+  100 ms after each section enters; now 100%); a menu jump into Stack lands with every piece visible.
+- [x] No long task during the skim at 4x CPU; Lighthouse 100 ×3, CLS 0; the polish 2i entrance rules pass.
+- [x] Print fallback fixed: without `beforeprint`, print media left 40 pieces invisible.
+
 ## Decisions
 (date - decision - why)
+- 2026-10-21 - Motion skim: durations and pace stay (the brief keeps every kind's look), so at normal speed a
+  group lands within ~250 ms only for blocks, cards, eyebrows and tiles; headings take 630 ms (their lines
+  rise over `--reveal-slow` at pace 1.5) and fade-slow ~450. Skims and jumps skip them, so readers moving fast
+  never wait.
+- 2026-10-21 - Motion skim: the stagger cap is applied per observer callback (the pieces of a section arriving
+  together); a tall section scrolled slowly arrives in several such groups, each capped.
 - 2026-10-21 - Activity: the key moved under the graph at every width (not only phones); from 768 the link sits
   beside the total, placed by a grid so the reading order stays total, Updated, link everywhere.
 - 2026-10-21 - Elements: the GPA and honors are their own line after the date, not on the date's line - from
@@ -1519,6 +1535,8 @@ Activity on phones (fix/activity-mobile):
   applies from 768 up; "all widths" there means 768 and 1440.
 
 ## Open questions for Aarush
+- Motion skim: at normal speed headings still take 630 ms to rise (pace 1.5 on `--dur-slow`), so a section
+  is fully in after ~600 ms, not ~250. Lower `--reveal-pace` (1.0: headings 420 ms) or leave it?
 - M11 fresh-eyes review, left for you (each reverses an earlier call, so I didn't change them):
   - (polish/elements tried counts instead; Aarush kept the arrow.) The ↗ on the mobile tech chips read as "leads off the site, but where?" (they move the projects built
     with it to the top). Keep it, swap it for another cue, or drop it (M9d after-PR)?

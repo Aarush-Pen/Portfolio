@@ -424,6 +424,9 @@
     --stagger-card: 60ms;
     /* Tech tiles popping in, one after another, on the first scroll (8.39). */
     --stagger-tile: 30ms;
+    /* The longest any group of entrances may spread its starts over, whatever its count and pace
+       (8.39, polish/motion-skim): each step is min(its stagger, this / the group's size). */
+    --stagger-cap: 180ms;
     /* The nav hover preview's per-letter step, and the time the nav color wave's front takes to cross
        the whole bar, first letter to last (8.9): one speed, so the longest wave ends by 400 ms. */
     --wave-step: 20ms;
@@ -480,6 +483,7 @@
       --stagger-intro: 0ms;
       --stagger-card: 0ms;
       --stagger-tile: 0ms;
+      --stagger-cap: 0ms;
       --wave-step: 0ms;
       --wave-sweep: 0ms;
       --card-delay-title: 0ms;

@@ -1902,6 +1902,9 @@ Built on 9a's motion tokens and ColorWaveLabel and 9b's cards. Every timing belo
 
 Polish 2i turned these reveals into per-section entrances (8.39): every piece's move, the trigger's
 reach above the screen, reloads and the footer changed there. The list and rules below are M9c's.
+Polish/motion-skim (8.39, "Skim-proof entrances") went back to this table's trigger (5% of the screen
+before a piece enters; 2i's follow-up had moved it 12% onto the screen), held each group's stagger to
+180 ms in all (`--stagger-cap`), and shows waiting pieces at once when the reader moves fast or jumps.
 
 **Scroll reveals** (`ui/ScrollReveal.astro`, home page only). Every block marked `data-reveal`:
 - Experience: eyebrow, `h2`, each timeline entry, each education tile.
@@ -3078,12 +3081,12 @@ scroll because it's too fast"):
   `--ease-out` (75% there at 20% of the time, when it has moved 10%), then it travels and lands. Pure fades
   (`fade`, `fade-slow`, the calendar's columns) and the heading lines run on `--ease-entrance`. The
   circles' pop keeps `--ease-spring`, the rule's draw `--ease-in-out`, the UVA light `--ease-sweep`.
-- **Trigger:** a piece starts once its top is 12% of the screen's height above the bottom edge
-  (`rootMargin: 100000px 0px -12% 0px`; it was 5% below it, off screen), so it plays where it can be
-  seen. Measured (`trigger-check.mjs`, 20 px steps): pieces start with their top 13-14% of the screen above
-  the bottom edge. A piece at the very end of the page that can't get that far (its top within the last
-  20% of a screen of the document: the footer's lines at 390, the wordmark) plays once it's 95% on screen
-  (a second observer, for those pieces only); they started 3-6% above the edge.
+- **Trigger:** since polish/motion-skim a piece starts as it's about to come on screen, its top 5% of
+  the screen's height below the bottom edge (`rootMargin: 100000px 0px 5% 0px`), so it's under way as it
+  appears. From the 2i follow-up until then it waited until its top was 12% of the screen above the
+  bottom edge (`-12%`; measured start 13-14% up), so a skimming reader saw blank space, and pieces at the
+  very end of the page that couldn't get that far had a second observer (95% on screen); with a trigger
+  below the edge every piece reaches it, so that observer is gone.
 
 **Every section opens the same way** (`src/lib/reveal.ts`): the eyebrow at 0, the heading one step
 later (90 ms), the rest from two steps in (180 ms, `BODY`).
@@ -3104,7 +3107,7 @@ arriving together; the first PR's 1x times in brackets):
 | Experience | Roles rise (block: 20 px, scale .98, `--dur-base`) two steps apart: 180, 360. Each role's logo circle, or dot, pops from `--reveal-pop-scale` (.8) and fades in with it (`--dur-base`, scale on `--ease-spring`). The dashed rule below a role draws downward (`scale: 1 0` → 1 from its top, `--dur-base`, `--ease-in-out`) one step after its role (270), reaching the next circle as that role lands. The education tile rises one step after the last role (450), and nothing else moves on it (polish/elements, Aarush: the light below is gone; until then a light in UVA's colors (light Jefferson Blue tail, Rotunda Orange head mixed 50% toward the text color) runs once around its ring, clockwise, over `--dur-slow` on `--ease-sweep`, fading in and out (15% / 75%). Since the education-entrance fix it starts at the top-left corner and is three dashes on an SVG rounded rect over the ring (`pathLength` 100, `stroke-dashoffset`), so it moves at an even pace along the ring (below); it was a conic wedge (120% of the tile's width, square) turning with `rotate` inside a copy of the ring's mask). | 1080 [720] |
 | Projects | 9c's cards: rise 16 px over `--dur-slow`, `--stagger-card` apart: 180, 270, 360, 450. The View all buttons rise one card step after the last card (540, `--dur-base`). | 1080 [720] |
 | Tech stack | The group headings fade in together (180, `--dur-base`, opacity only). The tiles pop in reading order, so group by group: from `--reveal-tile-scale` (.94) plus a fade, `--dur-fast`, `--stagger-tile` apart (45 ms as played) from 270; the 12th starts at 765. Past 12 they share the last step. | 990 [660] |
-| Activity | The weeks fade in column by column, left to right (opacity only, `--dur-fast` each): a column starts at its place in the view (`--p`, 0 to 1, the tooltip's) of `--dur-base`, from 180 (the last at 540); its month label goes with it. Then the row under it (total, View profile, legend) and "Updated" fade in (630, `--dur-base`). The brief's diagonal, square by square, was built first and dropped for speed (below; Aarush's pick). | 990 [660] |
+| Activity | The weeks fade in column by column, left to right (opacity only, `--dur-fast` each): a column starts at its place in the view (`--p`, 0 to 1, the tooltip's) of `--reveal-spread`, from 180 (since polish/motion-skim `min(--dur-base at pace, --stagger-cap)`: the last starts 180 ms after the first and the wipe is done by ~405 ms; it was 360, the last at 540); its month label goes with it. Then the row under it (total, View profile, legend) and "Updated" fade in (630, `--dur-base`). The brief's diagonal, square by square, was built first and dropped for speed (below; Aarush's pick). | 990 [660] |
 | Let's talk | The line, the email button, Resume, GitHub, LinkedIn rise one step apart, like the hero's intro: 180, 270, 360, 450, 540 (block, `--dur-base`). | 900 [600] |
 | Footer | The © line, the credits and the wordmark fade in (opacity only, `--dur-slow`) at 0, 90, 180; without the credits (polish 2l) the © line and the wordmark at 0, 90. 9c's 20 px rise is gone; the wordmark's clip wrapper (2b3) stays. | 810 [540] |
 
@@ -3219,6 +3222,53 @@ whole sequence plays on shorter screens. More roles or cards add one step each, 
   33 ms with or without the light; WebKit p95 21 vs 20); after the entrance the SVG is at opacity 0 with
   no animations left; under reduced motion it never shows (`states.mjs`, both engines).
 
+
+**Skim-proof entrances** (polish/motion-skim). The nine kinds look as before (same moves, curves,
+durations and pace); only when they start and how long a group takes changed. Measured on main first
+(production build, Chromium 1440 x 900): after a fast wheel skim (6 x 300 px in ~240 ms), Tech stack's
+heading and most of its chips were still invisible 50 ms after the section was on screen, the Frameworks
+and Developer Tools chips at 250 ms, the Activity graph still wiping in, all landing ~600 ms; on a 390 px
+phone, right after a jump into Stack, the screen below the header was blank. Causes: the -12% trigger,
+then each section's staggers (`--stagger-intro` 60, `--stagger-card` 60, `--stagger-tile` 30 ms across 20
+tiles, all at pace 1.5).
+- **Start:** the 5% trigger above.
+- **Cap:** the pieces of one section that arrive in one observer callback (a group) step through their
+  starts in order, each step `min(its own step, --stagger-cap / the group's size)` (`--stagger-cap` 180 ms,
+  a motion token, 0 under reduced motion), so a group spreads its starts over less than 180 ms whatever
+  its size or the pace. The calendar's columns are a group too (`--reveal-spread`, above). A heading's line
+  stagger and a role's rule (one step after its circle) are each one piece's own choreography and stay.
+- **Skip:** on each scroll event the script measures the speed over the last 100 ms (no event between two
+  samples counts as standing still). Over 2 screen heights a second, or within 1 s of a jump (a click on
+  an in-page link, including the nav and the menu, or a tech tile or tag, which scroll to the projects; a
+  hash change; back/forward in the page), every piece on or above the screen that's waiting or mid-entrance
+  is shown at once: its state is removed and any entrance transition still running on it or its parts
+  (opacity, translate, scale, letter-spacing) is finished, since dropping the state alone leaves it running
+  (`transition-property` falls back to `all`). A piece the observer reports while skipping just appears.
+- **Print** (fixed here): the print rule now wins (`!important`; the hidden rules were more specific, so
+  only the script's `beforeprint` showed them), and calendar weeks and timeline markers have print rules.
+- **Measured** (`qa/motion-skim/`; local production build):
+  - `skim.mjs`, from the top, the skim repeated to the bottom; 100 ms after each section's top enters the
+    viewport, the share of its pieces on or above the screen that are visible (opacity >= .9, heading
+    lines out of their masks, >= 90% of calendar columns lit). Main: 0% for every section (Projects,
+    Stack, Activity, Contact, footer), Chromium and WebKit, 1440 and 390. Now: 100% for every section, both
+    engines, both widths (20/20 checks; Experience is on the first screen).
+  - `jump.mjs`, the menu's Stack link at 390 and the header's at 1440, every frame from the click: on the
+    first frame after the scroll lands, main showed 24/28 and 19/30 pieces (Chromium) and 0/28 and 1/30
+    (WebKit); now 28/28 and 30/30 in both, and 100% on every frame of the scroll.
+  - `normal.mjs` and `landing.mjs`, a normal-speed scroll (60 px every 60 ms, ~1 screen a second):
+    entrances still play (64 at 1440, 68 at 390 in Chromium, none skipped); the widest group spreads its
+    starts over 183 ms (180 plus a frame), calendar columns over 160-198 ms. A group is fully visible
+    after a median 266 ms (main 331) at 1440 and 265 ms at 390; its slowest pieces are its own durations:
+    headings 615-633 ms (their lines rise over `--reveal-slow`, 630 ms), the footer's fade-slow 448,
+    the calendar 333-432 (main 516-565), tiles at most 266 (main 566).
+  - `perf.mjs`, the skim at 4x CPU (Chrome, CDP; a long loop calibrates it at 4.09x), three runs each at
+    1440 and 390: no long task and no long animation frame over 50 ms (main: none either).
+  - `qa/polish-2i/rules.mjs` all pass in Chrome and WebKit (load, flings at 300 and 1500 px a frame,
+    reduced motion, no JS, reload, back/forward, fresh /#projects, focus); `scroll-cls.mjs` 0 shifts at
+    1440, 768, 390; `print.mjs` 0 of 45 hidden pieces left invisible under print media (main: 40).
+  - Lighthouse mobile 100 / 100 / 100 / 100 in three runs (LCP 1.9 s, TBT 0, CLS 0).
+  - Frames of a normal-speed scroll into Stack (900 px/s; Chrome run 10x slower and paused at each time):
+    `frame-<1440|390>-<0|80|160|280>.png`, sheets `frames-1440.png`, `frames-390.png`.
 
 ### 8.40 Subtle interactions on the other elements (polish 2j)
 Small hover and keyboard-focus effects on the controls that had none of their own, in the spirit of site 3's

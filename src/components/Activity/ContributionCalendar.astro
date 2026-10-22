@@ -197,17 +197,23 @@ const style = ({ position }: CalendarWeek) =>
 
   /*
    * First-scroll entrance (DESIGN.md 8.39): the weeks fade in column by column, left to right, opacity
-   * only: a column starts at its place in the view (--p, 0 to 1) of --dur-base and fades over
-   * --dur-fast, both at --reveal-pace; its month label goes with it. Per column, not per square: 400-odd squares each fading
+   * only: a column starts at its place in the view (--p, 0 to 1) of --reveal-spread (--dur-base at
+   * --reveal-pace, at most --stagger-cap: polish/motion-skim) and fades over --dur-fast at --reveal-pace; its month label goes with it. Per column, not per square: 400-odd squares each fading
    * on its own layer pushed a fast phone-width scroll at 4x CPU to a 25 ms p95 frame.
    */
   :global(html.js) [data-reveal-state='shown'] .week {
-    transition: opacity var(--reveal-fast) var(--ease-entrance) calc(var(--reveal-delay, 0ms) + var(--p, 0) * var(--reveal-base));
+    transition: opacity var(--reveal-fast) var(--ease-entrance) calc(var(--reveal-delay, 0ms) + var(--p, 0) * var(--reveal-spread));
   }
 
   @media (prefers-reduced-motion: no-preference) {
     :global(html.js) [data-reveal-state='hidden'] .week {
       opacity: 0;
+    }
+  }
+
+  @media print {
+    :global(html.js) [data-reveal-state='hidden'] .week {
+      opacity: 1 !important;
     }
   }
 
