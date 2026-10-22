@@ -804,7 +804,8 @@ reduced motion.
     Measured at 320, 360, 390, 430, 640 and 767: the same order and gaps at each (cells → key 8, key →
     total 7, total → Updated 6, Updated → link text 18 px).
   - From 768 (Aarush, after the first version), "View profile ↗" sits beside the total on one line, the
-    shared baseline, its icon 16 px after the text (the grid's 4 px gap and the link's 12 px padding);
+    shared baseline, its icon 32 px after the text (the grid's 20 px gap and the link's 12 px padding; 16 px
+    in the first version, widened at Aarush's request);
     "Updated" goes under the pair. A two-column grid (`auto 1fr`) places them, so the DOM order (total,
     Updated, link: what a screen reader hears) is the same at every width. The 44 px link row puts the
     total 11 px under the key (no extra margin). Measured at 768, 1024 and 1440.
