@@ -137,6 +137,7 @@ Common causes:
 | `... doesn't exist in src/content/technologies/` | A project or role lists a technology that was deleted. Pick its technologies again. |
 | `PyTorch is in the group "machine-learning.yml", which doesn't exist ...` | That tech group was deleted while technologies were still in it (one line per technology). Open each one in Technologies and pick another group, or create the group again. |
 | `Add an end month, or turn on "Current role"` | A role has neither. |
+| `Write the GPA as your GPA, a slash and the scale` / `The GPA is higher than its scale` | Education's GPA: write it like `3.85/4.0`. |
 | `... doesn't exist ... Upload it again.` | An image or the resume points at a file that's gone (deleted from Images or Documents). |
 | `Unknown field ...` / `isn't a field in .pages.yml` | Someone edited the file by hand. Remove or rename that line. |
 | `... isn't a color: write # and six hex digits` | A project's Accent hex, Shimmer start hex or Shimmer end hex: write it like `#ff5a36`. |
@@ -158,7 +159,7 @@ use steps of 10 (10, 20, 30) so a new item can go between two others (15). New e
 
 | Field | What it does |
 |---|---|
-| Name | Your full name: header, hero, page titles, footer, the footer wordmark (first name). |
+| Name | Your full name: header, hero, page titles, footer, the footer wordmark (sized to fit; the first name on narrow phones). |
 | Title | Your role, e.g. Software Engineer. The role line under your name, page titles, search data. |
 | Affiliation | After the title in the role line: "Software Engineer · UVA '28". Empty: the title alone. |
 | Location | Under your name, after a map pin. Empty hides the line. |
@@ -331,6 +332,8 @@ heading twice.
 | Location | After the school. Empty hides it. |
 | Expected graduation | Shows "Expected May 2028" until that month has passed, then "May 2028". |
 | Relevant coursework | Course names for the "Relevant coursework" line. Empty hides it. |
+| GPA | Optional: your GPA, a slash and the scale, e.g. `3.85/4.0`. Shown after the graduation date as "GPA 3.85/4.0" (screen readers hear "3.85 out of 4.0"). The build stops with a message if it isn't written that way or the GPA is above the scale. Empty hides it. |
+| Honors | Optional: short honors after the GPA, e.g. Dean's List, one per row (a few words each). Empty rows are dropped; empty hides them. |
 | Visible, Order | As for roles. |
 | Logo fields | Optional: a logo left of the degree (logos below). |
 

@@ -456,7 +456,13 @@ reduced motion.
 - Interactions: link color 150 ms; the section being read is `aria-current` and accent in the nav
   and the menu (3.3); the overlay shadow fades in over the first 64 px of scroll; Resume is the
   outline ResumeButton (sweep); menu dialog at <768, fading in with its links rising (3.3). The menu
-  footer is the Resume link and the CopyEmailButton (M9; it was a mailto link).
+  footer is a row in the hero's order (polish/elements): the Resume link, GitHub and LinkedIn as 44 px
+  icon squares (SocialLink `labels="never"`: icon only at every width, label in the accessible name,
+  the usual brand fills on hover and focus), then the CopyEmailButton (M9; it was a mailto link), 24 px
+  apart, wrapping (the email pill takes its own line at every menu width). The row's four items join the
+  links' entrance stagger after the nav links (`--i` 3-6: rise 16 px and fade in over `--dur-slow`, one
+  `--stagger` apart); under reduced motion they're in place at once, like the links. Until polish/elements
+  the row was Resume and email only, and it didn't move.
 
 **2. Hero** (site 1 structure, site 3 color)
 - Purpose: who, what, and the three actions, within 5 seconds.
@@ -499,7 +505,18 @@ reduced motion.
   entries: role (`h3`), org (`small`, muted) · location (subtle), dates (`small`, subtle), 1-2
   impact bullets (`body`, muted); no tech tags since polish 2j (Aarush: only the project cards show
   them; roles still list their technologies in the CMS) · Education: its own tile after the roles (University of Virginia, degree TODO,
-  "Expected May 2028", optional "Relevant coursework:" line).
+  "Expected May 2028", optional GPA and honors line, optional "Relevant coursework:" line).
+- GPA and honors (polish/elements; education only): optional `gpa` ("4.0/4.0": the GPA, a slash and its
+  scale; spaces around the slash dropped; the build rejects anything else, or a GPA above its scale, with
+  a plain message) and `honors` (short strings, empty rows dropped like coursework). One line after the
+  date: "GPA 4.0/4.0 · Dean's List · …", `small` (the date's style) in `text-muted`, each item kept whole
+  (`nowrap`), the line wrapping between items. Screen readers hear "GPA 4.0 out of 4.0" (the slash form is
+  hidden from them, an `sr-only` phrase replaces it). Where: from 640 px the date sits on the title row's
+  right, so the line is under the school (it spans both columns); below 640, under the date. It isn't on
+  the date's own line: there it widened the date's column and pushed the degree onto two lines at 1440
+  (tried first, with "Dean's List" and a second honor). Coursework stays its own line, 8 px below.
+  Contrast: 11.9:1 on the rendered tile (`qa/elements/count-contrast.mjs`, `SEL=`). Nothing shows when both
+  are empty.
 - Dates: stored as "YYYY-MM" (Pages CMS's month field), formatted at build time: "May – Aug 2026"
   (same year), "Jun 2024 – Aug 2025", "Sep 2025 – Present" (the role's "current" toggle, M10b; it was
   `end: present`), "May 2026" (one month), "Expected May 2028" (education: "Expected" until the
@@ -725,7 +742,12 @@ reduced motion.
   CMS wrap onto the next row when a row is full.
 - Chip: faux frost (M9a, 8.8; it was a `surface` fill), 1 px `--color-border` border, `radius-md`,
   padding 6 × 10, gap 8, 34 px tall:
-  logo 20 × 20, then the name (`small`, muted).
+  logo 20 × 20, then the name (`small`, muted). A linked chip (below) adds its project count after the
+  name, at every width: "React · 2", the " · 2" in `text-subtle` (5.56:1 at its lowest on rendered pixels,
+  the cursor glow lit behind the chip; `qa/elements/count-contrast.mjs`). The count is the number of
+  visible projects using it (`TechLink.count`, `src/lib/projects.ts`). Its accessible name is "React, 2
+  projects. Show them first" (`aria-label`, "1 project" for one), so the button needs no separate
+  description. Static chips show no count.
 - Logos (M10b): found by name at build time in the `devicon` package (MIT; full color, "original"
   first, then "plain" and the wordmarks) and then `simple-icons` (CC0; one-color paths filled with the
   brand color), matching slugs, alternative names, titles, aliases and near spellings (`src/lib/tech-icons.ts`;
@@ -738,20 +760,19 @@ reduced motion.
   chip (rule in 2.2) sits on a 20 px white plate (`radius-sm`) at 14 px.
 - Layout: chips wrap with an 8 px gap. Heading → chips 8; groups 16 apart, so the groups read as one
   section. Phones (<640, polish 2m, 2.5): rows 12 apart, heading → chips 12, groups 24 apart, the first
-  group 24 under the h2. At 1440 and 768 each group is one row; Frameworks (six chips) wraps to two rows
-  at 390 and 640-767 and three at 320-360 (polish 2n, 8.45).
+  group 24 under the h2. Rows per group (Languages / Frameworks / Developer Tools) with today's content,
+  since polish/elements: 2/2/1 from 640 up, 3/3/2 at 390, 4/3/2 at 360, 4/3/3 at 320. The counts made
+  Frameworks two rows from 768 (it was one); below 768 the rows are unchanged, the count taking about the
+  arrow's room.
 - Interactions (M9d, 8.19): a chip that a visible project uses leads to the projects and moves the
-  projects built with it to the top (`#projects?tech=<slug>`). Since polish 2b it's a
+  projects built with it to the top (`#projects?tech=<slug>`); its count says how many. Since polish 2b it's a
   `<button type="button">` (no `href`, no `title`, so no link preview and no tooltip on hover); the
   HTML has a plain link to `#projects` (or `/projects`) that the script swaps for the button on load,
   so it still works without JS. Only those chips get a hover and focus state, and a pointer cursor: the border takes the section's cyan (70% into the
   border) and the name turns `text`, at the in/out timing, with the `.97` press (polish 2h) and a 44 px hit
-  area. Below 768 (the mobile layout, mostly touch, where hover can't show which chips link; Aarush's
-  call) linked chips also carry the link arrow at rest: `arrow-up-right`, 12 px, `text-subtle`, 2 px
-  after the name, with the chip's right padding 8 px instead of 10 (the glyph's own side bearing
-  makes up the rest); it nudges on focus like every link arrow (8.10). From 768 there's no arrow. In M9d,
-  with five projects linking most chips, it wrapped Frameworks onto a third row at 390 and a second at
-  640-767 (+42 px); rows now depend on which chips link. The others stay static, with no hover, since a hover would say they're clickable (Astro,
+  area. The count is the resting cue that a chip leads somewhere, at every width (polish/elements). Until
+  then, below 768 only, linked chips carried the link arrow (`arrow-up-right`, 12 px, `text-subtle`),
+  which read as leaving the site, though the chip only reorders the projects. The others stay static, with no hover, since a hover would say they're clickable (Astro,
   Tailwind CSS and Git today: this site's own stack, used by no project yet). No marquee. Until M9d:
   no chip was a link, so none had a hover and nothing in the section was focusable.
 - Superseded (M6 first build, before the preview): site 2's 78 px cards with a 56 px tinted tile and a
@@ -814,19 +835,32 @@ reduced motion.
   polish 2l it read "Design inspired by prasoon-mahawar.dev, andrijaweb.vercel.app and thegr8binil.me.", each
   linked). Settings' footer credits field stays and is empty, which drops the line; filling it brings it
   back (Settings' footer text and footer credits since M10b, with `[label](url)` links) ·
-  decorative wordmark "Aarush" (`display`, Manrope 800, `--color-surface-hover`, `aria-hidden`).
+  decorative wordmark: the full name from Settings, "Aarush Penmetsa" (`display` weight, Manrope 800,
+  `--color-surface-hover`, `aria-hidden`); "Aarush" (the first name) until polish/elements.
   No source link: the repo is private.
 - Layout: a 1 px `border` rule at the top of the column, 24 px above the text (32 on phones, polish 2m);
   the section gap (56/40/64, 2.5) above it. The text lines are centered on the page at every width (`text-center` on their
   block, polish 2l: the column was already centered, its text started at the left edge) and balanced
   (`text-wrap: balance`), so a line that wraps splits into two even, centered halves (the © line stays on
   one line from 320 up; the credits, when filled, wrapped at 519 px and narrower; 8.43). The wordmark is
-  centered too (`text-center` on its box, polish 2l round 2; the word always fits the column: 630 of 720 px
-  from 768, 280 of 288 at 320 at its 80 px phone size). The footer doesn't clip its overflow (the wordmark clips itself). The wordmark sits 32 px (40 at <640 since polish 2m, and at ≥768) below and is cut at 0.66em, just above
-  the baseline (caps start at 0.16em with line-height 1), so the top two thirds of the letters show
-  and the page bottom crops them like site 1. Its scroll reveal (a 20 px rise) is clipped by a wrapper
-  (`overflow-y: clip`) at the same edge, so the hidden wordmark never adds scroll height (polish 2b3,
-  8.31). The body is a full-height (`min-height: 100svh`) flex column with a growing
+  centered too (`text-center` on its box, polish 2l round 2). The footer doesn't clip its overflow (the
+  wordmark clips itself). The wordmark sits 32 px (40 at <640 since polish 2m, and at ≥768) below.
+- Wordmark size and fade (polish/elements): it fills the column at every width, with no script. Its font
+  size is `min(display size, 100cqw / em)`: the wrapper is a size container (`container: wordmark`), and
+  `em` is the name's width in em, summed at build time from a table of Manrope 800 advance widths
+  (`src/data/wordmark-widths.ts`, per character the wider of Manrope and its Arial Bold fallback, since
+  fonts are `optional`; kerning only narrows a word, so it's an upper bound: 8.87 for "Aarush Penmetsa",
+  8.65 rendered). Measured: 97.6% of the column at every width from 458 px (81.2 px type in the 720 px
+  column from 768, 66.8 at 640, 48.1 at 458), Chrome and WebKit. Below 640, where the full name would be
+  under 48 px (a column under 48 × 8.87 = 426 px: viewports under 458), it's the first name instead, at the
+  display size (80 px; 280 px wide, 97% of the column at 320): a container query written at build time
+  for the name, switching the generated content and the em. The box is 0.8em tall (line-height 1; capitals
+  from 0.16em, baseline 0.88em) and a mask fades it: solid to 40% of the box (0.32em, just under the cap
+  tops), transparent at its bottom, so the name fades into the page's end instead of being cut (until
+  polish/elements: a hard crop at 0.66em, which read as a rendering bug). The box's height follows only the
+  column's width, so the scroll height never changes as it fades in or as fonts load. Its entrance still
+  only fades (8.39), and the wrapper (`overflow-y: clip`) still keeps anything from adding scroll height
+  (polish 2b3, 8.31). The body is a full-height (`min-height: 100svh`) flex column with a growing
   `main`, so on a short page (404) the wordmark still sits on the bottom edge.
 - The wordmark is a `::before` reading `data-wordmark`: decoration (WCAG 1.4.3 exempts it), and
   with no text node Lighthouse's contrast audit doesn't flag its 1.19:1.
