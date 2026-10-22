@@ -12,12 +12,16 @@ interface Props {
 }
 
 // The education tile bolds the school and keeps coursework small, so the degree reads first.
-const { title, org, location, start, end, expected, bullets, coursework, education: isEducation } = Astro.props.entry;
+const { title, org, location, start, end, expected, bullets, coursework, gpa, honors, education: isEducation } = Astro.props.entry;
 const { from, to } = formatDateRange(start, end, expected);
+// Education: the GPA and honors, a line of their own after the date ("GPA 4.0/4.0 · Dean's List"); the GPA
+// is read "4.0 out of 4.0". From 640 px the date sits on the title row, so the line comes right under the
+// school; below 640, under the date. (On the date's line they'd widen its column and squeeze the title.)
+const extras = [...(gpa ? [{ gpa: true, text: gpa }] : []), ...honors.map((text) => ({ gpa: false, text }))];
 ---
 
-<!-- Source order is title, org, dates (what a screen reader hears). From 640 px the dates move up to
-     the right end of the title row; below that they sit under the org line. -->
+<!-- Source order is title, org, dates, then a degree's GPA and honors (what a screen reader hears). From
+     640 px the dates move up to the right end of the title row; below that they sit under the org line. -->
 <div class="sm:grid sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-x-4">
   <h3 class="type-h3">{title}</h3>
   <p class="type-small">
@@ -39,6 +43,27 @@ const { from, to } = formatDateRange(start, end, expected);
     }
     {to.datetime ? <time datetime={to.datetime}>{to.label}</time> : to.label}
   </p>
+  {
+    extras.length > 0 && (
+      <p class="type-small text-text-muted sm:col-span-2">
+        {extras.map((item, i) => (
+          <>
+            {i > 0 && ' · '}
+            {item.gpa ? (
+              <span class="whitespace-nowrap">
+                GPA <span aria-hidden="true">{item.text}</span>
+                <span class="sr-only">
+                  {item.text.split('/')[0]} out of {item.text.split('/')[1]}
+                </span>
+              </span>
+            ) : (
+              <span class="whitespace-nowrap">{item.text}</span>
+            )}
+          </>
+        ))}
+      </p>
+    )
+  }
 </div>
 
 {

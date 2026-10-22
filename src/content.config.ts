@@ -302,6 +302,32 @@ const education = defineCollection({
             (list) => (Array.isArray(list) ? list.filter((item) => String(item ?? '').trim() !== '') : list === '' || list === null ? undefined : list),
             z.array(z.string().trim()).default([]),
           ),
+          /**
+           * Optional, after the date: "GPA 4.0/4.0". Written as the GPA, a slash and the scale; spaces
+           * around the slash are dropped. Screen readers hear "4.0 out of 4.0".
+           */
+          gpa: blank(
+            z
+              .string()
+              .trim()
+              .transform((value) => value.replace(/\s*\/\s*/, '/'))
+              .pipe(
+                z
+                  .string()
+                  .regex(/^\d{1,2}(\.\d{1,3})?\/\d{1,2}(\.\d{1,3})?$/, 'Write the GPA as your GPA, a slash and the scale, e.g. 3.85/4.0')
+                  .refine((value) => {
+                    // Only once it's a GPA and a scale (the message above covers the rest).
+                    const [gpa, scale] = value.split('/').map(Number);
+                    return !(scale >= 0) || gpa <= scale;
+                  }, 'The GPA is higher than its scale (e.g. 3.85/4.0): check the order'),
+              )
+              .optional(),
+          ),
+          /** Optional honors after the GPA, e.g. Dean's List: short strings. Empty rows are dropped. */
+          honors: z.preprocess(
+            (list) => (Array.isArray(list) ? list.filter((item) => String(item ?? '').trim() !== '') : list === '' || list === null ? undefined : list),
+            z.array(z.string().trim()).default([]),
+          ),
           /** Shown on the page. */
           visible: blank(z.boolean().default(true)),
           /** Lower numbers show first; equal numbers (999 by default) go newest first. */
