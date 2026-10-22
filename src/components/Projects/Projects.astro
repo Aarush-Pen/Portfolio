@@ -2,7 +2,7 @@
 /**
  * Projects (DESIGN.md 4.4, 8.17, 8.19, 8.21): a card per featured project in src/content/projects/
  * (sorted by `featuredOrder`), then "View all projects" (the All projects overlay; /projects without
- * JS) and "All repos on GitHub".
+ * JS; only when more than four projects are visible) and "All repos on GitHub".
  *
  * Tech to projects (M9d, 9e, polish 2e). A tech tile (Tech stack) or a card's tag is a button (polish
  * 2b: no link preview) that pushes #projects?tech=<slug>: the page scrolls here and the grid shows four
@@ -58,6 +58,9 @@ const techCss = [
   ...links.map(({ slug }) => `html[data-all-tech="${slug}"] [data-all-cards]>li[data-tags~="${slug}"]{order:-1}`),
 ].join('');
 const section = (await getSections()).projects;
+// "View all projects" and the All projects overlay only when the grid can't show every visible project:
+// otherwise the overlay would repeat the grid (and every card in the DOM). /projects is built either way.
+const hasMore = visible.length > GRID_SIZE;
 
 ---
 
@@ -139,7 +142,7 @@ const section = (await getSections()).projects;
   <!-- Side by side from 640, stacked full width below. They rise in one card step after the last card
        (8.39). -->
   <div data-reveal style={revealAt(BODY, `var(--stagger-card) * ${Math.min(shown.length, MAX_STEPS)}`)} class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-    <Button href="/projects/" label="View all projects" icon="grid" data-all-projects-open />
+    {hasMore && <Button href="/projects/" label="View all projects" icon="grid" data-all-projects-open />}
     <FillLink
       href={site.github.repos}
       label="All repos on GitHub"
@@ -150,7 +153,7 @@ const section = (await getSections()).projects;
   </div>
 </section>
 
-<AllProjects projects={visible} names={names} />
+{hasMore && <AllProjects projects={visible} names={names} />}
 <!-- A shared #all-projects link: open from the first paint (no motion), with the pill filled in, so
      nothing jumps when the module script runs. -->
 <script is:inline>
