@@ -3002,7 +3002,7 @@ arriving together; the first PR's 1x times in brackets):
 
 | Section | Sequence | Ends |
 |---|---|---|
-| Experience | Roles rise (block: 20 px, scale .98, `--dur-base`) two steps apart: 180, 360. Each role's logo circle, or dot, pops from `--reveal-pop-scale` (.8) and fades in with it (`--dur-base`, scale on `--ease-spring`). The dashed rule below a role draws downward (`scale: 1 0` → 1 from its top, `--dur-base`, `--ease-in-out`) one step after its role (270), reaching the next circle as that role lands. The education tile rises one step after the last role (450); a light in UVA's colors (light Jefferson Blue tail, Rotunda Orange head mixed 50% toward the text color) runs once around its ring, clockwise, over `--dur-slow` on `--ease-sweep`, fading in and out (15% / 75%): a conic wedge (120% of the tile's width, square) turning with `rotate` inside a copy of the ring's mask, transform only. | 1080 [720] |
+| Experience | Roles rise (block: 20 px, scale .98, `--dur-base`) two steps apart: 180, 360. Each role's logo circle, or dot, pops from `--reveal-pop-scale` (.8) and fades in with it (`--dur-base`, scale on `--ease-spring`). The dashed rule below a role draws downward (`scale: 1 0` → 1 from its top, `--dur-base`, `--ease-in-out`) one step after its role (270), reaching the next circle as that role lands. The education tile rises one step after the last role (450); a light in UVA's colors (light Jefferson Blue tail, Rotunda Orange head mixed 50% toward the text color) runs once around its ring, clockwise, over `--dur-slow` on `--ease-sweep`, fading in and out (15% / 75%). Since the education-entrance fix it starts at the top-left corner and is three dashes on an SVG rounded rect over the ring (`pathLength` 100, `stroke-dashoffset`), so it moves at an even pace along the ring (below); it was a conic wedge (120% of the tile's width, square) turning with `rotate` inside a copy of the ring's mask. | 1080 [720] |
 | Projects | 9c's cards: rise 16 px over `--dur-slow`, `--stagger-card` apart: 180, 270, 360, 450. The View all buttons rise one card step after the last card (540, `--dur-base`). | 1080 [720] |
 | Tech stack | The group headings fade in together (180, `--dur-base`, opacity only). The tiles pop in reading order, so group by group: from `--reveal-tile-scale` (.94) plus a fade, `--dur-fast`, `--stagger-tile` apart (45 ms as played) from 270; the 12th starts at 765. Past 12 they share the last step. | 990 [660] |
 | Activity | The weeks fade in column by column, left to right (opacity only, `--dur-fast` each): a column starts at its place in the view (`--p`, 0 to 1, the tooltip's) of `--dur-base`, from 180 (the last at 540); its month label goes with it. Then the row under it (total, View profile, legend) and "Updated" fade in (630, `--dur-base`). The brief's diagonal, square by square, was built first and dropped for speed (below; Aarush's pick). | 990 [660] |
@@ -3100,6 +3100,24 @@ whole sequence plays on shorter screens. More roles or cards add one step each, 
   fast 18.1, 390 steady 17.6); 390 fast in ten valid runs: 17.4-18.1 in nine (10-13 frames over 20 ms;
   main 6-12), 24.7 in one, the same rate as at 1.3. A/B with each part off (eyebrows, headings, tiles,
   calendar): all within the runs' noise. Lighthouse 100 / 100 / 100 / 100, CLS 0.
+- **The UVA light, smoothed** (fix/edu-entrance, Aarush: "stuttering on scroll"). The conic wedge turned
+  at an even angle about the tile's center, but on a 5:1 tile (720x138 at 1440 and 768) equal angles are
+  very unequal distances along the ring: the light crawled through the middle of the long edges and
+  jumped across their ends, up to 186 px in one 60 Hz frame (127 at 120 Hz; median 20), 2.6x the largest
+  step an even pace takes (`qa/edu-entrance/sweep-model.mjs`). At 390 (2.1:1) it was milder (69 px). Frame
+  cost wasn't the cause: Chrome at 4x and WebKit showed the same frame times with the wedge, the tile's
+  scale or its blur switched off (`frames.mjs`, `trace.mjs`, 0 dropped frames). Now the light is three
+  dashes on an SVG `<rect>` the size of the tile's border box, `rx` the tile's radius, `pathLength="100"`;
+  `stroke-dashoffset` runs the shared head from 0 to 100 on `--ease-sweep`, so every frame covers the
+  same share of the ring, corners included. Trail: the ring's own UVA gradient, 28% of the ring at .35 and
+  14% at .6; head: 5% in the lighter mixes (each stop 50% toward the text color, as the old head). The
+  2 px stroke is centered on the SVG's edge and the SVG clips its outer half, which leaves exactly the
+  1 px border ring, so no mask is needed. The keyframes use `calc(... * 1px)`: Chromium doesn't
+  interpolate a unitless `calc(var(--len) - 100)` for `stroke-dashoffset` (it jumps at 50%). Measured:
+  seeked frames in Chromium and WebKit agree (median step 50 px at 60 Hz over the 1,716 px ring, light on
+  the 1 px ring only, `sweep-frames.mjs`); frame times unchanged (Chrome 4x, 8 runs: p95 17.4, worst
+  33 ms with or without the light; WebKit p95 21 vs 20); after the entrance the SVG is at opacity 0 with
+  no animations left; under reduced motion it never shows (`states.mjs`, both engines).
 
 
 ### 8.40 Subtle interactions on the other elements (polish 2j)

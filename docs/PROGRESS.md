@@ -289,8 +289,18 @@ Color system (polish/color-system):
   fades in on hover (fine pointer) or `:focus-within` over `--dur-base` / ease-out, back on `--dur-base-out` /
   ease-in-out; one frame under reduced motion; never on touch. Checked in Chrome and WebKit.
 
+Education entrance (fix/edu-entrance):
+- [x] The UVA light that runs around the education tile on its first scroll-in no longer stutters. It turned
+  at an even angle around the tile's center, which on the wide tile (5:1 at 1440 and 768) crawled through the
+  long edges and jumped up to 186 px in one frame across their ends. It's now dashes along an SVG outline of
+  the ring, moving at an even pace (about 50 px a frame at 60 Hz), corners included; starts at the top-left
+  corner. Same frame cost as before in Chrome (4x CPU) and WebKit; reduced motion still shows nothing.
+
 ## Decisions
 (date - decision - why)
+- 2026-10-21 - Education entrance: the light is SVG dashes (`pathLength` 100, `stroke-dashoffset`), not a turning
+  conic wedge or `offset-path` - a dash moves at an even pace along any rounded rect in both engines and takes
+  the ring's own gradient for its color; `offset-path: inset()` support in Safari wasn't certain.
 - 2026-10-21 - Color system: the warm muted gray is `#d2d2c8` (chroma .014) of the hexes at `#d1d1d1`'s OKLCH lightness
   and the cream's hue (h 107); it's the closest in lightness (.8610 vs .8607) with chroma mid-range of .010-.015.
 - 2026-10-21 - Color system: "the -out timing" for the education ring is `--dur-base-out` on `--ease-in-out`, the pair
