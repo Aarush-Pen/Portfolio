@@ -401,7 +401,8 @@ const section = (await getSections()).projects;
       const button = document.createElement('button');
       for (const { name, value } of tile.attributes) if (name !== 'href') button.setAttribute(name, value);
       button.type = 'button';
-      button.setAttribute('aria-describedby', 'tech-link-hint');
+      // Its aria-label already says what it does ("React, 2 projects. Show them first").
+      if (!button.hasAttribute('aria-label')) button.setAttribute('aria-describedby', 'tech-link-hint');
       button.replaceChildren(...tile.childNodes);
       tile.replaceWith(button);
     }
