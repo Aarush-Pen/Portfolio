@@ -3,14 +3,17 @@
  * Full-screen menu below 768 px (DESIGN.md 4.1, 3.1 #17-19), frosted glass at 82% (8.8). A modal
  * <dialog> traps focus and closes on Esc; the script keeps the toggle's aria-expanded in sync and
  * returns focus to it.
- * Opening fades the panel in while the links rise into place one after another; closing fades it
- * out (CSS only).
+ * Opening fades the panel in while the links rise into place one after another, the bottom row's
+ * Resume, GitHub, LinkedIn and email after them; closing fades it out (CSS only).
  */
 import CopyEmailButton from '../ui/CopyEmailButton.astro';
 import Icon from '../ui/Icon.astro';
+import SocialLink from '../ui/SocialLink.astro';
 import { getSite } from '../../lib/site';
 
 const site = await getSite();
+// The bottom row continues the nav links' stagger.
+const rowStart = site.nav.length;
 
 ---
 
@@ -59,19 +62,24 @@ const site = await getSite();
     </ol>
   </nav>
 
+  <!-- The hero's order: Resume, GitHub, LinkedIn (44 px icon squares with their brand fills), email. -->
   <div class="page-column shrink-0 pb-8">
-    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border pt-4">
-      <a
-        href={site.resume}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="ui-link inline-flex min-h-11 items-center gap-2 type-small"
-      >
-        Resume <Icon name="arrow-up-right" class="link-arrow size-3.5" />
-        <span class="sr-only">(opens in a new tab)</span>
-      </a>
-      <CopyEmailButton />
-    </div>
+    <ul role="list" class="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border pt-4">
+      <li style={`--i: ${rowStart}`}>
+        <a
+          href={site.resume}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ui-link inline-flex min-h-11 items-center gap-2 type-small"
+        >
+          Resume <Icon name="arrow-up-right" class="link-arrow size-3.5" />
+          <span class="sr-only">(opens in a new tab)</span>
+        </a>
+      </li>
+      <li style={`--i: ${rowStart + 1}`}><SocialLink network="github" labels="never" /></li>
+      <li style={`--i: ${rowStart + 2}`}><SocialLink network="linkedin" labels="never" /></li>
+      <li style={`--i: ${rowStart + 3}`}><CopyEmailButton /></li>
+    </ul>
   </div>
 </dialog>
 

@@ -27,6 +27,10 @@ export interface EntryView {
   /** Technology names, shown as chips. */
   tech: readonly string[];
   coursework: readonly string[];
+  /** Education only: "4.0/4.0" (GPA/scale), shown after the date. */
+  gpa?: string;
+  /** Education only: short honors after the GPA. */
+  honors: readonly string[];
   education: boolean;
   /** The logo fields, for src/lib/logo.ts. */
   data: Role['data'] | Degree['data'];
@@ -56,6 +60,7 @@ export async function getExperience(): Promise<{ roles: EntryView[]; education: 
         bullets: entry.data.bullets,
         tech: await techNames(entry.data.technologies, `Role "${entry.data.role}" (src/content/experience/${entry.id}.yml)`),
         coursework: [],
+        honors: [],
         education: false,
         data: entry.data,
         order: entry.data.order,
@@ -78,6 +83,8 @@ export async function getExperience(): Promise<{ roles: EntryView[]; education: 
         bullets: [],
         tech: [],
         coursework: entry.data.coursework,
+        gpa: entry.data.gpa,
+        honors: entry.data.honors,
         education: true,
         data: entry.data,
         order: entry.data.order,

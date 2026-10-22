@@ -456,7 +456,13 @@ reduced motion.
 - Interactions: link color 150 ms; the section being read is `aria-current` and accent in the nav
   and the menu (3.3); the overlay shadow fades in over the first 64 px of scroll; Resume is the
   outline ResumeButton (sweep); menu dialog at <768, fading in with its links rising (3.3). The menu
-  footer is the Resume link and the CopyEmailButton (M9; it was a mailto link).
+  footer is a row in the hero's order (polish/elements): the Resume link, GitHub and LinkedIn as 44 px
+  icon squares (SocialLink `labels="never"`: icon only at every width, label in the accessible name,
+  the usual brand fills on hover and focus), then the CopyEmailButton (M9; it was a mailto link), 24 px
+  apart, wrapping (the email pill takes its own line at every menu width). The row's four items join the
+  links' entrance stagger after the nav links (`--i` 3-6: rise 16 px and fade in over `--dur-slow`, one
+  `--stagger` apart); under reduced motion they're in place at once, like the links. Until polish/elements
+  the row was Resume and email only, and it didn't move.
 
 **2. Hero** (site 1 structure, site 3 color)
 - Purpose: who, what, and the three actions, within 5 seconds.
@@ -499,7 +505,18 @@ reduced motion.
   entries: role (`h3`), org (`small`, muted) · location (subtle), dates (`small`, subtle), 1-2
   impact bullets (`body`, muted); no tech tags since polish 2j (Aarush: only the project cards show
   them; roles still list their technologies in the CMS) · Education: its own tile after the roles (University of Virginia, degree TODO,
-  "Expected May 2028", optional "Relevant coursework:" line).
+  "Expected May 2028", optional GPA and honors line, optional "Relevant coursework:" line).
+- GPA and honors (polish/elements; education only): optional `gpa` ("4.0/4.0": the GPA, a slash and its
+  scale; spaces around the slash dropped; the build rejects anything else, or a GPA above its scale, with
+  a plain message) and `honors` (short strings, empty rows dropped like coursework). One line after the
+  date: "GPA 4.0/4.0 · Dean's List · …", `small` (the date's style) in `text-muted`, each item kept whole
+  (`nowrap`), the line wrapping between items. Screen readers hear "GPA 4.0 out of 4.0" (the slash form is
+  hidden from them, an `sr-only` phrase replaces it). Where: from 640 px the date sits on the title row's
+  right, so the line is under the school (it spans both columns); below 640, under the date. It isn't on
+  the date's own line: there it widened the date's column and pushed the degree onto two lines at 1440
+  (tried first, with "Dean's List" and a second honor). Coursework stays its own line, 8 px below.
+  Contrast: 11.9:1 on the rendered tile (`qa/elements/count-contrast.mjs`, `SEL=`). Nothing shows when both
+  are empty.
 - Dates: stored as "YYYY-MM" (Pages CMS's month field), formatted at build time: "May – Aug 2026"
   (same year), "Jun 2024 – Aug 2025", "Sep 2025 – Present" (the role's "current" toggle, M10b; it was
   `end: present`), "May 2026" (one month), "Expected May 2028" (education: "Expected" until the
@@ -555,7 +572,8 @@ reduced motion.
     tile's border. Until M9a it was a split border (UVA Cyan on the left, orange on the
     right, offset 10%), two clipped copies of one real border. Since the color system the ring shows
     only on hover (fine pointer) or focus inside; at rest the border itself is `--color-border-card`,
-    the project cards' edge (8.4).
+    the project cards' edge (8.4). Its entrance is the plain block rise; the UVA light that ran once around
+    the ring as it scrolled in (8.39) was removed in polish/elements (Aarush's call).
   - The school name is bold (`small`, 700, muted). Coursework is `small` 14/20 at 400 instead of
     `body`, so the degree reads first.
 - Interactions: none (entries and the tile aren't links; the section has no controls). Logos get no
@@ -754,6 +772,8 @@ reduced motion.
   640-767 (+42 px); rows now depend on which chips link. The others stay static, with no hover, since a hover would say they're clickable (Astro,
   Tailwind CSS and Git today: this site's own stack, used by no project yet). No marquee. Until M9d:
   no chip was a link, so none had a hover and nothing in the section was focusable.
+- Polish/elements tried a project count on every linked chip ("React · 2") in place of the arrow; Aarush
+  went back to the arrow on phones and nothing from 768 after the preview.
 - Superseded (M6 first build, before the preview): site 2's 78 px cards with a 56 px tinted tile and a
   2-4 word descriptor, in 3/2/2 columns.
 
@@ -814,19 +834,32 @@ reduced motion.
   polish 2l it read "Design inspired by prasoon-mahawar.dev, andrijaweb.vercel.app and thegr8binil.me.", each
   linked). Settings' footer credits field stays and is empty, which drops the line; filling it brings it
   back (Settings' footer text and footer credits since M10b, with `[label](url)` links) ·
-  decorative wordmark "Aarush" (`display`, Manrope 800, `--color-surface-hover`, `aria-hidden`).
+  decorative wordmark: the full name from Settings, "Aarush Penmetsa" (`display` weight, Manrope 800,
+  `--color-surface-hover`, `aria-hidden`); "Aarush" (the first name) until polish/elements.
   No source link: the repo is private.
 - Layout: a 1 px `border` rule at the top of the column, 24 px above the text (32 on phones, polish 2m);
   the section gap (56/40/64, 2.5) above it. The text lines are centered on the page at every width (`text-center` on their
   block, polish 2l: the column was already centered, its text started at the left edge) and balanced
   (`text-wrap: balance`), so a line that wraps splits into two even, centered halves (the © line stays on
   one line from 320 up; the credits, when filled, wrapped at 519 px and narrower; 8.43). The wordmark is
-  centered too (`text-center` on its box, polish 2l round 2; the word always fits the column: 630 of 720 px
-  from 768, 280 of 288 at 320 at its 80 px phone size). The footer doesn't clip its overflow (the wordmark clips itself). The wordmark sits 32 px (40 at <640 since polish 2m, and at ≥768) below and is cut at 0.66em, just above
-  the baseline (caps start at 0.16em with line-height 1), so the top two thirds of the letters show
-  and the page bottom crops them like site 1. Its scroll reveal (a 20 px rise) is clipped by a wrapper
-  (`overflow-y: clip`) at the same edge, so the hidden wordmark never adds scroll height (polish 2b3,
-  8.31). The body is a full-height (`min-height: 100svh`) flex column with a growing
+  centered too (`text-center` on its box, polish 2l round 2). The footer doesn't clip its overflow (the
+  wordmark clips itself). The wordmark sits 32 px (40 at <640 since polish 2m, and at ≥768) below.
+- Wordmark size and fade (polish/elements): it fills the column at every width, with no script. Its font
+  size is `min(display size, 100cqw / em)`: the wrapper is a size container (`container: wordmark`), and
+  `em` is the name's width in em, summed at build time from a table of Manrope 800 advance widths
+  (`src/data/wordmark-widths.ts`, per character the wider of Manrope and its Arial Bold fallback, since
+  fonts are `optional`; kerning only narrows a word, so it's an upper bound: 8.87 for "Aarush Penmetsa",
+  8.65 rendered). Measured: 97.6% of the column at every width from 458 px (81.2 px type in the 720 px
+  column from 768, 66.8 at 640, 48.1 at 458), Chrome and WebKit. Below 640, where the full name would be
+  under 48 px (a column under 48 × 8.87 = 426 px: viewports under 458), it's the first name instead, at the
+  display size (80 px; 280 px wide, 97% of the column at 320): a container query written at build time
+  for the name, switching the generated content and the em. The box is 0.8em tall (line-height 1; capitals
+  from 0.16em, baseline 0.88em) and a mask fades it: solid to 40% of the box (0.32em, just under the cap
+  tops), transparent at its bottom, so the name fades into the page's end instead of being cut (until
+  polish/elements: a hard crop at 0.66em, which read as a rendering bug). The box's height follows only the
+  column's width, so the scroll height never changes as it fades in or as fonts load. Its entrance still
+  only fades (8.39), and the wrapper (`overflow-y: clip`) still keeps anything from adding scroll height
+  (polish 2b3, 8.31). The body is a full-height (`min-height: 100svh`) flex column with a growing
   `main`, so on a short page (404) the wordmark still sits on the bottom edge.
 - The wordmark is a `::before` reading `data-wordmark`: decoration (WCAG 1.4.3 exempts it), and
   with no text node Lighthouse's contrast audit doesn't flag its 1.19:1.
@@ -1220,8 +1253,8 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
   pointer) or `:focus-within` it fades to 1 over `--dur-base` on `--ease-out`, and back over
   `--dur-base-out` on `--ease-in-out` (the cards' in/out pair). Opacity is the only thing that moves.
   Reduced motion zeroes the durations, so it swaps at once; touch never shows it. The tile has no
-  focusable content today, so `:focus-within` is for when it does. The entrance's UVA sweep (8.39) is
-  unchanged and runs over the neutral edge. Measured (`qa/color-system/edu.mjs`): the resting ring
+  focusable content today, so `:focus-within` is for when it does. The entrance's UVA sweep (8.39) ran
+  over the neutral edge until polish/elements removed it. Measured (`qa/color-system/edu.mjs`): the resting ring
   reads `#2e2e2e` all round in Chrome and WebKit; hovered, the same pixels as before (`#7788b7` left,
   `#da7632` bottom right); in, opacity .62 at 49 ms and .95 by 132 ms; out, under .05 by 264 ms; one
   frame under reduced motion.
@@ -3056,7 +3089,7 @@ arriving together; the first PR's 1x times in brackets):
 
 | Section | Sequence | Ends |
 |---|---|---|
-| Experience | Roles rise (block: 20 px, scale .98, `--dur-base`) two steps apart: 180, 360. Each role's logo circle, or dot, pops from `--reveal-pop-scale` (.8) and fades in with it (`--dur-base`, scale on `--ease-spring`). The dashed rule below a role draws downward (`scale: 1 0` → 1 from its top, `--dur-base`, `--ease-in-out`) one step after its role (270), reaching the next circle as that role lands. The education tile rises one step after the last role (450); a light in UVA's colors (light Jefferson Blue tail, Rotunda Orange head mixed 50% toward the text color) runs once around its ring, clockwise, over `--dur-slow` on `--ease-sweep`, fading in and out (15% / 75%). Since the education-entrance fix it starts at the top-left corner and is three dashes on an SVG rounded rect over the ring (`pathLength` 100, `stroke-dashoffset`), so it moves at an even pace along the ring (below); it was a conic wedge (120% of the tile's width, square) turning with `rotate` inside a copy of the ring's mask. | 1080 [720] |
+| Experience | Roles rise (block: 20 px, scale .98, `--dur-base`) two steps apart: 180, 360. Each role's logo circle, or dot, pops from `--reveal-pop-scale` (.8) and fades in with it (`--dur-base`, scale on `--ease-spring`). The dashed rule below a role draws downward (`scale: 1 0` → 1 from its top, `--dur-base`, `--ease-in-out`) one step after its role (270), reaching the next circle as that role lands. The education tile rises one step after the last role (450), and nothing else moves on it (polish/elements, Aarush: the light below is gone; until then a light in UVA's colors (light Jefferson Blue tail, Rotunda Orange head mixed 50% toward the text color) runs once around its ring, clockwise, over `--dur-slow` on `--ease-sweep`, fading in and out (15% / 75%). Since the education-entrance fix it starts at the top-left corner and is three dashes on an SVG rounded rect over the ring (`pathLength` 100, `stroke-dashoffset`), so it moves at an even pace along the ring (below); it was a conic wedge (120% of the tile's width, square) turning with `rotate` inside a copy of the ring's mask). | 1080 [720] |
 | Projects | 9c's cards: rise 16 px over `--dur-slow`, `--stagger-card` apart: 180, 270, 360, 450. The View all buttons rise one card step after the last card (540, `--dur-base`). | 1080 [720] |
 | Tech stack | The group headings fade in together (180, `--dur-base`, opacity only). The tiles pop in reading order, so group by group: from `--reveal-tile-scale` (.94) plus a fade, `--dur-fast`, `--stagger-tile` apart (45 ms as played) from 270; the 12th starts at 765. Past 12 they share the last step. | 990 [660] |
 | Activity | The weeks fade in column by column, left to right (opacity only, `--dur-fast` each): a column starts at its place in the view (`--p`, 0 to 1, the tooltip's) of `--dur-base`, from 180 (the last at 540); its month label goes with it. Then the row under it (total, View profile, legend) and "Updated" fade in (630, `--dur-base`). The brief's diagonal, square by square, was built first and dropped for speed (below; Aarush's pick). | 990 [660] |
@@ -3154,7 +3187,8 @@ whole sequence plays on shorter screens. More roles or cards add one step each, 
   fast 18.1, 390 steady 17.6); 390 fast in ten valid runs: 17.4-18.1 in nine (10-13 frames over 20 ms;
   main 6-12), 24.7 in one, the same rate as at 1.3. A/B with each part off (eyebrows, headings, tiles,
   calendar): all within the runs' noise. Lighthouse 100 / 100 / 100 / 100, CLS 0.
-- **The UVA light, smoothed** (fix/edu-entrance, Aarush: "stuttering on scroll"). The conic wedge turned
+- **The UVA light, smoothed** (fix/edu-entrance, Aarush: "stuttering on scroll"; removed entirely in
+  polish/elements, Aarush: "get rid of the glowy scroll animation around the education card"). The conic wedge turned
   at an even angle about the tile's center, but on a 5:1 tile (720x138 at 1440 and 768) equal angles are
   very unequal distances along the ring: the light crawled through the middle of the long edges and
   jumped across their ends, up to 186 px in one 60 Hz frame (127 at 120 Hz; median 20), 2.6x the largest

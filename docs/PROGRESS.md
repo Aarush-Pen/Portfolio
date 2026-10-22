@@ -320,8 +320,32 @@ Project card follow-ups (fix/project-cards-followups):
 - [x] On touch, a tag chip is at least 36 px wide, name centered, so every tag's area is 44 × 44 (C included)
   without overlapping; unchanged with a mouse (DESIGN.md 8.48).
 
+Smaller elements (polish/elements):
+- [x] Tech chips: tried a project count on linked chips ("React · 2") in place of the phones-only arrow; reverted
+  after the preview (Aarush): the arrow below 768 px and nothing from 768, as on main.
+- [x] Footer wordmark: the full name, fitted to the column (97.6% of it) with no script, fading out through a
+  mask instead of the hard crop; the first name below 640 px where the full name would be under 48 px (viewports
+  under 458). Decorative generated content, fixed box height, the fade-in entrance kept.
+- [x] Education: optional `gpa` ("4.0/4.0", validated) and `honors` in the schema, the Education form and
+  docs/CMS.md; one line after the date, "GPA 4.0/4.0 · Dean's List", `small` muted, read "GPA 4.0 out of 4.0".
+  uva.yml left empty.
+- [x] Mobile menu: GitHub and LinkedIn as 44 px icon squares between Resume and the email, the row joining the
+  links' entrance stagger.
+- [x] Education tile: the UVA light that ran around its ring on the first scroll-in is gone (Aarush, after the
+  PR); the tile still rises in with the roles, and the UVA ring still shows on hover.
+- [x] Lighthouse mobile 100 ×3 (CLS 0); build, astro check, cms:check pass.
+
 ## Decisions
 (date - decision - why)
+- 2026-10-21 - Elements: the GPA and honors are their own line after the date, not on the date's line - from
+  640 px the date is on the title row's right, and the extra text widened that column so the degree wrapped onto
+  two lines at 1440. Below 640 the line sits right under the date, as asked.
+- 2026-10-21 - Elements: the wordmark is sized from a build-time table of the font's advance widths and a container
+  query unit, not a script - no client JS, no resize work, and the size is right before fonts load (the table
+  takes the wider of Manrope and its fallback per character).
+- 2026-10-21 - Elements: in the mobile menu Resume and the email join the stagger too, not only the new icons - a
+  row where two items rise and two sit still looked broken. Added `labels="never"` to SocialLink/FillLink for icon
+  squares at every width (the menu shows up to 767 px; `sm` would show labels from 640).
 - 2026-10-21 - Project card follow-ups (Aarush): the overlay and "View all projects" stay whatever the project
   count; metrics warn over 60 characters (two lines accepted); short tags get a 36 px chip on touch rather than
   a narrower area. These replace the 40-character limit and the narrow-tag exception below.
@@ -1484,7 +1508,7 @@ Project card follow-ups (fix/project-cards-followups):
 
 ## Open questions for Aarush
 - M11 fresh-eyes review, left for you (each reverses an earlier call, so I didn't change them):
-  - The ↗ on the mobile tech chips read as "leads off the site, but where?" (they move the projects built
+  - (polish/elements tried counts instead; Aarush kept the arrow.) The ↗ on the mobile tech chips read as "leads off the site, but where?" (they move the projects built
     with it to the top). Keep it, swap it for another cue, or drop it (M9d after-PR)?
   - "What he's looking for and when" is only in Let's talk: bring back a hero line such as "Seeking a SWE
     internship, Summer 2027" (polish 1 removed the status line)?
