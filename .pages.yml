@@ -246,6 +246,23 @@ content:
         label: Your role
         type: string
         description: "Your part, e.g. Solo or Backend lead, team of 3. Shown under the title."
+      - name: start
+        label: Start
+        type: date
+        default: ""
+        description: "The month you started, shown after Your role (only the month and year). Empty: no dates show."
+        options: { format: yyyy-MM }
+      - name: end
+        label: End
+        type: date
+        default: ""
+        description: "The month you finished. Leave empty for a one-month project or when Current is on."
+        options: { format: yyyy-MM }
+      - name: current
+        label: Current
+        type: boolean
+        default: false
+        description: "Still working on it: shows Present and ignores the end month."
       - name: image
         label: Image
         type: image

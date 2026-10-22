@@ -3,6 +3,7 @@
  * Every component reads projects through here, so a field change touches one place.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { formatDateRange, type DateRange } from './dates';
 import { getGitHubData } from './github';
 import { repoFromUrl } from './github-repo';
 import { getSite } from './site';
@@ -16,6 +17,8 @@ export type Project = CollectionEntry<'projects'> & {
   stars?: number;
   /** The buttons it shows: on in the content file and the URL filled. */
   links: { github?: string; demo?: string };
+  /** When it was built, after the role ("Dec 2025 – Present"); undefined without a start month. */
+  dates?: DateRange;
 };
 
 const warned = new Set<string>();
@@ -23,6 +26,12 @@ function warnOnce(message: string) {
   if (warned.has(message)) return;
   warned.add(message);
   console.warn(`[projects] warning: ${message}`);
+}
+
+/** "Dec 2025 – Present", "Jun – Aug 2026", "Dec 2025" (a start month alone); none without a start month. */
+function datesOf({ start, end, current }: CollectionEntry<'projects'>['data']): DateRange | undefined {
+  if (!start) return undefined;
+  return formatDateRange(start, current ? 'present' : (end ?? start));
 }
 
 /**
@@ -60,6 +69,7 @@ export async function getProjects(): Promise<Project[]> {
         tech: await techNames(entry.data.technologies, `Project "${entry.data.title}" (src/content/projects/${entry.id}.yml)`),
         stars: starsFor(entry, cached),
         links: { github: showGithub ? github : undefined, demo: showDemo ? demo : undefined },
+        dates: datesOf(entry.data),
       };
     }),
   );
