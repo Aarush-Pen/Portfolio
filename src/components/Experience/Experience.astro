@@ -229,4 +229,13 @@ const eduAt = (i: number) =>
       scale: 1 0;
     }
   }
+
+  @media print {
+    :global(html.js) .timeline > li[data-reveal-state='hidden'] .timeline-logo,
+    :global(html.js) .timeline > li[data-reveal-state='hidden']:not(.has-logo)::after,
+    :global(html.js) .timeline > li[data-reveal-state='hidden']::before {
+      opacity: 1 !important;
+      scale: none !important;
+    }
+  }
 </style>

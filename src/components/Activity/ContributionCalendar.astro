@@ -211,6 +211,12 @@ const style = ({ position }: CalendarWeek) =>
     }
   }
 
+  @media print {
+    :global(html.js) [data-reveal-state='hidden'] .week {
+      opacity: 1 !important;
+    }
+  }
+
   /*
    * The tooltip: the day's own label, drawn only while it's hovered or focused. It sits above the
    * cell and slides by the column's place in the view (--p, 0 to 1): left-aligned on the oldest

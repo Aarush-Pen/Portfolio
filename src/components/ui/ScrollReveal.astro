@@ -155,13 +155,17 @@
     }
   }
 
+  /* Printing shows everything (the script also reveals all on beforeprint). !important: the hidden
+     rules above are more specific, and they used to win here. */
   @media print {
     html.js [data-reveal-state='hidden'],
     html.js [data-reveal-state='hidden'] .reveal-word > span {
-      opacity: 1;
-      translate: none;
-      scale: none;
-      letter-spacing: normal;
+      opacity: 1 !important;
+      translate: none !important;
+      scale: none !important;
+    }
+    html.js [data-reveal-state='hidden'][data-reveal='eyebrow'] {
+      letter-spacing: 0em !important;
     }
   }
 </style>
