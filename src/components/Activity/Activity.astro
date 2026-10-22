@@ -53,7 +53,7 @@ const textAt = revealAt(BODY, 'var(--dur-base)', 'var(--stagger-intro)');
     <!-- From 768 the link moves up beside the total (a grid: the total and the link on the first row, Updated
          under them; no top margin, since the 44 px row already puts the total 11 px under the key); below, each
          is its own line. The DOM order (total, Updated, link) never changes. -->
-    <div data-reveal="fade" style={textAt} class:list={[calendar && 'mt-2 md:mt-0 md:grid md:grid-cols-[auto_1fr] md:items-center md:gap-x-5']}>
+    <div data-reveal="fade" style={textAt} class:list={[calendar && 'mt-2 md:mt-0 md:grid md:grid-cols-[auto_1fr] md:items-center md:gap-x-7']}>
       {
         calendar && (
           <>
@@ -72,7 +72,7 @@ const textAt = revealAt(BODY, 'var(--dur-base)', 'var(--stagger-intro)');
       }
       <!-- The link's 44 px box reaches 12 px above its text: with mt-1 its text sits 16 px under the line above.
            -ml-3 puts its icon on the column's edge. From 768, beside the total: its own 12 px padding plus the
-           grid's 20 px gap put the icon 32 px after the text. -->
+           grid's 28 px gap put the icon 40 px after the text. -->
       <SocialLink
         network="github"
         label="View profile"
