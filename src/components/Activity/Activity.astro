@@ -50,14 +50,17 @@ const textAt = revealAt(BODY, 'var(--dur-base)', 'var(--stagger-intro)');
       )
     }
 
-    <div data-reveal="fade" style={textAt} class:list={[calendar && 'mt-2']}>
+    <!-- From 768 the link moves up beside the total (a grid: the total and the link on the first row, Updated
+         under them; no top margin, since the 44 px row already puts the total 11 px under the key); below, each
+         is its own line. The DOM order (total, Updated, link) never changes. -->
+    <div data-reveal="fade" style={textAt} class:list={[calendar && 'mt-2 md:mt-0 md:grid md:grid-cols-[auto_1fr] md:items-center md:gap-x-1']}>
       {
         calendar && (
           <>
-            <p id="activity-summary" class="type-small text-text-muted">
+            <p id="activity-summary" class="type-small text-text-muted md:col-start-1 md:row-start-1">
               {calendar.summary}{calendar.busiestMonth && <span class="sr-only">, most active in {calendar.busiestMonth}</span>}
             </p>
-            <p class="mt-1 type-caption text-text-subtle">
+            <p class="mt-1 type-caption text-text-subtle md:col-span-2 md:row-start-2 md:mt-0">
               Updated <time datetime={calendar.updated.datetime}>{calendar.updated.label}</time>
               {/* Below 768 the calendar is cropped to the latest weeks while the total stays the year's (M11:
                   a recruiter read the two as contradicting). Matches ContributionCalendar's crop widths. */}
@@ -68,8 +71,14 @@ const textAt = revealAt(BODY, 'var(--dur-base)', 'var(--stagger-intro)');
         )
       }
       <!-- The link's 44 px box reaches 12 px above its text: with mt-1 its text sits 16 px under the line above.
-           -ml-3 puts its icon on the column's edge. -->
-      <SocialLink network="github" label="View profile" ariaLabel="View profile on GitHub" class:list={['-ml-3', calendar && 'mt-1']} />
+           -ml-3 puts its icon on the column's edge. From 768, beside the total: its own 12 px padding plus the
+           grid's 4 px gap put the icon 16 px after the text. -->
+      <SocialLink
+        network="github"
+        label="View profile"
+        ariaLabel="View profile on GitHub"
+        class:list={['-ml-3', calendar && 'mt-1 md:col-start-2 md:row-start-1 md:mt-0 md:ml-0 md:justify-self-start']}
+      />
     </div>
   </div>
 </section>
