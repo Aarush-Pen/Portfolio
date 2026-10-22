@@ -22,9 +22,9 @@ interface Props extends Omit<HTMLAttributes<'a'>, 'class' | 'href' | 'aria-label
   /** Accessible name when the label needs context, e.g. "GitHub repo for Project One". Start it with
       `label` (WCAG 2.5.3). */
   ariaLabel?: string;
-  /** 'always' shows the label; 'sm' hides it below 640 px (a 44 px icon square). The label stays
-      in the accessible name either way. */
-  labels?: 'always' | 'sm';
+  /** 'always' shows the label; 'sm' hides it below 640 px (a 44 px icon square); 'never' is the icon
+      square at every width (the mobile menu). The label stays in the accessible name either way. */
+  labels?: 'always' | 'sm' | 'never';
   /** A button-like pill, like Button's secondary: a border-strong outline and the text color at rest;
       the outline takes the brand color with the fill (the Projects section's "View all repos"). */
   outline?: boolean;
@@ -34,7 +34,7 @@ interface Props extends Omit<HTMLAttributes<'a'>, 'class' | 'href' | 'aria-label
 const { href, label, icon, brand, ariaLabel, labels = 'always', outline = false, class: className, ...attrs } = Astro.props;
 // LinkedIn's blue is under 4.5:1 as text, so its label is underlined instead of colored.
 const labelHover = brand === 'linkedin' ? 'underline' : 'color';
-const iconSize = { always: 'size-4', sm: 'size-4 max-sm:size-5' }[labels];
+const iconSize = { always: 'size-4', sm: 'size-4 max-sm:size-5', never: 'size-5' }[labels];
 ---
 
 <a
@@ -52,6 +52,7 @@ const iconSize = { always: 'size-4', sm: 'size-4 max-sm:size-5' }[labels];
     'transition-[scale,color,border-color] press-timing press',
     outline ? 'border border-border-strong px-5' : 'px-3',
     labels === 'sm' && 'max-sm:size-11 max-sm:px-0',
+    labels === 'never' && 'size-11 px-0',
     className,
   ]}
   {...attrs}
@@ -62,8 +63,8 @@ const iconSize = { always: 'size-4', sm: 'size-4 max-sm:size-5' }[labels];
     <Icon name={icon} class:list={['size-full [grid-area:1/1]', outline ? 'text-text' : 'text-text-muted']} />
     <Icon name={icon} class="brand-copy size-full [grid-area:1/1]" />
   </span>
-  <span class:list={['label relative', labels === 'sm' && 'max-sm:hidden']}>{label}</span>
-  <Icon name="arrow-up-right" class:list={['link-arrow size-3.5', labels === 'sm' && 'max-sm:hidden']} />
+  <span class:list={['label relative', labels === 'sm' && 'max-sm:hidden', labels === 'never' && 'hidden']}>{label}</span>
+  <Icon name="arrow-up-right" class:list={['link-arrow size-3.5', labels === 'sm' && 'max-sm:hidden', labels === 'never' && 'hidden']} />
 </a>
 
 <style>

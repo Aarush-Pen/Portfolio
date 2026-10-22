@@ -1,7 +1,7 @@
 ---
 /**
  * A link to my GitHub or LinkedIn profile (DESIGN.md 3.3), the same component everywhere: hero,
- * Contact and the activity section. Opens in a new tab. The liquid fill and the label
+ * Contact, the activity section and the mobile menu. Opens in a new tab. The liquid fill and the label
  * color or underline are FillLink's.
  */
 import FillLink from './FillLink.astro';
@@ -16,9 +16,9 @@ interface Props {
   /** Accessible name when the label needs context, e.g. "View profile on GitHub". Start it with
       `label` (WCAG 2.5.3). */
   ariaLabel?: string;
-  /** 'always' shows the label; 'sm' hides it below 640 px (a 44 px icon square). The label stays
-      in the accessible name either way. */
-  labels?: 'always' | 'sm';
+  /** 'always' shows the label; 'sm' hides it below 640 px (a 44 px icon square); 'never' is the icon
+      square at every width. The label stays in the accessible name either way. */
+  labels?: 'always' | 'sm' | 'never';
   class?: string;
 }
 
