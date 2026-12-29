@@ -107,7 +107,7 @@
   --color-gh-3: #815dc5;
   --color-gh-4: #a374ff;
 
-  /* The brand gradient (8.4): progress bar, favicon bar, OG rule. */
+  /* The brand gradient (8.4): favicon bar, OG rule. */
   --gradient-brand: linear-gradient(
     in oklch to right,
     var(--color-accent),
