@@ -1,0 +1,49 @@
+---
+/**
+ * A page section's frame (DESIGN.md 2.6, 4): the eyebrow and heading, then the section's content. From
+ * 1024 px they sit in two columns, the title on the left and the content on the right, their tops level;
+ * below that the title sits above the content. Experience, Tech stack, Activity and Contact use it.
+ *
+ * Give the content's first item `mt-heading stage-first`: the space under the heading in one column, none
+ * in two. The `heading` slot replaces the heading's inside (Contact wraps it for its underline).
+ */
+import RevealLines from './RevealLines.astro';
+
+interface Props {
+  /** The section's id (nav links, #fragments); the heading's is `<id>-title`. */
+  id: string;
+  /** The small line above the heading; none when empty. */
+  eyebrow?: string;
+  heading: string;
+  /** The section's color (DESIGN.md 8.4). */
+  accent: 'section-accent' | 'section-accent-3' | 'section-accent-4' | 'section-accent-5';
+}
+
+const { id, eyebrow, heading, accent } = Astro.props;
+---
+
+<section id={id} aria-labelledby={`${id}-title`} class:list={['stage pt-section', accent]}>
+  <div class="stage-title">
+    <div class="stage-title-inner">
+      {eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{eyebrow}</p>}
+      <h2 data-reveal="heading" id={`${id}-title`} class:list={['type-h2', eyebrow && 'mt-eyebrow']}><slot name="heading"><RevealLines text={heading} /></slot></h2>
+    </div>
+  </div>
+  <div class="stage-body">
+    <slot />
+  </div>
+</section>
+
+<style>
+  @media (width >= 64rem) {
+    .stage {
+      display: grid;
+      grid-template-columns: 15rem minmax(0, 1fr);
+      column-gap: 4rem;
+    }
+
+    .stage-body > :global(.stage-first) {
+      margin-top: 0;
+    }
+  }
+</style>

@@ -63,14 +63,14 @@ const style = ({ position }: CalendarWeek) =>
 
 <style>
   /* The weeks spread across the column (polish rhythm), so the last one ends on its right edge: the gap
-     between columns stretches from its 3 px minimum (9.2 px for the year in the full 1008 px, 3.7 at 768,
-     3.9 for 26 weeks at 390), the days keep 3 px between them and stay 10 px squares. */
+     between columns stretches (3.3 px for the year beside the section's title in the full column, 2.7 at 1024,
+     its narrowest; 3.7 at 768; 3.9 for 26 weeks at 390) from a 2 px minimum, the days keep 3 px between them and stay 10 px squares. */
   .calendar {
     --cell: calc(var(--spacing) * 2.5); /* 10 px */
     --gap: calc(var(--spacing) * 0.75); /* 3 px */
     display: flex;
     justify-content: space-between;
-    gap: var(--gap);
+    column-gap: calc(var(--spacing) * 0.5);
   }
 
   .week {
