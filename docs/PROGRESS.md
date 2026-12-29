@@ -20,6 +20,7 @@
 - [x] 10a Project metrics (feat/project-metrics)
 - [x] 10b Pages CMS (feat/cms)
 - [x] 11 QA loop and launch (chore/qa)
+- [ ] Wide layout and card frames (feat/wide-layout)
 
 ## Tweaks backlog
 Small polish items, worked in batches (one branch per batch, one commit per tweak). Nothing open.
