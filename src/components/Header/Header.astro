@@ -1,7 +1,7 @@
 ---
 /**
  * Sticky site header (DESIGN.md 4.1): name, in-page links and a Resume button, aligned to the
- * 768 px column. Links are "/#id" so they also work from other pages (404). Below 768 px the links
+ * 1056 px column. Links are "/#id" so they also work from other pages (404). Below 768 px the links
  * move into MobileMenu; Resume stays visible.
  */
 import ColorWaveLabel from '../ui/ColorWaveLabel.astro';
@@ -17,10 +17,6 @@ const initials = site.name
   .map((part) => part[0])
   .join('');
 ---
-
-<!-- Reading progress (DESIGN.md 4.0), in the brand gradient (8.4): shown only where CSS scroll
-     timelines work, never under reduced motion. -->
-<div class="scroll-progress" aria-hidden="true"></div>
 
 <!-- At the page's very top: once it scrolls out of view, the page is under the header (data-scrolled). -->
 <div data-page-top aria-hidden="true" class="pointer-events-none absolute top-0 left-0 h-px w-px"></div>
@@ -94,54 +90,6 @@ const initials = site.name
       a:hover .name-text {
         scale: 0.96;
       }
-    }
-  }
-
-  .scroll-progress {
-    display: none;
-  }
-
-  /* Longhands on purpose: the build's minifier folds animation-timeline into the animation
-     shorthand, which browsers then drop. It starts at scaleX(0), so a page too short to scroll
-     shows nothing. */
-  @supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .scroll-progress {
-        display: block;
-        position: fixed;
-        inset-inline: 0;
-        top: 0;
-        z-index: 50;
-        height: 3px;
-        pointer-events: none;
-        background-image: var(--gradient-brand);
-        transform: scaleX(0);
-        transform-origin: left;
-        animation-name: scroll-progress;
-        animation-duration: auto;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: scroll(root block);
-      }
-
-      /* The scroll lock (menu, overlay; polish 2b3) pins the page, so the root can't scroll and its
-         timeline goes inactive: the bar holds the progress it had (Base.astro sets it). */
-      :global(html[data-scroll-lock]) .scroll-progress {
-        transform: scaleX(var(--scroll-lock-progress, 0));
-      }
-    }
-  }
-
-  /* Both ends written out (polish 2b3): with only `to`, WebKit (Safari 26) draws a scroll-driven
-     animation from the base value at the square of the progress, and flips to the right value for single
-     frames as a scroll starts, so the bar lagged and jumped back. */
-  @keyframes scroll-progress {
-    from {
-      transform: scaleX(0);
-    }
-
-    to {
-      transform: scaleX(1);
     }
   }
 

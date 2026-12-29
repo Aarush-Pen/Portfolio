@@ -7,6 +7,7 @@
  *   hostname, then the screenshot from its top.
  * - phone: the image, plus up to 2 `moreImages`, each in a phone outline on the surface over a faint glow
  *   in the card's accent. With 3, the image is the middle one, a little larger and in front.
+ * Every type sits in the same thin frame in the card's accent (.card-frame).
  * Everything inside the box is sized in container units (cqw: 1% of the box's width), so the frames scale
  * with the card and nothing reaches the box's edge at any width.
  *
@@ -134,11 +135,13 @@ const screens = phones.map(({ src, alt }) =>
 }
 
 <style>
-  /* The frame clips only the zooming image (so focus rings near the card's edge are never cut off) and
-     rounds it into the card's top corners. */
+  /* The frame: a solid line in the card's accent on all four sides of the image box, at rest too
+     (--card-frame: 3 px, 4 from 640), inside the card's surface, so it lifts and tilts with the card. It
+     clips only the zooming image (so focus rings near the card's edge are never cut off) and rounds it
+     into the card's top corners. */
   .card-frame {
     overflow: clip;
-    border-bottom: 1px solid var(--color-border);
+    border: var(--card-frame) solid var(--card-accent);
     border-radius: calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0 0;
   }
 

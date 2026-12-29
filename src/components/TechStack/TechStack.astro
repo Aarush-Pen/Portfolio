@@ -10,7 +10,7 @@ import { getProjects, techLinks, techSlug } from '../../lib/projects';
 import { getTechGroups } from '../../lib/tech';
 import TechChip from './TechChip.astro';
 import { getSections } from '../../lib/site';
-import RevealLines from '../ui/RevealLines.astro';
+import SectionStage from '../ui/SectionStage.astro';
 import { BODY, revealAt } from '../../lib/reveal';
 
 const groups = await getTechGroups();
@@ -29,14 +29,11 @@ const tileAt = (tech: (typeof groups)[number]['items'][number]) =>
 
 ---
 
-<section id="stack" aria-labelledby="stack-title" class="section-accent-3 pt-section">
-  {section.eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
-  <h2 data-reveal="heading" id="stack-title" class:list={['type-h2', section.eyebrow && 'mt-eyebrow']}><RevealLines text={section.heading} /></h2>
-
+<SectionStage id="stack" eyebrow={section.eyebrow} heading={section.heading} accent="section-accent-3">
   <!-- 24 px between groups and 12 px from a group's label to its tiles at every width (polish rhythm; phones
        had them since polish 2m). On phones the tile rows keep 12 px between them; the tiles keep 8 px between
        them in a row, so they wrap as before. -->
-  <div class="mt-heading grid gap-6">
+  <div class="stage-first mt-heading grid gap-6">
     {
       groups.map(({ id, name, items }) => {
         // From the group's file name ("developer-tools.yml"): unique, and safe in an id, whatever the name.
@@ -58,4 +55,4 @@ const tileAt = (tech: (typeof groups)[number]['items'][number]) =>
       })
     }
   </div>
-</section>
+</SectionStage>

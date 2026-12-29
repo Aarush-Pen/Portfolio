@@ -14,6 +14,21 @@ Personal portfolio. Astro + Tailwind CSS, static output, deployed on Vercel from
 - Every animation respects prefers-reduced-motion.
 - Work on one milestone per session. Don't start the next one without my go-ahead.
 
+## Locked for the scroll redesign
+- Content is locked. Do not add, remove or reword anything in src/content/, any visible text, link,
+  image, logo, alt text, section name or nav label, or the resume. If you think a content change would
+  help, show me the current and proposed versions and wait for my yes. I'll fill in missing content
+  myself, so don't point out placeholders.
+- Colors and fonts are locked: every color token in tokens.css, the accents, Manrope and Inter, and
+  their sizes and weights. A cream light theme comes later. Don't build it, but keep every color a
+  token so it can be added by changing tokens alone.
+- Hero content is locked: same photo, words, links and intro. Leave its layout alone too, apart from
+  following the new column width. A later milestone, "Hero layout", rearranges it.
+- Project card interactions are locked: everything in DESIGN.md 8.15, including tilt, lift, glare,
+  ring, zoom, parallax, title growth, shimmer, tag lift, metric motions and magnet.
+- Section order stays Hero, Experience & Education, Projects, Tech stack, Activity, Contact. The nav
+  keeps its three links.
+
 ## Git workflow
 - Start every milestone from an up-to-date main: git checkout main && git pull
 - One branch per milestone, named as in docs/PROGRESS.md.

@@ -9,7 +9,7 @@ import SocialLink from '../ui/SocialLink.astro';
 import ContributionCalendar from './ContributionCalendar.astro';
 import { getCalendar, getGitHubData, NARROW_WEEKS, TINY_WEEKS } from '../../lib/github';
 import { getSections, getSite } from '../../lib/site';
-import RevealLines from '../ui/RevealLines.astro';
+import SectionStage from '../ui/SectionStage.astro';
 import { BODY, revealAt } from '../../lib/reveal';
 
 const site = await getSite();
@@ -26,15 +26,12 @@ const textAt = revealAt(BODY, 'var(--dur-base)', 'var(--stagger-intro)');
 
 ---
 
-<section id="activity" aria-labelledby="activity-title" class="section-accent-4 pt-section">
-  {section.eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
-  <h2 data-reveal="heading" id="activity-title" class:list={['type-h2', section.eyebrow && 'mt-eyebrow']}><RevealLines text={section.heading} /></h2>
-
+<SectionStage id="activity" eyebrow={section.eyebrow} heading={section.heading} accent="section-accent-4">
   <!-- The calendar, then its Less-More key, the total, when it was fetched and the profile link (DESIGN.md
        4.6): on phones each on its own line, so nothing wraps differently from one width to the next; from
        768 one row under the cells. The calendar spreads its weeks across the column and the key ends on its
        right edge (polish rhythm). -->
-  <div class="mt-heading">
+  <div class="stage-first mt-heading">
     {calendar && <ContributionCalendar calendar={calendar} describedBy="activity-summary" />}
     <!-- Below 768, each on its own line: the key (right-aligned, 8 px under the cells), the total, Updated, the
          link. From 768, a grid: the total, the link and the key on the first row (the key at the right end),
@@ -77,4 +74,4 @@ const textAt = revealAt(BODY, 'var(--dur-base)', 'var(--stagger-intro)');
       />
     </div>
   </div>
-</section>
+</SectionStage>

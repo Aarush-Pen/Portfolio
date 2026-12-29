@@ -8,7 +8,7 @@ import { resolveLogo } from '../../lib/logo';
 import ExperienceEntry from './ExperienceEntry.astro';
 import OrgLogo from './OrgLogo.astro';
 import { getSections } from '../../lib/site';
-import RevealLines from '../ui/RevealLines.astro';
+import SectionStage from '../ui/SectionStage.astro';
 import { BODY, MAX_STEPS, revealAt } from '../../lib/reveal';
 
 const { roles, education } = await getExperience();
@@ -30,15 +30,12 @@ const eduAt = (i: number) =>
 
 ---
 
-<section id="experience" aria-labelledby="experience-title" class="section-accent pt-section">
-  {section.eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
-  <h2 data-reveal="heading" id="experience-title" class:list={['type-h2', section.eyebrow && 'mt-eyebrow']}><RevealLines text={section.heading} /></h2>
-
+<SectionStage id="experience" eyebrow={section.eyebrow} heading={section.heading} accent="section-accent">
   <!-- Vertical timeline: a 9 px accent-ringed node, or the org's logo, on each title, joined by a
        dashed rule. -->
   {
     roles.length > 0 && (
-      <ol role="list" class:list={['timeline mt-heading', rolesHaveLogos && 'has-logos']}>
+      <ol role="list" class:list={['timeline mt-heading stage-first', rolesHaveLogos && 'has-logos']}>
         {roles.map((entry, i) => {
           const logo = logos.get(entry.id);
           return (
@@ -59,7 +56,7 @@ const eduAt = (i: number) =>
   <!-- Education sits apart from the roles, in its own tile. Not a link: hovering it only shows the UVA ring. -->
   {
     education.length > 0 && (
-      <div class:list={['grid gap-4', roles.length > 0 ? 'mt-6 md:mt-8' : 'mt-heading']}>
+      <div class:list={['grid gap-4', roles.length > 0 ? 'mt-6 md:mt-8' : 'mt-heading stage-first']}>
         {education.map((entry, i) => {
           const logo = logos.get(entry.id);
           return (
@@ -82,7 +79,7 @@ const eduAt = (i: number) =>
       </div>
     )
   }
-</section>
+</SectionStage>
 
 <style>
   /* All markers sit on one vertical axis. A node is centered on the first line of the h3; a logo's
