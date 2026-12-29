@@ -401,6 +401,8 @@
     --space-section: 4.5rem;
     --space-edge: 2.5rem;
     --space-card: 1rem;
+    /* The colored frame around a project card's image (4.4): 3 px, 4 from 640. */
+    --card-frame: 3px;
     /* Section headers (polish rhythm): 4 px from the eyebrow to the h2 at every width; from the h2 to the
        section's first content, 16 px below 768 and 20 from 768. */
     --space-eyebrow: 0.25rem;
@@ -446,6 +448,7 @@
   @media (width >= 40rem) {
     :root {
       --gutter: 1.5rem;
+      --card-frame: 4px;
     }
   }
 
