@@ -354,7 +354,7 @@ html[data-scroll-lock] body {
   }
 }
 
-/* The single centered column (DESIGN.md 2.6): 768 px including gutters. */
+/* The single centered column (DESIGN.md 2.6): 1056 px including gutters. */
 @utility page-column {
   margin-inline: auto;
   width: 100%;

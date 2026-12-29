@@ -274,7 +274,7 @@
   --breakpoint-xl: 80rem;
 
   /* Max widths (2.6, 2.3). */
-  --container-page: 48rem; /* 768 px column, gutters included */
+  --container-page: 66rem; /* 1056 px column, gutters included */
   --container-overlay: 71rem; /* All projects (8.21): three 352 px cards and two 16 px gaps, plus 24 px gutters */
   --container-measure: 65ch; /* body copy */
 
