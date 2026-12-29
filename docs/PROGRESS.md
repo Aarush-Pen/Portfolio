@@ -20,7 +20,7 @@
 - [x] 10a Project metrics (feat/project-metrics)
 - [x] 10b Pages CMS (feat/cms)
 - [x] 11 QA loop and launch (chore/qa)
-- [ ] Wide layout and card frames (feat/wide-layout)
+- [x] Wide layout and card frames (feat/wide-layout)
 
 ## Tweaks backlog
 Small polish items, worked in batches (one branch per batch, one commit per tweak). Nothing open.
@@ -367,8 +367,33 @@ Resume name and search data (chore/resume-seo):
   `knowsAbout` (the Tech stack's technologies, in page order) and `image` (Settings' photo as a 512 px JPG,
   left out while it's the placeholder SVG). Lighthouse SEO 100.
 
+Wide layout and card frames (feat/wide-layout):
+- [x] CLAUDE.md: "Locked for the scroll redesign" (content, colors and fonts, hero, card interactions, order).
+- [x] The scroll progress bar is gone, with `--scroll-lock-progress`; `hold()` still pauses scroll-driven animations.
+- [x] The column is 1056 px (`--container-page: 66rem`); body text stays at 65ch.
+- [x] /projects: two 492 px cards 24 px apart, image `sizes` to match; the generated widths already cover 2x.
+- [x] A solid 3 px (4 from 640) frame in each project's accent around its image, in every frame type and the overlay.
+- [x] `ui/SectionStage.astro`: Experience, Tech stack, Activity and Contact show their title beside their content from
+  1024; identical to before below that. Measured in DESIGN.md 8.49.
+
 ## Decisions
 (date - decision - why)
+- 2026-12-29 - Wide layout: content, colors, fonts, hero content and card interactions are locked for the scroll
+  redesign (Aarush) - the redesign changes layout and scrolling only; every color stays a token so a cream light
+  theme can come later by changing tokens alone.
+- 2026-12-29 - Wide layout: the scroll progress bar is removed (Aarush); `--gradient-brand` stays for the favicon and
+  the OG image.
+- 2026-12-29 - Wide layout: the column goes from 768 to 1056 px (Aarush), reversing site 1's `max-w-3xl`.
+- 2026-12-29 - Wide layout: /projects uses a 24 px gap and 492 px cards; the overlay keeps three 352 px columns
+  (Aarush).
+- 2026-12-29 - Wide layout: the home Projects section keeps its layout and its 352 px image `sizes` until the next
+  milestone, so its images may look soft meanwhile (Aarush).
+- 2026-12-29 - Wide layout: project images get a solid accent frame, 3 px and 4 from 640, at rest too (Aarush), from the
+  existing `accent` field.
+- 2026-12-29 - Wide layout: four sections put a 15rem title column beside their content from 1024, 4rem apart; Projects
+  waits for the next milestone (Aarush).
+- 2026-12-29 - Wide layout: the calendar's smallest column gap goes from 3 to 2 px - beside the title at 1024 it has
+  672 px and 53 weeks at 3 px need 686 (Claude's fix, to keep the graph flush).
 - 2026-10-21 - Search data: `image` is left out whenever the photo is an SVG, not only the placeholder file -
   a real photo is a PNG, JPG or WebP (the Hero already treats an SVG as the placeholder), and the URL is a
   512 px JPG made by the build, since the original upload isn't always emitted.

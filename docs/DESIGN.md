@@ -60,7 +60,7 @@ footer + wordmark 3909-4250.
 | Section | Verdict | Why |
 |---|---|---|
 | Fixed blurred header (bg 80% + 12 px blur) | ADAPT | Sticky header uses this treatment; layout stays site 1 |
-| 3 px gradient scroll-progress bar | ADAPT | CSS-only scroll timeline, no spring (2.8, 4) |
+| 3 px gradient scroll-progress bar | ADAPT, then removed (Wide layout) | CSS-only scroll timeline, no spring; Aarush dropped it for the scroll redesign (4.0) |
 | Hero interactive cell grid (~600 hover cells) | ADAPT | Static CSS grid background only: hundreds of DOM nodes and hover handlers for decoration |
 | Animated fake cursors with labels (infinite) | DROP | Infinite motion pulls focus; no pause control (WCAG 2.2.2) |
 | Multicolor gradient headline | ADAPT | Palette yes; at most one accent-colored word |
@@ -224,16 +224,21 @@ Site 1 uses the Tailwind 4 px scale (measured frequency: 8 ×107, 4 ×78, 16 ×3
   then: eyebrow → h2 0 (4 on phones in Tech stack, Activity, Let's talk), h2 → content 16 (8 in Let's talk;
   24 / 24 / 12 on phones in the dense sections).
   Card internal padding: 16 px (<640), 20 px (≥768).
+  From 1024 (Wide layout) the four `SectionStage` sections (2.6) have their title beside the content, so their
+  first item has no h2 → content space (`stage-first`): its top is level with the eyebrow's.
+- Card frame `--card-frame` (Wide layout): 3 px, 4 from 640 (4.4).
 - Tech stack (polish rhythm): group label → tiles 12 px and group → group 24 px at every width (the phone
   values from 2m; 8 and 16 from 640 until then).
 - Button rows, hero and Let's talk (polish rhythm): every two neighboring controls are 24 px apart from visible
   edge to visible edge (a pill's border, a bare link's icon or text), rows too. Pill → pill a 24 px gap; pill →
   bare link a 12 px gap plus the link's 12 px padding; GitHub → LinkedIn touch (their paddings make 24). Every
-  target stays 44 px. One exception: the email pill's box keeps its grown size (3.3), so in Let's talk from 768,
+  target stays 44 px. One exception: the email pill's box keeps its grown size (3.3), so in Let's talk from 768 (but 1024-1037, where
+  the links wrap under it),
   where it leads the row, it is 48 px from Resume at rest with a mouse and 24 once grown (hover, focus, touch).
 - Activity (polish rhythm): the calendar's weeks spread across the column (`justify-content: space-between`, the
-  column gap 3 px at least: 3.7 for the year at 720, 3.9 for 26 weeks at 358; ~16 at 640-767, where 26 weeks
-  spread over up to 720 px), so the graph and the legend line end flush with the column's right edge. Days stay
+  column gap 2 px at least: 3.3 for the year in the 704 px beside the section's title, 2.7 at 1024 where that is
+  672, 3.7 to 8.6 at 768-1023, 3.9 for 26 weeks at 358; ~16 at 640-767, where 26 weeks spread over up to 720 px;
+  the minimum was 3 until Wide layout), so the graph and the legend line end flush with the column's right edge. Days stay
   10 px squares, 3 px apart in a column.
 - Phone steps for the dense sections (polish 2m, <640 only; from 640 up they keep the values in section
   4): Tech stack, GitHub activity and Let's talk put 4 px between eyebrow and heading and 24 px between
@@ -256,8 +261,16 @@ Site 1 uses the Tailwind 4 px scale (measured frequency: 8 ×107, 4 ×78, 16 ×3
   touch gutter.
 
 ### 2.6 Layout, max width, breakpoints
-- Single centered column, **max-width 768 px** including gutters (site 1 `max-w-3xl`, measured
-  768 px at 1440). Content width: 720 px at ≥768, viewport − 32 px at <640.
+- Single centered column, **max-width 1056 px** (`--container-page`, 66rem) including gutters (Wide layout,
+  Aarush's call; 768 px until then, site 1's `max-w-3xl`). Content width: 1008 px from 1056, viewport − 48 px
+  at 640-1055, viewport − 32 px at <640. The header, hero, sections and footer share it through `page-column`.
+  Body text stays at `--container-measure` (65ch).
+- Two-column sections (Wide layout; `ui/SectionStage.astro`): Experience, Tech stack, Activity and Contact.
+  From 1024: `grid-template-columns: 15rem minmax(0, 1fr)`, column gap 4rem, so a 240 px title column (eyebrow,
+  h2) and the content in 704 px (672 at 1024), their tops level. Below 1024 the title sits above the content, as
+  before. Markup: `section.stage.pt-section > div.stage-title > div.stage-title-inner` (eyebrow, h2), then
+  `div.stage-body` (the slot); its first item is `mt-heading stage-first`. Projects keeps its title on top until
+  the next milestone gives it its own layout.
 - Breakpoints: Tailwind defaults, the same on sites 1 and 2 (measured media queries): `sm 640`,
   `md 768`, `lg 1024`, `xl 1280`. The layout changes only at 640, 768 and 1024.
 - Site 1 uses no CSS grid (flex only). Ours uses grid for projects and tech cards.
@@ -290,7 +303,7 @@ M9a replaced the motion tokens; section 8.5 is the current set. The M1-M9 values
 | `--stagger` | 40 ms (unchanged) | site 3 menu stagger ~65 ms, hero 100-150 ms steps, shortened |
 
 Reduced motion (`prefers-reduced-motion: reduce`): durations become 0.01 ms (delays 0), reveals
-don't run (sections render in place), the progress bar and the header shadow are hidden,
+don't run (sections render in place), the header shadow is hidden (and the progress bar was, until Wide layout),
 `scroll-behavior` is `auto`, there's no lift, nudge or press scale, and every sweep, fill, trace and
 label roll becomes an instant swap (M9: state changes stay, motion goes). M9a adds: no cursor glow,
 no wash drift or breathing, no hero intro, no arrow nudge, and the nav wave swaps instantly.
@@ -429,9 +442,8 @@ eyebrow, heading and nav label, so the eyebrows and headings quoted below are th
 always shows; a hidden section leaves no gap (sections are spaced by their own top padding) and drops
 its nav link. Design stays in code.
 
-**0. Scroll progress bar** (site 3, ADAPT). 3 px, fixed top, z above header, gradient
-`--gradient-brand` (accent → accent-2 → accent-3, M9a; it was accent → cyan → yellow). Hidden under
-reduced motion.
+**0. Scroll progress bar: removed** (Wide layout, Aarush's call). From M9 it was a 3 px gradient bar fixed to
+the top of the page. `--gradient-brand` stays for the favicon and the OG image (8.4).
 
 **1. Header** (site 1 height + site 3 treatment)
 - Purpose: orientation, and one-click Resume from anywhere.
@@ -446,7 +458,7 @@ reduced motion.
   nothing links to it, and while it's read Stack stays current (the nearest linked section above).
   Links keep their even spacing: each is `px-2.5` with no gap, so the space between labels is
   20 px.
-- Layout: sticky, 64 px, aligned to the 768 column, frosted glass (M9a, 8.8; it was `bg/80% +
+- Layout: sticky, 64 px, aligned to the 1056 column, frosted glass (M9a, 8.8; it was `bg/80% +
   blur(12px)`), 1 px bottom border.
   - 1440/768: all links inline, `small` size, muted; the active item and the hover preview are the
     color wave's (M9a, 8.9).
@@ -476,7 +488,7 @@ reduced motion.
 - Layout: 1440/768: left-aligned in the column, padding 64 px top / 40 px bottom, its own faint
   64 px grid (`grid-backdrop`: `--color-border` lines over the column and gutters, fading out in an
   ellipse; M9a's page-wide grid replaced it until M9b, 8.6), with the breathing glow behind the name.
-  The cursor window lights the grid's lines from above. ≥768: one row, Resume · GitHub · LinkedIn · email pill (672 px in a 720 column; since M9 the
+  The cursor window lights the grid's lines from above. ≥768: one row, Resume · GitHub · LinkedIn · email pill (672 px, in a 720 px column at 768; since M9 the
   pill's box always holds its grown size, and it comes last so that room never sits between two
   controls). 640-767: the same, with the pill on its own row. 390 (everything below 640): same
   stack, padding 40/32. Row 1: Resume filling the row, then GitHub and LinkedIn as icons (44 × 44
@@ -527,7 +539,7 @@ reduced motion.
   current, 1-3 bullets, technologies, visible, order, logo fields); degrees in
   `src/content/education/` (school, degree, location, graduation, coursework, visible, order, logo
   fields). Until M10b both were one collection with `kind`.
-- Layout: vertical list with a 1 px dashed `--color-border-strong` rule on the left and 9 px nodes
+- Layout: from 1024 beside the section's title (2.6), its h2 on two lines there. Vertical list with a 1 px dashed `--color-border-strong` rule on the left and 9 px nodes
   (2 px accent ring, bg fill) centered on the first title line; text indented 24 px; entries 24 px
   apart, 32 px at ≥768. ≥640: dates right-aligned on the title row. <640: dates under the org line
   (source order stays title → org → dates).
@@ -601,7 +613,11 @@ reduced motion.
   order), `showGithub` / `showDemo` (a button shows when its toggle is on and its URL is filled; a
   missing one needs `linkNote`) and `showStars` (below).
 - Image box (project-cards-v2, 8.47; `ProjectFrame.astro`): 16:10 for every frame, so a card's height
-  never depends on it, clipped to the card's top corners with a 1 px `--color-border` line under it.
+  never depends on it, clipped to the card's top corners, inside a solid frame in the card's accent
+  (`--card-accent`, from the project's `accent`) on all four sides: 3 px, 4 from 640 (`--card-frame`; Wide layout,
+  Aarush's call; a 1 px `--color-border` line under the box until then). It shows at rest, in every
+  `imageFrame` type and on the All projects cards, and sits inside the card's surface, so it lifts and tilts with
+  the card; the glare passes over it like the rest of the card.
   `imageFrame` picks what's inside (`none` by default); everything in a frame is sized in container units
   of the box (cqw), so it scales with the card:
   - `none`: the image edge to edge (below).
@@ -699,7 +715,10 @@ reduced motion.
     pink, aqua (aqua → blue), orange (orange → rose), rose; the others violet → pink.
 - Images all load lazily: the section starts below the first screen at 390, 768 and 1440, so the
   LCP is the hero one-liner (M5).
-- Layout: 1440/768: 2 × 2 grid, gap 16 px, cards 352 px wide. 640-767: 2 columns. 390: 1 column.
+- Layout: from 640: 2 columns, gap 16 px, cards 496 px wide in the full column (480 at 1024, 352 at 768). 390: 1
+  column. The images' `sizes` still say 352 px from 768, so they can look soft on 2x screens above that until
+  the next milestone gives the section its own layout (Aarush's call). /projects: 2 columns 24 px apart, 492 px
+  cards, with `sizes` to match (8.49). The overlay keeps 352 px columns.
   Cards in a row share a height.
 - Tag targets (project-cards-v2; M11 had the same areas on `::after`): each tag button is 16 px of text
   in a 22 px chip, so its `::before` reaches past the chip, from inside its 1 px border. Fine pointers:
@@ -756,7 +775,8 @@ reduced motion.
   chip (rule in 2.2) sits on a 20 px white plate (`radius-sm`) at 14 px.
 - Layout: chips wrap with an 8 px gap. Heading → chips 8; groups 16 apart, so the groups read as one
   section. Phones (<640, polish 2m, 2.5): rows 12 apart, heading → chips 12, groups 24 apart, the first
-  group 24 under the h2. At 1440 and 768 each group is one row; Frameworks (six chips) wraps to two rows
+  group 24 under the h2. From 1024 the groups sit beside the section's title (2.6) in 704 px, where
+  today's Languages (nine chips) and Frameworks (six) take two rows. At 768 Frameworks is one row; it wraps to two
   at 390 and 640-767 and three at 320-360 (polish 2n, 8.45).
 - Interactions (M9d, 8.19): a chip that a visible project uses leads to the projects and moves the
   projects built with it to the top (`#projects?tech=<slug>`). Since polish 2b it's a
@@ -789,8 +809,9 @@ reduced motion.
   the seed shows the seed's own date. Below 768, where the calendar is cropped, it goes on " · last 26
   weeks shown" (22 below 368; M11), the phrase kept whole, so the year's total doesn't read as the
   six months on screen.
-- Layout: cells 10 px + 3 px gap, radius 2 (`radius-xs`), one column per week, Sunday on top, colored
-  `--color-gh-0` … `--color-gh-4`. ≥768: the whole year, 53 weeks (686 px; 54 if GitHub sends 54).
+- Layout: from 1024 beside the section's title (2.6). Cells 10 px + 3 px gap (across, the gap stretches from
+  2 px, 2.5), radius 2 (`radius-xs`), one column per week, Sunday on top, colored
+  `--color-gh-0` … `--color-gh-4`. ≥768: the whole year, 53 weeks (634 px at least; 54 if GitHub sends 54).
   <768: the latest 26 weeks (335 px). <368: the latest 22 (283 px), because 26 weeks need a 367 px
   viewport and 360 px phones would scroll sideways. Cropping always drops the oldest weeks ("right-
   aligned" in the M1 spec); the calendar itself stays left-aligned with the heading. Month labels
@@ -831,7 +852,8 @@ reduced motion.
 - Content: eyebrow "Contact" + `h2` "Let's talk" · one short line (`body`, muted, `text-wrap:
   pretty`; Sections' contact text, wording TODO) · the CopyEmailButton · Resume (outline ResumeButton) ·
   GitHub and LinkedIn SocialLinks (M9: the hero's components, email first).
-- Layout: left-aligned. ≥768: one row, pill then Resume, GitHub, LinkedIn (664 px; the pill's box
+- Layout: left-aligned, from 1024 beside the section's title (2.6). ≥768: one row (but 1024-1037, where the 672 px
+  beside the title are a few short, so the links wrap as at 640-767), pill then Resume, GitHub, LinkedIn (664 px; the pill's box
   always holds its grown size, so hovering never moves anything). 640-767: the links wrap under the
   pill as a group. <640: the pill fills the row; then Resume fills the next row beside the GitHub and
   LinkedIn icons (44 × 44), as in the hero. Visual order is DOM order. Phones (polish 2m, 2.5): 12 px
@@ -863,8 +885,8 @@ reduced motion.
   container (`container: wordmark`), and `em` is the first name's width in em, summed at build time from a
   table of Manrope 800 advance widths (`src/data/wordmark-widths.ts`, per character the wider of Manrope and
   its Arial Bold fallback, since fonts are `optional`; kerning only narrows a word, so it's an upper bound:
-  3.56 for "Aarush"). Measured (Chrome and WebKit): 98.3% of the column at every width, 202.4 px type in the
-  720 px column from 768 (box 162 px), 166.5 at 640, 100.7 at 390, 81 at 320; no horizontal scroll from 320
+  3.56 for "Aarush"). Measured (Chrome and WebKit): 98.3% of the column at every width, 283 px type in the
+  1008 px column from 1056 (Wide layout), 202.4 px at 768 (box 162 px), 166.5 at 640, 100.7 at 390, 81 at 320; no horizontal scroll from 320
   to 1920. (Polish/elements showed the full name at 81.2 px from 768 and switched to "Aarush" at the 80 px
   display size below 458 px with a build-time container query; that switch is gone.) The box is 0.8em tall (line-height 1; capitals
   from 0.16em, baseline 0.88em) and a mask fades it: solid to 40% of the box (0.32em, just under the cap
@@ -916,10 +938,9 @@ reduced motion.
 
 ## 5. Wireframes
 
-### 1440 (768 column centered; 336 px margins not drawn)
+### 1440 (1056 column centered; 192 px margins not drawn)
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 3px progress      │
 │ Aarush Penmetsa                      Experience  Projects  Stack  (Resume ↗) │ 64 sticky
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  ╭────╮                                                                      │
@@ -931,26 +952,21 @@ reduced motion.
 │  [ Resume ↗ ]  ◯ GitHub ↗  ◯ LinkedIn ↗  [ ✉ penmetsa.aarush@gmail.com ]     │
 │                                         (faint static grid, fades out)       │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│  Background                                                                  │
-│  Experience & Education                                                      │
-│  ┆                                                                           │
-│  ◉ Role (h3)                                             Sep 2025 – Present  │
-│  ┆ Org · City, ST                                                            │
-│  ┆   • Impact bullet with a number                                           │
-│  ┆ [ts] [react]                                                              │
-│  ◉ Role (h3)                                                 May – Aug 2026  │
-│    Org · City, ST · bullets · tags                                           │
-│                                                                              │
-│  ┌────────────────────────────────────────────────────────────────────────┐  │ education tile
-│  │ Degree (TODO)                                        Expected May 2028 │  │
-│  │ University of Virginia · Charlottesville, VA                           │  │
-│  │ Relevant coursework: ...                                               │  │
-│  └────────────────────────────────────────────────────────────────────────┘  │
+│  Background          ◉ Role (h3)                      Sep 2025 – Present     │
+│  Experience &        ┆ Org · City, ST                                        │
+│  Education           ┆   • Impact bullet with a number                       │
+│                      ◉ Role (h3)                          May – Aug 2026     │
+│  (240 px, then 64      Org · City, ST · bullets                              │
+│  between columns)    ┌──────────────────────────────────────────────────┐    │ education tile
+│                      │ Degree (TODO)                  Expected May 2028 │    │
+│                      │ University of Virginia · Charlottesville, VA     │    │
+│                      │ Relevant coursework: ...                         │    │
+│                      └──────────────────────────────────────────────────┘    │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  Featured                                                                     │
 │  Projects                                                (h2 24/32)          │
 │  ┌──────────────────────────────┐  ┌──────────────────────────────┐          │
-│  │ [ image 16:10  352×220 ]     │  │ [ image 16:10 ]              │          │
+│  │ [ image 16:10, accent frame ]│  │ [ image 16:10 ]              │          │
 │  │ Title (h3 20/28)             │  │ Title                        │          │
 │  │ What it is and why.          │  │ What it is and why.          │          │
 │  │ ● 120 users  ↗ 40% faster    │  │ ϟ 80 ms  $ 1.2k saved        │          │
@@ -961,35 +977,29 @@ reduced motion.
 │  │ ...                          │  │ ...                          │          │
 │  └──────────────────────────────┘  └──────────────────────────────┘          │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│  Tools I use                                                                  │
-│  Tech stack                                                                   │
-│  Languages                                                                    │
-│  [▣ Python] [▣ TypeScript] [▣ Java]                       34 px chips, wrap   │
-│  Frameworks                                                                   │
-│  [▣ React] [▣ Astro] [▣ Tailwind CSS] [▣ FastAPI] [▣ Spring Boot] [▣ PyTorch] │
-│  Developer Tools                                                              │
-│  [▣ Git] [▣ Docker] [▣ PostgreSQL]                                            │
+│  Tools I use         Languages                                               │
+│  Tech stack          [▣ Python] [▣ TypeScript] [▣ Java]                      │ 34 px chips, wrap
+│                      Frameworks                                              │
+│                      [▣ React] [▣ Astro] [▣ Tailwind CSS] [▣ FastAPI]        │
+│                      [▣ Spring Boot] [▣ PyTorch]                             │
+│                      Developer Tools                                         │
+│                      [▣ Git] [▣ Docker] [▣ PostgreSQL]                       │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│  On GitHub                                                                    │
-│  Activity                                                                     │
-│   Oct  Nov  Dec  Jan  Feb  Mar  Apr  May  Jun  Jul  Aug  Sep                  │
-│  ▪▪▫▪▪▪▫▫▪▪▪▪▪▫▪▪▪▪▪▪▫▪▪▪▪▪▪▪▫▪▪▪▪▪▪▪▪▫▪▪▪▪▪▪▪▪▪▪▫▪▪▪▪ (7 rows × 53)      │
-│  N contributions in the last year · View profile ↗        Less ▫▪▪▪▪ More     │
+│  On GitHub            Oct Nov Dec Jan Feb Mar Apr May Jun Jul Aug Sep        │
+│  Activity            ▪▪▫▪▪▪▫▫▪▪▪▪▪▫▪▪▪▪▪▪▫▪▪▪▪▪▪▪▫▪▪▪▪▪▪▪▪▫▪▪▪▪▪▪▪▪▪▪▫▪▪▪▪   │ 7 rows × 53
+│                      N contributions · View profile ↗    Less ▫▪▪▪▪ More     │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│  Contact                                                                      │
-│  Let's talk                                                                   │
-│  One short line.                                                              │
-│  [ ✉ penmetsa.aarush@gmail.com ]   (Resume ↗)  ◯ GitHub ↗  ◯ LinkedIn ↗       │
+│  Contact             One short line.                                         │
+│  Let's talk          [ ✉ email ]   (Resume ↗)  ◯ GitHub ↗  ◯ LinkedIn ↗      │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │                   © 2026 Aarush Penmetsa · Built with Astro                   │
-│         A A R U S H  (180px wordmark, centered, cropped, decorative)          │
+│         A A R U S H  (first name, as wide as the column, decorative)          │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### 390 (16 px gutters, 358 px content)
 ```
 ┌──────────────────────────────────┐
-│▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░░░░░░░░░░│ 3px
 │ Aarush P.        (Resume) [Menu] │ 64 sticky
 ├──────────────────────────────────┤
 │ ╭────╮  Aarush                   │
@@ -1203,7 +1213,7 @@ through `getComputedStyle`; output and stitched captures in `reference/thegr8bin
 | Scrollbar, caret | Browser default (dark) | Palette (8.4) |
 | `theme-color` | `bg` via `color('bg')` | Unchanged |
 | Favicon, OG image | Built from tokens; gradient bar in accent → cyan → yellow | Brand gradient; og.png regenerated |
-| Loading / progress bar | The 3 px scroll-progress bar (there is no loading bar) | Brand gradient |
+| Loading / progress bar | The 3 px scroll-progress bar (there is no loading bar) | Brand gradient (removed in Wide layout) |
 | Effects duplicated between link components | "Hover or focus" state blocks repeated in ResumeButton, SocialLink and CopyEmailButton; `motion-safe:active:scale-98` ×4; `transition-colors duration-fast ease-standard hover:text-link-hover` repeated in Header, MobileMenu and Footer; the arrow nudge lives only in ProjectCard (card-level, 4 px right); hover gating mixes `(hover:hover) and (pointer:fine)` and plain `hover:` | One `interact:` variant; `ui-timing`, `ui-link` and `press` utilities; shared `--io-*` in/out timing on every link and button; one arrow rule (8.10) |
 | Reduced motion | The global rule covers every CSS effect; ScrollReveal skips itself; nothing bypasses it | Same, plus every 9a effect has its own fallback (8.5) |
 | `will-change` | ResumeButton keeps `will-change: transform` permanently (the M9 pill-shape fix) | Kept as the one exception to "only while interacting" (Aarush, M9a) |
@@ -1243,7 +1253,7 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 
 ### 8.4 Where the colors go
 - **Brand gradient** `--gradient-brand`: accent → accent-2 → accent-3, interpolated in OKLCH. Used by
-  the scroll-progress bar, the favicon bar and the OG image's top rule. Yellow leaves the gradient
+  the favicon bar and the OG image's top rule (and the scroll-progress bar until Wide layout). Yellow leaves the gradient
   so it only ever means "a number".
 - **Section eyebrows** follow the same journey down the page (each section sets `--section-accent`):
   Experience accent, Projects accent-2, Stack accent-3, Activity accent-4, Contact accent-5 (amber,
@@ -1271,7 +1281,8 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
   reads `#2e2e2e` all round in Chrome and WebKit; hovered, the same pixels as before (`#7788b7` left,
   `#da7632` bottom right); in, opacity .62 at 49 ms and .95 by 132 ms; out, under .05 by 264 ms; one
   frame under reduced motion.
-- **Project cards** (M9b, 8.15): each card's `accent` tints its glare, hover ring and tag borders;
+- **Project cards** (M9b, 8.15): each card's `accent` draws the frame around its image at rest (Wide layout, 4.4) and
+  tints its glare, hover ring and tag borders;
   the links keep GitHub green and `--color-demo`. Since the color system the accent also colors the
   metrics' icons (the users dot stays `--color-live`); before, metrics were all `--color-metric` yellow.
   Card text tiers (polish/card-text, Aarush: the card read as too wordy): the color system left the
@@ -1320,7 +1331,7 @@ Rules:
   a press goes down on `--ease-out` and comes back on `--ease-spring`; fills (Resume sweep, the GitHub,
   LinkedIn and Live demo icon fills, the email border) `--ease-in-out` both ways; exits `--ease-in`. Web
   Animations read the same tokens. Pointer-follow effects (cursor glow, tilt, magnet) keep their lerp.
-  Linear only where the time is the scroll (progress bar, parallax) and in the users dot's fade (8.23).
+  Linear only where the time is the scroll (the parallax) and in the users dot's fade (8.23).
 - `--dur-reveal`, `--ease-standard` and `--ease-out-soft` are retired.
 - Nothing animates on its own (M9c removed the breathing glow and the wash drift). Even M10a's users dot,
   planned here as the one exception, pulses only while its card is hovered or focused (8.23).
@@ -2210,7 +2221,7 @@ fetched when it opens except the lazy images.
 - The grid (`AllProjectsGrid`, `wide`): three 352 px columns from 1024 (`--container-overlay`: 1088 px
   plus 24 px gutters), two at 640-1023 (720 px at 768), one below 640 (358 px at 390); 16 px gaps; 24 px
   under the bar, a section gap at the end. Image `sizes` follow those columns; `loading="lazy"`.
-- /projects (no JS) uses the same grid in the page column (two columns), with `h2` card titles under
+- /projects (no JS) uses the same grid in the page column (two columns, 24 px apart since Wide layout), with `h2` card titles under
   its `h1`.
 
 ```
@@ -2697,11 +2708,10 @@ scrolls, and the page's height never changes once it has loaded.
   the page and add 16-20 px of scroll height until it lands: its wrapper clips it (`overflow-y: clip`).
   Every image has width and height; both fonts are `optional` (8.27).
 - **History while scrolling**: none. Positions are remembered by Navigation API entry key (8.27).
-- **The reading-progress bar** (4.0) has both keyframes written out (`from { transform: scaleX(0) }`).
-  With only `to`, WebKit (Safari 26) drew the scroll-driven bar from the base value at the square of the
-  progress (36% down showed 13%, 60% showed 36%) and flipped to the right value for single frames as a
-  scroll started: the bar lagged and jumped back, "to random places". Any future scroll-driven keyframes
-  write both ends too (the parallax's already did).
+- **Scroll-driven keyframes write both ends** (`from` and `to`), as the parallax's do. With only `to`, WebKit
+  (Safari 26) drew the reading-progress bar (removed in Wide layout, 4.0) from the base value at the square of
+  the progress (36% down showed 13%, 60% showed 36%) and flipped to the right value for single frames as a
+  scroll started: it lagged and jumped back, "to random places".
 - **The scroll lock** (menu and overlay, `window.scrollLock` in Base.astro's head script, CSS in
   global.css):
   - `hold()`, just before `showModal()` (and in the inline script that opens a shared `#all-projects`
@@ -2709,10 +2719,9 @@ scrolls, and the page's height never changes once it has loaded.
     html is `overflow: hidden` with `scrollbar-gutter: stable`, and the body is `position: fixed`,
     `inset-inline: 0`, `top: -y`: pinned exactly where it was, the iOS-safe way (`overflow: hidden`
     alone can let iOS Safari scroll or rubber-band the page). The sticky header stays at the top.
-  - Scroll-driven animations (the progress bar, 4.0; the first card's parallax image, 8.17) are paused
-    first, where they are (`getAnimations()`, only those on a scroll or view timeline). The root's
-    timeline goes inactive while pinned, so the progress bar shows `--scroll-lock-progress` (the page's
-    progress at `hold()`) instead.
+  - Scroll-driven animations (the first card's parallax image, 8.17) are paused first, where they are
+    (`getAnimations()`, only those on a scroll or view timeline). (`--scroll-lock-progress`, which held the
+    progress bar's place, went with the bar in Wide layout.)
   - `release()`: on every close (X, Esc, backdrop, a menu link, Back, the 768 px switch): drops the
     attribute and scrolls back to exactly the stored y, instantly, in the same task, then resumes the
     paused animations. A menu link releases before the browser starts its scroll to the section.
@@ -3046,7 +3055,7 @@ Durations, effects and reduced motion are unchanged. The one change in effect is
   `easeIn` in `readTiming`).
 - **Reversals**: the nav wave's in-passing letters come back on `--ease-in-out` (they went back on
   ease-out), and the metric flicker's dips run on `--ease-in-out` per keyframe (they were linear).
-- **Left linear on purpose**: the progress bar and the featured parallax (their time is the scroll), the
+- **Left linear on purpose**: the progress bar (removed in Wide layout) and the featured parallax (their time is the scroll), the
   users dot's fade (8.23), the discrete `visibility`/`display`/`overlay` steps, and the constant hold
   segments in Web Animations. Pointer-follow effects keep their lerp. No `transition: all` anywhere.
 - **QA** (`qa/polish-2h/`): `frames.mjs` (LABEL=before|after) pauses and seeks every transition on the
@@ -3700,3 +3709,27 @@ Aarush's answers to 8.47's open questions.
   only (`tag-hit.mjs`): touch C 44 × 44, mouse C 35 × 30 (unchanged), no overlaps at 390 and 320;
   `tags-c-touch-390.png`, `tags-c-mouse-390.png`.
 
+### 8.49 Wide layout and card frames (feat/wide-layout)
+The first step of the scroll redesign: no progress bar (4.0), a 1056 px column (2.6), title and content side by side
+from 1024 in four sections (2.6), and an accent frame around every project image (4.4). Content, colors, fonts, the
+hero and the cards' interactions are locked (CLAUDE.md).
+
+**Measured** (local production build, `qa/wide-layout/`; browser and phone frames on a throwaway copy whose
+projects were set to them, never committed):
+- Column (`geom.mjs`, Chrome and WebKit, 13 widths from 320 to 1920): every section on the same edges, no running
+  text past 65ch, the graph and its key within 1 px of both edges (WebKit rounds up to 0.7 px, as on main), the
+  wordmark at 98.3% of the column. No horizontal scroll at 32 widths from 320 to 1920 on /, /projects/ and the 404.
+- Below 1024, moving the sections into `SectionStage` changed nothing (`same.mjs`): 1,074 element boxes identical at
+  1023, 900, 768, 767, 640, 390 and 320, both engines.
+- Card hover (`hover.mjs`, main on :4324): 1,057 computed values per run (lift, tilt, glare, ring, title, shimmer,
+  zoom, tags, metrics, magnet, their timings, and the overlay's cards) equal main's at 1440 (Chrome, WebKit) and
+  768 (Chrome).
+- Frame under tilt (`tilt.mjs`, `tilt-video.mjs`): at rest and tilted toward each corner, the whole line and its
+  four corners are drawn for all three frame types. WebKit is read from video frames: its screenshot API draws a
+  3D transform without the perspective.
+- Images on /projects and in the overlay at 2x (`sharp.mjs`): every file is at least twice its rendered width at 320,
+  390, 768, 1024, 1440 and 1920, in every frame type (at 1440: 482 px bare from 1080, 437 browser from 960, 88 phone
+  from 320), so no larger width was added.
+- The image box with its frame: 311.75 px tall on a 496 px card, 221.75 on 352 (219.75 before).
+- Scroll lock (`lock-probe.mjs`): page and parallax hold still behind the menu and the overlay, exact position back.
+  The entrance rules (8.39), the skim test and the nav landings (64 px, 40 on phones) pass.
