@@ -23,6 +23,7 @@
 - [x] Wide layout and card frames (feat/wide-layout)
 - [x] Projects section (feat/projects-section)
 - [x] Technology filter (feat/tech-filter)
+- [x] Pinned sections (feat/pinned-sections)
 
 ## Tweaks backlog
 Small polish items, worked in batches (one branch per batch, one commit per tweak). Nothing open.
@@ -393,8 +394,31 @@ Technology filter (feat/tech-filter):
 - [x] The "<Tech> first" pill, `tech-order.ts` and the generated order CSS are gone. Lighthouse mobile 100 ×3. Measured in
   DESIGN.md 8.51.
 
+Pinned sections (feat/pinned-sections):
+- [x] Each section's title holds still while its content scrolls past, then fades out as the next takes over; below 1024
+  it's a row under the header. CSS only: sticky and scroll-driven animations.
+- [x] Content fades out under the header as it leaves; project cards keep their frosted glass. Nothing is left dim where
+  the page or the All projects menu ends.
+- [x] Nav links land a title exactly on its pin, tabbing backwards never hides a control, and the menu and overlay move
+  nothing behind them (in Firefox too, where the header used to jump). Lighthouse mobile 100 ×3. Measured in DESIGN.md 8.52.
+
 ## Decisions
 (date - decision - why)
+- 2026-12-30 - Pinned sections: titles pin from 640 px of height, in their own column from 1024 px and as a row under the header
+  below; position: sticky and scroll-driven animations, no script (Aarush's CSS and values). Experience never starts dimmed,
+  Activity never fades out (Aarush).
+- 2026-12-30 - Pinned sections: DESIGN.md section 8.52, not 8.49 as briefed - 8.49 to 8.51 were taken.
+- 2026-12-30 - Pinned sections: fading content also gets its fade added back over the page's last 112 px (Claude) - at 1440 x 900 the
+  page ended with Activity's calendar at 45%.
+- 2026-12-30 - Pinned sections: on screens 1088 px tall or more the title before the last doesn't fade, past 1792 none does; the next
+  pushes it away (Claude) - Tech stack's title ended the page half faded there. Reduced motion looks the same.
+- 2026-12-30 - Pinned sections: a title is never taller than two heading lines and the line; a longer heading shortens the
+  line (Claude) - so any heading is gone before it unpins, with one fade distance.
+- 2026-12-30 - Pinned sections: below 1024 the row's padding is cancelled by its margins, where the brief's CSS added 24 px a section
+  (Claude) - a small phone whose toolbar crosses 640 px mid-scroll would have shifted the page, and the spacing stays as it was.
+- 2026-12-30 - Pinned sections: Firefox's scroll lock keeps the body unpinned (Claude) - sticky stops inside a fixed body there, so
+  titles (and, before this, the header) left the screen when the overlay opened.
+
 - 2026-12-30 - Technology filter: a checklist and chips replace the "<Tech> first" pill (polish 2e) and tech-order.ts
   (Aarush). No filter: his own order (allOrder), all in color.
 - 2026-12-30 - Technology filter: a project matches when it uses any of the chosen technologies; matches come first in
@@ -1704,6 +1728,8 @@ Technology filter (feat/tech-filter):
 - M10a: screen readers hear "Users: 120 weekly active users" and so on. Keep the labels, or reword
   any (Percentage, Result)?
 
+- First-scroll entrances (next milestone): in WebKit a project card's blur stays off after its entrance until something repaints
+  it, on main too (DESIGN.md 8.52). Fix it when the entrances change; `qa/pinned/wk-rest.mjs` with `NOSETTLE=1` shows it.
 - Technology filter: a grey card's body text is at most 4.4:1 and its role line and tags 2.8:1 (the brief asks for 4.5:1), back
   to full on hover or focus. Keep `opacity(0.55)`, or raise it? 0.57 brings the body text to 4.5, and about 0.8 the rest.
 
