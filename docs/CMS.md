@@ -192,7 +192,7 @@ use steps of 10 (10, 20, 30) so a new item can go between two others (15). New e
 | Image focus | Center, Top or Bottom: the part kept when the image is cropped to the card's 16:10 frame (and each phone screen's). The Browser frame always shows a screenshot from the top. |
 | Image frame | How the card shows the image; the image box stays 16:10 either way. None: edge to edge. Browser: in a browser window with the live demo's address in its bar. Phone: in a phone outline, with the More images beside it. What to upload: below. |
 | More images | Phone frame only: up to 2 more phone screenshots. With 3 screens the Image is the middle one, a little larger and in front. Ignored by the other frames. The Image alt text should describe all the screens. |
-| Technologies used | 1-6 technologies, shown as tags in this order. Each tag also filters the projects. New technologies are added under Technologies first. |
+| Technologies used | 1-6 technologies, shown as tags in this order. Each tag on the featured cards also opens View all projects with that technology first. New technologies are added under Technologies first. |
 | GitHub URL | The repo. Used by the GitHub button and the stars. |
 | Show GitHub link | The GitHub button shows when this is on and the URL is filled. |
 | Show GitHub stars | The star count beside the title shows when this is on and the GitHub URL is a repo (`https://github.com/owner/repo`), whether or not the GitHub button shows. Counts are fetched at build time, never typed in; the build warns if this is on without a repo URL. |
@@ -200,9 +200,9 @@ use steps of 10 (10, 20, 30) so a new item can go between two others (15). New e
 | Show live demo link | The Live demo button shows when this is on and the URL is filled. |
 | Missing link note | Required whenever a button doesn't show: one line on why ("No live demo: it needs a local GPU."). Shown after the links, on the same row; keep it short so it fits beside them. |
 | Metrics | Up to 3 results under the summary, each a Text ("120 weekly active users") and an Icon. Keep each Text to 60 characters, about two lines; 40 or fewer fit on one line (the build warns over 60, without failing). Icon "Auto" picks it from the text: users/active → users, % → percentage, ms/faster/latency → speed, $ → money, hours/minutes/saved → time, downloads/installs → downloads, anything else → other. |
-| Featured | In the Projects section's grid, which always shows 4: the first 4 featured projects by Featured order (filled from the All-projects order if fewer than 4 are featured). Every visible project is in View all projects either way. Picking a technology shows the first 4 projects built with it, in All-projects order (filled with the others), and "View all N … projects" when more than 4 use it. |
-| Featured order | Position in the grid. Empty: uses the all-projects order. |
-| All-projects order | Position in View all projects and on /projects, and in the grid while a technology is chosen. |
+| Featured | In the Projects section, which shows only the featured projects, by Featured order, 4 at most (if none is featured, the first 4 in All-projects order). Every visible project is in View all projects either way. Picking a technology opens View all projects with the projects built with it first. |
+| Featured order | Position in the Projects section. Empty: uses the all-projects order. |
+| All-projects order | Position in View all projects and on /projects. |
 | Visible | Off hides the project everywhere. |
 | Accent | The card's color: its glow, hover ring and tags. Default Auto: match cover image. See Project colors below. |
 | Accent hex | Only with Accent set to Custom hex: `#` and six hex digits, e.g. `#ff5a36`. |
@@ -288,7 +288,7 @@ A group with no visible technologies isn't shown, so an empty group never leaves
   files, as with technologies), so nothing that points at it breaks.
 - **Reorder groups**: change their Order numbers. The list in Tech groups is sorted the same way.
 - **Hide a group**: turn Visible off. Its chips leave the Tech stack, but projects still show those
-  technologies as tags, and the tags still filter the projects. The build log lists what it hid:
+  technologies as tags, and the tags still open View all projects with it first. The build log lists what it hid:
 
   ```
   cms:check note: the tech group "Developer Tools" (src/content/tech-groups/developer-tools.yml) is hidden, so the Tech stack leaves out Git, Docker, PostgreSQL. Projects that use them still tag them.

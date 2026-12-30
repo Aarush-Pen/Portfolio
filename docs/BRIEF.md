@@ -61,7 +61,10 @@ Experience, Education, Sections); the files are YAML in src/content/ and docs/CM
   and its URL is filled; otherwise a one-line note says why), an image with alt text and a focus
   (center / top / bottom) for the 16:10 crop, and up to three metrics (M10a; it was one optional
   impact line), each with a number where possible. Featured, featured order, all-projects order,
-  visible, accent and the title shimmer's two colors complete the form (M10b). Simple fields:
+  visible, accent and the title shimmer's two colors complete the form (M10b). The section shows the
+  featured ones only, four at most, stacked as landscape cards; every visible project is in View all
+  projects, and picking a technology opens it with that technology first (Projects section milestone).
+  Simple fields:
   - `metrics`: a list of 0-3 rows; a row left empty is skipped.
     - `text`: what the card shows, e.g. "120 weekly active users" or "40% faster load time".
     - `type`: the icon. `auto` (the default, also when empty) picks it from the text at build time:

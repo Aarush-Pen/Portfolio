@@ -265,12 +265,13 @@ Site 1 uses the Tailwind 4 px scale (measured frequency: 8 ×107, 4 ×78, 16 ×3
   Aarush's call; 768 px until then, site 1's `max-w-3xl`). Content width: 1008 px from 1056, viewport − 48 px
   at 640-1055, viewport − 32 px at <640. The header, hero, sections and footer share it through `page-column`.
   Body text stays at `--container-measure` (65ch).
-- Two-column sections (Wide layout; `ui/SectionStage.astro`): Experience, Tech stack, Activity and Contact.
+- Two-column sections (Wide layout; `ui/SectionStage.astro`): every section but the hero (Projects since the
+  Projects section milestone).
   From 1024: `grid-template-columns: 15rem minmax(0, 1fr)`, column gap 4rem, so a 240 px title column (eyebrow,
   h2) and the content in 704 px (672 at 1024), their tops level. Below 1024 the title sits above the content, as
   before. Markup: `section.stage.pt-section > div.stage-title > div.stage-title-inner` (eyebrow, h2), then
-  `div.stage-body` (the slot); its first item is `mt-heading stage-first`. Projects keeps its title on top until
-  the next milestone gives it its own layout.
+  `div.stage-body` (the slot); its first item is `mt-heading stage-first`. Each section comes directly after the
+  one before it in `<main>`, with no script, style or dialog between them (Projects keeps its menu and scripts in the slot).
 - Breakpoints: Tailwind defaults, the same on sites 1 and 2 (measured media queries): `sm 640`,
   `md 768`, `lg 1024`, `xl 1280`. The layout changes only at 640, 768 and 1024.
 - Site 1 uses no CSS grid (flex only). Ours uses grid for projects and tech cards.
@@ -594,21 +595,20 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
 
 **4. Projects** (site 1 content model, our layout)
 - Purpose: proof of ability, one click from the nav, right after Experience & Education.
-- Content: eyebrow "Featured" + `h2` (with the "<Tech> first ×" pill on its line while a technology is
-  first, M9d) · exactly four cards (polish 2e, 8.33; fewer only when fewer projects are visible): the
-  `featured` projects by `featuredOrder`, filled from `allOrder` when fewer than four are featured (the
-  first one's image has a gentle scroll parallax) · "View all N <Tech> projects ↗" under the grid while
-  more than four use the chosen technology (8.33) · two buttons at the end (site 1's "show all" position, M9e): "View
-  all projects" (outline Button, grid icon; opens the All projects overlay, 8.21, or /projects without
-  JS) and "All repos on GitHub ↗" (an outline FillLink: GitHub's green fill, label and outline, arrow
-  nudge; "View all repos" until M11, when the fresh-eyes review couldn't tell the two apart).
-  Side by side and centered from 640, stacked full width below. They replace M4's "All repos on GitHub".
+- Content: eyebrow "Featured" + `h2` · the `featured` projects by `featuredOrder`, stacked, four at most
+  (`sectionProjects` in `src/lib/projects.ts`; the first ones in All projects order when none is featured, and
+  never filled up with projects that aren't featured; the first one's image has a gentle scroll parallax) · two
+  buttons under them, aligned left with the cards: "View all projects" (outline Button, grid icon; opens the All
+  projects overlay, 8.21, or /projects without JS) and "All repos on GitHub ↗" (an outline FillLink: GitHub's green
+  fill, label and outline, arrow nudge; "View all repos" until M11, when the fresh-eyes review couldn't tell the
+  two apart). Side by side from 640, stacked full width below. (Projects section milestone, Aarush's call. From
+  polish 2e the section was a grid that always showed four, filtered by a technology, 8.33.)
   Both always render (8.48): project-cards-v2 showed "View all projects" and the overlay only with more
   than four visible projects, and Aarush put them back right after.
 - Data (M9e): `visible` (default true; hidden projects show nowhere), `featured` (default false: the
-  grid is a curated set), `featuredOrder` (the grid; empty means `allOrder`'s place) and `allOrder` (All
+  section is a curated set), `featuredOrder` (the section; empty means `allOrder`'s place) and `allOrder` (All
   projects; empty sorts last, then by title). They replace `order`. `src/lib/projects.ts` reads them
-  (`getProjects`: visible, by `allOrder`; `featuredProjects`). M10b puts them in the Pages CMS form,
+  (`getProjects`: visible, by `allOrder`; `sectionProjects`). M10b puts them in the Pages CMS form,
   with `technologies` (1-6 references to the technologies collection, by file name; the tags, in
   order), `showGithub` / `showDemo` (a button shows when its toggle is on and its URL is filled; a
   missing one needs `linkNote`) and `showStars` (below).
@@ -661,7 +661,7 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
   never inside the dates; `<time>` elements, the dash read as "to". Nothing shows without `start`; the
   schema rejects an end (or current) without a start, and an end before the start. Dates never sort:
   Featured order and All-projects order stay the only order.
-- Balance (project-cards-v2): a row's cards share a height and the links sit at the bottom, so the shorter
+- Balance (project-cards-v2; now for the portrait cards side by side at 640-767, the overlay and /projects): a row's cards share a height and the links sit at the bottom, so the shorter
   card has an empty band above its links (Neurotech: ~110 px on main). The band comes from the taller
   card's extra lines, so the content rules keep it small: the link note shares the link row, the dates
   share the role line, and metrics stay short (below; 8.47, 8.48).
@@ -715,11 +715,17 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
     pink, aqua (aqua → blue), orange (orange → rose), rose; the others violet → pink.
 - Images all load lazily: the section starts below the first screen at 390, 768 and 1440, so the
   LCP is the hero one-liner (M5).
-- Layout: from 640: 2 columns, gap 16 px, cards 496 px wide in the full column (480 at 1024, 352 at 768). 390: 1
-  column. The images' `sizes` still say 352 px from 768, so they can look soft on 2x screens above that until
-  the next milestone gives the section its own layout (Aarush's call). /projects: 2 columns 24 px apart, 492 px
-  cards, with `sizes` to match (8.49). The overlay keeps 352 px columns.
-  Cards in a row share a height.
+- Layout (Projects section milestone): the section's two columns (2.6), cards 24 px apart in one list.
+  - From 768 landscape cards (`row`, `data-row`), 704 px wide from 1056 (672 at 1024, 720 at 768): a 20rem image
+    column and the text beside it, 24 px apart. The image box is on top of the tags; the title, role, summary and
+    metrics are on top of the links. The bottom row is as tall as its taller side, both centered on it, 16 px under
+    the content; the padding is `--spacing-card`, 8 px less at the bottom (the links have their own). The image
+    box has all four corners rounded (`radius-sm`). `.card-content` is `display: contents`, so the DOM order stays
+    image, text, tags, links. CSS layout only: every interaction is 8.15's.
+  - 640-767: portrait cards, two side by side. Below 640: one column.
+  - Images: `sizes` 312 px from 768 (20rem less the 4 px frame), half the column from 640, the column below.
+  - /projects: 2 columns 24 px apart, 492 px cards, with `sizes` to match (8.49). The overlay keeps 352 px columns.
+    Both keep the portrait card (they don't pass `row`), and cards in a row share a height.
 - Tag targets (project-cards-v2; M11 had the same areas on `::after`): each tag button is 16 px of text
   in a 22 px chip, so its `::before` reaches past the chip, from inside its 1 px border. Fine pointers:
   4 px past the border on every side (half the 8 px gap), 30 px tall, so neighbors' areas meet and never
@@ -728,19 +734,15 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
   pointers a chip is at least 36 px wide with its name centered (8.48), so every area is at least 44 px
   wide: C's chip goes from 27 to 36 px on touch and is unchanged with a mouse. No two areas overlap.
 - Interactions (M9b, 8.15): hover or keyboard focus inside plays a sequence within ~300 ms: lift,
-  accent ring and glare at 0; the title grows 4% and shimmers at 60 ms; the image zooms 4% at
-  120 ms; the tags lift 40 ms apart from 160 ms, and each metric icon makes its own small move from
+  accent ring, glare and a 4% image zoom at 0; the title grows 4% and shimmers at 60 ms; the tags lift 40 ms apart from 160 ms, and each metric icon makes its own small move from
   160 ms, 40 ms apart (M10a, 8.15 C14). A fine pointer also tilts the card (6° at most) and
   pulls the links a few px. Each link fills with its brand color and nudges its arrow on its own
   hover or focus. Touch: a .97 press (.98 until polish 2h). The article itself never moves (the surface inside does), so
   the hover target is steady and the M4/M9 4 px strip under the card is gone. Until M9b: border →
   `border-strong`, `surface` → `surface-hover`, title → accent and a 2 px lift.
-- Tech to projects (M9d, 8.19): a tech tile or a card's tag moves the projects built with it to the
-  top, nothing hidden; a pill by the heading clears it; the URL keeps it (`#projects?tech=<slug>`).
-  Since polish 2b tiles and tags are buttons, not links, so hovering one shows no link preview.
-  Since M9e it pulls from every visible project. Since polish 2e the grid still shows four: the first
-  four visible projects in `allOrder` with the matching ones moved to the front; clearing brings the
-  featured four back (8.33).
+- Tech to projects (8.19): a tech tile or a featured card's tag opens the All projects overlay with that
+  technology first, and closing it leaves the page exactly where it was (Projects section milestone). From M9d
+  to polish 2e they reordered this section's grid (8.33).
   Until M9d (8.17): chips and tags hid the other cards, with a view transition. Cards rise into place
   as they scroll in, 60 ms apart.
 
@@ -778,10 +780,11 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
   group 24 under the h2. From 1024 the groups sit beside the section's title (2.6) in 704 px, where
   today's Languages (nine chips) and Frameworks (six) take two rows. At 768 Frameworks is one row; it wraps to two
   at 390 and 640-767 and three at 320-360 (polish 2n, 8.45).
-- Interactions (M9d, 8.19): a chip that a visible project uses leads to the projects and moves the
-  projects built with it to the top (`#projects?tech=<slug>`). Since polish 2b it's a
-  `<button type="button">` (no `href`, no `title`, so no link preview and no tooltip on hover); the
-  HTML has a plain link to `#projects` (or `/projects`) that the script swaps for the button on load,
+- Interactions (8.19): a chip that a visible project uses opens the All projects overlay with the projects built
+  with it first (`#all-projects?tech=<slug>`); closing it comes back to the chip (Projects section milestone; until
+  then it reordered the Projects grid). Since polish 2b it's a `<button type="button">` (no `href`, no `title`, so
+  no link preview and no tooltip on hover); the HTML has a plain link to `/projects/` that the script swaps for the
+  button on load,
   so it still works without JS. Only those chips get a hover and focus state, and a pointer cursor: the border takes the section's cyan (70% into the
   border) and the name turns `text`, at the in/out timing, with the `.97` press (polish 2h) and a 44 px hit
   area. Below 768 (the mobile layout, mostly touch, where hover can't show which chips link; Aarush's
@@ -963,19 +966,15 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
 │                      │ Relevant coursework: ...                         │    │
 │                      └──────────────────────────────────────────────────┘    │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│  Featured                                                                     │
-│  Projects                                                (h2 24/32)          │
-│  ┌──────────────────────────────┐  ┌──────────────────────────────┐          │
-│  │ [ image 16:10, accent frame ]│  │ [ image 16:10 ]              │          │
-│  │ Title (h3 20/28)             │  │ Title                        │          │
-│  │ What it is and why.          │  │ What it is and why.          │          │
-│  │ ● 120 users  ↗ 40% faster    │  │ ϟ 80 ms  $ 1.2k saved        │          │
-│  │ [ts] [react] [postgres]      │  │ [py] [fastapi]               │          │
-│  │ GitHub ↗   Live demo ↗       │  │ GitHub ↗   Live demo ↗       │          │
-│  └──────────────────────────────┘  └──────────────────────────────┘          │
-│  ┌──────────────────────────────┐  ┌──────────────────────────────┐          │
-│  │ ...                          │  │ ...                          │          │
-│  └──────────────────────────────┘  └──────────────────────────────┘          │
+│  Featured            ┌─────────────────────────────────────────────────────┐ │
+│  Projects            │ ┌─ image 16:10 ───────┐  Title (h3 20/28)          │ │ 704 px cards,
+│                      │ │ 320 px, accent frame│  Role                      │ │ 24 px apart
+│                      │ │                     │  What it is and why.       │ │
+│                      │ └─────────────────────┘  ● 120 users               │ │
+│                      │ [ts] [react] [postgres]  GitHub ↗   Live demo ↗    │ │
+│                      └─────────────────────────────────────────────────────┘ │
+│                      ┌ ... the other featured projects, stacked ───────────┐ │
+│                      (View all projects) (All repos on GitHub ↗)             │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  Tools I use         Languages                                               │
 │  Tech stack          [▣ Python] [▣ TypeScript] [▣ Java]                      │ 34 px chips, wrap
@@ -1034,7 +1033,7 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
 │ │ [ts] [react]                 │ │
 │ │ GitHub ↗  Live demo ↗        │ │
 │ └──────────────────────────────┘ │
-│ ┌ ... 3 more cards, stacked ───┐ │
+│ ┌ ... the others, stacked ─────┐ │
 ├──────────────────────────────────┤
 │ Tech stack                       │
 │ Languages                        │
@@ -1302,7 +1301,8 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 |---|---|---|
 | `--ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | Entrances, hover-in, every state moving toward "on" |
 | `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Reversals (hover-out), fills both ways (polish 2h: they accelerate and settle), background loops |
-| `--ease-in` | `cubic-bezier(0.55, 0, 1, 0.45)` | Exits (polish 2h): something leaving the page (menu and overlay close, a card leaving the grid, the tech pill and the copy hint hiding) |
+| `--ease-glide` | `cubic-bezier(0.22, 0.61, 0.36, 1)` | The project image's zoom only, in and back (8.15 C8): follows the card's tilt (a .12 lerp per frame) |
+| `--ease-in` | `cubic-bezier(0.55, 0, 1, 0.45)` | Exits (polish 2h): something leaving the page (menu and overlay close, the tech pill and the copy hint hiding) |
 | `--ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Small pops only (polish 2h): a press released, the email's copy icon popping in, the overlay X's turn (via `--io-pop`). Overshoots ~10% |
 | `--ease-bounce` | `linear(0, 0.232 2.5%, … 2.250 37.5%, … 1.005 97.5%, 1)` (41 stops, tokens.css) | The link arrows only (polish 2h, via `--io-bounce`): out to 2.25x the move (~4.5 px for 2 px), decelerating into a rounded peak at 38% of the time, then an S-curve back that slows into the rest. Two sine halves sampled every 2.5%. Without `linear()` (Safari < 17.2) it falls back to `--ease-spring` |
 | `--dur-fast` / `--dur-fast-out` | 150 / 195 ms | Colors, arrows, icon pops, press, nav letters |
@@ -1325,7 +1325,7 @@ glow in M9c.
 Rules:
 - The "-out" partner is 1.3× the "in" duration. A component declares the out timing on its resting
   state and the in timing on its hovered/focused state, so the browser uses the in timing on the way
-  in and the out timing on the way back. Components share it through `--t`/`--e` variables and an
+  in and the out timing on the way back (one exception: the image zoom keeps `--ease-glide` both ways). Components share it through `--t`/`--e` variables and an
   `interact:` variant (fine-pointer hover, or `:focus-visible`).
 - Curves by role (polish 2h): hover-in `--ease-out`, hover-out `--ease-in-out` at the 1.3x -out duration;
   a press goes down on `--ease-out` and comes back on `--ease-spring`; fills (Resume sweep, the GitHub,
@@ -1662,10 +1662,10 @@ hover or keyboard focus of its own link:
 | Project card | ProjectCard (M9b, 8.15) | lift, ring, glare, title grow and shimmer, image zoom, tag lift, tilt, magnet (the glass is the same at rest and hovered since polish 2a) | 0 / 60 / 120 / 160 + 40·i ms, base, slow, fast; shimmer 630 ms `--ease-sweep` (M9c) | -out partners, all at once |
 | Scroll reveal (M9c, 8.17) | every block after the hero | `opacity`, `translate: 0 20px → 0`, `scale: .98 → 1` | base, ease-out, 40 ms apart (≤ 8 steps), once, 5% before entering | — |
 | Card reveal (M9c) | project cards | `opacity`, `translate: 0 16px → 0` | slow, ease-out, 60 ms apart, once | — |
-| Featured parallax (M9c) | the grid's first card's image (M9e: `data-parallax`) | `translate: 0 -4% → 4%` (image at `scale` 1.1) | follows its time on screen (view timeline) | — |
+| Featured parallax (M9c) | the Projects section's first card's image (M9e: `data-parallax`) | `translate: 0 -4% → 4%` (image at `scale` 1.1) | follows its time on screen (view timeline) | — |
 | Filter chip (M9c, removed in M9d) | ColorWaveLabel letters, the pressed ring | letter `color` (wave), ring `opacity` | fast per letter, 20 ms apart; ring base | fast-out; ring base-out |
 | Filter reflow (M9c, replaced in M9d) | project cards, everything after the grid | view-transition groups (`transform`), snapshots `opacity` | staying: slow, ease-out, 40 ms apart; arriving: base, after half of base; after-content: slow | leaving: base-out, ease-in-out |
-| Tech reorder (M9d, 8.19) | project cards, everything after the grid | FLIP `transform` (Web Animations) | slow, ease-out; cards 40 ms apart in the new order (≤ 5 steps) | — |
+| Tech reorder (M9d, 8.21) | the overlay's project cards | FLIP `transform` (Web Animations) | slow, ease-out; cards 40 ms apart in the new order (≤ 5 steps) | — |
 | Card highlight (M9d) | the cards using the technology | accent ring + glow `opacity` | slow, ease-out, from half of slow (each as it lands), holds 900 ms (~1.9 s in all) | slow-out, ease-in-out |
 | Tech pill (M9d) | "<Tech> first" by the Projects heading | `opacity`, `translate: 0 4px → 0` | base, ease-out | base-out, ease-in (an exit, polish 2h) |
 | Grid extras (M9e, 8.21) | a non-featured project joining or leaving the grid | arriving: `opacity`, `translateY(16px → 0)` (WAAPI); leaving: `opacity` where it was, out of the flow | slow, ease-out, from half of base, 40 ms apart | base-out, ease-in (an exit, polish 2h) |
@@ -1765,7 +1765,7 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
 | C5 | Tilt | fine pointer over the card | surface `perspective(1000px) rotateX() rotateY()`, at most 6° per axis; the side under the pointer rises toward the viewer | continuous | lerp .12 per 60 Hz frame (dt-corrected) | 99% back within slow-out |
 | C6 | Title grow | hover or focus | `h3` `scale 1 → 1.04`, origin left | 60 ms | base | base-out |
 | C7 | Title shimmer | hover or focus | a band from the card's `shimmerFrom` to its `shimmerTo` (default purple → pink) sweeps through the letters (`background-position`, `background-clip: text`), then the title is plain text color | 60 ms | `--dur-shimmer` 630 ms, `--ease-sweep`, once (M9c; was slow 420 ms, `--ease-in-out`) | removed at once |
-| C8 | Image zoom | hover or focus | `img` `scale 1 → 1.04` inside its frame (a browser frame's window, each phone's screen; project-cards-v2) | 120 ms | slow | slow-out |
+| C8 | Image zoom | hover or focus | `img` `scale 1 → 1.04` inside its frame (a browser frame's window, each phone's screen; project-cards-v2) | 0, with the tilt | slow, `--ease-glide` | slow-out, `--ease-glide` |
 | C9 | Tags lift | hover or focus | each tag `translateY(-2px)` | 160 ms + 40 ms per tag | fast | fast-out, together |
 | C10 | Link fill | the link's own hover or focus | the icon's brand copy rises (`clip-path`): GitHub green, Live demo `--color-demo`; the label takes the color | 0 | slow | slow-out |
 | C11 | Arrow nudge | same | 2 px up and right (8.10) | 0 | fast | fast-out |
@@ -1774,6 +1774,10 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
 | C14 | Metric icons (M10a, 8.23) | hover or focus | each icon's own move: the dot pulses (again and again while on), the trend arrow nudges up, the bolt flickers, the clock's hands sweep, the dollar flips, the download arrow drops, the bars dip | 160 ms + 40 ms per metric | held: fast; one-shots: slow; the pulse `--dur-live-pulse`, repeating | held: fast-out, together; one-shots and the pulse removed at once |
 | C15 | GitHub stars (M10a, 4.4) | hover or focus | the grey star twinkles: `scale` to 1.25 and `rotate` 72° | 60 ms (with the title) | slow, `--ease-in-out`, once | removed at once |
 
+- Image zoom timing (Projects section milestone, Aarush's exception to the locked card interactions): it starts with
+  the card and slows down along with its tilt, both ways. It waited 120 ms and then ran on `--ease-out`, which covers
+  half the move in its first 10% and read as a jump. The image gets `will-change: scale` with `data-active`, so
+  it has its own layer before it moves. Measured in 8.50.
 - Keyboard focus plays C1-C4, C6-C9, C14 and C15 (the glare at its resting spot), no tilt or magnet. Touch gets C13 and
   the links' own press; no hover sequence, tilt or magnet.
 - The card's accent tints only the glare, the ring and the tags. Links keep their brand colors.
@@ -1844,8 +1848,8 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
 - Fields planned for M10a/b: nothing assumes four cards, a card size, two links, one metric line or a
   tag count. (M10a replaced the metric line with 0-3 metrics; their stagger covers all three.) A featured card spanning two columns tilts the same (angles come from its own box, the
   glare is sized from its width); 0-2 links work (the magnet loops over what's there); the tag
-  stagger caps at the sixth tag; the zoom's origin reads `--image-focus` (image focus); hidden or
-  filtered cards are re-measured when the pointer enters them (9c); `visible` and `order` only change
+  stagger caps at the sixth tag; the zoom's origin reads `--image-focus` (image focus); cards are
+  re-measured when the pointer enters them (9c); `visible` and `order` only change
   what's rendered.
 
 **Planned for 9c:** the scroll reveal and the filter chips, built in M9c (8.17). Changed from this plan: the
@@ -1940,7 +1944,7 @@ How:
   the state attribute and the delay are removed, so nothing of the reveal stays on the element and
   its own transitions are untouched.
 - Focus inside a hidden block shows it at once (Tab, find-in-page). Printing, switching to reduced
-  motion and the filter (`window.revealNow`) show blocks at once too.
+  motion and the filter (`window.revealNow`, removed with the grid filter) show blocks at once too.
 
 **Featured image parallax.**
 - The grid's first card (by `featuredOrder`, M9e; by `order` before) has `data-parallax` (M9c called it
@@ -1967,7 +1971,7 @@ spec is in git history (PR #19).
 - Technologies: read through `projectTech`, which reads `tags` today.
 - `order` (M9e: `featuredOrder` in the grid, `allOrder` in All projects): DOM order, which also orders
   the reveal and reorder staggers.
-- `featured` (built in M9e): the grid shows only featured projects (8.21); since polish 2e, four (8.33).
+- `featured` (built in M9e): the section shows only featured projects, four at most (4.4).
 - Image focus: the zoom's and parallax's origin.
 - Metrics (0-3 since M10a) and link toggles: no assumptions.
 - `accent`, `shimmerFrom` and `shimmerTo`: card data (4.4).
@@ -2043,104 +2047,59 @@ spec is in git history (PR #19).
   (FCP 1.2 s, LCP 1.7-1.9 s, TBT 0, CLS 0); after 99 / 99 / 100 (FCP 1.2 s, LCP 1.7-1.8 s, TBT 0,
   CLS 0). Accessibility, best practices and SEO 100 before and after.
 
-### 8.19 Tech to projects (M9d)
-A technology leads to the projects built with it. The M9c filter chips are gone (8.17); nothing is
-hidden any more.
+### 8.19 Tech to projects (M9d; the overlay since the Projects section milestone)
+A technology leads to the projects built with it: a tech tile or a featured card's tag opens the All projects
+overlay (8.21) with that technology first, and closing it leaves the visitor exactly where they were (Aarush's
+call). From M9d to polish 2e it scrolled to the Projects section and reordered its grid (history at the end).
 
 **What links** (`src/lib/projects.ts`, built at build time):
 - `techLinks(projects)`: every technology a visible project uses, by slug (`techSlug`: `c++` → `cpp`,
   `c#` → `csharp`, lowercase letters, digits and dashes). The build fails when two spellings share a
   slug or a slug is empty.
-- M9d gave each a target (`grid`, or `overlay` for technologies only projects outside the grid use,
-  with a TODO stub to open 9e's overlay). M9e resolved it differently (Aarush): a technology pulls the
-  matching projects from every visible project into the grid, so every tile reorders the grid and none
-  opens the overlay. `TechLink.featured` now only says whether a featured project uses it: without JS
-  such a tile links to `#projects`, the others to `/projects` (8.21).
 - Tech chips (4.5) whose name has a link are buttons (polish 2b; `<a>`s until then, and still in the
   HTML for no JS), with the link arrow at rest below 768; the rest stay static. Today: Python, TypeScript,
   Java, React, FastAPI, Spring Boot, PyTorch, PostgreSQL and Docker link; since M9e Astro and Tailwind
   CSS too (Project Five, not featured); Git doesn't.
-- A card's tags all link (the card uses them), as buttons. Experience tags stay text.
+- A featured card's tags all link (the card uses them), as buttons. Experience tags stay text.
 
-**Buttons and URL** (polish 2b; M9d made them fragment links).
-- Tiles and tags are `<button type="button">`s with `data-tech-link="<slug>"`, no `href` and no
-  `title`: hovering one shows neither the browser's link preview (the URL in the window's corner) nor a
-  tooltip. Both are described as "Moves the projects built with it to the top".
-- Without JS, tiles are plain links to `#projects` (`/projects` when no featured project uses the
-  technology, 8.21) and tags are text. On load the script swaps each tile's link for a button with the
-  same attributes (classes, Astro's scope attribute, `data-tech-link`) and contents, minus `href`, so
-  the look and every hover and focus state are unchanged (the screenshots match main's pixel for
-  pixel); each tag's text goes inside a button. Buttons get `cursor: pointer` (Tailwind 4 gives buttons
-  the default arrow).
-- A press does what following the old link did:
-  - `history.pushState` to `#projects?tech=<slug>` with `history.state.tech`, before the scroll. The
-    click has already saved the entry being left's scroll position (`history.state.scrollY`, 8.27), so
-    Back returns there. Only when the URL changes: the same
-    technology again adds no entry.
-  - Scrolls to the slug's empty `aria-hidden` anchor (`id="projects?tech=<slug>"`) at the section's
-    top with `scrollIntoView()`: smooth, or instant under reduced motion (the page's
-    `scroll-behavior`), under the header like `#projects`. The anchors stay for shared links.
-  - When the button has focus (keyboard, or a click in Chrome), focus moves to the Projects `h2`
-    (`tabindex="-1"`, `preventScroll`), so Tab goes on to the pill's clear button, then the cards, as
-    the link's fragment did. Unlike the link, which left focus on `<body>`, keyboard users see the
-    ring on the heading (the clear button already did this); a mouse click shows no ring. Focusing and
-    blurring the heading at once would hide it, but WebKit then loses the Tab starting point.
-  - Copy link, open in a new tab and the link preview are gone with the `href`; the URL bar still has
-    the shareable link.
-- The script waits for the scroll to end before reordering, so the visitor sees the cards move: until
-  the section reaches its landing spot under the header, the page stops moving for 8 frames, or
-  1.5 s. Only the latest choice applies.
-- History entries remember the choice (`history.state.tech`). Back and forward restore it; a nav
-  link's new fragment keeps the current order. The clear button pushes `#projects` without
-  scrolling. The same tile again (no URL change) lights the cards up again once the scroll lands.
-- A shared link is right from the first paint: a head script in `index.astro` copies the slug into
-  `html[data-tech]`, build-generated rules put those cards first
-  (`html[data-tech="react"] [data-cards]>li[data-tags~="react"]{order:-1}`), and an inline script
-  after the pill fills it in. CLS 0. An unknown slug is dropped.
+**Buttons and URL** (`Projects.astro`, `src/scripts/all-projects.ts`):
+- Tiles and tags are `<button type="button">`s with `data-tech-link="<slug>"`, `aria-haspopup="dialog"`, no `href`
+  and no `title` (polish 2b): hovering one shows neither the browser's link preview nor a tooltip. Both are described
+  as "Opens All projects, filtered by it".
+- In the HTML every tile is a plain link to `/projects/` and tags are text (no JS). On load the script swaps each
+  tile's link for a button with the same attributes (classes, Astro's scope attribute, `data-tech-link`) and
+  contents, minus `href`; each tag's text goes inside a button. Buttons get `cursor: pointer`.
+- A press calls `open(slug, from)`: it remembers the button and sets the hash to `#all-projects?tech=<slug>`, the
+  same route as "View all projects". The browser adds a history entry, so Back closes the overlay and Forward
+  reopens it. The page never scrolls; the click has saved its place (8.27).
+- Closing (X, Esc, the backdrop, Back): the page at the same scroll position, the hash gone, focus on that tile or
+  tag with 8.21's ring rules.
+- Shared links open the overlay in that technology's order from the first paint. A head script in `index.astro` copies
+  the slug into `html[data-all-tech]` and rewrites the older `#projects?tech=<slug>` form to
+  `#all-projects?tech=<slug>` (`replaceState`); build-generated rules put those cards first
+  (`html[data-all-tech="react"] [data-all-cards]>li[data-tags~="react"]{order:-1}`, before the dialog in the HTML,
+  or Firefox can paint one frame in the usual order). An unknown slug opens every project.
 
-**Order.** The matching cards first, then the rest, each group in `order` (the CMS order). The script
-moves the `<li>`s in the DOM to match the CSS, so tab order and screen readers follow the screen.
-(M9e: matching featured projects by `featuredOrder`, then matching extras by `allOrder`, then the other
-featured ones; the code moved to `src/scripts/tech-order.ts`, 8.21. Polish 2e: every visible project in
-`allOrder`, the matching ones first, cut to four, 8.33.)
-- `moveBefore` (Chrome) keeps hover, focus and running transitions on a moved card.
-- Without it (Safari), a moved card leaves the document for a moment: a hovered card would never get
-  its `pointerleave` and would stay tilted. So the hovered card stays put and the others move around
-  it, and the focused element gets focus back (`preventScroll`).
+**Reordering inside the overlay** (`src/scripts/tech-order.ts`): the matching cards first, then the rest, each
+group in `allOrder`. The script moves the `<li>`s in the DOM to match the CSS, so tab order and screen readers follow
+the screen.
+- `moveBefore` (Chrome) keeps hover, focus and running transitions on a moved card. Without it (Safari), a moved
+  card leaves the document for a moment, so the hovered card stays put and the others move around it, and the
+  focused element gets focus back (`preventScroll`).
+- FLIP, Web Animations on `transform` only: each card starts where it is on screen (mid-glide included) and
+  glides to its new place: `--dur-slow`, `--ease-out`, `--stagger` apart (five steps at most). The cards moving to
+  the top pass over the others (`data-lead`, `z-index: 1`). A resize finishes the glides at once.
+- Highlight: each matching card's `[data-card-flash]` ring (1 px in the card's accent, a 24 px glow at 35% outside
+  the card, so never over its text) fades in over `--dur-slow` from half of `--dur-slow`, holds 900 ms and fades out
+  over `--dur-slow-out`: 1.87 s in all. Reduced motion: on for 900 ms, off, no fade, and the reorder is instant. Not
+  on a shared link's first load.
+- Pill (on the overlay's bar): "<Tech> first" (`small`; the name in `text`, "first" muted) and a 24 px clear button
+  (`close` icon, 44 px hit area, accessible name "Clear <Tech> first"). 32 px tall, `bg` fill, a border of the
+  section's blue at 50% into `border`. Fades in with a 4 px rise over `--dur-base`, out over `--dur-base-out`.
 
-**Motion** (FLIP, Web Animations on `transform` only, the compositor's):
-- Each card, the "All repos" row, the later sections and the footer start where they are on screen
-  (mid-glide included) and glide to their new places: `--dur-slow`, `--ease-out`, cards `--stagger`
-  apart in their new reading order (five steps at most), `fill: backwards`.
-- The cards moving to the top pass over the others (`data-lead`, `z-index: 1`, while gliding): the
-  glass blurs whatever is behind it, so crossing cards show softly through each other.
-- A new choice mid-glide starts from where everything is, so rapid clicks and clearing mid-glide need
-  no snapping or guard. A resize finishes the glides at once.
-- Off screen (back or forward from elsewhere), or under reduced motion, the change is instant.
-- Highlight: each matching card's `[data-card-flash]` ring (1 px in the card's accent, a 24 px glow at
-  35% outside the card, so never over its text) fades in over `--dur-slow` from half of `--dur-slow`
-  (as it lands, `--stagger` apart), holds 900 ms and fades out over `--dur-slow-out`: 1.87 s in all.
-  Reduced motion: on for 900 ms, off, no fade. Not on a shared link's first load. (First build:
-  `--dur-base` in and a 600 ms hold, 1.39 s; Aarush asked for it to be easier to see.)
-- The cards' hover script re-measures once they've landed (`cards:reflow`), and a card that's no
-  longer `:hover` settles back.
-
-**Pill** (by the Projects heading):
-- "<Tech> first" (`small`; the name in `text`, "first" muted) and a 24 px clear button (`close` icon,
-  44 px hit area, accessible name "Clear <Tech> first", `.98` press, hover fill `surface-hover`).
-  32 px tall, `bg` fill, a border of the section's blue at 50% into `border`.
-- On the heading's line, right-aligned and out of the flow, so showing it never moves the cards; it
-  leaves 8 rem for the heading and truncates a long name.
-- Fades in with a 4 px rise over `--dur-base`; out over `--dur-base-out`, keeping its text. Hidden
-  (`visibility`) when no technology is first, so it's out of the tab order and the accessibility tree.
-- Clearing moves focus to the `h2` (`tabindex="-1"`) when the button had it, so Tab goes on into the
-  cards.
-
-**Announcements**: a polite live region says "React project moved to the top" (plural for more than
-one) and "Projects back in the usual order". Nothing on load. (Polish 2e's wording is in 8.33.)
-
-**Reduced motion**: instant scroll, reorder and pill; the highlight switches on and off. **Without
-JS**: tiles link to `#projects` (or `/projects`), tags are text, cards in `order`, no pill.
+**Retired** (Projects section milestone): the section's own reorder and pill, `html[data-tech]`, the
+`#projects?tech=<slug>` history entries and anchors, the scroll to the section before the cards moved, the
+"All repos" row and later sections gliding along, and `cards:reflow`. 8.20 measured them.
 
 ### 8.20 Measured (M9d)
 - **Stress test** (`qa/m9d/stress.mjs`): 9c's (8.18), headed Chrome 1440 × 900 at 2x, 4x CPU over CDP, a
@@ -2200,7 +2159,7 @@ JS**: tiles link to `#projects` (or `/projects`), tags are text, cards in `order
 ### 8.21 All projects overlay (M9e)
 Every visible project in a full-screen modal over the frosted page: `src/components/Projects/
 AllProjects.astro` (markup, CSS), `src/scripts/all-projects.ts` (behavior) and
-`src/scripts/tech-order.ts` (the card order, shared with the grid). Built at build time; nothing is
+`src/scripts/tech-order.ts` (the card order). Built at build time; nothing is
 fetched when it opens except the lazy images.
 
 **Layout.**
@@ -2249,18 +2208,20 @@ fetched when it opens except the lazy images.
 - The cursor glow fades out while it's open (`html[data-overlay]`), so nothing moves under the frost.
 
 **URL, history, focus.**
-- "View all projects" is a link: `/projects` without JS, `#all-projects` with it (`aria-haspopup`,
+- "View all projects" always opens every project in the usual order: a filter is never carried over from last time
+  (Projects section milestone). It's a link: `/projects` without JS, `#all-projects` with it (`aria-haspopup`,
   `aria-controls`). The browser adds the history entry; `hashchange`/`popstate` open or close the
   overlay to match the URL. Back closes it, Forward reopens it; copy link and a new tab open it
   directly.
 - X, Esc (the dialog's `cancel`) and a click on the backdrop (the empty area around and below the grid,
   where the press also started; not the gaps between cards, the bar or the scrollbar) close it through
-  one path: `history.back()` when a link opened it, or the hash dropped with `replaceState` when the
+  one path: `history.back()` when the page opened it, or the hash dropped with `replaceState` when the
   visitor landed on it, so closing never leaves the site. If the browser closes the dialog itself (a
   second Esc it won't let us cancel), the `close` event does the same bookkeeping.
 - Focus: the close button (`autofocus`), so a screen reader hears "All projects, dialog" first. The
-  modal keeps Tab inside. On close, focus goes back to "View all projects"; a visitor who landed on the
-  overlay has "View all projects" scrolled to the middle of the screen under the fading frost first.
+  modal keeps Tab inside. On close, focus goes back to what opened it: "View all projects", a tech tile or
+  a featured card's tag. Opened from the page, the page never moves. Only a visitor who landed on the overlay's URL
+  has "View all projects" scrolled to the middle of the screen under the fading frost first (the `landed` flag).
   - The close button's focus ring (and, since polish 2f, its hover look) shows only after a keyboard
     open. `showModal()` focuses it, and WebKit rings every script focus, so after a pointer open the
     script focuses it again with `focus({ focusVisible: false })`, or marks it `data-quiet-focus` where
@@ -2287,24 +2248,18 @@ the touch press. No tilt, magnet, title grow or shimmer, image zoom, tag lift, m
   (smooth; instant under reduced motion), then the cards glide (FLIP) and light up, the pill shows on
   the bar and the dialog's own live region speaks ("Showing 2 Python projects first"). Clearing puts
   the order back and moves focus to the title when the button had it.
-- On the page (Aarush's rule, replacing the brief's "open the overlay"): a tile or tag pulls the matching
-  projects from every visible project into the grid. The grid holds every visible project, the
-  featured ones then the rest (`data-extra`, `display: none` until chosen). Clearing shows only the
-  featured projects again. Shared links work from the first paint. Since polish 2e the grid shows four,
-  in a different order, and the overlay shares the grid's choice: 8.33 replaces this bullet and the one
-  above (each list choosing on its own).
-- `src/scripts/tech-order.ts` (`createTechOrder`) is the order for both lists: the reorder and DOM moves
-  (`moveBefore`, or the Safari pin), the FLIP glides, arrivals and departures, the highlight, the pill
-  and the announcement. `html[data-tech]` drives the grid and `html[data-all-tech]` the overlay. Only
-  Projects.astro's script imports it, so it's bundled into that one inline script (8.12).
+- On the page a tile or a featured card's tag opens the overlay with its technology (8.19).
+- `src/scripts/tech-order.ts` (`createTechOrder`): the reorder and DOM moves, the FLIP glides, the highlight, the pill
+  and the announcement, driven by `html[data-all-tech]`. Only all-projects.ts imports it, so it's bundled into
+  Projects.astro's one inline script (8.12).
 
 **Buttons.** "View all projects" (Button, secondary, new `grid` icon drawn in-house) and "View all repos"
 (FillLink `outline`: a `border-strong` pill resting in the text color, GitHub's green fill, label and
 outline on hover or focus, arrow nudge; accessible name "View all repos on GitHub (opens in a new
 tab)"). Without JS "View all projects" stays a link to /projects.
 
-**Without JS**: no overlay; "View all projects" and the tiles of technologies none of the grid's four use go
-to /projects; the grid shows the featured four; tags are text.
+**Without JS**: no overlay; "View all projects" and every tech tile go to /projects; the section shows the featured
+projects; tags are text.
 
 ### 8.22 Measured (M9e)
 - **Break tests** (`qa/m9e/break.mjs`): 39/39 in Chrome, 36/36 in WebKit (its Tab skips links, so the
@@ -2769,7 +2724,12 @@ gestures (Chrome), and the toolbar is the viewport going 664 <-> 750 px tall mid
   match main's text and boxes exactly; a few anti-aliased edge pixels differ (the 390 ones between two
   runs of main too). The 404 matches pixel for pixel.
 
-### 8.33 The grid always shows four (polish 2e)
+### 8.33 The grid always shows four (polish 2e; replaced)
+**Replaced by the Projects section milestone** (Aarush): the section shows the featured projects only, four at
+most (4.4); a technology opens the overlay instead of reordering the section, and "View all projects" always opens every
+project (8.19, 8.21). Gone with it: `gridDefault`, `gridFor`, the hidden extra cards, "View all N <Tech> projects",
+the section's pill and announcements, and the choice shared with the overlay. The rest of this section is history.
+
 The Projects section shows exactly four cards, filtered or not (fewer only when fewer than four projects
 are visible). One technology choice holds for the grid and the All projects overlay. Replaces 8.21's
 "On the page" bullet and the overlay's choice of its own.
@@ -3702,6 +3662,8 @@ Aarush's answers to 8.47's open questions.
   before 8.47). A shared `/#all-projects` link opens the overlay as it did before, so no redirect to /projects
   is needed. Measured (`overlay-back.mjs`, Chrome and WebKit, 1440 and 390, 2 projects): the button opens the
   overlay (`#all-projects`, 2 cards), Esc closes it, a fresh `/#all-projects` opens it.
+- (The Projects section milestone keeps both rules below. Its landscape cards' text column is about as wide, 318 px at
+  1440, so a metric wraps the same way.)
 - Metrics: the warning's limit is 60 characters (was 40), about two lines in a 352 px card; 40 or fewer still
   fit on one line. RoomMate's first metric (70) still warns; its second (59) no longer does.
 - Tags on coarse pointers: `min-width: 2.25rem` (36 px) and centered text on every tag button's chip, so a
@@ -3733,3 +3695,33 @@ projects were set to them, never committed):
 - The image box with its frame: 311.75 px tall on a 496 px card, 221.75 on 352 (219.75 before).
 - Scroll lock (`lock-probe.mjs`): page and parallax hold still behind the menu and the overlay, exact position back.
   The entrance rules (8.39), the skim test and the nav landings (64 px, 40 on phones) pass.
+
+### 8.50 Projects section (feat/projects-section)
+Landscape cards beside the title (4.4), technologies that open the overlay (8.19, 8.21) and a smoother image zoom
+(8.15 C8).
+
+**Measured** (local production build, `qa/projects-section/`; Chrome, WebKit and Firefox 155, main on :4324; the
+four-featured build was a throwaway worktree, never committed):
+- Menu (`menu.mjs`, 57 checks): all pass in the three engines with a mouse and with reduced motion at 1440, and with
+  touch at 390. From a tile, from a featured card's tag and with a tile near the bottom of the screen: X, Esc, the
+  backdrop and Back each leave the same `scrollY`, no hash and focus on the button; Forward reopens it; "View all
+  projects" after a filtered visit shows every project with no pill; a tag inside and its clear button work as before;
+  both shared link forms show the right order in every frame and close on the site. `nojs.mjs`: tiles go to
+  /projects/, the featured cards show.
+- Zoom (`zoom.mjs`, both cards: hover, leave, hover, leave, back in partway): the scale and the tilt start within
+  one frame of each other, no 60 fps frame covers more than 11% of the zoom, and it never waits or reverses. The
+  first card, with the parallax, is the same. Headless Firefox draws about 16 frames a second here, so its
+  figures are scaled to 60 fps. `tilt.mjs` (Chrome and WebKit video): no one-frame brightness jump, nothing clipped
+  at the corners.
+- Hover (`hover.mjs`): of 1,057 computed values, only the zoom's delay and curve differ from main (Chrome at 1440 and
+  768, WebKit and Firefox at 1440). The magnet differs by up to 0.33 px in WebKit and Firefox, which round the
+  pointer to whole pixels: the links sit at other fractions of a pixel now.
+- Layout (`layout.mjs`, 320 to 1920): no horizontal scroll, every image file at least twice its rendered width, no gap
+  between sections, and the other sections, the overlay and /projects laid out as on main.
+- Four featured (`four.mjs`: two-line title, six tags, browser and three-phone frames, a fifth featured and one that
+  isn't): four cards in `featuredOrder`, nothing overflowing, in the three engines at the same eight widths.
+- Skim test (`qa/motion-skim/skim.mjs`): depends on where sections fall in its steps. At its default 300 px WebKit
+  misses one or two groups per run here and none on main; at 310 and 320 px main misses too; at 280 and 290 both pass.
+  The entrances' code for scrolling didn't change.
+- Lighthouse mobile, three runs: 100 in every category (FCP 1.0 s, LCP 1.8-1.9 s, TBT 0, CLS 0). The page is 69.0 KB
+  gzipped (72.5 on main).
