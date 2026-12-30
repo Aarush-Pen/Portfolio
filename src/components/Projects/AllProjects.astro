@@ -180,9 +180,9 @@ const { projects, names } = Astro.props;
     }
   }
 
-  /* Keyboard focus moving up the cards stops below the bar, not under it. */
+  /* Keyboard focus moving up the cards stops below the bar, and below where they start to fade (8.52). */
   .all-projects [data-all-cards] :is(a, button) {
-    scroll-margin-block: calc(var(--ap-bar) + 1rem) 1rem;
+    scroll-margin-block: calc(var(--ap-bar) + var(--stage-fade)) 1rem;
   }
 
   /* The page behind the menu is blurred already (ap-scrim), so the cards don't blur it again: a second blur

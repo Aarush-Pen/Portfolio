@@ -39,7 +39,7 @@ const eduAt = (i: number) =>
         {roles.map((entry, i) => {
           const logo = logos.get(entry.id);
           return (
-            <li data-reveal="entry" style={roleAt(i)} class:list={['relative pb-6 last:pb-0 md:pb-8', logo && 'has-logo']}>
+            <li data-reveal="entry" style={roleAt(i)} class:list={['stage-step relative pb-6 last:pb-0 md:pb-8', logo && 'has-logo']}>
               {logo && (
                 <span class="timeline-logo">
                   <OrgLogo logo={logo} />
@@ -60,7 +60,7 @@ const eduAt = (i: number) =>
         {education.map((entry, i) => {
           const logo = logos.get(entry.id);
           return (
-            <div data-reveal="edu" style={eduAt(i)} class="edu-tile glass-card rounded-md border border-border-card p-card">
+            <div data-reveal="edu" style={eduAt(i)} class="stage-step edu-tile glass-card rounded-md border border-border-card p-card">
               {logo ? (
                 <div class="tile-with-logo">
                   <span class="tile-logo">

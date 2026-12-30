@@ -15,7 +15,7 @@ const section = (await getSections()).contact;
 
 ---
 
-<SectionStage id="contact" eyebrow={section.eyebrow} heading={section.heading} accent="section-accent-5">
+<SectionStage id="contact" eyebrow={section.eyebrow} heading={section.heading} accent="section-accent-5" hold={false} line={false}>
   {/* The underline (polish 2j, DESIGN.md 8.40) is the wrapper's: as wide as the heading's text. */}
   <span slot="heading" class="talk-heading"><RevealLines text={section.heading} /></span>
   <!-- First-scroll entrance (DESIGN.md 8.39): the line, the email button, then Resume, GitHub and

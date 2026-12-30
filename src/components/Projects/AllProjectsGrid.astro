@@ -28,7 +28,7 @@ const sizes = wide
 <ul role="list" data-all-cards class:list={['grid sm:grid-cols-2', wide ? 'gap-4 lg:grid-cols-3' : 'gap-6', className]}>
   {
     projects.map((project, i) => (
-      <li data-order={i} data-tags={projectTech(project).map(techSlug).join(' ')}>
+      <li data-order={i} data-tags={projectTech(project).map(techSlug).join(' ')} class={wide ? 'stage-card' : undefined}>
         <ProjectCard project={project} lite idPrefix="all-" sizes={sizes} heading={heading} />
       </li>
     ))
