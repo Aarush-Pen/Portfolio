@@ -102,6 +102,8 @@ export function createTechFilter({ root, list, status, scroller, onPick }: TechF
   const chips = new Map([...row.querySelectorAll<HTMLElement>('[data-chip]')].map((chip) => [chip.dataset.chip!, chip]));
   const names = new Map([...boxes].map(([slug, box]) => [slug, box.parentElement!.textContent!.trim()]));
   let selected: string[] = [];
+  // Read again as each choice starts, before anything is written.
+  let t = readTiming();
 
   const uses = (card: HTMLElement, slugs: readonly string[]) => {
     const tags = (card.dataset.tags ?? '').split(' ');
@@ -149,7 +151,6 @@ export function createTechFilter({ root, list, status, scroller, onPick }: TechF
   };
 
   const showControls = (animate: boolean) => {
-    const t = readTiming();
     const before = new Map<HTMLElement, number>();
     for (const chip of chips.values()) if (!chip.hidden && !leaving.has(chip)) before.set(chip, middle(chip));
     for (const chip of [...leaving.keys()]) settleLeaving(chip);
@@ -235,7 +236,6 @@ export function createTechFilter({ root, list, status, scroller, onPick }: TechF
   const showCards = (animate: boolean) => {
     const matches = cards.filter((card) => uses(card, selected));
     const order = selected.length > 0 ? [...matches, ...cards.filter((card) => !matches.includes(card))] : cards;
-    const t = readTiming();
     // Every read before any write.
     const first = animate ? order.map((card) => card.getBoundingClientRect()) : [];
     // Without moveBefore a moved card comes back with no fade and nothing to fade from: every card holds the color
@@ -276,7 +276,6 @@ export function createTechFilter({ root, list, status, scroller, onPick }: TechF
   const highlight = (slugs: readonly string[]) => {
     for (const flash of flashes) flash.cancel();
     flashes.clear();
-    const t = readTiming();
     const total = t.slowIn + HOLD + t.slowOut;
     [...list.children]
       .filter((card) => uses(card as HTMLElement, slugs))
@@ -323,16 +322,20 @@ export function createTechFilter({ root, list, status, scroller, onPick }: TechF
     tick();
   };
 
+  // "Python", "Python or React", "Python, React, or Stripe". By hand: Intl.ListFormat's first use takes longer than
+  // all the rest of a choice.
+  const either = (list: readonly string[]) =>
+    list.length < 3 ? list.join(' or ') : `${list.slice(0, -1).join(', ')}, or ${list.at(-1)}`;
   const say = () => {
-    const list = selected.map((slug) => names.get(slug)!);
     const count = cards.filter((card) => uses(card, selected)).length;
     status.textContent =
-      list.length === 0
+      selected.length === 0
         ? 'Showing all projects'
-        : `${count} of ${cards.length} projects use ${new Intl.ListFormat('en', { type: 'disjunction' }).format(list)}`;
+        : `${count} of ${cards.length} projects use ${either(selected.map((slug) => names.get(slug)!))}`;
   };
 
   const set: TechFilter['set'] = (slugs, { animate, announce = true }) => {
+    t = readTiming();
     selected = [...new Set(slugs)].filter((slug) => names.has(slug));
     showControls(animate && !reduce.matches);
     if (animate) toTop(() => showCards(!reduce.matches));
