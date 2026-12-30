@@ -6,10 +6,11 @@
  *
  * At rest the card is frosted glass (polish 2a): the page behind blurs under a diagonal sheen, with an
  * edge brightest at the top-left. Hover (fine pointer) or keyboard focus inside plays a short sequence:
- * at 0 the card lifts 4 px and the accent ring and the accent glare (a soft light over the card, the
- * image included) fade in; at 60 ms the title grows 4% and the card's shimmer sweeps through it once; at 120 ms the image
- * zooms 4% in its frame; from 160 ms the tags lift, 40 ms apart. The pointer also tilts the card toward it (6° at most) with the glare following, and pulls
- * the links a few px (the script below, on the shared pointer loop). The card's accent tints only the
+ * at 0 the card lifts 4 px, the accent ring and the accent glare (a soft light over the card, the image
+ * included) fade in and the image starts to zoom 4% in its frame, slowing down along with the tilt; at 60 ms
+ * the title grows 4% and the card's shimmer sweeps through it once; from 160 ms the tags lift, 40 ms apart.
+ * The pointer also tilts the card toward it (6° at most) with the glare following, and pulls the links a
+ * few px (the script below, on the shared pointer loop). The card's accent tints only the
  * glare, the ring and the tags; the links keep their brand fills. Only transform and opacity move,
  * plus the shimmer's background-position and the link fills, so nothing shifts.
  *
@@ -273,18 +274,19 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
     );
   }
 
-  /* 60 ms: the title grows from its left edge. 120 ms: the image zooms around its focus point. From
-     160 ms: the tags lift, one --stagger apart (the sixth and later together). */
+  /* 60 ms: the title grows from its left edge. From 160 ms: the tags lift, one --stagger apart (the sixth
+     and later together). */
   .card-title {
     transform-origin: left center;
     transition: scale var(--card-base) var(--card-ease) calc(var(--on) * var(--card-delay-title));
   }
 
+  /* 0 ms: the image zooms around its focus point, with the tilt on --ease-glide, in and back. */
   .card :global(.card-image) {
     --image-scale: 1;
     display: block;
     transform-origin: var(--image-focus, center);
-    transition: scale var(--card-slow) var(--card-ease) calc(var(--on) * var(--card-delay-image));
+    transition: scale var(--card-slow) var(--ease-glide);
   }
 
   /* Plus a tag's own hover or focus (Projects.astro, polish 2j): its lift and border, at the timing its
@@ -436,6 +438,11 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
 
   .card[data-active] .card-glare {
     will-change: transform;
+  }
+
+  /* So the image has its own layer before it starts to move. */
+  .card[data-active] :global(.card-image) {
+    will-change: scale;
   }
 
   .card[data-active] :global([data-magnet]) {

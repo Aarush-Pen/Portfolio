@@ -297,6 +297,9 @@
      ease-spring for small pops only (a press released, an icon popping in): it overshoots ~10%. */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* The project image's zoom (8.15): follows the card's tilt (a .12 lerp per frame), so both start and
+     slow down together. --ease-out covers half the move in its first 10% and read as a jump. */
+  --ease-glide: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   /* The link arrows' bounce: out to 2.25x its end and back, smooth all the way (a 10% spring overshoot
@@ -433,10 +436,9 @@
        the whole bar, first letter to last (8.9): one speed, so the longest wave ends by 400 ms. */
     --wave-step: 20ms;
     --wave-sweep: 250ms;
-    /* A project card's hover sequence (8.15): the title, the image, then the tags (one --stagger
-       apart), after the lift, frost, ring and glare at 0. */
+    /* A project card's hover sequence (8.15): the title, then the tags (one --stagger apart),
+       after the lift, ring, glare and image zoom at 0. */
     --card-delay-title: 60ms;
-    --card-delay-image: 120ms;
     --card-delay-tags: 160ms;
     /* The title shimmer's sweep (8.15): 1.5x --dur-slow (M9c; it was --dur-slow), so it's easy to see. */
     --dur-shimmer: 630ms;
@@ -490,7 +492,6 @@
       --wave-step: 0ms;
       --wave-sweep: 0ms;
       --card-delay-title: 0ms;
-      --card-delay-image: 0ms;
       --card-delay-tags: 0ms;
       --dur-shimmer: 0.01ms;
     }
