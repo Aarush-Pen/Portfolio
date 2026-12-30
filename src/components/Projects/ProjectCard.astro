@@ -147,7 +147,7 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
       </div>
     </div>
 
-    <!-- The brief highlight when a technology puts this card first in the menu (tech-order.ts animates its
+    <!-- The brief highlight when a technology leads to this card in the menu (tech-filter.ts animates its
          opacity). -->
     <div data-card-flash class="card-flash" aria-hidden="true"></div>
   </div>
@@ -249,7 +249,7 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
   }
 
   /* The highlight (8.17, M9d): a ring in the card's full accent with a soft glow outside the card, so it
-     never sits over the text. Off at rest; tech-order.ts fades it in and out with opacity. */
+     never sits over the text. Off at rest; tech-filter.ts fades it in and out with opacity. */
   .card-flash {
     position: absolute;
     inset: -1px;

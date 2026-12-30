@@ -5,11 +5,11 @@
  * without JS) and "All repos on GitHub".
  *
  * Technology to projects: a tech tile (Tech stack) or a featured card's tag is a button (polish 2b: no link
- * preview) that opens the menu with that technology first; closing it leaves the page where it was. Without
+ * preview) that opens the menu filtered by that technology; closing it leaves the page where it was. Without
  * JS, tiles link to /projects/ and tags are text.
  *
- * The menu, its first-paint script, the generated style and the component script all sit inside the
- * section, so each section on the page comes directly after the one before it.
+ * The menu, its first-paint script and the component script all sit inside the section, so each section on
+ * the page comes directly after the one before it.
  */
 import Button from '../ui/Button.astro';
 import FillLink from '../ui/FillLink.astro';
@@ -25,15 +25,8 @@ const section = (await getSections()).projects;
 
 const visible = await getProjects();
 const cards = sectionProjects(visible);
-const links = [...techLinks(visible).values()];
-// The menu's pill: every technology a visible project uses.
-const names = Object.fromEntries(links.map(({ slug, name }) => [slug, name]));
-
-// Per technology, the menu puts its cards first. Slugs are only a-z, 0-9 and dashes (techSlug), so they're
-// safe in a selector.
-const techCss = links
-  .map(({ slug }) => `html[data-all-tech="${slug}"] [data-all-cards]>li[data-tags~="${slug}"]{order:-1}`)
-  .join('');
+// The menu's filter: every technology a visible project uses.
+const names = Object.fromEntries([...techLinks(visible).values()].map(({ slug, name }) => [slug, name]));
 // The cards' images: 20rem less the frame beside the text, half the column from 640, the full column below.
 const sizes = '(min-width: 48rem) 312px, (min-width: 40rem) calc(50vw - 2.75rem), calc(100vw - 2.5rem)';
 ---
@@ -64,14 +57,12 @@ const sizes = '(min-width: 48rem) 312px, (min-width: 40rem) calc(50vw - 2.75rem)
   </div>
 
   <p id="tech-link-hint" hidden>Opens All projects, filtered by it</p>
-  <!-- Before the menu, so a shared link's first paint already has the order. -->
-  <Fragment set:html={`<style>${techCss}</style>`} />
   <AllProjects projects={visible} names={names} />
-  <!-- A shared #all-projects link: open from the first paint (no motion), with the pill filled in, so
-       nothing jumps when the module script runs. -->
+  <!-- A shared #all-projects link: open from the first paint (no motion), with its technologies' chips and the
+       cards in their order and colors, so nothing jumps when the module script runs. -->
   <script is:inline>
     (function () {
-      var match = /^#all-projects(?:\?tech=([a-z0-9-]+))?$/.exec(location.hash);
+      var match = /^#all-projects(?:\?tech=([a-z0-9,-]+))?$/.exec(location.hash);
       var dialog = document.getElementById('all-projects-dialog');
       if (!match || !dialog || dialog.open || !dialog.showModal) return;
       dialog.setAttribute('data-instant', '');
@@ -79,21 +70,27 @@ const sizes = '(min-width: 48rem) 312px, (min-width: 40rem) calc(50vw - 2.75rem)
       if (window.scrollLock) window.scrollLock.hold();
       dialog.showModal();
       document.documentElement.setAttribute('data-overlay', '');
-      var slug = document.documentElement.dataset.allTech;
-      var pill = dialog.querySelector('[data-tech-pill="all"]');
-      if (!slug || !pill) return;
-      var names = JSON.parse(pill.dataset.names);
-      if (!Object.prototype.hasOwnProperty.call(names, slug)) return;
-      pill.querySelector('[data-pill-name]').textContent = names[slug];
-      pill.querySelector('[data-pill-clear]').setAttribute('aria-label', 'Clear ' + names[slug] + ' first');
-      pill.dataset.state = 'shown';
+      // The technologies a project uses; the others in the link are ignored.
+      var chips = (match[1] || '').split(',').map(function (slug) {
+        return slug && dialog.querySelector('[data-chip="' + slug + '"]');
+      }).filter(Boolean);
+      if (!chips.length) return;
+      chips.forEach(function (chip) { chip.hidden = false; });
+      dialog.querySelector('[data-tech-filter]').setAttribute('data-active', '');
+      var list = dialog.querySelector('[data-all-cards]');
+      Array.from(list.children).forEach(function (card) {
+        var tags = card.dataset.tags.split(' ');
+        if (chips.some(function (chip) { return tags.indexOf(chip.dataset.chip) > -1; })) return;
+        card.setAttribute('data-dim', '');
+        list.append(card);
+      });
     })();
   </script>
 
   <script>
     /**
      * The All projects menu (DESIGN.md 8.21) and the technologies that open it (8.19). The menu is in
-     * src/scripts/all-projects.ts and its cards' order in tech-order.ts; this script is their only
+     * src/scripts/all-projects.ts and its technology filter in tech-filter.ts; this script is their only
      * importer, so they're bundled into it and it stays inline (8.12).
      */
     import { setUpAllProjects } from '../../scripts/all-projects';
@@ -138,7 +135,7 @@ const sizes = '(min-width: 48rem) 312px, (min-width: 40rem) calc(50vw - 2.75rem)
 </SectionStage>
 
 <style is:global>
-  /* While the cards glide (tech-order.ts), the ones rising to the top pass over the others. */
+  /* While the cards glide (tech-filter.ts), the ones moving to the front pass over the others. */
   [data-all-cards] > [data-lead] {
     z-index: 1;
   }

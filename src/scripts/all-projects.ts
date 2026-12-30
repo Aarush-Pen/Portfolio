@@ -2,10 +2,10 @@
  * The All projects overlay (DESIGN.md 8.21). Projects.astro's script is the only importer, so this
  * stays inside that inline script (8.12).
  *
- * - The URL drives it: #all-projects opens it, #all-projects?tech=<slug> with that technology's projects
- *   first. "View all projects" is an ordinary link there (without JS it goes to /projects) and always opens
- *   every project; a tech tile or a featured card's tag goes to its technology's URL (open()). Either way
- *   the browser adds the history entry; Back closes the overlay and Forward opens it again. A shared link
+ * - The URL drives it: #all-projects opens it, #all-projects?tech=<slug>,<slug> filtered by those
+ *   technologies. "View all projects" is an ordinary link there (without JS it goes to /projects) and always
+ *   opens it with no filter; a tech tile or a featured card's tag goes to its technology's URL (open()). Either
+ *   way the browser adds the history entry; Back closes the overlay and Forward opens it again. A shared link
  *   opens it from the first paint (the inline script after the dialog).
  * - X, Esc and a click on the backdrop close it through one path: back to the entry before it when a
  *   link opened it, or the hash dropped from the URL when the visitor landed on it. The X and Esc press
@@ -19,17 +19,14 @@
  *   html[data-overlay] tells the cursor glow to fade out.
  * - Motion is CSS (AllProjects.astro): data-state="open" after the closed state is styled, and removed
  *   on close, which waits for the transitions before close(). Reduced motion: instant.
- * - Tags inside choose a technology here: buttons (polish 2b: no link preview); the URL is replaced
- *   (Back still closes), the overlay scrolls to its top, then the cards move (tech-order.ts) and light
- *   up.
+ * - The filter (tech-filter.ts) replaces the URL on every choice (Back still closes). While nothing is chosen, a
+ *   card's tag starts it: buttons (polish 2b: no link preview). With its checklist open, Esc and a press
+ *   outside close only that.
  */
-import { createTechOrder, readTiming } from './tech-order';
+import { createTechFilter, readTiming } from './tech-filter';
 
-const HASH = /^#all-projects(?:\?tech=([a-z0-9-]+))?$/;
-/** Longest wait for the overlay's scroll to its top to end (ms). */
-const SETTLE_MAX = 1500;
-/** Frames without scrolling that count as the scroll having ended. */
-const STILL_FRAMES = 8;
+const HASH = /^#all-projects(?:\?tech=([a-z0-9,-]+))?$/;
+const hashFor = (slugs: readonly string[]) => (slugs.length > 0 ? `#all-projects?tech=${slugs.join(',')}` : '#all-projects');
 /** At most this many cards rise in as it opens (the first screen's). */
 const ENTERING = 6;
 /** The X's press shows for this share of --dur-fast before it collapses (90 ms: closing waits that at most). */
@@ -41,7 +38,7 @@ type Arrival = 'pushed' | 'landed';
 export interface AllProjects {
   /** Technology names by slug: every one it can open with. */
   readonly names: ReadonlyMap<string, string>;
-  /** Opens it with a technology first; `from` gets focus back on close. */
+  /** Opens it filtered by a technology; `from` gets focus back on close. */
   open(slug: string, from: HTMLElement): void;
 }
 
@@ -51,19 +48,23 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const panel = dialog.querySelector<HTMLElement>('[data-ap-panel]');
   const list = dialog.querySelector<HTMLElement>('[data-all-cards]');
-  const pill = dialog.querySelector<HTMLElement>('[data-tech-pill="all"]');
-  const status = dialog.querySelector<HTMLElement>('[data-tech-status="all"]');
-  const heading = dialog.querySelector<HTMLElement>('h2');
+  const filterRoot = dialog.querySelector<HTMLElement>('[data-tech-filter]');
+  const status = dialog.querySelector<HTMLElement>('[data-filter-status]');
   const closeButton = dialog.querySelector<HTMLButtonElement>('[data-ap-close]');
-  const clear = pill?.querySelector<HTMLButtonElement>('[data-pill-clear]');
-  if (!panel || !list || !pill || !status) return;
+  if (!panel || !list || !filterRoot || !status) return;
 
-  const order = createTechOrder({
+  const filter = createTechFilter({
+    root: filterRoot,
     list,
-    pill,
     status,
-    resetMessage: 'Projects back in the usual order',
+    scroller: dialog,
+    // Replaced, not pushed: the link stays shareable and Back still closes. Not once it's closing: the URL is
+    // the page's again.
+    onPick: (slugs) => {
+      if (!closing) history.replaceState(history.state, '', hashFor(slugs));
+    },
   });
+  if (!filter) return;
 
   opener.href = '#all-projects';
   opener.setAttribute('aria-haspopup', 'dialog');
@@ -72,10 +73,10 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
   let opened: HTMLElement = opener;
   opener.addEventListener('click', () => (opened = opener));
 
-  // The cards' tags lead to their technology inside the overlay (on /projects they stay text).
+  // The cards' tags start the filter (on /projects they stay text). While one is on, it switches them off.
   for (const tag of list.querySelectorAll<HTMLElement>('[data-tag]')) {
     const slug = tag.dataset.tag;
-    if (!slug || !order.names.has(slug)) continue;
+    if (!slug || !filter.names.has(slug)) continue;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'tag-filter';
@@ -85,9 +86,10 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
     tag.replaceChildren(button);
   }
 
-  const fromUrl = () => {
+  /** The technologies in the overlay's URL ([] for none), or null when it's the page's. */
+  const fromUrl = (): string[] | null => {
     const match = HASH.exec(location.hash);
-    return match ? { slug: match[1] ?? null } : null;
+    return match ? (match[1]?.split(',') ?? []) : null;
   };
   const arrival = () => (history.state as { overlay?: Arrival } | null)?.overlay;
   const remember = (overlay: Arrival) => history.replaceState({ ...(history.state ?? {}), overlay }, '');
@@ -143,12 +145,12 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
     }
   };
 
-  const show = (slug: string | null) => {
+  const show = (slugs: readonly string[]) => {
     window.clearTimeout(closeTimer);
     const t = readTiming();
     if (!dialog.open) {
-      // Fresh: in this order from the start, at the top.
-      order.set(slug, { animate: false, announce: false, timing: t });
+      // Fresh: with this choice from the start, at the top.
+      filter.set(slugs, { animate: false, announce: false });
       window.scrollLock?.hold();
       dialog.showModal();
       // showModal() focused the X. WebKit rings every script focus, which would leave the X in its hover
@@ -156,13 +158,15 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
       if (closeButton) focusWith(closeButton, lastInput() === 'key');
       dialog.scrollTop = 0;
       root.toggleAttribute('data-overlay', true);
+      // The chips have a size only now.
+      filter.refresh();
       if (!reduce.matches) markEntering();
       // The closed state has to be styled before the open one, or there's nothing to transition from.
       void getComputedStyle(panel).opacity;
-      if (slug) order.highlight(slug, t);
-    } else if (slug !== order.state) {
-      // Open already (or closing, and opened again): the cards move to the new order.
-      order.set(slug, { animate: true, timing: t });
+      if (filter.selected.length > 0) filter.highlight(filter.selected);
+    } else if (hashFor(slugs) !== hashFor(filter.selected)) {
+      // Open already (or closing, and opened again): the cards move to the new choice.
+      filter.set(slugs, { animate: true });
     }
     closing = false;
     resetX();
@@ -177,7 +181,8 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
     window.clearTimeout(enterTimer);
     clearEntering();
     resetX();
-    order.finish();
+    filter.closePanel();
+    filter.refresh();
     dialog.removeAttribute('data-state');
     root.removeAttribute('data-overlay');
     window.scrollLock?.release();
@@ -229,9 +234,9 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
       if (!dialog.open || closing) {
         // The page added this entry, so closing goes back to the one before it.
         if (!arrival()) remember('pushed');
-        show(want.slug);
-      } else if (want.slug !== order.state) {
-        order.set(want.slug, { animate: true });
+        show(want);
+      } else if (hashFor(want) !== hashFor(filter.selected)) {
+        filter.set(want, { animate: true });
       }
     } else if (dialog.open) {
       // Back to an entry of the page (an opened overlay that was reloaded counts as landed): it has its own
@@ -279,6 +284,7 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
   dialog.addEventListener('cancel', (event) => {
     if (!event.cancelable) return;
     event.preventDefault();
+    if (filter.closePanel({ focus: true })) return;
     collapse(0);
   });
 
@@ -294,80 +300,59 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
   });
 
   // The backdrop: the overlay's empty area around and below the grid, not the gaps between cards, the
-  // bar or the scrollbar. The press has to start there too, so a drag out of a card doesn't close it.
+  // bar or the scrollbar. The press has to start there too, so a drag out of a card doesn't close it. With the
+  // filter's checklist open, a press outside its controls (the empty part of its row counts) closes only that.
   const onBackdrop = (event: MouseEvent) =>
     event.target instanceof Element &&
     !event.target.closest('[data-all-cards], [data-ap-bar]') &&
     event.clientX < dialog.clientWidth;
   let pressedBackdrop = false;
-  dialog.addEventListener('pointerdown', (event) => (pressedBackdrop = onBackdrop(event)), { passive: true });
+  dialog.addEventListener(
+    'pointerdown',
+    (event) => {
+      const onFilter = (event.target as Element).closest('[data-filter-toggle], [data-chip], [data-filter-panel]');
+      pressedBackdrop = !(!onFilter && filter.closePanel()) && onBackdrop(event);
+    },
+    { passive: true },
+  );
   dialog.addEventListener('click', (event) => {
     if (pressedBackdrop && onBackdrop(event)) requestClose();
     pressedBackdrop = false;
   });
 
-  // A tag inside: replace the URL (shareable, and Back still closes), scroll to the top, then reorder.
-  let wanted: string | null = order.state;
-  let waiting = false;
-  const apply = () => {
-    waiting = false;
-    const t = readTiming();
-    if (wanted !== order.state) order.set(wanted, { animate: true, timing: t });
-    if (wanted) order.highlight(wanted, t);
-  };
-  const settle = (then: () => void) => {
-    const started = performance.now();
-    let last = dialog.scrollTop;
-    let still = 0;
-    const tick = () => {
-      still = dialog.scrollTop === last ? still + 1 : 0;
-      last = dialog.scrollTop;
-      if (last <= 1 || still >= STILL_FRAMES || performance.now() - started > SETTLE_MAX) then();
-      else requestAnimationFrame(tick);
-    };
-    tick();
-  };
+  // A tag inside, while nothing is chosen: filter by it, light its projects up, and put focus on its chip (the
+  // tag is switched off).
   list.addEventListener('click', (event) => {
     const slug = (event.target as Element).closest<HTMLButtonElement>('button[data-all-tech-link]')?.dataset.allTechLink;
     if (!slug) return;
-    history.replaceState(history.state, '', `#all-projects?tech=${slug}`);
-    wanted = slug;
-    if (dialog.scrollTop > 1) dialog.scrollTo({ top: 0, behavior: reduce.matches ? 'instant' : 'smooth' });
-    if (!waiting) {
-      waiting = true;
-      settle(apply);
-    }
+    filter.start(slug);
+    filter.highlight([slug]);
+    const chip = filterRoot.querySelector<HTMLElement>(`[data-chip="${slug}"] button`);
+    if (chip) focusWith(chip, lastInput() === 'key');
   });
 
-  clear?.addEventListener('click', () => {
-    const hadFocus = document.activeElement === clear;
-    history.replaceState(history.state, '', '#all-projects');
-    wanted = null;
-    order.set(null, { animate: true });
-    // The button is going away: focus moves to the title, so Tab goes on into the cards.
-    if (hadFocus) heading?.focus({ preventScroll: true });
-  });
-
-  // The glides aim at boxes measured before the resize: finish them at once.
-  addEventListener('resize', () => order.finish(), { passive: true });
+  // The glides aim at boxes measured before the resize, and the chips' row is sized from them.
+  addEventListener('resize', () => dialog.open && filter.refresh(), { passive: true });
 
   // A shared link: the inline script after the dialog opened it at the first paint, with no motion.
   // Closing it drops the hash. (A reload of an opened overlay counts as landing too.)
   if (dialog.open) {
     land();
+    filter.set(fromUrl() ?? [], { animate: false, announce: false });
+    filter.refresh();
     root.toggleAttribute('data-overlay', true);
     requestAnimationFrame(() => requestAnimationFrame(() => dialog.removeAttribute('data-instant')));
   } else if (fromUrl()) {
     land();
-    show(fromUrl()?.slug ?? null);
+    show(fromUrl() ?? []);
   }
 
   return {
-    names: order.names,
+    names: filter.names,
     // The same route as the link: a new history entry, so Back closes the overlay.
     open(slug, from) {
       opened = from;
-      location.hash = `#all-projects?tech=${slug}`;
+      location.hash = hashFor([slug]);
     },
   };
 }
