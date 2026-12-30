@@ -44,16 +44,12 @@ const personJson = JSON.stringify(person).replaceAll('<', '\\u003c');
 
 <Base title={`${site.name} · ${site.title}`} description={site.seoDescription} intro>
   <script is:inline slot="head" type="application/ld+json" set:html={personJson} />
-  <!-- A shared #all-projects?tech=<slug> link (DESIGN.md 8.19, 8.21): that technology's projects are first in
-       the menu from the first paint, so the cards never jump. The older #projects?tech=<slug> form becomes
-       it. tech-order.ts checks the slug. -->
+  <!-- An older #projects?tech=<slug> link becomes #all-projects?tech=<slug>, which opens the menu filtered by it
+       (DESIGN.md 8.19, 8.21). -->
   <script is:inline slot="head">
     try {
-      var tech = /^#(all-)?projects\?tech=([a-z0-9-]+)$/.exec(location.hash);
-      if (tech) {
-        if (!tech[1]) history.replaceState(history.state, '', '#all-projects?tech=' + tech[2]);
-        document.documentElement.dataset.allTech = tech[2];
-      }
+      var tech = /^#projects\?tech=([a-z0-9-]+)$/.exec(location.hash);
+      if (tech) history.replaceState(history.state, '', '#all-projects?tech=' + tech[1]);
     } catch {}
   </script>
   <Header slot="header" />

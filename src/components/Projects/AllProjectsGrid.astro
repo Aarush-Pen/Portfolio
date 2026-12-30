@@ -2,7 +2,8 @@
 /**
  * Every visible project as lite cards (DESIGN.md 8.21): the All projects overlay and the /projects page
  * share it. In the overlay (`wide`) it's three columns from 1024 px, two from 640, one below, 16 px
- * apart; on /projects it keeps the page column's two, 24 px apart. Tags are text here; the overlay's script makes them links.
+ * apart; on /projects it keeps the page column's two, 24 px apart. Tags are text here; the overlay's script
+ * makes them buttons. data-order is a card's place in All projects order: the overlay's filter moves the cards.
  */
 import ProjectCard from './ProjectCard.astro';
 import { projectTech, techSlug, type Project } from '../../lib/projects';
@@ -26,8 +27,8 @@ const sizes = wide
 
 <ul role="list" data-all-cards class:list={['grid sm:grid-cols-2', wide ? 'gap-4 lg:grid-cols-3' : 'gap-6', className]}>
   {
-    projects.map((project) => (
-      <li data-tags={projectTech(project).map(techSlug).join(' ')}>
+    projects.map((project, i) => (
+      <li data-order={i} data-tags={projectTech(project).map(techSlug).join(' ')}>
         <ProjectCard project={project} lite idPrefix="all-" sizes={sizes} heading={heading} />
       </li>
     ))

@@ -63,7 +63,9 @@ Experience, Education, Sections); the files are YAML in src/content/ and docs/CM
   impact line), each with a number where possible. Featured, featured order, all-projects order,
   visible, accent and the title shimmer's two colors complete the form (M10b). The section shows the
   featured ones only, four at most, stacked as landscape cards; every visible project is in View all
-  projects, and picking a technology opens it with that technology first (Projects section milestone).
+  projects, and picking a technology opens it filtered by that technology (Projects section milestone). There,
+  "Filter by tech" takes any number of technologies: projects using any of them come first in color, the rest stay,
+  greyed (Technology filter milestone).
   Simple fields:
   - `metrics`: a list of 0-3 rows; a row left empty is skipped.
     - `text`: what the card shows, e.g. "120 weekly active users" or "40% faster load time".

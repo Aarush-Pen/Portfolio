@@ -192,7 +192,7 @@ use steps of 10 (10, 20, 30) so a new item can go between two others (15). New e
 | Image focus | Center, Top or Bottom: the part kept when the image is cropped to the card's 16:10 frame (and each phone screen's). The Browser frame always shows a screenshot from the top. |
 | Image frame | How the card shows the image; the image box stays 16:10 either way. None: edge to edge. Browser: in a browser window with the live demo's address in its bar. Phone: in a phone outline, with the More images beside it. What to upload: below. |
 | More images | Phone frame only: up to 2 more phone screenshots. With 3 screens the Image is the middle one, a little larger and in front. Ignored by the other frames. The Image alt text should describe all the screens. |
-| Technologies used | 1-6 technologies, shown as tags in this order. Each tag on the featured cards also opens View all projects with that technology first. New technologies are added under Technologies first. |
+| Technologies used | 1-6 technologies, shown as tags in this order. Each tag on the featured cards also opens View all projects filtered by that technology. New technologies are added under Technologies first. |
 | GitHub URL | The repo. Used by the GitHub button and the stars. |
 | Show GitHub link | The GitHub button shows when this is on and the URL is filled. |
 | Show GitHub stars | The star count beside the title shows when this is on and the GitHub URL is a repo (`https://github.com/owner/repo`), whether or not the GitHub button shows. Counts are fetched at build time, never typed in; the build warns if this is on without a repo URL. |

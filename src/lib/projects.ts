@@ -117,7 +117,7 @@ export function sectionProjects(projects: readonly Project[]): Project[] {
   return (featured.length > 0 ? featured : projects).slice(0, SECTION_MAX);
 }
 
-/** A technology's slug for the URL (#all-projects?tech=<slug>) and the build's CSS: lowercase letters, digits and dashes. */
+/** A technology's slug for the URL (#all-projects?tech=<slug>,<slug>) and the filter: lowercase letters, digits and dashes. */
 export function techSlug(name: string): string {
   return name
     .toLowerCase()

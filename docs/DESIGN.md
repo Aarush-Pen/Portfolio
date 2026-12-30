@@ -780,8 +780,8 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
   group 24 under the h2. From 1024 the groups sit beside the section's title (2.6) in 704 px, where
   today's Languages (nine chips) and Frameworks (six) take two rows. At 768 Frameworks is one row; it wraps to two
   at 390 and 640-767 and three at 320-360 (polish 2n, 8.45).
-- Interactions (8.19): a chip that a visible project uses opens the All projects overlay with the projects built
-  with it first (`#all-projects?tech=<slug>`); closing it comes back to the chip (Projects section milestone; until
+- Interactions (8.19): a chip that a visible project uses opens the All projects overlay filtered by it
+  (`#all-projects?tech=<slug>`); closing it comes back to the chip (Projects section milestone; until
   then it reordered the Projects grid). Since polish 2b it's a `<button type="button">` (no `href`, no `title`, so
   no link preview and no tooltip on hover); the HTML has a plain link to `/projects/` that the script swaps for the
   button on load,
@@ -1302,7 +1302,7 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 | `--ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | Entrances, hover-in, every state moving toward "on" |
 | `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Reversals (hover-out), fills both ways (polish 2h: they accelerate and settle), background loops |
 | `--ease-glide` | `cubic-bezier(0.22, 0.61, 0.36, 1)` | The project image's zoom only, in and back (8.15 C8): follows the card's tilt (a .12 lerp per frame) |
-| `--ease-in` | `cubic-bezier(0.55, 0, 1, 0.45)` | Exits (polish 2h): something leaving the page (menu and overlay close, the tech pill and the copy hint hiding) |
+| `--ease-in` | `cubic-bezier(0.55, 0, 1, 0.45)` | Exits (polish 2h): something leaving the page (menu and overlay close, a removed filter chip and the copy hint hiding) |
 | `--ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Small pops only (polish 2h): a press released, the email's copy icon popping in, the overlay X's turn (via `--io-pop`). Overshoots ~10% |
 | `--ease-bounce` | `linear(0, 0.232 2.5%, … 2.250 37.5%, … 1.005 97.5%, 1)` (41 stops, tokens.css) | The link arrows only (polish 2h, via `--io-bounce`): out to 2.25x the move (~4.5 px for 2 px), decelerating into a rounded peak at 38% of the time, then an S-curve back that slows into the rest. Two sine halves sampled every 2.5%. Without `linear()` (Safari < 17.2) it falls back to `--ease-spring` |
 | `--dur-fast` / `--dur-fast-out` | 150 / 195 ms | Colors, arrows, icon pops, press, nav letters |
@@ -1317,7 +1317,7 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 | `--dur-shimmer` | 630 ms | Project title shimmer (M9c: 1.5 × `--dur-slow`, was `--dur-slow`) |
 | `--dur-live-pulse` | 1600 ms | The users metric's dot (M10a, 8.23): one ring per 1.6 s while its card is hovered or focused |
 | `--ease-sweep` | `cubic-bezier(0.37, 0, 0.63, 1)` | A sweep the eye should follow (the title shimmer, M9c): its middle runs at 1.6× the average speed, `--ease-in-out`'s at 2.9× |
-| `--ease-entrance` | `cubic-bezier(0.45, 0, 0.2, 1)` | First-scroll entrances' moves (polish 2i, 8.39): eases in, runs a third of the way through, lands slowly. Their opacity stays on `--ease-out`, so a piece appears, then moves |
+| `--ease-entrance` | `cubic-bezier(0.45, 0, 0.2, 1)` | First-scroll entrances' moves (polish 2i, 8.39): eases in, runs a third of the way through, lands slowly. Their opacity stays on `--ease-out`, so a piece appears, then moves. Also the technology filter's glides, chip slides and grey (8.21) |
 
 `--dur-breathe` (8 s) and `--dur-drift-1/2/3` (66 / 78 / 88 s) went with the washes and the breathing
 glow in M9c.
@@ -1343,7 +1343,8 @@ Rules:
   `color`), the project title's shimmer (`background-position`, M9b), the All projects X's `color`
   and its strokes' `stroke-dashoffset` (polish 2f, 8.35), and an eyebrow's `letter-spacing` in its
   first-scroll entrance (polish 2i, 8.39: Aarush's pick; one left-aligned line whose box doesn't move,
-  measured at zero layout shifts), and a contribution day's `--day-scale` (polish 2j, 8.40: a registered
+  measured at zero layout shifts), the technology filter's grey (`filter`, 8.21) and its row's fades (two registered
+  lengths in a mask), and a contribution day's `--day-scale` (polish 2j, 8.40: a registered
   number its tooltip divides back out; one element at a time). The headings' line masks are a static
   `clip-path`; their lines move by `translate`. `will-change` only while interacting (exception in 8.2). No layout shift.
 
@@ -1481,8 +1482,9 @@ Until polish 2a at most three elements used `backdrop-filter` at once: the heade
 mobile menu panel, and since M9c the one hovered project card. Polish 2a lifts that cap for the glass
 cards (Aarush's condition: only while 9c's stress test passes, 8.25): the education tile and every
 project card, featured and in All projects, blur at rest, so up to five in view on the home page (the
-header and four cards at 1440) and eight with the overlay open (the header under its frost, the
-frost, its bar and five cards).
+header and four cards at 1440). With the overlay open it was eight (the header under its frost, the
+frost, its bar and five cards); since the Technology filter milestone the overlay's cards don't blur, since the
+frost behind them has blurred the page already, so it's three.
 The fallback, real blur only for cards in or near the viewport (an IntersectionObserver), wasn't
 needed. M9e added the overlay's frost layer and its bar (8.21). The menu and the overlay are modal:
 while either is open the page is inert, and the other can't open.
@@ -1530,6 +1532,10 @@ while either is open the page is inert, and the other can't open.
     content only; over the clear areas it's a plain 4.5-7% tint, which on the dark glass is within a
     level of screen. This also means the M9c hover blur never blurred anything (its "3 of 255 levels"
     was the blur doing nothing): the frost's 90% fill hid it.
+  - In the overlay the cards keep the sheen, edge, grain and shadow without the `backdrop-filter` (Technology
+    filter): the page behind is blurred by the frost, and a second blur per card is the largest cost while they glide.
+    Under the sheen they have a dark tint, black at 65% (`--glass-card-tint-menu`; Aarush asked for darker cards), so a
+    bright spot behind never washes out the text.
   - No motion: nothing on the glass animates. Reduced motion changes nothing here.
 
 ### 8.9 Nav color wave (`ui/ColorWaveLabel`)
@@ -1656,7 +1662,7 @@ hover or keyboard focus of its own link:
 | Brand label | SocialLink | `color` (GitHub) / underline `scaleX` (LinkedIn) | fast / base, ease-out | fast-out / base-out |
 | Email hover | CopyEmailButton | stroke `stroke-dashoffset` (one stagger late), right end `transform`, copy icon `scale` | slow, ease-in-out (polish 2h) / fast, ease-out / fast, ease-spring (polish 2h: it pops to ~1.09) | slow-out / fast-out, after 55% of slow-out (~300 ms, when the stroke has cleared it; measured on its path) / at once |
 | Email press | CopyEmailButton | fill `clip-path`, labels `transform`, then the check `stroke-dashoffset` | slow, then base; holds 1.5 s | reverse: base, then slow |
-| Press | Button, ResumeButton, SocialLink, CopyEmailButton, tech tiles, the tech pill's clear button (`press` + `press-timing`) | `scale(.97)` (.98 until polish 2h) | fast, ease-out | back on ease-spring (polish 2h): fast while still hovered, fast-out otherwise; overshoots to ~1.003 |
+| Press | Button, ResumeButton, SocialLink, CopyEmailButton, tech tiles, the technology filter's button, chips and actions (`press` + `press-timing`) | `scale(.97)` (.98 until polish 2h) | fast, ease-out | back on ease-spring (polish 2h): fast while still hovered, fast-out otherwise; overshoots to ~1.003 |
 | Overlay X hover (polish 2f, 8.35) | the All projects close button | frosted disc `opacity`; X and ring `color` → accent; X `rotate: 90deg`, `scale: 1.15` (1.08 until polish 2h) | disc and colors base, ease-out; the turn and grow together, slow, ease-spring (polish 2h: to ~99° and back to 90°) | disc and colors base-out; turn and grow slow-out; ease-in-out |
 | Overlay X close (polish 2f) | the same, closed with it or the keyboard | button `scale: .88` (press), then the strokes' `stroke-dashoffset` (un-draw toward the center) and the X's `rotate(45deg)` more | press fast, ease-out, the overlay's close waiting ≤ 90 ms for it; collapse base-out, ease-in (polish 2h; ease-in-out until then), with the overlay's fade | — (closed) |
 | Project card | ProjectCard (M9b, 8.15) | lift, ring, glare, title grow and shimmer, image zoom, tag lift, tilt, magnet (the glass is the same at rest and hovered since polish 2a) | 0 / 60 / 120 / 160 + 40·i ms, base, slow, fast; shimmer 630 ms `--ease-sweep` (M9c) | -out partners, all at once |
@@ -1665,9 +1671,11 @@ hover or keyboard focus of its own link:
 | Featured parallax (M9c) | the Projects section's first card's image (M9e: `data-parallax`) | `translate: 0 -4% → 4%` (image at `scale` 1.1) | follows its time on screen (view timeline) | — |
 | Filter chip (M9c, removed in M9d) | ColorWaveLabel letters, the pressed ring | letter `color` (wave), ring `opacity` | fast per letter, 20 ms apart; ring base | fast-out; ring base-out |
 | Filter reflow (M9c, replaced in M9d) | project cards, everything after the grid | view-transition groups (`transform`), snapshots `opacity` | staying: slow, ease-out, 40 ms apart; arriving: base, after half of base; after-content: slow | leaving: base-out, ease-in-out |
-| Tech reorder (M9d, 8.21) | the overlay's project cards | FLIP `transform` (Web Animations) | slow, ease-out; cards 40 ms apart in the new order (≤ 5 steps) | — |
+| Filter glide (Technology filter, 8.21; M9d's reorder before) | the overlay's project cards | FLIP `transform` (Web Animations) and `.card-body`'s `filter` (grey), as one | slow-out, ease-entrance, all together | the same |
+| Filter chips (Technology filter) | the overlay's bar | a new chip: `opacity`, `scale: .9 → 1`; the others: `translate` from where they were; the row's faded edges | new: slow, ease-out; slides: slow, ease-entrance; edges fast | a removed chip: fast, ease-in, where it was |
+| Filter checklist (Technology filter) | under the bar | `opacity`, `translate: 0 -4px → 0`; the button's chevron `rotate: 180deg` | fast, ease-out; chevron base | fast-out, ease-in (an exit) |
 | Card highlight (M9d) | the cards using the technology | accent ring + glow `opacity` | slow, ease-out, from half of slow (each as it lands), holds 900 ms (~1.9 s in all) | slow-out, ease-in-out |
-| Tech pill (M9d) | "<Tech> first" by the Projects heading | `opacity`, `translate: 0 4px → 0` | base, ease-out | base-out, ease-in (an exit, polish 2h) |
+| Tech pill (M9d; removed by the Technology filter) | "<Tech> first" by the Projects heading | `opacity`, `translate: 0 4px → 0` | base, ease-out | base-out, ease-in (an exit, polish 2h) |
 | Grid extras (M9e, 8.21) | a non-featured project joining or leaving the grid | arriving: `opacity`, `translateY(16px → 0)` (WAAPI); leaving: `opacity` where it was, out of the flow | slow, ease-out, from half of base, 40 ms apart | base-out, ease-in (an exit, polish 2h) |
 | All projects open (M9e) | the overlay (8.21) | frost `opacity`; panel `opacity` + `translate: 0 24px → 0`; the first screen's cards `opacity` + `translate: 0 16px → 0`, 40 ms apart | frost and panel fade base, rise slow, cards slow, ease-out | everything together, base-out, ease-in (an exit, polish 2h) |
 | Lite card (M9e) | the overlay's cards | lift, ring, glare `opacity` (resting spot), link fills, arrows | base / slow / fast, as the grid's | -out partners |
@@ -2049,7 +2057,7 @@ spec is in git history (PR #19).
 
 ### 8.19 Tech to projects (M9d; the overlay since the Projects section milestone)
 A technology leads to the projects built with it: a tech tile or a featured card's tag opens the All projects
-overlay (8.21) with that technology first, and closing it leaves the visitor exactly where they were (Aarush's
+overlay (8.21) filtered by that technology, and closing it leaves the visitor exactly where they were (Aarush's
 call). From M9d to polish 2e it scrolled to the Projects section and reordered its grid (history at the end).
 
 **What links** (`src/lib/projects.ts`, built at build time):
@@ -2074,28 +2082,15 @@ call). From M9d to polish 2e it scrolled to the Projects section and reordered i
   reopens it. The page never scrolls; the click has saved its place (8.27).
 - Closing (X, Esc, the backdrop, Back): the page at the same scroll position, the hash gone, focus on that tile or
   tag with 8.21's ring rules.
-- Shared links open the overlay in that technology's order from the first paint. A head script in `index.astro` copies
-  the slug into `html[data-all-tech]` and rewrites the older `#projects?tech=<slug>` form to
-  `#all-projects?tech=<slug>` (`replaceState`); build-generated rules put those cards first
-  (`html[data-all-tech="react"] [data-all-cards]>li[data-tags~="react"]{order:-1}`, before the dialog in the HTML,
-  or Firefox can paint one frame in the usual order). An unknown slug opens every project.
+- Shared links (`#all-projects?tech=<slug>`, or several: `?tech=react,stripe`) open the overlay filtered from the
+  first paint (8.21). A head script in `index.astro` rewrites the older `#projects?tech=<slug>` form (`replaceState`).
+  A technology no project uses is ignored; a link with only those opens every project.
 
-**Reordering inside the overlay** (`src/scripts/tech-order.ts`): the matching cards first, then the rest, each
-group in `allOrder`. The script moves the `<li>`s in the DOM to match the CSS, so tab order and screen readers follow
-the screen.
-- `moveBefore` (Chrome) keeps hover, focus and running transitions on a moved card. Without it (Safari), a moved
-  card leaves the document for a moment, so the hovered card stays put and the others move around it, and the
-  focused element gets focus back (`preventScroll`).
-- FLIP, Web Animations on `transform` only: each card starts where it is on screen (mid-glide included) and
-  glides to its new place: `--dur-slow`, `--ease-out`, `--stagger` apart (five steps at most). The cards moving to
-  the top pass over the others (`data-lead`, `z-index: 1`). A resize finishes the glides at once.
-- Highlight: each matching card's `[data-card-flash]` ring (1 px in the card's accent, a 24 px glow at 35% outside
-  the card, so never over its text) fades in over `--dur-slow` from half of `--dur-slow`, holds 900 ms and fades out
-  over `--dur-slow-out`: 1.87 s in all. Reduced motion: on for 900 ms, off, no fade, and the reorder is instant. Not
-  on a shared link's first load.
-- Pill (on the overlay's bar): "<Tech> first" (`small`; the name in `text`, "first" muted) and a 24 px clear button
-  (`close` icon, 44 px hit area, accessible name "Clear <Tech> first"). 32 px tall, `bg` fill, a border of the
-  section's blue at 50% into `border`. Fades in with a 4 px rise over `--dur-base`, out over `--dur-base-out`.
+What happens inside the overlay is 8.21's technology filter (`src/scripts/tech-filter.ts`).
+
+**Retired** (Technology filter milestone): the "<Tech> first ×" pill (`TechPill.astro`), `tech-order.ts`,
+`html[data-all-tech]` and the build-generated order rules. One technology came first and the rest followed in full
+color; a filter now takes any number and greys the rest.
 
 **Retired** (Projects section milestone): the section's own reorder and pill, `html[data-tech]`, the
 `#projects?tech=<slug>` history entries and anchors, the scroll to the section before the cards moved, the
@@ -2157,10 +2152,11 @@ the screen.
   simulated LCP, which grows with script parsed at load.
 
 ### 8.21 All projects overlay (M9e)
-Every visible project in a full-screen modal over the frosted page: `src/components/Projects/
-AllProjects.astro` (markup, CSS), `src/scripts/all-projects.ts` (behavior) and
-`src/scripts/tech-order.ts` (the card order). Built at build time; nothing is
-fetched when it opens except the lazy images.
+Every visible project in a full-screen modal over the frosted page, in Aarush's order (`allOrder`), with a filter by
+technology: `src/components/Projects/AllProjects.astro` (markup, CSS), `TechFilter.astro` (the filter's controls),
+`src/scripts/all-projects.ts` (opening, closing, the URL) and `src/scripts/tech-filter.ts` (the filter). Built at
+build time; nothing is fetched when it opens except the lazy images. (Rewritten in the Technology filter milestone;
+until then a "<Tech> first ×" pill put one technology's projects first.)
 
 **Layout.**
 - A native `<dialog id="all-projects-dialog">` opened with `showModal()`: full screen (`100dvh`), the
@@ -2172,11 +2168,12 @@ fetched when it opens except the lazy images.
     that took focus off the close button right after `showModal()` had put it there (found in QA).
 - The frost: a fixed layer under the panel, `--overlay-tint` (bg at 60%) and `blur(--overlay-blur)`
   (16 px). The dialog's own `::backdrop` is transparent.
-- A glass bar pinned to the top (`glass` at the menu's 82% tint, 64 px, bottom border), full width; its
-  row matches the grid's column: "All projects" (`h2`, `type-h3`, the dialog's accessible name), the
-  count (`small`, subtle, `aria-hidden`), the "<Tech> first ×" pill (TechPill, truncates) and the close
-  button (44 px circle, `border-strong`, accent on hover and focus like the menu's; since polish 2f also a
-  frosted disc, a turning X and a collapse on close, 8.35).
+- A glass bar pinned to the top (`glass` at the menu's 82% tint, bottom border), full width; its content matches the
+  grid's column. From 640 one 64 px row, 16 px gaps: "All projects" (`h2`, `type-h3`, the dialog's accessible name)
+  with the count (`small`, subtle, `aria-hidden`), the technology filter against the close button, and the close button
+  (44 px circle, `border-strong`, accent on hover and focus like the menu's; a frosted disc, a turning X and a
+  collapse on close, 8.35). Below 640 the filter has a 48 px row of its own under the title. `--ap-bar` is the bar's
+  height: links and tags in the cards keep it as `scroll-margin`, so keyboard focus moving up never hides under it.
 - The grid (`AllProjectsGrid`, `wide`): three 352 px columns from 1024 (`--container-overlay`: 1088 px
   plus 24 px gutters), two at 640-1023 (720 px at 768), one below 640 (358 px at 390); 16 px gaps; 24 px
   under the bar, a section gap at the end. Image `sizes` follow those columns; `loading="lazy"`.
@@ -2186,11 +2183,14 @@ fetched when it opens except the lazy images.
 ```
 1440                                                        390
 ┌──────────── glass bar, sticky ──────────────┐            ┌── bar ───────────────┐
-│     All projects 5      [React first ×] (×) │            │ All projects 5   (×) │
-├─────────────────────────────────────────────┤            ├──────────────────────┤
-│frost │ card │ │ card │ │ card │      frost │            │ ┌──────────────────┐ │
-│      └──────┘ └──────┘ └──────┘            │            │ │ card, 358 px     │ │
-│      ┌──────┐ ┌──────┐   1088 px column    │            │ └──────────────────┘ │
+│ All projects 8        [Filter by tech ⌄] (×) │            │ All projects 8   (×) │
+├─────────────────────────────────────────────┤            │ [Filter by tech ⌄]   │
+│frost │ card │ │ card │ │ card │      frost │            ├──────────────────────┤
+│      └──────┘ └──────┘ └──────┘            │            │ ┌──────────────────┐ │
+│      ┌──────┐ ┌──────┐   1088 px column    │            │ │ card, 358 px     │ │
+
+with four or more chosen:  All projects 8   [React ×] [TypeScript ×] [Stripe ×] [Supa░   (×)
+scrolled to the end:       All projects 8   ░ript ×] [Stripe ×] [Supabase ×] [Python ×]  (×)
 ```
 
 **Open and close.**
@@ -2203,21 +2203,25 @@ fetched when it opens except the lazy images.
   reversed stagger: the site's leaving motions unwind together (8.15).
 - Reopened mid-close (Back then Forward) or closed mid-open, the transitions reverse from where they
   are. Reduced motion: no rise or stagger; opens and closes at once.
-- A shared link opens it from the first paint (an inline script after the dialog, `data-instant`), with
-  the pill filled in. CLS 0.
+- A shared link opens it from the first paint (an inline script after the dialog, `data-instant`): its chips in the
+  link's order, the row at its width and faded, the cards in their order and colors, the tags marked. CLS 0.
 - The cursor glow fades out while it's open (`html[data-overlay]`), so nothing moves under the frost.
 
 **URL, history, focus.**
-- "View all projects" always opens every project in the usual order: a filter is never carried over from last time
+- "View all projects" always opens it with no filter: closing resets it, and one is never carried over from last time
   (Projects section milestone). It's a link: `/projects` without JS, `#all-projects` with it (`aria-haspopup`,
   `aria-controls`). The browser adds the history entry; `hashchange`/`popstate` open or close the
-  overlay to match the URL. Back closes it, Forward reopens it; copy link and a new tab open it
+  overlay to match the URL. Back closes it, Forward reopens it with its filter; copy link and a new tab open it
   directly.
+- The URL holds the choice: `#all-projects?tech=<slug>,<slug>`, in the order chosen, replaced (not pushed) on every
+  change, so the link is always shareable and Back still closes.
 - X, Esc (the dialog's `cancel`) and a click on the backdrop (the empty area around and below the grid,
   where the press also started; not the gaps between cards, the bar or the scrollbar) close it through
   one path: `history.back()` when the page opened it, or the hash dropped with `replaceState` when the
   visitor landed on it, so closing never leaves the site. If the browser closes the dialog itself (a
   second Esc it won't let us cancel), the `close` event does the same bookkeeping.
+- With the filter's checklist open, Esc and a press outside its controls (the empty part of its row included) close
+  only the checklist; the next one closes the overlay. The X always closes the overlay.
 - Focus: the close button (`autofocus`), so a screen reader hears "All projects, dialog" first. The
   modal keeps Tab inside. On close, focus goes back to what opened it: "View all projects", a tech tile or
   a featured card's tag. Opened from the page, the page never moves. Only a visitor who landed on the overlay's URL
@@ -2240,18 +2244,43 @@ fetched when it opens except the lazy images.
 the touch press. No tilt, magnet, title grow or shimmer, image zoom, tag lift, metric or stars motion
 (M10a), parallax or hover blur, and no script. Keyboard focus inside plays the same. Ids are prefixed `all-`.
 
-**Technologies.**
-- Inside the overlay, a card's tag (a button since polish 2b, `data-all-tech-link`; it was a
-  `#all-projects?tech=<slug>` link) puts that technology's projects first there: the URL is replaced
-  with `#all-projects?tech=<slug>`, not pushed (Back still closes the overlay; Aarush kept this in
-  polish 2b), the overlay scrolls to its top
-  (smooth; instant under reduced motion), then the cards glide (FLIP) and light up, the pill shows on
-  the bar and the dialog's own live region speaks ("Showing 2 Python projects first"). Clearing puts
-  the order back and moves focus to the title when the button had it.
-- On the page a tile or a featured card's tag opens the overlay with its technology (8.19).
-- `src/scripts/tech-order.ts` (`createTechOrder`): the reorder and DOM moves, the FLIP glides, the highlight, the pill
-  and the announcement, driven by `html[data-all-tech]`. Only all-projects.ts imports it, so it's bundled into
-  Projects.astro's one inline script (8.12).
+**Technology filter** (`TechFilter.astro`, `src/scripts/tech-filter.ts`; Aarush's design).
+- *Nothing chosen*: one "Filter by tech" button (32 px tall, 44 px to a finger, `border-strong`, `chevron-down`; accent
+  on hover and focus). Every card in `allOrder`, in color.
+- *The checklist* drops 12 px under it, its right edge on the button's (the full column below 640): 336 px, `surface`
+  (solid: glass inside the bar's glass can't blur the page), `radius-lg`, `--shadow-overlay`, scrolling past
+  `min(24rem, 60dvh)`. Every technology a visible project uses, by name, in two columns of 44 px checkboxes; a ticked
+  one takes the section's blue at 14% and a check. It stays open while ticking. With something chosen, a foot row has
+  "Clear all" and "Done".
+- *Matching*: a project matches when it uses any of the chosen technologies. Matches come first, then the rest, each
+  group in `allOrder`. Nothing is hidden: the rest turn grey (`data-dim`: `grayscale(1) opacity(.55)` on
+  `.card-body`, `filter` and not `opacity`, which a later scroll fade owns), and one is back in full color while it's
+  hovered (fine pointer) or has focus inside.
+- *Chips*: each chosen technology, in the order chosen, takes the button's place (32 px pills, the section's blue at
+  50% into the border, an ×; "Remove <Tech>"). The button comes back, fading in, when the last one goes. From 640 the
+  row sits against the X, 16 px from it, so a new chip pushes the others left; below 640 it starts at the column's
+  left edge. Removing one slides the others into its place.
+- *From the fourth chip* the row's width is fixed at three and a half chips (`--row`), whatever is added: the fourth
+  fades out halfway (`--fade`, a mask), before the X, with the gap kept. The row scrolls sideways (touch, trackpad, a
+  mouse wheel over it) and fades on whichever sides have more. A narrow screen that can't fit three fades sooner.
+- *Tags*: while nothing is chosen, a card's tag (`data-all-tech-link`, a button) starts the filter with its technology,
+  lights the matches up (`[data-card-flash]`, 1.87 s) and moves focus to its chip. While a filter is on, tags are
+  disabled and the chosen ones are marked (`data-on`: the card's accent, text in `text`).
+- *Motion*: the cards glide (FLIP, Web Animations on `transform`) and change color together, over `--dur-slow-out` on
+  `--ease-entrance`; the matches pass over the others (`data-lead`). A scrolled overlay goes to its top first. A choice
+  mid-glide starts from where everything is, position and color. Chips slide with `translate` and enter with `scale`,
+  so neither cuts the other short. Reduced motion: instant.
+- *DOM order* follows the screen, for Tab and screen readers; `data-order` on each `<li>` is its build order.
+  `moveBefore` (Chrome, Firefox) keeps hover, focus and running fades on a moved card. Without it (Safari) the focused
+  element gets focus back, and every card holds the color it had while the boxes are read, then fades on from it.
+- *Keyboard*: Tab, Space and Enter do everything. Tab past the checklist's end closes it. Removing a chip moves focus to
+  the next one, else the one before, else the button; closing the checklist, to the first chip or the button. A
+  focused chip scrolls clear of the row's fades.
+- *Screen readers*: a polite live region says "3 of 8 projects use Python, React, or Stripe", or "Showing all
+  projects".
+- *Cost*: the motion tokens are read once per choice, before any write; the overlay's cards have no blur of their own
+  (8.8). Only all-projects.ts imports tech-filter.ts, so it's in Projects.astro's one inline script (8.12).
+- On the page, a tile or a featured card's tag opens the overlay filtered by its technology (8.19).
 
 **Buttons.** "View all projects" (Button, secondary, new `grid` icon drawn in-house) and "View all repos"
 (FillLink `outline`: a `border-strong` pill resting in the text color, GitHub's green fill, label and
@@ -2727,7 +2756,8 @@ gestures (Chrome), and the toolbar is the viewport going 664 <-> 750 px tall mid
 ### 8.33 The grid always shows four (polish 2e; replaced)
 **Replaced by the Projects section milestone** (Aarush): the section shows the featured projects only, four at
 most (4.4); a technology opens the overlay instead of reordering the section, and "View all projects" always opens every
-project (8.19, 8.21). Gone with it: `gridDefault`, `gridFor`, the hidden extra cards, "View all N <Tech> projects",
+project (8.19, 8.21). The overlay's own "<Tech> first ×" pill, which this section describes too, went in the
+Technology filter milestone. Gone with it: `gridDefault`, `gridFor`, the hidden extra cards, "View all N <Tech> projects",
 the section's pill and announcements, and the choice shared with the overlay. The rest of this section is history.
 
 The Projects section shows exactly four cards, filtered or not (fewer only when fewer than four projects
@@ -2823,7 +2853,8 @@ React 1 and Git 0.
 
 ### 8.35 The overlay's X (polish 2f)
 The All projects close button (`[data-ap-close]` in `AllProjects.astro`, its script in
-`all-projects.ts`), every width. The mobile menu's close button and the pill's × are unchanged.
+`all-projects.ts`), every width. The mobile menu's close button is unchanged. The filter's chips (8.21) have a plain
+× and none of this. With the filter's checklist open, Esc closes that first, without the press or collapse.
 
 **Markup.** The same 44 px circle (`border-strong` ring, accent on hover and keyboard focus), pinned in the
 bar, "Close all projects". Inside: a frosted disc (`.ap-close-disc`, behind the X: the faux frost's
@@ -3725,3 +3756,29 @@ four-featured build was a throwaway worktree, never committed):
   The entrances' code for scrolling didn't change.
 - Lighthouse mobile, three runs: 100 in every category (FCP 1.0 s, LCP 1.8-1.9 s, TBT 0, CLS 0). The page is 69.0 KB
   gzipped (72.5 on main).
+
+### 8.51 Technology filter (feat/tech-filter)
+The All projects overlay's filter (8.21), replacing the "<Tech> first ×" pill.
+
+**Measured** (local production build, `qa/tech-filter/`; Chrome, WebKit and Firefox 155; eight projects and nine
+technologies in a throwaway copy, never committed):
+- Behavior (`behave.mjs`): with a mouse at 1440 and 768, touch at 390 and 320, and reduced motion. After every pick the
+  DOM, the screen, the grey cards, the chips, the checklist and the URL agree; after the last chip, the first order in
+  color. Four, five and six chips: one row width (±0.6 px), the fourth cut at its middle, faded at the right, and at the
+  left once scrolled; 16 px to the X throughout. X, Esc, the backdrop and Back from "View all projects", a tile and a
+  tag: the same `scrollY`, focus on what was pressed.
+- Motion (`frames.mjs`, nine sequences): every chip and card has the same position and color right before and right after
+  each input, ticks 45 ms apart and a clear mid-glide included, in the three engines; at 60 fps in Chrome no frame
+  moves out of line with the ones around it.
+- First paint (`firstpaint.mjs`): with module scripts switched off, as a slow connection first paints it, six shared
+  links at four widths match the finished page: chips, row, fade, cards, colors, tags.
+- One choice at 4x CPU with eight cards (`perf-ab.mjs`): 33 ms of script (main's pill 22; 71 before `Intl.ListFormat`
+  went and the tokens were read once). Ticking and removing for 7 s (`perf.mjs`): p95 frame 16.8 ms at 1440 and 390;
+  long tasks of 50-67 ms on some picks at 1440, none at 390.
+- Contrast on a grey card (computed): titles 6.0:1, body text 4.4:1, the role line and tags 2.8:1. In color, on hover or
+  focus, 17.5, 11.7 and 6.2.
+- The dark tint on the menu's cards (`tint.mjs`, Chrome at 1440, 768 and 390, opened from five places on the page, the
+  brightest 2% behind the text): with a project image behind a card, body text went from 3.5 to 8.7:1 and the role line
+  and tags from 1.9 to 4.6:1. Grey cards there: 3.8 and 2.4:1 (2.1 and 1.4 before).
+- Lighthouse mobile, three runs each: 100 in every category here and on main (FCP 1.0 s, LCP 1.9 s, TBT 0, CLS 0). The
+  page is 72.6 KB gzipped (69.0 on main).
