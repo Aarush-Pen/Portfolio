@@ -70,20 +70,36 @@ const sizes = '(min-width: 48rem) 312px, (min-width: 40rem) calc(50vw - 2.75rem)
       if (window.scrollLock) window.scrollLock.hold();
       dialog.showModal();
       document.documentElement.setAttribute('data-overlay', '');
-      // The technologies a project uses; the others in the link are ignored.
+      // The link's technologies, in its order; any that no project uses is ignored.
+      var row = dialog.querySelector('[data-filter-chips]');
       var chips = (match[1] || '').split(',').map(function (slug) {
-        return slug && dialog.querySelector('[data-chip="' + slug + '"]');
-      }).filter(Boolean);
+        return slug && row.querySelector('[data-chip="' + slug + '"]');
+      }).filter(function (chip, i, all) { return chip && all.indexOf(chip) === i; });
       if (!chips.length) return;
-      chips.forEach(function (chip) { chip.hidden = false; });
+      chips.forEach(function (chip, i) {
+        chip.hidden = false;
+        row.insertBefore(chip, row.children[i]);
+      });
+      var picked = function (slug) {
+        return chips.some(function (chip) { return chip.dataset.chip === slug; });
+      };
       dialog.querySelector('[data-tech-filter]').setAttribute('data-active', '');
       var list = dialog.querySelector('[data-all-cards]');
       Array.from(list.children).forEach(function (card) {
-        var tags = card.dataset.tags.split(' ');
-        if (chips.some(function (chip) { return tags.indexOf(chip.dataset.chip) > -1; })) return;
+        if (card.dataset.tags.split(' ').some(picked)) return;
         card.setAttribute('data-dim', '');
         list.append(card);
       });
+      list.querySelectorAll('[data-tag]').forEach(function (tag) {
+        if (picked(tag.dataset.tag)) tag.setAttribute('data-on', '');
+      });
+      // The row's width and fade, as fitRow() in tech-filter.ts sets them.
+      if (chips[3]) {
+        var half = chips[3].offsetWidth / 2;
+        row.style.setProperty('--row', 'calc(4px + ' + (chips[3].offsetLeft - chips[0].offsetLeft + half) + 'px)');
+        row.style.setProperty('--fade', half + 'px');
+      }
+      if (row.scrollWidth > row.clientWidth + 1) row.setAttribute('data-more-end', '');
     })();
   </script>
 

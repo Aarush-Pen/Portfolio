@@ -127,7 +127,10 @@ const { projects, names } = Astro.props;
 
   /* A shared #all-projects link: open from the first paint, nothing to watch. */
   .all-projects[data-instant] .ap-scrim,
-  .all-projects[data-instant] .ap-panel {
+  .all-projects[data-instant] .ap-panel,
+  .all-projects[data-instant] .filter-chips,
+  .all-projects[data-instant] .card-body,
+  .all-projects[data-instant] [data-all-cards] [data-tag] {
     transition: none;
   }
 
@@ -175,6 +178,11 @@ const { projects, names } = Astro.props;
       flex: 1;
       align-self: center;
     }
+  }
+
+  /* Keyboard focus moving up the cards stops below the bar, not under it. */
+  .all-projects [data-all-cards] :is(a, button) {
+    scroll-margin-block: calc(var(--ap-bar) + 1rem) 1rem;
   }
 
   /* The page behind the menu is blurred already (ap-scrim), so the cards don't blur it again: a second blur

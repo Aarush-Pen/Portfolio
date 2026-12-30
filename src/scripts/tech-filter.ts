@@ -388,10 +388,13 @@ export function createTechFilter({ root, list, status, scroller, onPick }: TechF
     const button = event.target as HTMLElement;
     const chip = button.closest<HTMLElement>('[data-chip]');
     if (!chip || !button.matches(':focus-visible')) return;
-    const fade = parseFloat(getComputedStyle(row).scrollPaddingLeft) || 0;
-    const end = chip.offsetLeft + chip.offsetWidth + fade - row.clientWidth;
-    const left = Math.min(Math.max(row.scrollLeft, end), chip.offsetLeft - fade);
-    row.scrollTo({ left, behavior: reduce.matches ? 'instant' : 'smooth' });
+    // Next frame: Safari's own scroll comes after this event and would cancel it.
+    requestAnimationFrame(() => {
+      const fade = parseFloat(getComputedStyle(row).scrollPaddingLeft) || 0;
+      const end = chip.offsetLeft + chip.offsetWidth + fade - row.clientWidth;
+      const left = Math.min(Math.max(row.scrollLeft, end), chip.offsetLeft - fade);
+      row.scrollTo({ left, behavior: reduce.matches ? 'instant' : 'smooth' });
+    });
   });
   // A mouse wheel only turns one way: over the row it scrolls sideways.
   row.addEventListener(
