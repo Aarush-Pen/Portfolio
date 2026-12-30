@@ -3,25 +3,25 @@
  * stays inside that inline script (8.12).
  *
  * - The URL drives it: #all-projects opens it, #all-projects?tech=<slug> with that technology's projects
- *   first. "View all projects" is an ordinary link there (without JS it goes to /projects), so the
- *   browser adds the history entry; Back closes the overlay and Forward opens it again. A shared link
+ *   first. "View all projects" is an ordinary link there (without JS it goes to /projects) and always opens
+ *   every project; a tech tile or a featured card's tag goes to its technology's URL (open()). Either way
+ *   the browser adds the history entry; Back closes the overlay and Forward opens it again. A shared link
  *   opens it from the first paint (the inline script after the dialog).
  * - X, Esc and a click on the backdrop close it through one path: back to the entry before it when a
  *   link opened it, or the hash dropped from the URL when the visitor landed on it. The X and Esc press
  *   the X and collapse it as it closes (polish 2f).
- * - The page behind is held by the scroll lock (Base.astro) from open until close() (polish 2b3).
+ * - The page behind is held by the scroll lock (Base.astro) from open until close() (polish 2b3), so closing
+ *   leaves the visitor exactly where they were. Only one who landed on the overlay's URL is taken to "View
+ *   all projects".
  * - showModal() makes the page inert and keeps focus inside; it starts on the close button (its ring only
- *   after a keyboard open, polish 2f) and goes back to "View all projects" on close, with its ring only
- *   after a keyboard close (polish 2d).
+ *   after a keyboard open, polish 2f) and goes back to what opened it on close (the link, tile or tag), with
+ *   its ring only after a keyboard close (polish 2d).
  *   html[data-overlay] tells the cursor glow to fade out.
  * - Motion is CSS (AllProjects.astro): data-state="open" after the closed state is styled, and removed
  *   on close, which waits for the transitions before close(). Reduced motion: instant.
  * - Tags inside choose a technology here: buttons (polish 2b: no link preview); the URL is replaced
  *   (Back still closes), the overlay scrolls to its top, then the cards move (tech-order.ts) and light
  *   up.
- * - One choice everywhere (polish 2e): it opens with the grid's technology ("View all projects" and
- *   "View all N <Tech> projects" link to #all-projects?tech=<slug>), tells the grid whatever it chooses
- *   or clears, and closing it keeps the choice (the page's entry takes it: Projects.astro).
  */
 import { createTechOrder, readTiming } from './tech-order';
 
@@ -35,26 +35,18 @@ const ENTERING = 6;
 /** The X's press shows for this share of --dur-fast before it collapses (90 ms: closing waits that at most). */
 const PRESS = 0.6;
 
-/** How the visitor got into the overlay's history entry: a link from the page, or landing on the URL. */
+/** How the visitor got into the overlay's history entry: from the page, or landing on the URL. */
 type Arrival = 'pushed' | 'landed';
 
 export interface AllProjects {
-  /** The grid chose: the overlay takes it (while closed) and its links open with it. */
-  follow(slug: string | null): void;
-  isOpen(): boolean;
-  /** Whether the URL just left the overlay (Back, or a close); reading it resets it. */
-  takeLeft(): boolean;
+  /** Technology names by slug: every one it can open with. */
+  readonly names: ReadonlyMap<string, string>;
+  /** Opens it with a technology first; `from` gets focus back on close. */
+  open(slug: string, from: HTMLElement): void;
 }
 
-/**
- * `openers`: the links that open it ("View all projects" first, the fallback for focus on close).
- * `onChoice`: told every technology it puts first, or null.
- */
-export function setUpAllProjects(
-  dialog: HTMLDialogElement,
-  openers: readonly HTMLAnchorElement[],
-  onChoice?: (slug: string | null) => void,
-): AllProjects | undefined {
+/** `opener`: "View all projects", which opens it with every project in the usual order. */
+export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorElement): AllProjects | undefined {
   const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const panel = dialog.querySelector<HTMLElement>('[data-ap-panel]');
@@ -66,32 +58,19 @@ export function setUpAllProjects(
   const clear = pill?.querySelector<HTMLButtonElement>('[data-pill-clear]');
   if (!panel || !list || !pill || !status) return;
 
-  // Every opener links to the overlay with the current choice.
-  const linkTo = (slug: string | null) => {
-    for (const link of openers) link.href = slug ? `#all-projects?tech=${slug}` : '#all-projects';
-  };
-
   const order = createTechOrder({
     list,
     pill,
     status,
-    attribute: 'allTech',
     resetMessage: 'Projects back in the usual order',
-    onChange: (slug) => {
-      linkTo(slug);
-      onChoice?.(slug);
-    },
   });
 
-  for (const link of openers) {
-    link.setAttribute('aria-haspopup', 'dialog');
-    link.setAttribute('aria-controls', dialog.id);
-  }
-  linkTo(order.state);
-  // Focus goes back to the link that opened it, or "View all projects" when that one has gone.
-  let opened: HTMLAnchorElement | undefined;
-  for (const link of openers) link.addEventListener('click', () => (opened = link));
-  const returnTarget = () => (opened?.isConnected && opened.getClientRects().length > 0 ? opened : openers[0]);
+  opener.href = '#all-projects';
+  opener.setAttribute('aria-haspopup', 'dialog');
+  opener.setAttribute('aria-controls', dialog.id);
+  // Focus goes back to what opened it: this link, a tech tile or a featured card's tag.
+  let opened: HTMLElement = opener;
+  opener.addEventListener('click', () => (opened = opener));
 
   // The cards' tags lead to their technology inside the overlay (on /projects they stay text).
   for (const tag of list.querySelectorAll<HTMLElement>('[data-tag]')) {
@@ -112,12 +91,18 @@ export function setUpAllProjects(
   };
   const arrival = () => (history.state as { overlay?: Arrival } | null)?.overlay;
   const remember = (overlay: Arrival) => history.replaceState({ ...(history.state ?? {}), overlay }, '');
+  // Whether the visitor landed on the overlay's URL (until it closes): only then does closing move the page.
+  let landed = false;
+  const land = () => {
+    remember('landed');
+    landed = true;
+  };
   const onScreen = (el: Element) => {
     const r = el.getBoundingClientRect();
     return r.bottom > 0 && r.top < innerHeight;
   };
 
-  // Focus goes back to "View all projects" with the ring after a keyboard close (Esc, Enter or Space on
+  // Focus goes back to what opened it with the ring after a keyboard close (Esc, Enter or Space on
   // the X) and without it after a pointer close (X, backdrop): a ring nobody asked for looks stuck.
   // Browser Back counts as whatever came last. Both helpers live in Base.astro's head script, shared
   // with the mobile menu.
@@ -125,10 +110,7 @@ export function setUpAllProjects(
   const focusWith = (target: HTMLElement, ring: boolean) =>
     window.focusWith ? window.focusWith(target, ring) : target.focus({ preventScroll: true });
 
-  const returnFocus = () => {
-    const opener = returnTarget();
-    if (opener) focusWith(opener, lastInput() === 'key');
-  };
+  const returnFocus = () => focusWith(opened, lastInput() === 'key');
 
   let closing = false;
   let closeTimer: number | undefined;
@@ -190,7 +172,7 @@ export function setUpAllProjects(
   };
 
   // Everything is back in place after the visitor's last look: the page is live again and focus goes
-  // back to "View all projects".
+  // back to what opened it.
   const closed = () => {
     window.clearTimeout(enterTimer);
     clearEntering();
@@ -200,6 +182,7 @@ export function setUpAllProjects(
     root.removeAttribute('data-overlay');
     window.scrollLock?.release();
     returnFocus();
+    landed = false;
   };
 
   const hide = () => {
@@ -209,8 +192,8 @@ export function setUpAllProjects(
     // A visitor who landed on the overlay has the page at its top: bring "View all projects" on screen
     // under the fading backdrop, so focus goes back to something they can see.
     // The page is locked: move it behind the frost (centered, like scrollIntoView's block: 'center').
-    const opener = returnTarget();
-    if (opener && !onScreen(opener)) {
+    // Opened from the page, it never moves.
+    if (landed && !onScreen(opener)) {
       const lock = window.scrollLock;
       const r = opener.getBoundingClientRect();
       if (lock && lock.y !== null) lock.moveTo(lock.y + r.top + r.height / 2 - innerHeight / 2);
@@ -225,25 +208,12 @@ export function setUpAllProjects(
     }, t.baseOut + 30);
   };
 
-  // Set when the URL leaves the overlay, for the grid's history listener (which runs after this one's).
-  let left = false;
-
-  // Leaves the overlay's URL: back to the entry before it when a link opened it (the grid gives that
-  // entry the choice), or the hash dropped (a visitor who landed on it would otherwise leave the site),
-  // keeping the choice: #projects?tech=<slug>.
+  // Leaves the overlay's URL: back to the entry before it when the page opened it, or the hash dropped (a
+  // visitor who landed on it would otherwise leave the site).
   const leaveUrl = () => {
     if (!fromUrl()) return;
-    if (arrival() === 'pushed') {
-      left = true;
-      history.back();
-      return;
-    }
-    const slug = order.state;
-    history.replaceState(
-      { ...(history.state ?? {}), overlay: null, tech: slug },
-      '',
-      location.pathname + location.search + (slug ? `#projects?tech=${slug}` : ''),
-    );
+    if (arrival() === 'pushed') history.back();
+    else history.replaceState({ ...(history.state ?? {}), overlay: null }, '', location.pathname + location.search);
   };
 
   const requestClose = () => {
@@ -257,14 +227,16 @@ export function setUpAllProjects(
     const want = fromUrl();
     if (want) {
       if (!dialog.open || closing) {
-        // A link from the page added this entry, so closing goes back to it.
+        // The page added this entry, so closing goes back to the one before it.
         if (!arrival()) remember('pushed');
         show(want.slug);
       } else if (want.slug !== order.state) {
         order.set(want.slug, { animate: true });
       }
     } else if (dialog.open) {
-      left = true;
+      // Back to an entry of the page (an opened overlay that was reloaded counts as landed): it has its own
+      // place, which Base.astro has just put back.
+      landed = false;
       hide();
     }
   };
@@ -382,26 +354,20 @@ export function setUpAllProjects(
   // A shared link: the inline script after the dialog opened it at the first paint, with no motion.
   // Closing it drops the hash. (A reload of an opened overlay counts as landing too.)
   if (dialog.open) {
-    remember('landed');
+    land();
     root.toggleAttribute('data-overlay', true);
     requestAnimationFrame(() => requestAnimationFrame(() => dialog.removeAttribute('data-instant')));
   } else if (fromUrl()) {
-    remember('landed');
+    land();
     show(fromUrl()?.slug ?? null);
   }
 
   return {
-    follow(slug) {
-      if (slug !== null && !order.names.has(slug)) slug = null;
-      linkTo(slug);
-      // Open, its URL holds the choice (the grid follows it, not the other way round).
-      if (!dialog.open && slug !== order.state) order.set(slug, { animate: false, announce: false });
-    },
-    isOpen: () => dialog.open,
-    takeLeft() {
-      const was = left;
-      left = false;
-      return was;
+    names: order.names,
+    // The same route as the link: a new history entry, so Back closes the overlay.
+    open(slug, from) {
+      opened = from;
+      location.hash = `#all-projects?tech=${slug}`;
     },
   };
 }

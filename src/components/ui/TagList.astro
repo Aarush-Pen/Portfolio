@@ -3,12 +3,12 @@
  * Tech tags as small chips (DESIGN.md 4.4, 8.4): `caption` text, 1 px decorative border tinted with
  * the section's accent (--section-accent; a project card sets it to the card's accent). Used by the
  * project cards (experience entries too until polish 2j). --i numbers the tags (the card's stagger).
- * Each tag carries its technology's slug, and with JS it becomes a button that moves the projects built
- * with it to the top (Projects.astro); without JS, tags are plain text.
+ * Each tag carries its technology's slug, and with JS it becomes a button that leads to the projects built
+ * with it (Projects.astro, all-projects.ts); without JS, tags are plain text.
  */
 interface Props {
   tags: readonly string[];
-  /** Project cards: each tag's technology slug (8.17). Projects.astro's script turns those tags into links. */
+  /** Project cards: each tag's technology slug (8.19). The scripts turn those tags into buttons. */
   slugs?: readonly string[];
   /** Accessible name for the list. */
   label?: string;

@@ -293,7 +293,7 @@
 
   /* Easing (DESIGN.md 8.5): ease-out for entrances and anything moving toward "on" (hover-in, a
      press going down), ease-in-out for the way back and for fills (they accelerate and settle), ease-in
-     for exits (something leaving the page: the menu, the overlay, a card leaving the grid), and
+     for exits (something leaving the page: the menu, the overlay), and
      ease-spring for small pops only (a press released, an icon popping in): it overshoots ~10%. */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);

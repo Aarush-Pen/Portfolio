@@ -4,6 +4,10 @@
  * landscape cards stacked beside the title, then "View all projects" (the All projects menu; /projects
  * without JS) and "All repos on GitHub".
  *
+ * Technology to projects: a tech tile (Tech stack) or a featured card's tag is a button (polish 2b: no link
+ * preview) that opens the menu with that technology first; closing it leaves the page where it was. Without
+ * JS, tiles link to /projects/ and tags are text.
+ *
  * The menu, its first-paint script, the generated style and the component script all sit inside the
  * section, so each section on the page comes directly after the one before it.
  */
@@ -59,6 +63,9 @@ const sizes = '(min-width: 48rem) 312px, (min-width: 40rem) calc(50vw - 2.75rem)
     />
   </div>
 
+  <p id="tech-link-hint" hidden>Opens All projects, filtered by it</p>
+  <!-- Before the menu, so a shared link's first paint already has the order. -->
+  <Fragment set:html={`<style>${techCss}</style>`} />
   <AllProjects projects={visible} names={names} />
   <!-- A shared #all-projects link: open from the first paint (no motion), with the pill filled in, so
        nothing jumps when the module script runs. -->
@@ -83,29 +90,60 @@ const sizes = '(min-width: 48rem) 312px, (min-width: 40rem) calc(50vw - 2.75rem)
     })();
   </script>
 
-  <Fragment set:html={`<style>${techCss}</style>`} />
-
   <script>
     /**
-     * The All projects menu (DESIGN.md 8.21). src/scripts/all-projects.ts has it, and tech-order.ts its
-     * cards' order; this script is their only importer, so they're bundled into it and it stays inline
-     * (8.12).
+     * The All projects menu (DESIGN.md 8.21) and the technologies that open it (8.19). The menu is in
+     * src/scripts/all-projects.ts and its cards' order in tech-order.ts; this script is their only
+     * importer, so they're bundled into it and it stays inline (8.12).
      */
     import { setUpAllProjects } from '../../scripts/all-projects';
 
     const dialog = document.querySelector<HTMLDialogElement>('dialog#all-projects-dialog');
     const opener = document.querySelector<HTMLAnchorElement>('a[data-all-projects-open]');
-    if (dialog && opener) setUpAllProjects(dialog, [opener]);
+    const menu = dialog && opener ? setUpAllProjects(dialog, opener) : undefined;
+
+    if (menu) {
+      const describe = (button: HTMLButtonElement) => {
+        button.type = 'button';
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.setAttribute('aria-describedby', 'tech-link-hint');
+      };
+      // Buttons, not links (polish 2b), so the browser shows no link preview: each tile's no-JS link is
+      // swapped for a button with the same classes and contents, and each tag's text goes inside one.
+      for (const tile of document.querySelectorAll<HTMLAnchorElement>('#stack a[data-tech-link]')) {
+        const button = document.createElement('button');
+        for (const { name, value } of tile.attributes) if (name !== 'href') button.setAttribute(name, value);
+        describe(button);
+        button.replaceChildren(...tile.childNodes);
+        tile.replaceWith(button);
+      }
+      for (const tag of document.querySelectorAll<HTMLElement>('[data-cards] [data-tag]')) {
+        const slug = tag.dataset.tag;
+        if (!slug || !menu.names.has(slug)) continue;
+        const button = document.createElement('button');
+        describe(button);
+        button.className = 'tag-filter';
+        button.dataset.techLink = slug;
+        button.textContent = tag.textContent;
+        tag.replaceChildren(button);
+      }
+
+      document.addEventListener('click', (event) => {
+        const button = (event.target as Element).closest<HTMLButtonElement>('button[data-tech-link]');
+        const slug = button?.dataset.techLink;
+        if (button && slug && menu.names.has(slug)) menu.open(slug, button);
+      });
+    }
   </script>
 </SectionStage>
 
 <style is:global>
   /* While the cards glide (tech-order.ts), the ones rising to the top pass over the others. */
-  :is([data-cards], [data-all-cards]) > [data-lead] {
+  [data-all-cards] > [data-lead] {
     z-index: 1;
   }
 
-  /* A project tag that leads to its technology (a button, made by the script below): the whole chip is
+  /* A project tag that leads to its technology (a button, made by the script above): the whole chip is
      the target, and the ring and hover go on the chip. Hover (fine pointer) or keyboard focus: the
      text brightens, the border takes 70% of the card's accent (the tech tiles' mix) and the chip lifts
      1 px on top of the card's own tag lift (polish 2j, DESIGN.md 8.40), at the fast in/out timing

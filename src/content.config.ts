@@ -163,15 +163,15 @@ const projects = defineCollection({
           linkNote: blank(z.string().trim().optional()),
           /** Results, in a row under the summary: `text` and an optional `type` each (above). */
           metrics,
-          /** Shown on the site at all (the grid, All projects, /projects). Empty or missing: shown. */
+          /** Shown on the site at all (the Projects section, All projects, /projects). Empty or missing: shown. */
           visible: blank(z.boolean().default(true)),
           /**
-           * In the Projects section's grid, which shows four: the first four featured by featuredOrder (filled
-           * from allOrder when fewer are featured). Every visible project is in All projects; a technology
-           * shows its first four in the grid instead (DESIGN.md 8.33). Empty or missing: not featured.
+           * In the Projects section: the featured projects by featuredOrder, four at most (the first ones by
+           * allOrder when none is featured). Every visible project is in All projects (DESIGN.md 4.4). Empty
+           * or missing: not featured.
            */
           featured: blank(z.boolean().default(false)),
-          /** Position in the grid, lower first. Empty or missing: allOrder's place. */
+          /** Position in the Projects section, lower first. Empty or missing: allOrder's place. */
           featuredOrder: blank(z.number().optional()),
           /** Position in All projects, lower first. Empty or missing: after the numbered ones, by title. */
           allOrder: blank(z.number().optional()),

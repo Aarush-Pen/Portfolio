@@ -13,7 +13,7 @@ import { getSections, getSite } from '../lib/site';
 import { getProjects } from '../lib/projects';
 
 const site = await getSite();
-// Back to the grid while the Projects section shows, else to the top of the home page.
+// Back to the featured projects while the Projects section shows, else to the top of the home page.
 const back = (await getSections()).projects.visible
   ? { href: '/#projects', label: 'Back to the featured projects' }
   : { href: '/', label: 'Back to home' };

@@ -4,8 +4,6 @@
  * DESIGN.md 8.12). `window.pointerLoop` is declared in pointer-loop.ts.
  */
 interface Window {
-  /** Shows these scroll-reveal blocks at once, with no animation (ui/ScrollReveal). */
-  revealNow?: (els: Iterable<HTMLElement>) => void;
   /** The scroll lock for the menu and the overlay (Base.astro's head script, DESIGN.md 8.31). */
   scrollLock?: {
     /** The page's position while locked, null otherwise. */

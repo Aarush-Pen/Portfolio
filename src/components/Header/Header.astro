@@ -234,7 +234,7 @@ const initials = site.name
     };
     addEventListener('scroll', schedule, { passive: true });
     addEventListener('resize', schedule);
-    // Also when the page's height changes (fonts, the projects reordering), and once at load.
+    // Also when the page's height changes (fonts, images), and once at load.
     new ResizeObserver(schedule).observe(document.body);
 
     for (const link of links) {
