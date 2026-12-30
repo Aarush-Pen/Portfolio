@@ -29,7 +29,7 @@ const tileAt = (tech: (typeof groups)[number]['items'][number]) =>
 
 ---
 
-<SectionStage id="stack" eyebrow={section.eyebrow} heading={section.heading} accent="section-accent-3">
+<SectionStage id="stack" eyebrow={section.eyebrow} heading={section.heading} accent="section-accent-3" arrive>
   <!-- 24 px between groups and 12 px from a group's label to its tiles at every width (polish rhythm; phones
        had them since polish 2m). On phones the tile rows keep 12 px between them; the tiles keep 8 px between
        them in a row, so they wrap as before. -->
@@ -39,7 +39,7 @@ const tileAt = (tech: (typeof groups)[number]['items'][number]) =>
         // From the group's file name ("developer-tools.yml"): unique, and safe in an id, whatever the name.
         const headingId = `stack-${id.replace(/\.yml$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
         return (
-          <div>
+          <div class="stage-step">
             <h3 data-reveal="fade" style={revealAt(BODY)} id={headingId} class="type-small text-text-subtle">
               {name}
             </h3>

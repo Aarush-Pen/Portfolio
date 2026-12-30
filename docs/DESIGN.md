@@ -213,12 +213,17 @@ Site 1 uses the Tailwind 4 px scale (measured frequency: 8 ×107, 4 ×78, 16 ×3
   footer's top margin, and no section adds space after its last item (the hero lost its 32 / 40 px bottom
   padding), so it is the whole visual gap between every two sections, hero → Experience through Contact →
   footer: the space from the last visible item of one to the first of the next (8.46 has the rule).
+  Since Pinned sections (8.52), from 1024 px wide and 640 tall the gap after each section that holds its title
+  (Experience to Activity) is `--stage-hold` instead, 30% of the small viewport's height, 192 px at least and 288 at
+  most (270 at 900 tall): room for the title to hold. The next section then has no top padding of its own.
 - Page edge `--space-edge`: 40 px (<768), 64 (≥768), the section gap's values before polish 2m. The hero's
   top padding, the /projects page's top, the 404's padding and the All projects overlay's bottom use it:
   they're the page's edges, not gaps between sections, so phones didn't move them.
 - Landing: a section reached by a nav link or a `#fragment` lands with its eyebrow `--space-edge` under
   the header at every width (40 px below 768, 64 from 768): its `scroll-margin-top` is `--header-height -
   --space-section + --space-edge` (32 px at every width since polish rhythm: 64 − 72 + 40, 64 − 96 + 64).
+  On screens at least 640 px tall a section lands with its title exactly where it pins (`--stage-pin`, 8.52): the same
+  64 px from 1024, and below that the title's row right under the header (its eyebrow 12 px under it).
 - Section header (polish rhythm), the same in every section and on /projects: eyebrow → h2 `--space-eyebrow`
   4 px; h2 → first content `--space-heading` 16 px below 768, 20 from 768 (`mt-eyebrow`, `mt-heading`). Until
   then: eyebrow → h2 0 (4 on phones in Tech stack, Activity, Let's talk), h2 → content 16 (8 in Let's talk;
@@ -267,9 +272,9 @@ Site 1 uses the Tailwind 4 px scale (measured frequency: 8 ×107, 4 ×78, 16 ×3
   Body text stays at `--container-measure` (65ch).
 - Two-column sections (Wide layout; `ui/SectionStage.astro`): every section but the hero (Projects since the
   Projects section milestone).
-  From 1024: `grid-template-columns: 15rem minmax(0, 1fr)`, column gap 4rem, so a 240 px title column (eyebrow,
+  From 1024: `grid-template-columns: var(--stage-title-width) minmax(0, 1fr)` (15rem), column gap 4rem, so a 240 px title column (eyebrow,
   h2) and the content in 704 px (672 at 1024), their tops level. Below 1024 the title sits above the content, as
-  before. Markup: `section.stage.pt-section > div.stage-title > div.stage-title-inner` (eyebrow, h2), then
+  before. Markup: `section.stage.pt-section > div.stage-title > div.stage-title-inner` (eyebrow, h2, `.stage-line`), then
   `div.stage-body` (the slot); its first item is `mt-heading stage-first`. Each section comes directly after the
   one before it in `<main>`, with no script, style or dialog between them (Projects keeps its menu and scripts in the slot).
 - Breakpoints: Tailwind defaults, the same on sites 1 and 2 (measured media queries): `sm 640`,
@@ -2679,11 +2684,14 @@ Chrome and WebKit, local production build. Scripts and captures in `qa/polish-2c
 ### 8.31 Scroll behavior and viewport units (polish 2b3)
 Native scrolling is never touched: no script scrolls, focuses or writes history while the visitor
 scrolls, and the page's height never changes once it has loaded.
-- **No scroll snapping, no `content-visibility`** anywhere. `scroll-margin-top` (the header's height) on
-  `[id]` is the only scroll offset (on phones the sections' is 16 px less, so they land as before polish 2m;
+- **No scroll snapping, no `content-visibility`** anywhere. `scroll-margin-top` (the header's height on
+  `[id]`, the pin on sections, more on links and buttons so tabbing backwards never hides one, 8.52) is the only scroll offset (on phones the sections' is 16 px less, so they land as before polish 2m;
   2.5). `html { scroll-behavior: smooth }` (no reduced motion) only affects
   scrolls the visitor asks for (nav links, tiles); every scroll of ours passes `behavior: 'instant'`.
-- **Viewport units.** No section is sized by the viewport: the hero sizes to its content. The body's
+- **Viewport units.** Sections size to their content, with one exception since Pinned sections (8.52): from 1024 px
+  wide and 640 tall, the room under a section's content is `clamp(12rem, 30svh, 18rem)`, in `svh` so it never changes
+  as a toolbar moves. Below 1024 no layout depends on the viewport's height: a phone whose toolbar crosses 640 px
+  mid-scroll only starts or stops pinning, and nothing moves. The body's
   minimum height (a short page, 404) is `100svh`, the small viewport (Safari's toolbars shown), which
   never changes as the toolbar collapses or expands. The menu and the overlay are fixed, full-screen
   `dialog`s in `100dvh`: the page is locked while they're open, so the toolbar can't move under them.
@@ -2702,7 +2710,9 @@ scrolls, and the page's height never changes once it has loaded.
     link at the first paint): stores `scrollY`, sets `html[data-scroll-lock]` and `--scroll-lock-y`. The
     html is `overflow: hidden` with `scrollbar-gutter: stable`, and the body is `position: fixed`,
     `inset-inline: 0`, `top: -y`: pinned exactly where it was, the iOS-safe way (`overflow: hidden`
-    alone can let iOS Safari scroll or rubber-band the page). The sticky header stays at the top.
+    alone can let iOS Safari scroll or rubber-band the page). The sticky header and titles stay where they are.
+    Not in Firefox, which turns `position: sticky` off inside a fixed body (the header left the screen behind the
+    overlay): there the html's `overflow: hidden` holds the page by itself (Pinned sections).
   - Scroll-driven animations (the first card's parallax image, 8.17) are paused first, where they are
     (`getAnimations()`, only those on a scroll or view timeline). (`--scroll-lock-progress`, which held the
     progress bar's place, went with the bar in Wide layout.)
@@ -3611,7 +3621,8 @@ project whose technology's group is hidden still filters ("Showing 1 PostgreSQL 
 Chrome; `hidden-tag.mjs`). Captures: `qa/polish-2n/<width>.png` (WebKit) and `qa/polish-2n/chrome/`.
 
 ### 8.46 Spacing and type rhythm (polish rhythm)
-One rhythm for the whole page: every section 96 px from the next (72 below 768), every section header the same,
+One rhythm for the whole page: every section 96 px from the next (72 below 768; from 1024 the room a title holds in
+since Pinned sections, 8.52), every section header the same,
 bigger and fluid headings, even button rows and a flush activity graph. Values are in 2.3 and 2.5.
 
 **How a gap is measured** (`qa/rhythm/measure.mjs`, Chrome, reduced motion): from the bottom of the last visible
@@ -3782,3 +3793,90 @@ technologies in a throwaway copy, never committed):
   and tags from 1.9 to 4.6:1. Grey cards there: 3.8 and 2.4:1 (2.1 and 1.4 before).
 - Lighthouse mobile, three runs each: 100 in every category here and on main (FCP 1.0 s, LCP 1.9 s, TBT 0, CLS 0). The
   page is 72.6 KB gzipped (69.0 on main).
+
+### 8.52 Pinned sections (feat/pinned-sections)
+Each section's title holds still while its content scrolls past, then fades out as the next one takes over. Only
+`position: sticky` and CSS scroll-driven animations: no script, package, snapping or inner scroll area. The CSS is in
+global.css ("Pinned sections"), the lengths in tokens.css (`--stage-*`).
+
+**Markup** (`ui/SectionStage`): `hold` (default on), `arrive` and `last` become `data-hold`, `data-arrive` and
+`data-last` on the section; `line` (default on) adds the decorative `.stage-line` after the h2.
+
+| Section | hold | arrive | last | line |
+|---|---|---|---|---|
+| Experience | yes | no: it's on the first screen, so it never starts dimmed | | yes |
+| Projects, Tech stack | yes | yes | | yes |
+| Activity | yes | yes | yes: it never fades out, since the page can end mid-fade | yes |
+| Let's talk | | | | no |
+
+`stage-step` goes on what fades as it leaves: each role, the education tile, each tech group, Activity's content, the
+buttons under the projects. A project card's `li` (featured, and in the All projects menu) gets `stage-card` instead,
+and the fade sits on its glass and its content: opacity on anything around the glass switches its blur off.
+
+**Values**
+
+| | From 1024 px | Below 1024 |
+|---|---|---|
+| Where a title pins (`--stage-pin`) | 128 px: `--space-edge` under the header, where a nav link lands it | 64: a row right under the header, 12 px padding (`--stage-row-pad`), solid black |
+| Room to hold (`--stage-hold`), also the gap to the next section | `clamp(12rem, 30svh, 18rem)`: 270 px at 900 tall | none: the section gap |
+| The title fades out | over 80 px (`--stage-out`), gone as the next section's top reaches 340 px, its own lower end | no, the next row pushes it |
+| Waiting titles (screens under 1088 px tall) | 30% → 100% as their section's top goes from 480 to 320 px | full |
+| The line | 2 × 96 px, fills with the section's accent from the pin until the title starts to fade | none |
+| Content fades over its last 112 px (`--stage-fade`) | under the header (64) | under the row (128) |
+
+Under 640 px of height nothing pins, and the page is as before.
+
+**Rules**
+- `animation-*` longhands (8.17), both ends of every keyframe (8.31), `animation-duration: 1ms` (Firefox needs one
+  above zero).
+- No ancestor of a title gets overflow hidden, auto or scroll, a transform, or `contain`: use `overflow: clip`.
+- Sections stay directly next to each other in the HTML (2.6): the CSS uses `.stage[data-hold] + section`.
+- The first-scroll entrances (8.39) play as things come in, these as they leave, so `stage-step` fills forwards only: a
+  backwards fill would override an entrance's opacity on the same element.
+- The scroll-spy (3.3) is unchanged: its line at 40% of the screen matches the handover.
+
+**Added to the brief's CSS**, each for something measured:
+- **The page's end.** At 1440 x 900 the page ends with Activity's calendar partly under the header, so it stayed at 45%.
+  Every fading piece has a second animation, `stage-end`, that adds the same fade back (`animation-composition: add`) over
+  the last `--stage-fade` of the page: a piece still showing where the scrolling ends never dims. The All projects menu
+  gets the same at the end of its own scroll.
+- **Tall screens.** Tech stack's title ended at 80% at 1024 x 1440. From 1088 px of height the title before the last one doesn't fade, and
+  from 1792 none does: the next title pushes it away, 64 px apart. Reduced motion and browsers without scroll timelines
+  work the same way.
+- **Any heading.** A title is never taller than `--stage-title-max` (13.25rem: the eyebrow, two heading lines, the line).
+  With three heading lines the accent line shortens from 96 to 60 px, so every title is gone before it unpins (the
+  brief's fade ended 4 px after a two-line one did).
+- **The row below 1024** has negative margins that cancel its padding, so the page's layout is exactly as before (8.31).
+- **Landing.** `scroll-margin-top` puts a title on its pin at every width. The reload guard in 8.27 is `!important` now, since
+  the pins' own margin would have won over it.
+- **Tabbing backwards.** Links, buttons and calendar days in a section have a `scroll-margin-top` of `--stage-top` plus
+  `--stage-fade` (176 px, 240 below 1024), so a focused control is never under the header or the row, nor faded. Elsewhere
+  it's the header plus 16 px. The menu's cards: its bar plus `--stage-fade`.
+- **The scroll lock in Firefox** (8.31).
+- The rules are for screens only, so a printed page has nothing pinned or faded.
+
+**Measured** (local production build, `qa/pinned/`; Chrome, WebKit 26.6, Firefox 155; main on :4324)
+- Firefox 155 has scroll timelines behind a flag: by default titles pin and push each other, with no fades. The fades were tested
+  there with the flag on.
+- `sweep.mjs`: the page scrolled in 24-40 px steps at 1440, 1024, 768 and 390 by 600, 900, 1080 and 1440, in the three engines (48
+  runs), plus reduced motion and Firefox with the flag: titles 0.00 px off their pin, gone before they unpin or meet the
+  next, nothing partly faded at the page's end, no horizontal scroll. The same with every heading on one line and on three
+  (1440, 1024, 390; Chrome and WebKit), and at 1300, 1900 and 2000 px tall (Chrome).
+- `behave.mjs`: `/#section` and nav links land within 1 px of the pin; 26 controls tabbed backwards, the nearest 92 px clear of the header or row
+  (12 px on a 600 px tall screen); the menu and the overlay opened and closed at nine scrolls: nothing moves or changes
+  opacity.
+- `history.mjs`: a reload stays at the top in every frame, with and without a `#fragment`; Back and Forward, also from /projects/,
+  and the overlay's own give back the exact `scrollY`.
+- `extras.mjs`: without JavaScript titles pin and every piece reaches full opacity; print has nothing pinned; a menu link lands on the
+  pin; a viewport going 600 → 700 → 600 px mid-scroll moves nothing.
+- `glass.mjs` (hard stripes behind a card): the blur stays on through the fade and leaves with it (sharpness 27, 51, 75% at 25,
+  50, 75% faded; WebKit 28, 51, 77%). `hover.mjs`: 1,057 hover values equal main's in Chrome and WebKit.
+- `overlay.mjs` with eight projects: cards fade under the bar, none dim at the end. The filter's `behave.mjs` passes.
+- `same.mjs`: below 1024, 1,055 element boxes identical to main at seven widths.
+- The entrance rules (`rules.mjs`, Chrome and WebKit) pass, with no replays and no layout shift. The skim test misses one or two groups
+  per run in WebKit, here and on main (8.50).
+- WebKit, on main too: after a card's first-scroll entrance its blur stays off until something repaints it
+  (`wk-rest.mjs`). With the entrance skipped it's on. Left for the entrances' own milestone.
+- Scrolling at 4x CPU (`qa/polish-2i/stress.mjs`, 1440 and 390, two runs each): p95 frame 25.3 ms, 25.9-26.1 on main; the same
+  long tasks. Lighthouse mobile, three runs: 100 in every category (FCP 1.0 s, LCP 1.9 s, TBT 0, CLS 0). The page is 73.7 KB
+  gzipped (72.6 on main).

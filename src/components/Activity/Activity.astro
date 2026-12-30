@@ -26,12 +26,12 @@ const textAt = revealAt(BODY, 'var(--dur-base)', 'var(--stagger-intro)');
 
 ---
 
-<SectionStage id="activity" eyebrow={section.eyebrow} heading={section.heading} accent="section-accent-4">
+<SectionStage id="activity" eyebrow={section.eyebrow} heading={section.heading} accent="section-accent-4" arrive last>
   <!-- The calendar, then its Less-More key, the total, when it was fetched and the profile link (DESIGN.md
        4.6): on phones each on its own line, so nothing wraps differently from one width to the next; from
        768 one row under the cells. The calendar spreads its weeks across the column and the key ends on its
        right edge (polish rhythm). -->
-  <div class="stage-first mt-heading">
+  <div class="stage-step stage-first mt-heading">
     {calendar && <ContributionCalendar calendar={calendar} describedBy="activity-summary" />}
     <!-- Below 768, each on its own line: the key (right-aligned, 8 px under the cells), the total, Updated, the
          link. From 768, a grid: the total, the link and the key on the first row (the key at the right end),

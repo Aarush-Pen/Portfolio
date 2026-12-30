@@ -31,12 +31,12 @@ const names = Object.fromEntries([...techLinks(visible).values()].map(({ slug, n
 const sizes = '(min-width: 48rem) 312px, (min-width: 40rem) calc(50vw - 2.75rem), calc(100vw - 2.5rem)';
 ---
 
-<SectionStage id="projects" eyebrow={section.eyebrow} heading={section.heading} accent="section-accent-2">
+<SectionStage id="projects" eyebrow={section.eyebrow} heading={section.heading} accent="section-accent-2" arrive>
   <!-- Landscape cards from 768 px, two portrait ones side by side from 640, one column below. -->
   <ul role="list" data-cards class="stage-first mt-heading grid gap-6 sm:max-md:grid-cols-2">
     {
       cards.map((project, i) => (
-        <li data-reveal="card" style={revealAt(BODY, `var(--stagger-card) * ${Math.min(i, MAX_STEPS - 1)}`)}>
+        <li data-reveal="card" style={revealAt(BODY, `var(--stagger-card) * ${Math.min(i, MAX_STEPS - 1)}`)} class="stage-card">
           <ProjectCard project={project} parallax={i === 0} row sizes={sizes} />
         </li>
       ))
@@ -45,7 +45,7 @@ const sizes = '(min-width: 48rem) 312px, (min-width: 40rem) calc(50vw - 2.75rem)
 
   <!-- Side by side from 640, stacked full width below. They rise in one card step after the last card
        (8.39). -->
-  <div data-reveal style={revealAt(BODY, `var(--stagger-card) * ${Math.min(cards.length, MAX_STEPS)}`)} class="mt-6 flex flex-col gap-3 sm:flex-row">
+  <div data-reveal style={revealAt(BODY, `var(--stagger-card) * ${Math.min(cards.length, MAX_STEPS)}`)} class="stage-step mt-6 flex flex-col gap-3 sm:flex-row">
     <Button href="/projects/" label="View all projects" icon="grid" data-all-projects-open />
     <FillLink
       href={site.github.repos}

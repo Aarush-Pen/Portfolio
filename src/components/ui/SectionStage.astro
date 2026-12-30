@@ -6,6 +6,11 @@
  *
  * Give the content's first item `mt-heading stage-first`: the space under the heading in one column, none
  * in two. The `heading` slot replaces the heading's inside (Contact wraps it for its underline).
+ *
+ * The title holds still under the header while the content scrolls past it, then fades out as the next one
+ * takes over (8.52). It's all CSS, in global.css, from the data attributes and the line here. What should fade
+ * as it leaves gets the class `stage-step`; a project card's li gets `stage-card` instead (never a stage-step on
+ * a card or around one: its glass would lose its blur). Nothing may come between two sections in the HTML.
  */
 import RevealLines from './RevealLines.astro';
 
@@ -17,16 +22,32 @@ interface Props {
   heading: string;
   /** The section's color (DESIGN.md 8.4). */
   accent: 'section-accent' | 'section-accent-2' | 'section-accent-3' | 'section-accent-4' | 'section-accent-5';
+  /** Room under the content for the title to hold, which is also the gap to the next section. */
+  hold?: boolean;
+  /** The title is dimmed until it reaches its place. Not for a section on the first screen. */
+  arrive?: boolean;
+  /** The last section that holds: its title never fades out, since the page can end mid-fade. */
+  last?: boolean;
+  /** The line under the title that fills as the section is read. */
+  line?: boolean;
 }
 
-const { id, eyebrow, heading, accent } = Astro.props;
+const { id, eyebrow, heading, accent, hold = true, arrive = false, last = false, line = true } = Astro.props;
 ---
 
-<section id={id} aria-labelledby={`${id}-title`} class:list={['stage pt-section', accent]}>
+<section
+  id={id}
+  aria-labelledby={`${id}-title`}
+  data-hold={hold || undefined}
+  data-arrive={arrive || undefined}
+  data-last={last || undefined}
+  class:list={['stage pt-section', accent]}
+>
   <div class="stage-title">
     <div class="stage-title-inner">
       {eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{eyebrow}</p>}
       <h2 data-reveal="heading" id={`${id}-title`} class:list={['type-h2', eyebrow && 'mt-eyebrow']}><slot name="heading"><RevealLines text={heading} /></slot></h2>
+      {line && <span class="stage-line" aria-hidden="true" />}
     </div>
   </div>
   <div class="stage-body">
@@ -38,7 +59,7 @@ const { id, eyebrow, heading, accent } = Astro.props;
   @media (width >= 64rem) {
     .stage {
       display: grid;
-      grid-template-columns: 15rem minmax(0, 1fr);
+      grid-template-columns: var(--stage-title-width) minmax(0, 1fr);
       column-gap: 4rem;
     }
 

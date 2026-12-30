@@ -62,7 +62,14 @@
   /* While a reload holds the top (Base.astro, DESIGN.md 8.27), the browser's own scroll to the URL's
      #fragment aims above the page, so it ends where it starts: at the top, with no frame elsewhere. */
   html[data-scroll-hold] :target {
-    scroll-margin-top: 100000px;
+    /* !important: the pinned sections' own landing (below, unlayered) would win otherwise. */
+    scroll-margin-top: 100000px !important;
+  }
+
+  /* Tabbing backwards stops below the header, never under it (more in a pinned section, below). The All
+     projects menu has its own bar and margin. */
+  main :is(a, button, [tabindex]):not(dialog *) {
+    scroll-margin-top: calc(var(--header-height) + 1rem);
   }
 
   /* Rings only for keyboard focus, never plain :focus. */
@@ -172,6 +179,15 @@ html[data-scroll-lock] body {
   position: fixed;
   inset-inline: 0;
   top: calc(var(--scroll-lock-y, 0px) * -1);
+}
+
+/* Firefox: position: sticky stops working inside a fixed body, so the header and the pinned titles (8.52)
+   would jump away. overflow: hidden alone holds the page there. */
+@supports (-moz-appearance: none) {
+  html[data-scroll-lock] body {
+    position: relative;
+    top: auto;
+  }
 }
 
 /* Every animation and transition collapses to an instant change when the user asks for less
@@ -325,6 +341,231 @@ html[data-scroll-lock] body {
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     background-color: var(--glass-card-solid);
+  }
+}
+
+/* Pinned sections (DESIGN.md 8.52; markup in ui/SectionStage). Each section's title holds still while its
+   content scrolls past, then fades out as the next one takes over: position: sticky and scroll-driven
+   animations, no script. Rules to keep:
+   - animation-* longhands only: the minifier folds animation-timeline into the shorthand, which browsers drop.
+   - Both ends of every keyframe (WebKit, 8.31), and a 1ms duration (Firefox needs one above zero).
+   - No ancestor of a title may have overflow hidden, auto or scroll, a transform, or contain: use overflow: clip.
+   - The first-scroll entrances (8.39) play as things come in, these as they leave: never both at once. */
+.stage-line {
+  display: none;
+}
+
+@media screen and (height >= 40rem) {
+  /* A nav link lands a title exactly where it pins. */
+  .stage {
+    scroll-margin-top: calc(var(--stage-pin) - var(--space-section) + var(--stage-row-pad));
+  }
+
+  /* Tabbing backwards stops where nothing has started to fade. */
+  .stage :is(a, button, [tabindex]):not(dialog *) {
+    scroll-margin-top: calc(var(--stage-top) + var(--stage-fade));
+  }
+}
+
+/* From 1024 px: the title holds in its own column, where a nav link lands it. */
+@media screen and (width >= 64rem) and (height >= 40rem) {
+  .stage {
+    /* A section's space above its content: none after one that holds, whose own room is the gap. */
+    --stage-pad: var(--space-section);
+  }
+
+  .stage-title {
+    position: sticky;
+    top: var(--stage-pin);
+    align-self: start;
+  }
+
+  /* A title that doesn't fade out is pushed away by the next one, this far apart. */
+  .stage[data-hold] > .stage-title {
+    margin-bottom: var(--space-edge);
+  }
+
+  .stage[data-hold] > .stage-body {
+    padding-bottom: var(--stage-hold);
+  }
+
+  .stage[data-hold] + section {
+    --stage-pad: 0rem;
+    padding-top: 0;
+    scroll-margin-top: var(--stage-pin);
+  }
+
+  /* Never taller than --stage-title-max: past two heading lines, the line under them gives way. */
+  .stage-title-inner {
+    display: flex;
+    flex-direction: column;
+    max-height: var(--stage-title-max);
+  }
+
+  .stage-title-inner > * {
+    flex: none;
+  }
+
+  .stage-title-inner > .stage-line {
+    position: relative;
+    display: block;
+    flex: 0 1 6rem;
+    width: 2px;
+    margin-top: 1.25rem;
+    background-color: var(--color-border);
+  }
+
+  .stage-line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: var(--section-accent);
+    transform-origin: top;
+  }
+}
+
+/* Below 1024 px: every title is a row under the header. The margins cancel the row's padding, so nothing on
+   the page moves whether it pins or not: Safari's toolbar can take a small phone across this height mid-scroll. */
+@media screen and (width < 64rem) and (height >= 40rem) {
+  .stage-title {
+    position: sticky;
+    top: var(--stage-pin);
+    z-index: 10;
+    margin: calc(var(--stage-row-pad) * -1) calc(var(--gutter) * -1);
+    padding: var(--stage-row-pad) var(--gutter);
+    background-color: var(--color-bg);
+  }
+}
+
+@supports (animation-timeline: view()) and (animation-range: entry) {
+  @media screen and (prefers-reduced-motion: no-preference) and (height >= 40rem) {
+    .stage {
+      view-timeline-name: --stage;
+      view-timeline-axis: block;
+    }
+
+    /* What leaves fades out under the header (or the title's row). The second animation adds the same fade back
+       over the last --stage-fade of the page (or of the menu), so whatever is still showing where the scrolling
+       ends never dims. */
+    .stage-step,
+    .stage-card :is(.card-glass, .card-body) {
+      animation-name: stage-leave, stage-end;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards, both;
+      animation-composition: replace, add;
+      animation-range:
+        exit-crossing max(0%, calc(100% - var(--stage-fade))) exit-crossing 100%,
+        calc(100% - var(--stage-fade)) 100%;
+    }
+
+    .stage-step {
+      animation-timeline: view(block var(--stage-top) 0px), scroll();
+    }
+
+    /* A project card: the fade sits on the glass and the content, so the glass keeps its blur. */
+    .stage-card {
+      view-timeline-name: --stage-card;
+      view-timeline-axis: block;
+      view-timeline-inset: var(--stage-top) 0px;
+    }
+
+    .stage-card :is(.card-glass, .card-body) {
+      animation-timeline: --stage-card, scroll();
+    }
+
+    .all-projects .stage-card {
+      --stage-top: var(--ap-bar);
+    }
+
+    @media (width >= 64rem) {
+      /* Not on the last one: the page can end mid-fade. Taller screens end the page sooner, so the same goes
+         there for the one before it (below), and past 112rem for all: the next title pushes those away. */
+      .stage[data-hold]:not([data-last]) > .stage-title {
+        margin-bottom: 0;
+        animation-name: stage-leave;
+        animation-duration: 1ms;
+        animation-timing-function: linear;
+        animation-fill-mode: forwards;
+        animation-timeline: --stage;
+        animation-range: exit-crossing calc(100% - var(--stage-pin) - var(--stage-title-max) - var(--stage-out)) exit-crossing
+          calc(100% - var(--stage-pin) - var(--stage-title-max));
+      }
+
+      @media (height >= 68rem) {
+        .stage[data-hold]:has(+ [data-last]) > .stage-title {
+          margin-bottom: var(--space-edge);
+          animation-name: none;
+        }
+      }
+
+      @media (height >= 112rem) {
+        .stage[data-hold]:not([data-last]) > .stage-title {
+          margin-bottom: var(--space-edge);
+          animation-name: none;
+        }
+      }
+
+      /* The line fills from the moment the title pins until it starts to fade. */
+      .stage-line::after {
+        animation-name: stage-fill;
+        animation-duration: 1ms;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --stage;
+        animation-range: exit-crossing calc(var(--stage-pad) - var(--stage-pin)) exit-crossing
+          calc(100% - var(--stage-pin) - var(--stage-title-max) - var(--stage-out));
+      }
+    }
+  }
+
+  /* Waiting titles are dimmed, only on screens short enough for each to reach its place. */
+  @media screen and (prefers-reduced-motion: no-preference) and (width >= 64rem) and (40rem <= height < 68rem) {
+    .stage[data-arrive] .stage-title-inner {
+      animation-name: stage-arrive;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --stage;
+      animation-range: exit-crossing calc(var(--stage-pad) - var(--stage-in-start)) exit-crossing
+        calc(var(--stage-pad) - var(--stage-in-end));
+    }
+  }
+}
+
+@keyframes stage-arrive {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes stage-leave {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes stage-end {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes stage-fill {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
   }
 }
 

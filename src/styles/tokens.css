@@ -418,6 +418,28 @@
        baseline. */
     --logo-size: 2rem;
 
+    /* Pinned sections (DESIGN.md 8.52). A title pins right under the header, as a row (below 1024), or
+       --space-edge below it, in its own column (from 1024): where a nav link lands it. */
+    --stage-pin: var(--header-height);
+    /* The row's space above and below its text. */
+    --stage-row-pad: 0.75rem;
+    /* The title's column, and the tallest a title gets in it: the eyebrow, two heading lines and the 96 px line
+       with its margin. A longer heading shortens the line instead, so every title is gone by the same point. */
+    --stage-title-width: 15rem;
+    --stage-title-max: 13.25rem;
+    /* Room under a section's content for its title to hold, which is also the gap to the next section. svh, so
+       Safari's toolbar never resizes the page. */
+    --stage-hold: clamp(12rem, 30svh, 18rem);
+    /* What leaves fades over its last --stage-fade before --stage-top: the header, and below 1024 the title's
+       row under it. */
+    --stage-top: 8rem;
+    --stage-fade: 7rem;
+    /* A title fades out over this much scrolling, ending as the next section reaches its lower end. */
+    --stage-out: 5rem;
+    /* A waiting title brightens while its section's top goes from the first to the second, from the screen's top. */
+    --stage-in-start: 30rem;
+    --stage-in-end: 20rem;
+
     /* Motion (DESIGN.md 8.5), used by everything in 9a and 9b. Each duration has an -out partner,
        1.3x slower, for the way back (hover-out, close, drain). */
     --dur-fast: 150ms;
@@ -469,6 +491,14 @@
       --space-card: 1.25rem;
       --space-heading: 1.25rem;
       --logo-size: 2.25rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    :root {
+      --stage-pin: calc(var(--header-height) + var(--space-edge));
+      --stage-row-pad: 0rem;
+      --stage-top: var(--header-height);
     }
   }
 

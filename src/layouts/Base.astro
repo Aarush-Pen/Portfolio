@@ -126,6 +126,8 @@ const ogImageAlt = site.ogAlt;
                 if (lock.y === null) return;
                 lock.y = Math.max(0, Math.min(y, document.body.offsetHeight - innerHeight));
                 root.style.setProperty('--scroll-lock-y', lock.y + 'px');
+                // Firefox's body isn't pinned (global.css), so there the page itself scrolls; elsewhere it can't.
+                scrollTo({ top: lock.y, behavior: 'instant' });
               },
               release: function () {
                 if (lock.y === null) return;
