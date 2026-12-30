@@ -22,6 +22,7 @@
 - [x] 11 QA loop and launch (chore/qa)
 - [x] Wide layout and card frames (feat/wide-layout)
 - [x] Projects section (feat/projects-section)
+- [x] Technology filter (feat/tech-filter)
 
 ## Tweaks backlog
 Small polish items, worked in batches (one branch per batch, one commit per tweak). Nothing open.
@@ -384,8 +385,33 @@ Projects section (feat/projects-section):
   was, with focus back on the tile or tag. The section's own filter, pill and "View all N" link are gone.
 - [x] The image zoom starts with the card and slows down with its tilt (`--ease-glide`). Measured in DESIGN.md 8.50.
 
+Technology filter (feat/tech-filter):
+- [x] All projects has a "Filter by tech" checklist in its bar (its own row on phones): any number of technologies,
+  chips in the button's place, three and a half at most before the row fades and scrolls.
+- [x] Matches glide to the front in color, the rest turn grey; the first order comes back with the last chip.
+- [x] Shared links take several technologies and are right from the first paint; closing resets the filter.
+- [x] The "<Tech> first" pill, `tech-order.ts` and the generated order CSS are gone. Lighthouse mobile 100 ×3. Measured in
+  DESIGN.md 8.51.
+
 ## Decisions
 (date - decision - why)
+- 2026-12-30 - Technology filter: a checklist and chips replace the "<Tech> first" pill (polish 2e) and tech-order.ts
+  (Aarush). No filter: his own order (allOrder), all in color.
+- 2026-12-30 - Technology filter: a project matches when it uses any of the chosen technologies; matches come first in
+  color and the rest stay, slightly greyed, rather than hiding (Aarush).
+- 2026-12-30 - Technology filter: the button is hidden while there are chips and comes back with the last one gone; the X
+  closes the menu and resets the filter (Aarush). While a filter is on, tags don't choose.
+- 2026-12-30 - Technology filter: from the fourth chip the row keeps its width, the fourth fades out halfway before the X
+  and the row scrolls sideways (Aarush). On phones the filter has its own row under the title (Aarush).
+- 2026-12-30 - Technology filter: the menu's cards lose their own blur, since the page behind is blurred already
+  (Aarush).
+- 2026-12-30 - Technology filter: new visible words "Filter by tech", "Clear all" and "Done" (Aarush), the exception to
+  the locked content.
+- 2026-12-30 - Technology filter, fixes to the first version found in testing (Claude): cards carry their build order, so
+  clearing a shared link's filter brings back allOrder; chips no longer jump when ticked quickly; Safari fades the
+  cards it moves; the first paint has the chips in place; keyboard focus clears the row's fades and the bar; a
+  press on the empty part of the filter's row closes the checklist; `Intl.ListFormat` replaced by a join.
+
 - 2026-12-30 - Projects section: two columns like the other sections, the featured projects stacked as landscape cards you
   scroll through (Aarush) - replaces polish 2e's grid that always shows four. Featured projects only, four at most;
   the first ones in All projects order when none is featured.
@@ -1675,6 +1701,9 @@ Projects section (feat/projects-section):
   "faster". Should speed words win over `%`? It's swapping two lines in metric-types.ts.
 - M10a: screen readers hear "Users: 120 weekly active users" and so on. Keep the labels, or reword
   any (Percentage, Result)?
+
+- Technology filter: a grey card's body text is 4.4:1 and its role line and tags 2.8:1 (the brief asks for 4.5:1), back
+  to full on hover or focus. Keep `opacity(0.55)`, or raise it? 0.57 brings the body text to 4.5, and about 0.8 the rest.
 
 ## Still placeholder
 Checked in M11 (src/content/ TODOs, "Placeholder", example.com, placeholder media):
