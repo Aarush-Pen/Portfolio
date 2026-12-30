@@ -358,7 +358,7 @@ html[data-scroll-lock] body {
 @media screen and (height >= 40rem) {
   /* A nav link lands a title exactly where it pins. */
   .stage {
-    scroll-margin-top: calc(var(--stage-pin) - var(--space-section));
+    scroll-margin-top: calc(var(--stage-pin) - var(--space-section) + var(--stage-row-pad));
   }
 
   /* Tabbing backwards stops where nothing has started to fade. */
@@ -378,6 +378,11 @@ html[data-scroll-lock] body {
     position: sticky;
     top: var(--stage-pin);
     align-self: start;
+  }
+
+  /* A title that doesn't fade out is pushed away by the next one, this far apart. */
+  .stage[data-hold] > .stage-title {
+    margin-bottom: var(--space-edge);
   }
 
   .stage[data-hold] > .stage-body {
@@ -419,14 +424,15 @@ html[data-scroll-lock] body {
   }
 }
 
-/* Below 1024 px: every title is a row under the header. */
+/* Below 1024 px: every title is a row under the header. The margins cancel the row's padding, so nothing on
+   the page moves whether it pins or not: Safari's toolbar can take a small phone across this height mid-scroll. */
 @media screen and (width < 64rem) and (height >= 40rem) {
   .stage-title {
     position: sticky;
     top: var(--stage-pin);
     z-index: 10;
-    margin-inline: calc(var(--gutter) * -1);
-    padding: 0.75rem var(--gutter);
+    margin: calc(var(--stage-row-pad) * -1) calc(var(--gutter) * -1);
+    padding: var(--stage-row-pad) var(--gutter);
     background-color: var(--color-bg);
   }
 }
@@ -476,6 +482,7 @@ html[data-scroll-lock] body {
       /* Not on the last one: the page can end mid-fade. Taller screens end the page sooner, so the same goes
          there for the one before it (below), and past 112rem for all: the next title pushes those away. */
       .stage[data-hold]:not([data-last]) > .stage-title {
+        margin-bottom: 0;
         animation-name: stage-leave;
         animation-duration: 1ms;
         animation-timing-function: linear;
@@ -487,12 +494,14 @@ html[data-scroll-lock] body {
 
       @media (height >= 68rem) {
         .stage[data-hold]:has(+ [data-last]) > .stage-title {
+          margin-bottom: var(--space-edge);
           animation-name: none;
         }
       }
 
       @media (height >= 112rem) {
         .stage[data-hold]:not([data-last]) > .stage-title {
+          margin-bottom: var(--space-edge);
           animation-name: none;
         }
       }

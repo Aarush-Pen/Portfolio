@@ -421,6 +421,8 @@
     /* Pinned sections (DESIGN.md 8.52). A title pins right under the header, as a row (below 1024), or
        --space-edge below it, in its own column (from 1024): where a nav link lands it. */
     --stage-pin: var(--header-height);
+    /* The row's space above and below its text. */
+    --stage-row-pad: 0.75rem;
     /* The title's column, and the tallest a title gets in it: the eyebrow, two heading lines and the 96 px line
        with its margin. A longer heading shortens the line instead, so every title is gone by the same point. */
     --stage-title-width: 15rem;
@@ -495,6 +497,7 @@
   @media (width >= 64rem) {
     :root {
       --stage-pin: calc(var(--header-height) + var(--space-edge));
+      --stage-row-pad: 0rem;
       --stage-top: var(--header-height);
     }
   }
