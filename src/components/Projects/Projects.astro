@@ -1,144 +1,54 @@
 ---
 /**
- * Projects (DESIGN.md 4.4, 8.17, 8.19, 8.21): a card per featured project in src/content/projects/
- * (sorted by `featuredOrder`), then "View all projects" (the All projects overlay; /projects without
- * JS) and "All repos on GitHub".
+ * Projects (DESIGN.md 4.4, 8.15, 8.19, 8.21): the featured projects (lib/projects.ts, sectionProjects) as
+ * landscape cards stacked beside the title, then "View all projects" (the All projects menu; /projects
+ * without JS) and "All repos on GitHub".
  *
- * Tech to projects (M9d, 9e, polish 2e). A tech tile (Tech stack) or a card's tag is a button (polish
- * 2b: no link preview) that pushes #projects?tech=<slug>: the page scrolls here and the grid shows four
- * projects: every visible one in All projects order, that technology's first (gridFor). Clearing it
- * puts the featured four back (gridDefault). The grid always shows four (fewer only when fewer are
- * visible); with more than four built with it, "View all N <Tech> projects" opens the overlay with it.
- * - The grid holds every visible project: the default four, then the rest (`data-extra`), hidden.
- * - The state is one attribute, `html[data-tech="<slug>"]`, shared with the overlay
- *   (`html[data-all-tech]`, kept the same: one choice everywhere). The rules below, written at build
- *   time, show those four cards in their order with CSS `order`, and src/scripts/tech-order.ts moves
- *   them in the DOM to match, so the tab order and screen readers follow what's on screen.
- * - Each slug has an empty anchor at the section's top: the buttons scroll to it, and a shared link
- *   lands on it like #projects. The browser restores the place on back/forward. A shared link is
- *   applied before the first paint (the head script in index.astro, the pill's inline script below).
- * - The cards glide to their new places (FLIP), arriving ones rise in and leaving ones sink out, the
- *   matching ones light up briefly, a "<Tech> first" pill with a clear button shows on the heading's
- *   line, and a polite live region says what changed.
- * - Reduced motion: instant. Without JS: tiles link to #projects (or /projects when none of the
- *   featured four uses them), tags are text, the featured cards in order. The script swaps those links
- *   for buttons.
+ * The menu, its first-paint script, the generated style and the component script all sit inside the
+ * section, so each section on the page comes directly after the one before it.
  */
 import Button from '../ui/Button.astro';
 import FillLink from '../ui/FillLink.astro';
-import Icon from '../ui/Icon.astro';
+import SectionStage from '../ui/SectionStage.astro';
 import AllProjects from './AllProjects.astro';
 import ProjectCard from './ProjectCard.astro';
-import TechPill from './TechPill.astro';
-import RevealLines from '../ui/RevealLines.astro';
 import { BODY, MAX_STEPS, revealAt } from '../../lib/reveal';
 import { getSections, getSite } from '../../lib/site';
-import { GRID_SIZE, getProjects, gridDefault, gridFor, projectTech, techLinks, techSlug } from '../../lib/projects';
+import { getProjects, sectionProjects, techLinks } from '../../lib/projects';
 
 const site = await getSite();
-
-const visible = await getProjects();
-// The grid's four with no technology chosen (the featured ones), then the rest in All projects order,
-// hidden until a technology puts them in the four.
-const shown = gridDefault(visible);
-const cards = [...shown, ...visible.filter((project) => !shown.includes(project))];
-const links = [...techLinks(visible).values()];
-// The pills' names: every technology a visible project uses.
-const names = Object.fromEntries(links.map(({ slug, name }) => [slug, name]));
-// Per technology, the four cards the grid shows, in order, by their place in `cards` (data-card).
-const orders = Object.fromEntries(links.map(({ slug }) => [slug, gridFor(visible, slug).map((project) => cards.indexOf(project))]));
-
-// Per technology: the grid shows its four cards in order; the overlay puts its cards first. Slugs are
-// only a-z, 0-9 and dashes (techSlug), so they're safe in a selector.
-const techCss = [
-  '[data-cards]>li[data-extra],html[data-tech] [data-cards]>li{display:none}',
-  ...Object.entries(orders).flatMap(([slug, order]) =>
-    order.map((card, i) => `html[data-tech="${slug}"] [data-cards]>li[data-card="${card}"]{display:list-item;order:${i}}`),
-  ),
-  ...links.map(({ slug }) => `html[data-all-tech="${slug}"] [data-all-cards]>li[data-tags~="${slug}"]{order:-1}`),
-].join('');
 const section = (await getSections()).projects;
 
+const visible = await getProjects();
+const cards = sectionProjects(visible);
+const links = [...techLinks(visible).values()];
+// The menu's pill: every technology a visible project uses.
+const names = Object.fromEntries(links.map(({ slug, name }) => [slug, name]));
+
+// Per technology, the menu puts its cards first. Slugs are only a-z, 0-9 and dashes (techSlug), so they're
+// safe in a selector.
+const techCss = links
+  .map(({ slug }) => `html[data-all-tech="${slug}"] [data-all-cards]>li[data-tags~="${slug}"]{order:-1}`)
+  .join('');
+// The cards' images: 20rem less the frame beside the text, half the column from 640, the full column below.
+const sizes = '(min-width: 48rem) 312px, (min-width: 40rem) calc(50vw - 2.75rem), calc(100vw - 2.5rem)';
 ---
 
-<section
-  id="projects"
-  aria-labelledby="projects-title"
-  class="section-accent-2 relative pt-section"
->
-  <!-- Targets for #projects?tech=<slug> links: at the section's top, so they land like #projects. -->
-  {links.map(({ slug }) => <span id={`projects?tech=${slug}`} aria-hidden="true" class="absolute top-0" />)}
-
-  {section.eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{section.eyebrow}</p>}
-  <div class:list={['relative', section.eyebrow && 'mt-eyebrow']}>
-    <!-- Focus lands here when the pill's clear button goes away under it. -->
-    <h2 data-reveal="heading" id="projects-title" tabindex="-1" class="w-fit type-h2"><RevealLines text={section.heading} /></h2>
-    <!-- On the heading's line and out of the flow, so showing it never moves the cards. Hidden until a
-         technology is first (data-state, the script below). -->
-    <TechPill scope="grid" names={names} class="absolute inset-y-0 right-0 my-auto max-w-[calc(100%-8rem)]" />
-  </div>
-  <!-- A shared #projects?tech=<slug> link: show the pill before the first paint, not after the module
-       script runs (and "View all N <Tech> projects", in the script after the grid). -->
-  <script is:inline>
-    (function () {
-      var slug = document.documentElement.dataset.tech;
-      var pill = document.querySelector('[data-tech-pill="grid"]');
-      if (!slug || !pill) return;
-      var names = JSON.parse(pill.dataset.names);
-      if (!Object.prototype.hasOwnProperty.call(names, slug)) return;
-      pill.querySelector('[data-pill-name]').textContent = names[slug];
-      pill.querySelector('[data-pill-clear]').setAttribute('aria-label', 'Clear ' + names[slug] + ' first');
-      pill.dataset.state = 'shown';
-    })();
-  </script>
-  <p data-tech-status aria-live="polite" class="sr-only"></p>
-  <p id="tech-link-hint" hidden>Moves the projects built with it to the top</p>
-
-  <!-- Relative: a card leaving the grid sinks out where it was, out of the flow (tech-order.ts). -->
-  <ul role="list" data-cards data-orders={JSON.stringify(orders)} class="relative mt-heading grid gap-4 sm:grid-cols-2">
+<SectionStage id="projects" eyebrow={section.eyebrow} heading={section.heading} accent="section-accent-2">
+  <!-- Landscape cards from 768 px, two portrait ones side by side from 640, one column below. -->
+  <ul role="list" data-cards class="stage-first mt-heading grid gap-6 sm:max-md:grid-cols-2">
     {
-      cards.map((project, i) =>
-        i < shown.length ? (
-          <li data-reveal="card" style={revealAt(BODY, `var(--stagger-card) * ${Math.min(i, MAX_STEPS - 1)}`)} data-card={i} data-tags={projectTech(project).map(techSlug).join(' ')}>
-            <ProjectCard project={project} parallax={i === 0} />
-          </li>
-        ) : (
-          <li data-extra data-card={i} data-tags={projectTech(project).map(techSlug).join(' ')}>
-            <ProjectCard project={project} />
-          </li>
-        ),
-      )
+      cards.map((project, i) => (
+        <li data-reveal="card" style={revealAt(BODY, `var(--stagger-card) * ${Math.min(i, MAX_STEPS - 1)}`)}>
+          <ProjectCard project={project} parallax={i === 0} row sizes={sizes} />
+        </li>
+      ))
     }
   </ul>
 
-  <!-- More than four projects use the chosen technology: this opens the overlay with it (the script
-       fills it in and shows it). Without JS there's no choice, so it never shows. In the flow: when it
-       comes and goes, it rises in or sinks out and what follows glides (tech-order.ts). Its 44 px box
-       sits centered in a 68 px gap: 12 px to the grid, 12 px (with the buttons row's 24) below. -->
-  <p data-tech-more data-size={GRID_SIZE} hidden class="mt-3 -mb-3 text-center">
-    <a href="/projects/" class="ui-link inline-flex min-h-11 items-center gap-1 rounded-full px-3 type-small text-text-muted">
-      <span>View all <span data-more-count></span> <span data-more-name></span> projects</span>
-      <Icon name="arrow-up-right" class="link-arrow size-3.5" />
-    </a>
-  </p>
-  <script is:inline>
-    (function () {
-      var slug = document.documentElement.dataset.tech;
-      var more = document.querySelector('[data-tech-more]');
-      var pill = document.querySelector('[data-tech-pill="grid"]');
-      if (!slug || !more || !pill || pill.dataset.state !== 'shown') return;
-      var count = document.querySelectorAll('[data-cards]>li[data-tags~="' + slug + '"]').length;
-      if (count <= +more.dataset.size) return;
-      more.querySelector('[data-more-count]').textContent = count;
-      more.querySelector('[data-more-name]').textContent = JSON.parse(pill.dataset.names)[slug];
-      more.querySelector('a').href = '#all-projects?tech=' + slug;
-      more.hidden = false;
-    })();
-  </script>
-
   <!-- Side by side from 640, stacked full width below. They rise in one card step after the last card
        (8.39). -->
-  <div data-reveal style={revealAt(BODY, `var(--stagger-card) * ${Math.min(shown.length, MAX_STEPS)}`)} class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+  <div data-reveal style={revealAt(BODY, `var(--stagger-card) * ${Math.min(cards.length, MAX_STEPS)}`)} class="mt-6 flex flex-col gap-3 sm:flex-row">
     <Button href="/projects/" label="View all projects" icon="grid" data-all-projects-open />
     <FillLink
       href={site.github.repos}
@@ -148,33 +58,46 @@ const section = (await getSections()).projects;
       outline
     />
   </div>
-</section>
 
-<AllProjects projects={visible} names={names} />
-<!-- A shared #all-projects link: open from the first paint (no motion), with the pill filled in, so
-     nothing jumps when the module script runs. -->
-<script is:inline>
-  (function () {
-    var match = /^#all-projects(?:\?tech=([a-z0-9-]+))?$/.exec(location.hash);
-    var dialog = document.getElementById('all-projects-dialog');
-    if (!match || !dialog || dialog.open || !dialog.showModal) return;
-    dialog.setAttribute('data-instant', '');
-    dialog.setAttribute('data-state', 'open');
-    if (window.scrollLock) window.scrollLock.hold();
-    dialog.showModal();
-    document.documentElement.setAttribute('data-overlay', '');
-    var slug = document.documentElement.dataset.allTech;
-    var pill = dialog.querySelector('[data-tech-pill="all"]');
-    if (!slug || !pill) return;
-    var names = JSON.parse(pill.dataset.names);
-    if (!Object.prototype.hasOwnProperty.call(names, slug)) return;
-    pill.querySelector('[data-pill-name]').textContent = names[slug];
-    pill.querySelector('[data-pill-clear]').setAttribute('aria-label', 'Clear ' + names[slug] + ' first');
-    pill.dataset.state = 'shown';
-  })();
-</script>
+  <AllProjects projects={visible} names={names} />
+  <!-- A shared #all-projects link: open from the first paint (no motion), with the pill filled in, so
+       nothing jumps when the module script runs. -->
+  <script is:inline>
+    (function () {
+      var match = /^#all-projects(?:\?tech=([a-z0-9-]+))?$/.exec(location.hash);
+      var dialog = document.getElementById('all-projects-dialog');
+      if (!match || !dialog || dialog.open || !dialog.showModal) return;
+      dialog.setAttribute('data-instant', '');
+      dialog.setAttribute('data-state', 'open');
+      if (window.scrollLock) window.scrollLock.hold();
+      dialog.showModal();
+      document.documentElement.setAttribute('data-overlay', '');
+      var slug = document.documentElement.dataset.allTech;
+      var pill = dialog.querySelector('[data-tech-pill="all"]');
+      if (!slug || !pill) return;
+      var names = JSON.parse(pill.dataset.names);
+      if (!Object.prototype.hasOwnProperty.call(names, slug)) return;
+      pill.querySelector('[data-pill-name]').textContent = names[slug];
+      pill.querySelector('[data-pill-clear]').setAttribute('aria-label', 'Clear ' + names[slug] + ' first');
+      pill.dataset.state = 'shown';
+    })();
+  </script>
 
-<Fragment set:html={`<style>${techCss}</style>`} />
+  <Fragment set:html={`<style>${techCss}</style>`} />
+
+  <script>
+    /**
+     * The All projects menu (DESIGN.md 8.21). src/scripts/all-projects.ts has it, and tech-order.ts its
+     * cards' order; this script is their only importer, so they're bundled into it and it stays inline
+     * (8.12).
+     */
+    import { setUpAllProjects } from '../../scripts/all-projects';
+
+    const dialog = document.querySelector<HTMLDialogElement>('dialog#all-projects-dialog');
+    const opener = document.querySelector<HTMLAnchorElement>('a[data-all-projects-open]');
+    if (dialog && opener) setUpAllProjects(dialog, [opener]);
+  </script>
+</SectionStage>
 
 <style is:global>
   /* While the cards glide (tech-order.ts), the ones rising to the top pass over the others. */
@@ -259,240 +182,3 @@ const section = (await getSections()).projects;
     }
   }
 </style>
-
-<script>
-  /**
-   * Tech to projects (DESIGN.md 8.19, 8.21) and the All projects overlay. The grid's order lives in
-   * src/scripts/tech-order.ts and the overlay in src/scripts/all-projects.ts; this script is their only
-   * importer, so they're bundled into it and it stays inline (8.12). A tile or tag pushes the history
-   * entry and starts the scroll (the browser restores it on back/forward); this waits for the scroll to
-   * end, then reorders. Uses ScrollReveal's window.revealNow through window.
-   *
-   * One choice everywhere (polish 2e): the overlay opens with the grid's technology, a change in the
-   * overlay (a tag, its pill's clear) changes the grid too, and closing the overlay keeps it: the page's
-   * history entry takes the overlay's choice.
-   */
-  import { createTechOrder, readTiming } from '../../scripts/tech-order';
-  import { setUpAllProjects, type AllProjects } from '../../scripts/all-projects';
-
-  /** Longest wait for the browser's scroll to end (ms). */
-  const SETTLE_MAX = 1500;
-  /** Frames without scrolling that count as the scroll having ended. */
-  const STILL_FRAMES = 8;
-
-  function setUp(section: HTMLElement, list: HTMLElement, pill: HTMLElement, status: HTMLElement, overlay?: AllProjects) {
-    const heading = section.querySelector<HTMLElement>('h2');
-    const clear = pill.querySelector<HTMLButtonElement>('[data-pill-clear]');
-    const more = section.querySelector<HTMLElement>('[data-tech-more]');
-    const moreLink = more?.querySelector('a');
-    const size = Number(more?.dataset.size) || 4;
-    // The four cards per technology, by data-card (the build's gridFor).
-    const orders = JSON.parse(list.dataset.orders ?? '{}') as Record<string, number[]>;
-
-    // What the grid's height can push: the buttons row, the later sections and the footer.
-    const following = () => {
-      const els: Element[] = [];
-      for (let el = list.nextElementSibling; el; el = el.nextElementSibling) els.push(el);
-      for (let el = section.nextElementSibling; el; el = el.nextElementSibling) els.push(el);
-      const footer = document.querySelector('body > footer');
-      if (footer) els.push(footer);
-      return els.filter((el) => el instanceof HTMLElement && !['SCRIPT', 'STYLE', 'DIALOG'].includes(el.tagName));
-    };
-
-    const byCard = (cards: readonly HTMLElement[], i: number) => cards.find((card) => card.dataset.card === String(i));
-    const count = (slug: string) => list.querySelectorAll(`:scope > li[data-tags~="${slug}"]`).length;
-
-    // "View all N <Tech> projects": shows while more than four use the choice, and opens the overlay with it.
-    const showMore = (slug: string | null) => {
-      if (!more || !moreLink) return;
-      const n = slug ? count(slug) : 0;
-      if (slug && n > size) {
-        more.querySelector('[data-more-count]')!.textContent = String(n);
-        more.querySelector('[data-more-name]')!.textContent = names.get(slug) ?? slug;
-        moreLink.href = `#all-projects?tech=${slug}`;
-      }
-      more.hidden = !(slug && n > size);
-    };
-
-    const order = createTechOrder({
-      list,
-      pill,
-      status,
-      attribute: 'tech',
-      following,
-      resetMessage: 'Showing the featured projects',
-      // No choice: the build's four (not data-extra). A choice: its four.
-      orderFor: (slug, cards) =>
-        slug
-          ? (orders[slug] ?? []).map((i) => byCard(cards, i)).filter((card): card is HTMLElement => Boolean(card))
-          : cards.filter((card) => !card.hasAttribute('data-extra')),
-      describe: (name, n) =>
-        n > size ? `Showing the first ${size} ${name} projects` : n === size ? `Showing the ${size} ${name} projects` : `Showing ${n} ${name} project${n === 1 ? '' : 's'} first`,
-      onChange: (slug) => {
-        showMore(slug);
-        overlay?.follow(slug);
-      },
-    });
-    const { names } = order;
-    showMore(order.state);
-
-    const fromHash = () => /^#projects\?tech=([a-z0-9-]+)$/.exec(location.hash)?.[1];
-    // Remembers the choice in this history entry, for back and forward.
-    const stamp = (slug: string | null) => history.replaceState({ ...(history.state ?? {}), tech: slug }, '');
-    const inView = () => {
-      const r = list.getBoundingClientRect();
-      return r.bottom > 0 && r.top < innerHeight;
-    };
-
-    // What was last asked for (applied once the scroll ends).
-    let wanted: string | null = order.state;
-    let flashWanted = false;
-    let waiting = false;
-
-    const apply = () => {
-      waiting = false;
-      // The overlay opened meanwhile: its URL holds the choice now.
-      if (overlay?.isOpen()) return;
-      const slug = wanted;
-      const flash = flashWanted;
-      flashWanted = false;
-      if (slug === order.state && !flash) return;
-      const t = readTiming();
-      // Off screen (back/forward from elsewhere) there's nothing to watch: instant, no highlight.
-      const seen = inView();
-      if (slug !== order.state) order.set(slug, { animate: seen, timing: t });
-      if (slug && seen) order.highlight(slug, t);
-    };
-
-    // Waits for the scroll the browser is making (a followed link, back/forward) to end: the section
-    // reaches its landing spot under the header, or the page stops moving for a few frames.
-    const settle = (then: () => void) => {
-      const started = performance.now();
-      const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
-      let last = scrollY;
-      let still = 0;
-      const tick = () => {
-        const landed = Math.abs(section.getBoundingClientRect().top - margin) < 2;
-        still = scrollY === last ? still + 1 : 0;
-        last = scrollY;
-        if (landed || still >= STILL_FRAMES || performance.now() - started > SETTLE_MAX) then();
-        else requestAnimationFrame(tick);
-      };
-      tick();
-    };
-
-    const request = (slug: string | null, { wait = true, flash = false } = {}) => {
-      if (slug !== null && !names.has(slug)) return;
-      wanted = slug;
-      flashWanted ||= flash;
-      if (!wait) apply();
-      else if (!waiting) {
-        waiting = true;
-        settle(apply);
-      }
-    };
-
-    stamp(order.state);
-
-    // Tech tiles and the cards' tags choose their technology. They're buttons, not links (polish 2b), so
-    // the browser shows no link preview: each tile's no-JS link (#projects, or /projects) is swapped for
-    // a button with the same classes and contents, and each tag's text goes inside one.
-    for (const tile of document.querySelectorAll<HTMLAnchorElement>('#stack a[data-tech-link]')) {
-      const button = document.createElement('button');
-      for (const { name, value } of tile.attributes) if (name !== 'href') button.setAttribute(name, value);
-      button.type = 'button';
-      button.setAttribute('aria-describedby', 'tech-link-hint');
-      button.replaceChildren(...tile.childNodes);
-      tile.replaceWith(button);
-    }
-    for (const tag of list.querySelectorAll<HTMLElement>('[data-tag]')) {
-      const slug = tag.dataset.tag;
-      if (!slug || !names.has(slug)) continue;
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'tag-filter';
-      button.dataset.techLink = slug;
-      button.setAttribute('aria-describedby', 'tech-link-hint');
-      button.textContent = tag.textContent;
-      tag.replaceChildren(button);
-    }
-
-    // What following a #projects?tech=<slug> link did: a new history entry (only when the URL changes,
-    // pushed before the scroll, so the old entry keeps its place for Back), the scroll to the section
-    // (smooth, or instant under reduced motion: the page's scroll-behavior), and the keyboard's next
-    // Tab from the section's top (the heading; Tab goes on to the pill's clear button, then the cards).
-    // The same technology again lights the cards up again once the scroll lands.
-    document.addEventListener('click', (event) => {
-      const button = (event.target as Element).closest<HTMLButtonElement>('button[data-tech-link]');
-      const slug = button?.dataset.techLink;
-      if (!button || !slug || !names.has(slug)) return;
-      const hash = `#projects?tech=${slug}`;
-      if (location.hash !== hash) history.pushState({ ...(history.state ?? {}), tech: slug }, '', hash);
-      (document.getElementById(`projects?tech=${slug}`) ?? section).scrollIntoView();
-      if (document.activeElement === button) heading?.focus({ preventScroll: true });
-      request(slug, { flash: true });
-    });
-
-    clear?.addEventListener('click', () => {
-      const hadFocus = document.activeElement === clear;
-      history.pushState({ ...(history.state ?? {}), tech: null }, '', '#projects');
-      request(null, { wait: false });
-      // The button is going away: focus moves to the heading, so Tab goes on into the cards.
-      if (hadFocus) heading?.focus({ preventScroll: true });
-    });
-
-    // Back and forward restore the entry's choice. A new #projects?tech=<slug> entry without one (a
-    // typed or pasted URL) applies its technology; any other new fragment (a nav link) keeps the order
-    // and remembers it there. The overlay's own entries are all-projects.ts's (it tells this list what
-    // it chose); leaving the overlay keeps its choice, so the entry it goes back to takes it, URL
-    // included (#projects?tech=<slug>, or #projects once cleared).
-    const onHistory = () => {
-      if (overlay?.takeLeft()) {
-        wanted = order.state;
-        flashWanted = false;
-        const slug = order.state;
-        const hash = slug ? `#projects?tech=${slug}` : fromHash() ? '#projects' : location.hash;
-        history.replaceState({ ...(history.state ?? {}), tech: slug }, '', location.pathname + location.search + hash);
-        return;
-      }
-      if (overlay?.isOpen() || /^#all-projects\b/.test(location.hash)) return;
-      const saved = (history.state as { tech?: unknown } | null)?.tech;
-      if (saved === null || typeof saved === 'string') {
-        request(saved);
-        return;
-      }
-      const slug = fromHash();
-      if (slug) request(slug);
-      stamp(wanted);
-    };
-    addEventListener('popstate', onHistory);
-    addEventListener('hashchange', onHistory);
-
-    addEventListener('resize', () => order.finish(), { passive: true });
-
-    // The overlay chose (a tag or its clear, or its URL): the grid follows at once, under the frost.
-    return (slug: string | null) => {
-      wanted = slug;
-      flashWanted = false;
-      if (slug !== order.state) order.set(slug, { animate: false, announce: false });
-    };
-  }
-
-  let follow: ((slug: string | null) => void) | undefined;
-  // The overlay first: its history listeners run before the grid's, so the grid knows when the overlay
-  // is being left.
-  const dialog = document.querySelector<HTMLDialogElement>('dialog#all-projects-dialog');
-  const overlay = dialog
-    ? setUpAllProjects(
-        dialog,
-        ['a[data-all-projects-open]', '[data-tech-more] a'].flatMap((selector) => document.querySelector<HTMLAnchorElement>(selector) ?? []),
-        (slug) => follow?.(slug),
-      )
-    : undefined;
-
-  const section = document.getElementById('projects');
-  const list = section?.querySelector<HTMLElement>('[data-cards]');
-  const pill = section?.querySelector<HTMLElement>('[data-tech-pill="grid"]');
-  const status = section?.querySelector<HTMLElement>('[data-tech-status]');
-  if (section && list && pill && status) follow = setUp(section, list, pill, status, overlay);
-</script>

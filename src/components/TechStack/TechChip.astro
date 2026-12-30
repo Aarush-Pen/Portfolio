@@ -26,7 +26,7 @@ const Tag = link ? 'a' : 'div';
 
 <!-- Faux frost (DESIGN.md 8.8): the background shows faintly through. -->
 <Tag
-  href={link && (link.featured ? '#projects' : '/projects/')}
+  href={link && '/projects/'}
   data-tech-link={link?.slug}
   class:list={[
     'frost flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5',

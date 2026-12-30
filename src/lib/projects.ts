@@ -98,43 +98,26 @@ export async function getProjects(): Promise<Project[]> {
   );
 }
 
-/**
- * The grid's projects, in grid order: the featured ones by `featuredOrder` (a missing one takes its
- * `allOrder`), then by title.
- */
-export function featuredProjects(projects: readonly Project[]): Project[] {
-  const place = (project: Project) => project.data.featuredOrder ?? project.data.allOrder;
-  return projects
-    .filter((project) => project.data.featured)
-    .sort((a, b) => byNumber(place(a), place(b)) || a.data.title.localeCompare(b.data.title));
-}
-
 /** A project's technologies' names: the tags on its card. */
 export const projectTech = (project: Project): readonly string[] => project.tech;
 
-/** How many cards the Projects section shows (DESIGN.md 8.33): fewer only when fewer projects are visible. */
-export const GRID_SIZE = 4;
+/** The Projects section shows this many at most. */
+const SECTION_MAX = 4;
 
 /**
- * The Projects section's cards with no technology chosen: the featured ones by `featuredOrder`, filled up
- * from the rest in All projects order when fewer than four are featured, cut to four.
+ * The Projects section's cards (DESIGN.md 4.4): the featured projects by `featuredOrder` (a missing one
+ * takes its `allOrder`), then by title; the first ones in All projects order when none is featured. Four
+ * at most, and never filled up with projects that aren't featured.
  */
-export function gridDefault(projects: readonly Project[]): Project[] {
-  const featured = featuredProjects(projects);
-  return [...featured, ...projects.filter((project) => !featured.includes(project))].slice(0, GRID_SIZE);
+export function sectionProjects(projects: readonly Project[]): Project[] {
+  const place = (project: Project) => project.data.featuredOrder ?? project.data.allOrder;
+  const featured = projects
+    .filter((project) => project.data.featured)
+    .sort((a, b) => byNumber(place(a), place(b)) || a.data.title.localeCompare(b.data.title));
+  return (featured.length > 0 ? featured : projects).slice(0, SECTION_MAX);
 }
 
-/**
- * The Projects section's cards with a technology chosen: every visible project in All projects order
- * (`projects` comes sorted from getProjects), the ones using it first, each group keeping that order,
- * cut to four.
- */
-export function gridFor(projects: readonly Project[], slug: string): Project[] {
-  const uses = (project: Project) => projectTech(project).some((name) => techSlug(name) === slug);
-  return [...projects.filter(uses), ...projects.filter((project) => !uses(project))].slice(0, GRID_SIZE);
-}
-
-/** A technology's slug for the URL (#projects?tech=<slug>) and the build's CSS: lowercase letters, digits and dashes. */
+/** A technology's slug for the URL (#all-projects?tech=<slug>) and the build's CSS: lowercase letters, digits and dashes. */
 export function techSlug(name: string): string {
   return name
     .toLowerCase()
@@ -151,30 +134,24 @@ export function techSlug(name: string): string {
 export interface TechLink {
   name: string;
   slug: string;
-  /**
-   * A project the Projects section shows with no technology chosen (gridDefault: the featured ones) uses
-   * it, so without JS the tile links to #projects. Otherwise it links to /projects, which lists them all.
-   * With JS every tile puts its projects first in the section (DESIGN.md 8.33).
-   */
-  featured: boolean;
 }
 
 /**
- * Every technology the visible projects use, by slug. A tech tile is a link only when it's here. The
- * build fails when two spellings share a slug ("React" and "react") or a slug is empty.
+ * Every technology the visible projects use, by slug. A tech tile leads to its projects only when it's
+ * here: to All projects with it chosen, or to /projects/ without JS. The build fails when two spellings
+ * share a slug ("React" and "react") or a slug is empty.
  */
 export function techLinks(projects: readonly Project[]): Map<string, TechLink> {
   const bySlug = new Map<string, TechLink>();
-  const shown = new Set(gridDefault(projects));
   for (const project of projects) {
     for (const name of new Set(projectTech(project))) {
       const slug = techSlug(name);
       if (!slug) throw new Error(`Project "${project.data.title}": the tag "${name}" has no letters or digits for its URL`);
       const known = bySlug.get(slug);
       if (known && known.name !== name) {
-        throw new Error(`Projects tag both "${known.name}" and "${name}" (both #projects?tech=${slug}): use one spelling`);
+        throw new Error(`Projects tag both "${known.name}" and "${name}" (both #all-projects?tech=${slug}): use one spelling`);
       }
-      bySlug.set(slug, { name, slug, featured: Boolean(known?.featured) || shown.has(project) });
+      bySlug.set(slug, { name, slug });
     }
   }
   return bySlug;
