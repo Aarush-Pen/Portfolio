@@ -17,7 +17,7 @@
  * the screen's height below the bottom edge), and a group that arrives together spreads its starts over
  * 180 ms at most (--stagger-cap: each step is min(its stagger, the cap / the group's size)), so a section
  * reads within about 250 ms of arriving. When the reader moves fast (over 2 screen heights a second in the
- * last 100 ms) or has just jumped (a nav link, an anchor, a tech tile: for 1 s), every waiting piece on or
+ * last 100 ms) or has just jumped (a nav link, an anchor: for 1 s), every waiting piece on or
  * above the screen is simply shown, with no entrance.
  *
  * Nothing is hidden by CSS alone: the script hides only pieces below what the visitor sees when it runs,
@@ -294,7 +294,7 @@
 
     // Fast moves and jumps: every waiting piece on or above the screen just appears. Fast is over
     // SKIP_SPEED screen heights a second across the last SKIP_WINDOW ms of scrolling; a jump is a click on
-    // an in-page link or a tech tile or tag (they scroll to the projects), or a hash change, for JUMP_MS.
+    // an in-page link, or a hash change, for JUMP_MS.
     const SKIP_SPEED = 2;
     const SKIP_WINDOW = 100;
     const JUMP_MS = 1000;
@@ -334,9 +334,8 @@
     document.addEventListener(
       'click',
       (event) => {
-        const el = (event.target as Element).closest('a[href*="#"], button[data-tech-link]');
-        if (el instanceof HTMLAnchorElement && (el.pathname !== location.pathname || el.origin !== location.origin)) return;
-        if (el) jumpUntil = performance.now() + JUMP_MS;
+        const el = (event.target as Element).closest<HTMLAnchorElement>('a[href*="#"]');
+        if (el && el.pathname === location.pathname && el.origin === location.origin) jumpUntil = performance.now() + JUMP_MS;
       },
       { capture: true },
     );
@@ -375,9 +374,5 @@
     });
     addEventListener('beforeprint', revealAll);
     reduce.addEventListener('change', () => reduce.matches && revealAll());
-    // Others (the project filter) can show pieces at once, e.g. cards it's about to move.
-    window.revealNow = (els: Iterable<HTMLElement>) => {
-      for (const el of els) if (el.dataset.revealState) done(el);
-    };
   }
 </script>

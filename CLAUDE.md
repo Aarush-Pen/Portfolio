@@ -26,6 +26,8 @@ Personal portfolio. Astro + Tailwind CSS, static output, deployed on Vercel from
   following the new column width. A later milestone, "Hero layout", rearranges it.
 - Project card interactions are locked: everything in DESIGN.md 8.15, including tilt, lift, glare,
   ring, zoom, parallax, title growth, shimmer, tag lift, metric motions and magnet.
+  One exception, mine (Projects section milestone): the image zoom's timing. It starts with the card and
+  slows down along with its tilt (`--ease-glide`), in and back. Its size stays locked.
 - Section order stays Hero, Experience & Education, Projects, Tech stack, Activity, Contact. The nav
   keeps its three links.
 

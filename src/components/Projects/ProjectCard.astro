@@ -6,10 +6,11 @@
  *
  * At rest the card is frosted glass (polish 2a): the page behind blurs under a diagonal sheen, with an
  * edge brightest at the top-left. Hover (fine pointer) or keyboard focus inside plays a short sequence:
- * at 0 the card lifts 4 px and the accent ring and the accent glare (a soft light over the card, the
- * image included) fade in; at 60 ms the title grows 4% and the card's shimmer sweeps through it once; at 120 ms the image
- * zooms 4% in its frame; from 160 ms the tags lift, 40 ms apart. The pointer also tilts the card toward it (6° at most) with the glare following, and pulls
- * the links a few px (the script below, on the shared pointer loop). The card's accent tints only the
+ * at 0 the card lifts 4 px, the accent ring and the accent glare (a soft light over the card, the image
+ * included) fade in and the image starts to zoom 4% in its frame, slowing down along with the tilt; at 60 ms
+ * the title grows 4% and the card's shimmer sweeps through it once; from 160 ms the tags lift, 40 ms apart.
+ * The pointer also tilts the card toward it (6° at most) with the glare following, and pulls the links a
+ * few px (the script below, on the shared pointer loop). The card's accent tints only the
  * glare, the ring and the tags; the links keep their brand fills. Only transform and opacity move,
  * plus the shimmer's background-position and the link fills, so nothing shifts.
  *
@@ -27,19 +28,21 @@ import { techSlug, type Project } from '../../lib/projects';
 
 interface Props {
   project: Project;
-  /** The grid's first card: its image gets a gentle scroll parallax (8.17). */
+  /** The Projects section's first card: its image gets a gentle scroll parallax (8.17). */
   parallax?: boolean;
+  /** The Projects section's cards: landscape from 768 px, the image beside the text (4.4). */
+  row?: boolean;
   /** All projects (8.21): the lighter hover, no script. */
   lite?: boolean;
   /** Prefix for the card's ids, so a second copy of a project on the page (All projects) stays unique. */
   idPrefix?: string;
-  /** The image's `sizes`, when the card sits in a different grid than the Projects section's. */
+  /** The image's `sizes`, when the card isn't in a two-column grid of the default widths below. */
   sizes?: string;
   /** The title's level: h3 under a section's h2, h2 right under a page's h1 (/projects). */
   heading?: 'h2' | 'h3';
 }
 
-const { project, parallax = false, lite = false, idPrefix = '', sizes, heading: Heading = 'h3' } = Astro.props;
+const { project, parallax = false, row = false, lite = false, idPrefix = '', sizes, heading: Heading = 'h3' } = Astro.props;
 const { title, role, summary, metrics, linkNote } = project.data;
 const { tech: tags, stars, links, dates } = project;
 const { github, demo } = links;
@@ -55,8 +58,8 @@ const colors = [
   `--shimmer-to: ${shimmerTo.css}`,
 ].join('; ');
 
-// The image's rendered width: 352 px from 768 up, half the column at 640-767, the full column below 640
-// (ProjectFrame crops and sizes it for its frame).
+// The image's rendered width by default (/preview/colors): 352 px from 768 up, half the column at 640-767, the
+// full column below 640 (ProjectFrame crops and sizes it for its frame).
 const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(50vw - 2rem), calc(100vw - 2rem)';
 ---
 
@@ -67,6 +70,7 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
   data-card
   data-lite={lite || undefined}
   data-parallax={parallax || undefined}
+  data-row={row || undefined}
   class="card h-full"
   style={colors}
 >
@@ -80,44 +84,46 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
       <!-- The 16:10 image box: the image edge to edge, or in a browser or phone frame (imageFrame). -->
       <ProjectFrame project={project} sizes={imageSizes} />
 
-      <div class="flex flex-1 flex-col p-card">
-        <!-- The title row: the title, and the GitHub stars on the right, centered on its first line (the
-             stars' box is an h3 line tall). The heading grows (transform); the text inside carries the
-             shimmer (an inline box, so the band runs through the letters, line by line). -->
-        <div class="flex items-start justify-between gap-4">
-          <Heading id={titleId} class="card-title type-h3"><span class="card-title-text">{title}</span></Heading>
-          {stars ? <ProjectStars stars={stars} class="h-(--type-h3-leading) shrink-0" /> : null}
+      <div class="card-content flex flex-1 flex-col p-card">
+        <div class="card-text">
+          <!-- The title row: the title, and the GitHub stars on the right, centered on its first line (the
+               stars' box is an h3 line tall). The heading grows (transform); the text inside carries the
+               shimmer (an inline box, so the band runs through the letters, line by line). -->
+          <div class="flex items-start justify-between gap-4">
+            <Heading id={titleId} class="card-title type-h3"><span class="card-title-text">{title}</span></Heading>
+            {stars ? <ProjectStars stars={stars} class="h-(--type-h3-leading) shrink-0" /> : null}
+          </div>
+          <!-- The role, then when it was built. The line can break after the dot, never inside the dates;
+               the dash is read as "to". -->
+          {
+            (role || dates) && (
+              <p class="type-small text-text-subtle">
+                {role}
+                {role && dates && <>&nbsp;· </>}
+                {dates && (
+                  <span class="whitespace-nowrap">
+                    {dates.from && (
+                      <>
+                        <time datetime={dates.from.datetime}>{dates.from.label}</time>
+                        <span aria-hidden="true"> – </span>
+                        <span class="sr-only"> to </span>
+                      </>
+                    )}
+                    {dates.to.datetime ? <time datetime={dates.to.datetime}>{dates.to.label}</time> : dates.to.label}
+                  </span>
+                )}
+              </p>
+            )
+          }
+          <p class="mt-2 text-text-muted">{summary}</p>
+          <ProjectMetrics metrics={metrics} class="mt-3" />
         </div>
-        <!-- The role, then when it was built. The line can break after the dot, never inside the dates;
-             the dash is read as "to". -->
-        {
-          (role || dates) && (
-            <p class="type-small text-text-subtle">
-              {role}
-              {role && dates && <>&nbsp;· </>}
-              {dates && (
-                <span class="whitespace-nowrap">
-                  {dates.from && (
-                    <>
-                      <time datetime={dates.from.datetime}>{dates.from.label}</time>
-                      <span aria-hidden="true"> – </span>
-                      <span class="sr-only"> to </span>
-                    </>
-                  )}
-                  {dates.to.datetime ? <time datetime={dates.to.datetime}>{dates.to.label}</time> : dates.to.label}
-                </span>
-              )}
-            </p>
-          )
-        }
-        <p class="mt-2 text-text-muted">{summary}</p>
-        <ProjectMetrics metrics={metrics} class="mt-3" />
 
-        <TagList tags={tags} slugs={tags.map(techSlug)} class="mt-4" />
+        <TagList tags={tags} slugs={tags.map(techSlug)} class="card-tags mt-4" />
 
         <!-- Pinned to the bottom so links line up across a row. A missing link's reason follows them on
              the same row (wrapping beside them from 640 px; below, it may drop under them). -->
-        <div class="mt-auto pt-4">
+        <div class="card-links mt-auto pt-4">
           {
             (github || demo || linkNote) && (
               <div class="-mx-3 flex flex-wrap items-center sm:flex-nowrap">
@@ -141,7 +147,7 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
       </div>
     </div>
 
-    <!-- The brief highlight when a technology moves this card to the top (Projects.astro animates its
+    <!-- The brief highlight when a technology puts this card first in the menu (tech-order.ts animates its
          opacity). -->
     <div data-card-flash class="card-flash" aria-hidden="true"></div>
   </div>
@@ -243,7 +249,7 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
   }
 
   /* The highlight (8.17, M9d): a ring in the card's full accent with a soft glow outside the card, so it
-     never sits over the text. Off at rest; Projects.astro fades it in and out with opacity. */
+     never sits over the text. Off at rest; tech-order.ts fades it in and out with opacity. */
   .card-flash {
     position: absolute;
     inset: -1px;
@@ -268,18 +274,19 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
     );
   }
 
-  /* 60 ms: the title grows from its left edge. 120 ms: the image zooms around its focus point. From
-     160 ms: the tags lift, one --stagger apart (the sixth and later together). */
+  /* 60 ms: the title grows from its left edge. From 160 ms: the tags lift, one --stagger apart (the sixth
+     and later together). */
   .card-title {
     transform-origin: left center;
     transition: scale var(--card-base) var(--card-ease) calc(var(--on) * var(--card-delay-title));
   }
 
+  /* 0 ms: the image zooms around its focus point, with the tilt on --ease-glide, in and back. */
   .card :global(.card-image) {
     --image-scale: 1;
     display: block;
     transform-origin: var(--image-focus, center);
-    transition: scale var(--card-slow) var(--card-ease) calc(var(--on) * var(--card-delay-image));
+    transition: scale var(--card-slow) var(--ease-glide);
   }
 
   /* Plus a tag's own hover or focus (Projects.astro, polish 2j): its lift and border, at the timing its
@@ -293,13 +300,50 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
       color var(--tag-time, var(--dur-fast-out)) var(--tag-ease, var(--ease-in-out));
   }
 
+  /* Landscape: the image over the tags, beside the text over the links. Layout only. */
+  @media (width >= 48rem) {
+    .card[data-row] .card-body {
+      display: grid;
+      grid-template-columns: 20rem minmax(0, 1fr);
+      grid-template-rows: 1fr auto;
+      gap: 1rem 1.5rem;
+      padding: var(--spacing-card) var(--spacing-card) calc(var(--spacing-card) - 0.5rem);
+    }
+
+    .card[data-row] .card-content {
+      display: contents;
+    }
+
+    .card[data-row] :global(.card-frame) {
+      align-self: start;
+      border-radius: var(--radius-sm);
+    }
+
+    .card[data-row] :global(.card-tags) {
+      grid-area: 2 / 1;
+      align-self: center;
+      margin-top: 0;
+    }
+
+    .card[data-row] .card-text {
+      grid-area: 1 / 2;
+    }
+
+    .card[data-row] .card-links {
+      grid-area: 2 / 2;
+      align-self: center;
+      margin-top: 0;
+      padding-top: 0;
+    }
+  }
+
   /* Movement, none under reduced motion (the ring and glare still appear, instantly). */
   @media (prefers-reduced-motion: no-preference) {
     .card-surface {
       translate: 0 calc(var(--on) * var(--card-lift));
     }
 
-    /* The title grow, image zoom, tag lift and shimmer are the featured grid's; lite cards skip them. */
+    /* The title grow, image zoom, tag lift and shimmer are the featured cards'; lite cards skip them. */
     .card:not([data-lite]) .card-title {
       scale: calc(1 + var(--on) * (var(--card-title-grow) - 1));
     }
@@ -308,7 +352,7 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
       scale: calc(var(--image-scale) * (1 + var(--on) * (var(--card-zoom) - 1)));
     }
 
-    /* The grid's first image drifts against the scroll (8.17): a view timeline over its time on
+    /* The first featured image drifts against the scroll (8.17): a view timeline over its time on
        screen moves it from 4% up to 4% down inside its frame, drawn 10% larger so the frame never
        shows. Longhands on purpose (the minifier folds animation-timeline into the shorthand, which
        browsers then drop). No support or reduced motion: the image stands still at its normal size. */
@@ -396,6 +440,11 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
     will-change: transform;
   }
 
+  /* So the image has its own layer before it starts to move. */
+  .card[data-active] :global(.card-image) {
+    will-change: scale;
+  }
+
   .card[data-active] :global([data-magnet]) {
     will-change: translate;
   }
@@ -409,8 +458,6 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
    * toward it, the side under the pointer rising (lerp .12 per 60 Hz frame), the glare follows it, and a link within 8 px of it leans
    * toward it by a quarter of the offset (4 px across, 3 px down at most). After the pointer leaves,
    * everything settles back over --dur-slow-out and the inline transforms and data-active are cleared.
-   * When the grid reorders (`cards:reflow` on the list once the cards have landed, 8.19), each card
-   * re-measures its new box.
    */
   // The loop comes from window, not an import, so this script stays inline (pointer-loop.ts).
   import type { PointerLoop, PointerState } from '../../scripts/pointer-loop';
@@ -538,16 +585,6 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
     };
 
     let unsubscribe: (() => void) | undefined;
-
-    // The grid just reordered (8.19): same state, new place. A card that moved out from under a resting
-    // pointer without a pointerleave settles back.
-    const reflow = () => {
-      if (!unsubscribe) return;
-      if (over && !card.matches(':hover')) over = false;
-      measure();
-      wake();
-    };
-    card.closest('[data-cards]')?.addEventListener('cards:reflow', reflow);
 
     const sync = () => {
       const on = fine.matches && !reduce.matches;

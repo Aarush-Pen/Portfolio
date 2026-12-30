@@ -1,8 +1,7 @@
 ---
 /**
  * "<Tech> first ×" (DESIGN.md 8.19): shows while a technology's projects are first in a card list, with
- * a button that puts the list back. The Projects section has one by its heading, the All projects
- * overlay one on its bar (8.21). Hidden (`visibility`) until data-state="shown", so it's out of the tab
+ * a button that puts the list back. The All projects overlay has one on its bar (8.21). Hidden (`visibility`) until data-state="shown", so it's out of the tab
  * order and the accessibility tree; it fades in with a 4 px rise and out keeping its text. The script
  * that owns the list fills in the name.
  */
@@ -10,7 +9,7 @@ import Icon from '../ui/Icon.astro';
 
 interface Props {
   /** Which list it belongs to: data-tech-pill="<scope>". */
-  scope: 'grid' | 'all';
+  scope: 'all';
   /** Technology names by slug. */
   names: Record<string, string>;
   class?: string;

@@ -21,6 +21,7 @@
 - [x] 10b Pages CMS (feat/cms)
 - [x] 11 QA loop and launch (chore/qa)
 - [x] Wide layout and card frames (feat/wide-layout)
+- [x] Projects section (feat/projects-section)
 
 ## Tweaks backlog
 Small polish items, worked in batches (one branch per batch, one commit per tweak). Nothing open.
@@ -376,8 +377,32 @@ Wide layout and card frames (feat/wide-layout):
 - [x] `ui/SectionStage.astro`: Experience, Tech stack, Activity and Contact show their title beside their content from
   1024; identical to before below that. Measured in DESIGN.md 8.49.
 
+Projects section (feat/projects-section):
+- [x] Projects uses `SectionStage`: the title on the left, the featured projects stacked on the right as landscape cards
+  from 768; two portrait cards side by side at 640-767, one column below.
+- [x] A tech tile or a featured card's tag opens All projects with it first; closing it leaves the page exactly where it
+  was, with focus back on the tile or tag. The section's own filter, pill and "View all N" link are gone.
+- [x] The image zoom starts with the card and slows down with its tilt (`--ease-glide`). Measured in DESIGN.md 8.50.
+
 ## Decisions
 (date - decision - why)
+- 2026-12-30 - Projects section: two columns like the other sections, the featured projects stacked as landscape cards you
+  scroll through (Aarush) - replaces polish 2e's grid that always shows four. Featured projects only, four at most;
+  the first ones in All projects order when none is featured.
+- 2026-12-30 - Projects section: clicking a technology opens All projects with it chosen, and closing it leaves the page
+  exactly where it was (Aarush) - replaces polish 2e's "<Tech> first" in the grid and the one choice shared by the
+  grid and the menu. "View all projects" always opens every project.
+- 2026-12-30 - Projects section: the menu moves the page to "View all projects" only for a visitor who landed on its URL
+  (Aarush). Old `#projects?tech=` links open the menu.
+- 2026-12-30 - Projects section: the image zoom starts with the card and follows its tilt, in and back (Aarush) - it
+  waited 120 ms and then jumped. His exception to the locked card interactions; its size and every other effect stay.
+- 2026-12-30 - Projects section: without JavaScript every tech tile links to /projects/ (Aarush).
+- 2026-12-30 - Projects section: inside the menu the pill and the "<Tech> first" order stay until the next milestone
+  replaces both (Aarush).
+- 2026-12-30 - Projects section: the generated order CSS sits before the menu in the HTML - after it, Firefox painted a
+  shared link's first frame in the usual order (Claude's fix).
+- 2026-12-30 - Projects section: going Back from a menu that was reloaded while open keeps the page's own place, since the
+  page had opened it (Claude's reading of "never move the page").
 - 2026-12-29 - Wide layout: content, colors, fonts, hero content and card interactions are locked for the scroll
   redesign (Aarush) - the redesign changes layout and scrolling only; every color stays a token so a cream light
   theme can come later by changing tokens alone.
@@ -1584,8 +1609,8 @@ Wide layout and card frames (feat/wide-layout):
 - Motion skim: at normal speed headings still take 630 ms to rise (pace 1.5 on `--dur-slow`), so a section
   is fully in after ~600 ms, not ~250. Lower `--reveal-pace` (1.0: headings 420 ms) or leave it?
 - M11 fresh-eyes review, left for you (each reverses an earlier call, so I didn't change them):
-  - (polish/elements tried counts instead; Aarush kept the arrow.) The ↗ on the mobile tech chips read as "leads off the site, but where?" (they move the projects built
-    with it to the top). Keep it, swap it for another cue, or drop it (M9d after-PR)?
+  - (polish/elements tried counts instead; Aarush kept the arrow.) The ↗ on the mobile tech chips read as "leads off the site, but where?" (they open All projects with it
+    first). Keep it, swap it for another cue, or drop it (M9d after-PR)?
   - "What he's looking for and when" is only in Let's talk: bring back a hero line such as "Seeking a SWE
     internship, Summer 2027" (polish 1 removed the status line)?
   - Dates on projects ("how recent is each one?"): add a month/year field to the CMS and the cards?

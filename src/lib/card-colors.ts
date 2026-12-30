@@ -113,7 +113,7 @@ export const SHIMMER_CONTRAST = 4.5;
 const isPreset = (choice: string) => projectPresets.includes(choice);
 const warned = new Set<string>();
 
-/** Warns at build time, once per message (cards render more than once: the grid, All projects, /projects). */
+/** Warns at build time, once per message (cards render more than once: the Projects section, All projects, /projects). */
 function warn(message: string) {
   if (warned.has(message)) return;
   warned.add(message);

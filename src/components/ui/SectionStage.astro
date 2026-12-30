@@ -2,7 +2,7 @@
 /**
  * A page section's frame (DESIGN.md 2.6, 4): the eyebrow and heading, then the section's content. From
  * 1024 px they sit in two columns, the title on the left and the content on the right, their tops level;
- * below that the title sits above the content. Experience, Tech stack, Activity and Contact use it.
+ * below that the title sits above the content. Every section but the hero uses it.
  *
  * Give the content's first item `mt-heading stage-first`: the space under the heading in one column, none
  * in two. The `heading` slot replaces the heading's inside (Contact wraps it for its underline).
@@ -16,7 +16,7 @@ interface Props {
   eyebrow?: string;
   heading: string;
   /** The section's color (DESIGN.md 8.4). */
-  accent: 'section-accent' | 'section-accent-3' | 'section-accent-4' | 'section-accent-5';
+  accent: 'section-accent' | 'section-accent-2' | 'section-accent-3' | 'section-accent-4' | 'section-accent-5';
 }
 
 const { id, eyebrow, heading, accent } = Astro.props;

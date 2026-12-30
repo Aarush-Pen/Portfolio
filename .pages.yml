@@ -384,16 +384,16 @@ content:
         label: Featured
         type: boolean
         default: false
-        description: "Shows the card in the Projects section's grid, which shows 4: the first 4 featured by Featured order. Every visible project is in View all projects."
+        description: "Shows the card in the Projects section, which shows the featured projects by Featured order, 4 at most. Every visible project is in View all projects."
       - name: featuredOrder
         label: Featured order
         type: number
-        description: "Position in the Projects grid. Lower numbers show first; use steps of 10. Empty: uses the all-projects order."
+        description: "Position in the Projects section. Lower numbers show first; use steps of 10. Empty: uses the all-projects order."
       - name: allOrder
         label: All-projects order
         type: number
         default: 999
-        description: "Position in View all projects, and in the grid while a technology is chosen. Lower numbers show first. Use steps of 10 so you can slot items in between."
+        description: "Position in View all projects. Lower numbers show first. Use steps of 10 so you can slot items in between."
       - name: visible
         label: Visible
         type: boolean
