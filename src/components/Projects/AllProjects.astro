@@ -192,6 +192,14 @@ const { projects, names } = Astro.props;
     backdrop-filter: none;
   }
 
+  /* A dark tint under the glass's sheen, so a bright spot of the page behind never washes out the text. Without
+     blur support the cards keep their nearly solid fill. */
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .all-projects .card-glass {
+      background-color: var(--glass-card-tint-menu);
+    }
+  }
+
   /* Not a match: grey and quieter, still readable and clickable. filter, not opacity: the scroll fade in a
      later milestone owns opacity. */
   .all-projects .card-body {

@@ -1534,6 +1534,8 @@ while either is open the page is inert, and the other can't open.
     was the blur doing nothing): the frost's 90% fill hid it.
   - In the overlay the cards keep the sheen, edge, grain and shadow without the `backdrop-filter` (Technology
     filter): the page behind is blurred by the frost, and a second blur per card is the largest cost while they glide.
+    Under the sheen they have a dark tint, black at 65% (`--glass-card-tint-menu`; Aarush asked for darker cards), so a
+    bright spot behind never washes out the text.
   - No motion: nothing on the glass animates. Reduced motion changes nothing here.
 
 ### 8.9 Nav color wave (`ui/ColorWaveLabel`)
@@ -3775,5 +3777,8 @@ technologies in a throwaway copy, never committed):
   long tasks of 50-67 ms on some picks at 1440, none at 390.
 - Contrast on a grey card (computed): titles 6.0:1, body text 4.4:1, the role line and tags 2.8:1. In color, on hover or
   focus, 17.5, 11.7 and 6.2.
+- The dark tint on the menu's cards (`tint.mjs`, Chrome at 1440, 768 and 390, opened from five places on the page, the
+  brightest 2% behind the text): with a project image behind a card, body text went from 3.5 to 8.7:1 and the role line
+  and tags from 1.9 to 4.6:1. Grey cards there: 3.8 and 2.4:1 (2.1 and 1.4 before).
 - Lighthouse mobile, three runs each: 100 in every category here and on main (FCP 1.0 s, LCP 1.9 s, TBT 0, CLS 0). The
   page is 72.6 KB gzipped (69.0 on main).

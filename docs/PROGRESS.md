@@ -405,6 +405,8 @@ Technology filter (feat/tech-filter):
   and the row scrolls sideways (Aarush). On phones the filter has its own row under the title (Aarush).
 - 2026-12-30 - Technology filter: the menu's cards lose their own blur, since the page behind is blurred already
   (Aarush).
+- 2026-12-30 - Technology filter: the menu's cards are slightly darker, with the frosted glass kept (Aarush) - black at
+  65% under the sheen, the lightest step tried that keeps every text color at 4.5:1 on a card in color (Claude's value).
 - 2026-12-30 - Technology filter: new visible words "Filter by tech", "Clear all" and "Done" (Aarush), the exception to
   the locked content.
 - 2026-12-30 - Technology filter, fixes to the first version found in testing (Claude): cards carry their build order, so
@@ -1702,7 +1704,7 @@ Technology filter (feat/tech-filter):
 - M10a: screen readers hear "Users: 120 weekly active users" and so on. Keep the labels, or reword
   any (Percentage, Result)?
 
-- Technology filter: a grey card's body text is 4.4:1 and its role line and tags 2.8:1 (the brief asks for 4.5:1), back
+- Technology filter: a grey card's body text is at most 4.4:1 and its role line and tags 2.8:1 (the brief asks for 4.5:1), back
   to full on hover or focus. Keep `opacity(0.55)`, or raise it? 0.57 brings the body text to 4.5, and about 0.8 the rest.
 
 ## Still placeholder
