@@ -293,8 +293,9 @@
      ease-spring for small pops only (a press released, an icon popping in): it overshoots ~10%. */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  /* All projects closing (8.21): gathers itself, runs into the X, and lands softly. */
-  --ease-pull: cubic-bezier(0.45, 0, 0.3, 1);
+  /* All projects closing (8.21): starts slowly and snaps away at the end. Softer than --ease-in, which covers
+     nearly half the way in its last tenth. */
+  --ease-lift: cubic-bezier(0.45, 0, 0.75, 0.15);
   /* The project image's zoom (8.15): follows the card's tilt (a .12 lerp per frame), so both start and
      slow down together. --ease-out covers half the move in its first 10% and read as a jump. */
   --ease-glide: cubic-bezier(0.22, 0.61, 0.36, 1);

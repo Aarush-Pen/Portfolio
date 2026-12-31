@@ -8,8 +8,8 @@
  *   way the browser adds the history entry; Back closes the overlay and Forward opens it again. A shared link
  *   opens it from the first paint (the inline script after the dialog).
  * - X, Esc and a click on the backdrop close it through one path: back to the entry before it when a
- *   link opened it, or the hash dropped from the URL when the visitor landed on it. Everything but the X
- *   shrinks into the middle of it (aim()). The X and Esc press the X first, and un-draw it as the rest arrives.
+ *   link opened it, or the hash dropped from the URL when the visitor landed on it. The X and Esc press
+ *   the X first, and un-draw it as the menu goes.
  * - The page behind is held by the scroll lock (Base.astro) from open until close() (polish 2b3), so closing
  *   leaves the visitor exactly where they were. Only one who landed on the overlay's URL is taken to "View
  *   all projects".
@@ -17,8 +17,8 @@
  *   after a keyboard open, polish 2f) and goes back to what opened it on close (the link, tile or tag), with
  *   its ring only after a keyboard close (polish 2d).
  *   html[data-overlay] tells the cursor glow to fade out.
- * - Motion is CSS (AllProjects.astro): data-state="open" after the closed state is styled, then "closing",
- *   and close() once the pull has landed (its own transitionend). Reduced motion: instant.
+ * - Motion is CSS (AllProjects.astro): data-state="open" after the closed state is styled, then "closing"
+ *   (it goes up like a blind), and close() once that's over (its own transitionend). Reduced motion: instant.
  * - The filter (tech-filter.ts) replaces the URL on every choice (Back still closes). While nothing is chosen, a
  *   card's tag starts it: buttons (polish 2b: no link preview). With its checklist open, Esc and a press
  *   outside close only that.
@@ -31,6 +31,8 @@ const hashFor = (slugs: readonly string[]) => (slugs.length > 0 ? `#all-projects
 const ENTERING = 6;
 /** The X's press shows for this share of --dur-fast before it collapses (60 ms: closing waits that at most). */
 const PRESS = 0.4;
+/** A close that hasn't started by now (ms) never will. */
+const GIVE_UP = 800;
 
 /** How the visitor got into the overlay's history entry: from the page, or landing on the URL. */
 type Arrival = 'pushed' | 'landed';
@@ -51,7 +53,8 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
   const filterRoot = dialog.querySelector<HTMLElement>('[data-tech-filter]');
   const status = dialog.querySelector<HTMLElement>('[data-filter-status]');
   const closeButton = dialog.querySelector<HTMLButtonElement>('[data-ap-close]');
-  if (!panel || !list || !filterRoot || !status) return;
+  const veil = dialog.querySelector<HTMLElement>('[data-ap-veil]');
+  if (!panel || !list || !filterRoot || !status || !veil) return;
 
   const filter = createTechFilter({
     root: filterRoot,
@@ -118,6 +121,7 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
   let closeTimer: number | undefined;
   let enterTimer: number | undefined;
   let collapseTimer: number | undefined;
+  let backTimer: number | undefined;
   // The X back at rest (closed, or opened again mid-close).
   const resetX = () => {
     window.clearTimeout(collapseTimer);
@@ -170,8 +174,8 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
       // Open already (or closing, and opened again): the cards move to the new choice.
       filter.set(slugs, { animate: true });
     }
-    // The whole grid is back while it grows out of the X again.
-    if (closing) list.style.removeProperty('clip-path');
+    // Opened again before it had gone: it comes back down, then the exit's styles go.
+    if (closing) backTimer = window.setTimeout(endExit, t.slowIn + 100);
     closing = false;
     resetX();
     dialog.dataset.state = 'open';
@@ -188,53 +192,38 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
     filter.closePanel();
     filter.refresh();
     dialog.removeAttribute('data-state');
-    unaim();
+    endExit();
     root.removeAttribute('data-overlay');
     window.scrollLock?.release();
     returnFocus();
     landed = false;
   };
 
-  // Closing pulls every part of the menu into the X: they all shrink toward the middle of it, each from its own
-  // box, and blur right away, so the projects can't be made out as they go. The cards are cut to what's on screen
-  // first, so none from further down or up comes into view (inside the blurred part, so the cut is blurred too).
-  // Every box is read before anything is written. A part that's still on its way back from a close
-  // keeps its aim, and its real edges are worked out from the X (its box isn't its real size).
-  const pulled = [...dialog.querySelectorAll<HTMLElement>('[data-ap-pull]')];
-  const aim = () => {
-    if (!closeButton || reduce.matches) return;
-    const x = closeButton.getBoundingClientRect();
-    const middle = x.top + x.height / 2;
-    const boxes = pulled.map((part) => {
-      const { scale } = getComputedStyle(part);
-      const box = part.getBoundingClientRect();
-      const whole = scale === 'none' || scale === '1';
-      return { box, whole };
-    });
-    const cards = list.getBoundingClientRect();
-    const size = boxes.at(-1)?.whole ? 1 : cards.width / list.offsetWidth || 1;
+  // The close (AllProjects.astro) moves the menu's bottom edge up the screen and cuts the bar and the list there, so
+  // each has to know how much of it is below the screen (less than none, for the bar). Every part is styled at its
+  // start before it's told to go.
+  const cut = [...dialog.querySelectorAll<HTMLElement>('[data-ap-cut]')];
+  const startExit = () => {
+    window.clearTimeout(backTimer);
+    if (reduce.matches) return;
     const height = dialog.clientHeight;
-    pulled.forEach((part, i) => {
-      const { box, whole } = boxes[i];
-      if (whole) part.style.transformOrigin = `${x.left + x.width / 2 - box.left}px ${middle - box.top}px`;
-    });
-    const edge = (at: number) => middle + (at - middle) / size;
-    // Only where there's something to cut: the cards' shadows reach past the list.
-    const cut = (over: number) => (over > 0 ? `${over}px` : '-100vw');
-    list.style.clipPath = `inset(${cut(-edge(cards.top))} -100vw ${cut(edge(cards.bottom) - height)} -100vw)`;
+    const below = cut.map((part) => (part.matches('[data-ap-bar]') ? part.offsetHeight : panel.offsetHeight - dialog.scrollTop) - height);
+    cut.forEach((part, i) => part.style.setProperty('--below', `${below[i]}px`));
+    dialog.toggleAttribute('data-exit', true);
+    for (const part of [panel, ...cut, veil, ...veil.children]) void getComputedStyle(part).opacity;
   };
-  /** How long the pull takes (ms), from its own transition. */
-  const pullTime = () => parseFloat(getComputedStyle(pulled[0]).transitionDuration) * 1000 || 0;
-  const unaim = () => {
-    for (const part of pulled) part.style.removeProperty('transform-origin');
-    list.style.removeProperty('clip-path');
+  const endExit = () => {
+    window.clearTimeout(backTimer);
+    dialog.removeAttribute('data-exit');
+    for (const part of cut) part.style.removeProperty('--below');
   };
+  const exiting = () => panel.getAnimations().filter((a) => (a as CSSTransition).transitionProperty === '--exit');
 
   const hide = () => {
     if (!dialog.open || closing) return;
     closing = true;
     // A visitor who landed on the overlay has the page at its top: bring "View all projects" on screen
-    // behind the clearing frost, so focus goes back to something they can see.
+    // behind the frost, so focus goes back to something they can see.
     // The page is locked: move it behind the frost (centered, like scrollIntoView's block: 'center').
     // Opened from the page, it never moves.
     if (landed && !onScreen(opener)) {
@@ -243,20 +232,18 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
       if (lock && lock.y !== null) lock.moveTo(lock.y + r.top + r.height / 2 - innerHeight / 2);
       else opener.scrollIntoView({ block: 'center', behavior: 'instant' });
     }
-    aim();
+    startExit();
     dialog.dataset.state = 'closing';
-    closeTimer = window.setTimeout(giveUp, reduce.matches ? 0 : pullTime() + 400);
+    closeTimer = window.setTimeout(giveUp, reduce.matches ? 0 : GIVE_UP);
   };
 
-  // Only for a pull that never runs: one a busy phone started late gets to land first.
+  // Only for an exit that never runs: one a busy phone started late gets to finish first.
   const giveUp = () => {
-    const late = pulled.at(-1)?.getAnimations().some((a) => (a as CSSTransition).transitionProperty === 'scale');
-    if (late && !reduce.matches) closeTimer = window.setTimeout(giveUp, 200);
+    if (!reduce.matches && exiting().length > 0) closeTimer = window.setTimeout(giveUp, 200);
     else finish();
   };
 
-  // The pull has landed. By its own end, not a timer: a busy phone starts it late, and a timer would cut it
-  // short.
+  // It's gone. By its own end, not a timer: a busy phone starts it late, and a timer would cut it short.
   const finish = () => {
     if (!closing) return;
     window.clearTimeout(closeTimer);
@@ -265,8 +252,8 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
     dialog.close();
     closed();
   };
-  pulled.at(-1)?.addEventListener('transitionend', (event) => {
-    if (event.target === event.currentTarget && event.propertyName === 'scale') finish();
+  panel.addEventListener('transitionend', (event) => {
+    if (event.target === panel && event.propertyName === '--exit') finish();
   });
 
   // Leaves the overlay's URL: back to the entry before it when the page opened it, or the hash dropped (a
@@ -305,7 +292,7 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
   addEventListener('popstate', sync);
 
   // The X's close (polish 2f): pressed (data-x="press", scale .88), then the menu's close starts and
-  // data-x="collapse" un-draws the X's strokes toward the center, turning, as the menu arrives in it. The
+  // data-x="collapse" un-draws the X's strokes toward the center, turning, as the menu starts to go. The
   // press counts from when the X went down (a held click or Space has shown it already), so closing
   // waits PRESS of --dur-fast at most. Reduced motion: no press or collapse, it closes at once.
   let pressedAt: number | null = null;
