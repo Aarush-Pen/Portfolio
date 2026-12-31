@@ -409,7 +409,8 @@ Smooth entrances (feat/smooth-entrances):
   been still for 250 ms. A fast scroll or a jump plays every entrance it passed, in full.
 - [x] The roles, education tile, cards and projects' buttons really fade in Chrome (they popped in since Pinned sections).
 - [x] The first visit opens in Manrope and Inter, never Arial: the page waits for its fonts, 3 seconds at most.
-- [x] All projects closes into its X as one sheet, 0.6 s. Opening is unchanged. Measured in DESIGN.md 2.4, 8.21, 8.39.
+- [x] All projects closes into its X as one sheet, 240 ms. As it opens, the first cards rise in after the panel again.
+- [x] The Tech stack section's heading reads "Tech Stack". Measured in DESIGN.md 2.4, 8.21, 8.39.
 
 ## Decisions
 (date - decision - why)
@@ -421,6 +422,10 @@ Smooth entrances (feat/smooth-entrances):
 - 2026-12-31 - Smooth entrances: fonts are `block` and the page waits for them, 3 seconds at most (Aarush) - replaces polish 2b2's
   `optional`, which left some first visits in Arial. Font files are cached for a year: a changed file needs a new name.
 - 2026-12-31 - Smooth entrances: All projects is pulled into its X as it closes (Aarush) - replaces polish 2f's fade on ease-in.
+- 2026-12-31 - Smooth entrances: the close takes 240 ms, not 600, and the X's press 60 ms, not 90 (Aarush: a lot quicker, still on a curve).
+- 2026-12-31 - Smooth entrances: the heading is "Tech Stack", with a capital S (Aarush), an exception to the locked content.
+- 2026-12-31 - Smooth entrances: the accent line under each title keeps having no entrance (Aarush).
+- 2026-12-31 - Smooth entrances: the menu's first cards rise in as designed in M9e (Aarush) - the rise wasn't playing in any browser.
 - 2026-12-31 - Smooth entrances: a piece gets the pinned sections' leaving fade only once it has played, and never while it's
   halfway under the header (Claude) - both move the same opacity, and Chrome skipped the entrance altogether.
 - 2026-12-31 - Smooth entrances: the hero intro waits for the page's first frame as well as the fonts (Claude) - WebKit's first
@@ -1751,10 +1756,6 @@ Smooth entrances (feat/smooth-entrances):
 - M10a: screen readers hear "Users: 120 weekly active users" and so on. Keep the labels, or reword
   any (Percentage, Result)?
 
-- All projects, in WebKit (before Smooth entrances too): opened by a real click, the first screen's cards don't get their own
-  small rise after the panel's; opened by script they do. Left alone, since opening wasn't to change. Look into it?
-- Smooth entrances: the accent line under each title (8.52) has no entrance, so it's there before its title fades in. Fade it in with
-  the heading?
 - Smooth entrances: a very fast scroll on a slow computer drops more frames than before (55% over 12.5 ms at 4x slowdown,
   38% when it skipped the entrances). A lower `--reveal-pace` brings it down (47% at 1). Keep 2?
 - Technology filter: a grey card's body text is at most 4.4:1 and its role line and tags 2.8:1 (the brief asks for 4.5:1), back

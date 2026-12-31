@@ -2216,9 +2216,12 @@ scrolled to the end:       All projects 8   ░ript ×] [Stripe ×] [Supabase ×
   over `--dur-slow`; the cards on the first screen (`data-enter`, six at most) rise 16 px
   (`--reveal-card-rise`) and fade in over `--dur-slow`, one `--stagger` apart from one stagger in. All
   `--ease-out`; done by ~660 ms with six cards (1440), ~500 ms with two (390).
+  Fixed in Smooth entrances: the cards' rise wasn't playing in any browser. Their starting style was never applied before the
+  open one (only the panel's was read), and after a real click WebKit measured them a page's scroll too low, so none was marked
+  (`qa/smooth-entrances/enter-cards.mjs`).
 - Close (Smooth entrances, Aarush; a fade until then): the menu is pulled into its X. The bar's glass, the title, the filter
-  and the grid (`data-ap-pull`) shrink toward the middle of the X as one sheet, over `--pull-time` (1.1 × `--dur-slow-out`,
-  0.6 s) on `--ease-pull`, and fade over the middle half of it, while the frost clears and the page comes back into focus.
+  and the grid (`data-ap-pull`) shrink toward the middle of the X as one sheet, over `--pull-time` (`--dur-base`,
+  240 ms; 0.6 s in the first version, Aarush: a lot quicker) on `--ease-pull`, and fade over the middle half of it, while the frost clears and the page comes back into focus.
   The X stays put, un-draws as they arrive (8.35) and goes last. Then `close()`.
   - Each part is its own box with its own `transform-origin`, the X's middle (`aim()` in all-projects.ts). The grid is first cut to
     what's on screen (`clip-path`), so no card from further down or up comes into view as it shrinks.
@@ -2226,12 +2229,12 @@ scrolled to the end:       All projects 8   ░ript ×] [Stripe ×] [Supabase ×
     phone started late.
   - `overflow-anchor: none`: as the parts got their layers (`will-change`), Chrome's scroll anchoring moved a list
     that was scrolled a little up by as much as 65 px, just as the X was pressed.
-  - To change it: `--pull-time` (AllProjects.astro) and `--ease-pull` (tokens.css).
+  - To change it: `--pull-time` (AllProjects.astro; the frost, the X's un-draw and its fade follow it) and `--ease-pull` (tokens.css).
   - Measured (`qa/smooth-entrances/close.mjs`, `reopen.mjs`; eight projects, three engines, 1440, 700 and 390; the X, Esc, Enter, the
     backdrop and Back; the list scrolled, filters chosen): every part shrinks toward the X's middle at the same scale and never grows back; the
-    largest change of scale in a 60 fps frame is 0.07; it's tiny and invisible before the dialog goes; the page keeps its place to the
-    pixel, focus returns, no inline style stays. 0.63-0.66 s in Chrome from the click's close to the dialog's; at 6x CPU slowdown
-    it starts late but still plays in full. Opened, it matches main but for antialiasing on the X's ring and an icon.
+    largest change of scale in a 60 fps frame is 0.17 (0.07 at 0.6 s); it's tiny and invisible before the dialog goes; the page keeps its place to the
+    pixel, focus returns, no inline style stays. From the start of the pull to the dialog's close: 270-304 ms in Chrome, 262-371 in a Firefox
+    window, which can drop the last frame or two. At 6x CPU slowdown (measured at 0.6 s) it starts late but still plays in full. Opened, it matches main but for antialiasing on the X's ring and an icon.
 - Reopened mid-close (Back then Forward), it grows back out of the X with the whole list, over `--dur-slow`; closed again on the
   way, it turns around and the grid is cut again. Closed mid-open, it shrinks from where it is. Reduced motion: no rise, stagger or pull; opens and closes at once.
 - A shared link opens it from the first paint (an inline script after the dialog, `data-instant`): its chips in the
@@ -2910,18 +2913,18 @@ symmetric, so the turn shows only while it moves.
    once), at `--dur-fast` with `--ease-out`.
 2. Collapse: `data-x="collapse"` un-draws the four half strokes toward the center (`stroke-dashoffset`
    0 → 9.5, which stops short of leaving a dot) while the X turns 45° more (`transform`, on top of its
-   hover turn), over the last `--dur-base-out` of the pull on `--ease-in-out`, so it vanishes as the menu arrives in it.
-   The button itself fades last (`--dur-fast-out`). The menu's close (8.21) starts at the same moment.
-- The press shows for 0.6 × `--dur-fast` (90 ms) before the collapse, counted from when the X went down: a
+   hover turn), over the second half of the pull on `--ease-in-out`, so it vanishes as the menu arrives in it.
+   The button itself fades last (the pull's last third). The menu's close (8.21) starts at the same moment.
+- The press shows for 0.4 × `--dur-fast` (60 ms; 90 until Smooth entrances) before the collapse, counted from when the X went down: a
   click (or Space) held that long collapses at once on release; Enter, Esc and a quick tap wait up to
-  90 ms. Closing never waits longer.
+  60 ms. Closing never waits longer.
 - A second click, Esc or key during the press does nothing more. Reopened mid-collapse (Back, then
   Forward), the X redraws; once closed, it resets at once (hidden).
 - The backdrop and browser Back close without the press or collapse (the X holds still and fades last).
 - Touch: no hover look (the `interact:` media gate, and the quiet focus after a tap open, 8.21); a tap
   plays the press and the collapse.
 - Reduced motion: no turn, scale, press or un-draw; the colors and the disc change at once, and the
-  overlay closes at once (no 90 ms wait).
+  overlay closes at once (no wait).
 
 Only `transform` (`scale`, `rotate`, `transform`), `opacity`, the X's `color` and the strokes'
 `stroke-dashoffset` animate. The size, the pinned position, the label and the focus handling (8.21,
