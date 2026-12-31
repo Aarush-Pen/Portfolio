@@ -249,7 +249,7 @@
      way) never shows the frame behind it (8.17). */
   --parallax-scale: 1.1;
   --parallax-shift: 4%;
-  /* The All projects overlay's panel rises this far as it opens and drops back as it closes (8.21). */
+  /* The All projects menu's panel rises this far as it opens (8.21). */
   --overlay-rise: 1.5rem;
 
   /* The nav color wave's hover and focus preview (DESIGN.md 8.9): a paler purple, 8.47:1 on bg. */
@@ -289,10 +289,12 @@
 
   /* Easing (DESIGN.md 8.5): ease-out for entrances and anything moving toward "on" (hover-in, a
      press going down), ease-in-out for the way back and for fills (they accelerate and settle), ease-in
-     for exits (something leaving the page: the menu, the overlay), and
+     for exits (something leaving the page: the mobile menu, a removed chip), and
      ease-spring for small pops only (a press released, an icon popping in): it overshoots ~10%. */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* All projects closing (8.21): gathers itself, runs into the X, and lands softly. */
+  --ease-pull: cubic-bezier(0.45, 0, 0.3, 1);
   /* The project image's zoom (8.15): follows the card's tilt (a .12 lerp per frame), so both start and
      slow down together. --ease-out covers half the move in its first 10% and read as a jump. */
   --ease-glide: cubic-bezier(0.22, 0.61, 0.36, 1);

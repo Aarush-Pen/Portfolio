@@ -33,18 +33,26 @@ const { projects, names } = Astro.props;
        transition). WebKit's screenshots leave out its blur, like every top-layer backdrop-filter; its
        video shows it. A click on the empty area around the grid closes the overlay. -->
   <div class="ap-scrim" aria-hidden="true"></div>
-  <!-- Rises into place as it opens and drops back as it closes (the bar with it). -->
+  <!-- Rises into place as it opens (the bar with it). Closing, each data-ap-pull part shrinks into the
+       middle of the X, together as one sheet; the X stays put and goes last. -->
   <div data-ap-panel class="ap-panel relative">
-    <div data-ap-bar class="ap-bar glass sticky top-0 z-10 border-b border-border [--glass-tint:var(--glass-tint-menu)]">
+    <div data-ap-bar class="ap-bar sticky top-0 z-10 border-b border-transparent">
+      <!-- The bar's glass is its own box, so it can shrink while the X stays. -->
+      <div
+        data-ap-pull
+        aria-hidden="true"
+        class="glass absolute inset-x-0 top-0 -bottom-px -z-1 border-b border-border [--glass-tint:var(--glass-tint-menu)]"
+      >
+      </div>
       <!-- One row from 640 px: title, filter, X. Below, the filter gets a row of its own. -->
       <div class="ap-bar-row mx-auto w-full max-w-overlay px-gutter">
-        <div class="ap-title flex items-center gap-3">
+        <div data-ap-pull class="ap-title flex items-center gap-3">
           <h2 id="all-projects-title" class="type-h3 whitespace-nowrap">All projects</h2>
           <span aria-hidden="true" class="type-small text-text-subtle">{projects.length}</span>
         </div>
-        <div class="ap-filter min-w-0"><TechFilter names={names} /></div>
+        <div data-ap-pull class="ap-filter min-w-0"><TechFilter names={names} /></div>
         <!-- Hover and focus: a frosted disc fades in, the X turns accent, turns 90° and grows; a close
-             presses it and un-draws it (polish 2f, styles below). -->
+             presses it, and un-draws it as the menu arrives in it (styles below). -->
         <button
           type="button"
           data-ap-close
@@ -58,7 +66,7 @@ const { projects, names } = Astro.props;
       </div>
     </div>
 
-    <div class="mx-auto w-full max-w-overlay px-gutter pt-6 pb-edge">
+    <div data-ap-pull="view" class="mx-auto w-full max-w-overlay px-gutter pt-6 pb-edge">
       <p data-filter-status aria-live="polite" class="sr-only"></p>
       <p id="all-tech-link-hint" hidden>Filters the projects by it</p>
       <AllProjectsGrid projects={projects} wide />
@@ -71,9 +79,10 @@ const { projects, names } = Astro.props;
 
   /* Open (data-state="open", set by the script once the closed state is styled): the frost fades in
      over --dur-base while the panel fades in and rises --overlay-rise over --dur-slow; the cards on
-     the first screen (data-enter) rise in after it, one --stagger apart. Close: all of it goes back
-     together over --dur-base-out on ease-in (an exit), then the dialog closes. Each rule's timing
-     belongs to the state it moves toward. */
+     the first screen (data-enter) rise in after it, one --stagger apart. Close (data-state="closing"): the
+     bar's glass, the title, the filter and the grid (data-ap-pull) shrink into the middle of the X as one
+     sheet over --pull-time on --ease-pull, fading on the way, while the frost clears; the X goes last, then
+     the dialog closes (all-projects.ts). Each rule's timing belongs to the state it moves toward. */
   .all-projects::backdrop {
     background-color: transparent;
   }
@@ -85,7 +94,7 @@ const { projects, names } = Astro.props;
     -webkit-backdrop-filter: blur(var(--overlay-blur));
     backdrop-filter: blur(var(--overlay-blur));
     opacity: 0;
-    transition: opacity var(--dur-base-out) var(--ease-in);
+    transition: opacity var(--pull-time) var(--ease-entrance);
   }
 
   .all-projects[data-state='open'] .ap-scrim {
@@ -96,12 +105,9 @@ const { projects, names } = Astro.props;
   .all-projects .ap-panel {
     opacity: 0;
     translate: 0 var(--overlay-rise);
-    transition:
-      opacity var(--dur-base-out) var(--ease-in),
-      translate var(--dur-base-out) var(--ease-in);
   }
 
-  .all-projects[data-state='open'] .ap-panel {
+  .all-projects:is([data-state='open'], [data-state='closing']) .ap-panel {
     opacity: 1;
     translate: none;
     transition:
@@ -112,17 +118,56 @@ const { projects, names } = Astro.props;
   .all-projects [data-enter] {
     opacity: 0;
     translate: 0 var(--reveal-card-rise);
-    transition:
-      opacity var(--dur-base-out) var(--ease-in),
-      translate var(--dur-base-out) var(--ease-in);
   }
 
-  .all-projects[data-state='open'] [data-enter] {
+  .all-projects:is([data-state='open'], [data-state='closing']) [data-enter] {
     opacity: 1;
     translate: none;
     transition:
       opacity var(--dur-slow) var(--ease-out) calc((var(--enter-i) + 1) * var(--stagger)),
       translate var(--dur-slow) var(--ease-out) calc((var(--enter-i) + 1) * var(--stagger));
+  }
+
+  .all-projects {
+    --pull-time: calc(var(--dur-slow-out) * 1.1);
+    /* Chrome's scroll anchoring would jump a scrolled list to its top as the parts get their layers. */
+    overflow-anchor: none;
+  }
+
+  /* The way back, when it's opened again before it has closed. */
+  .all-projects [data-ap-pull] {
+    transition:
+      scale var(--dur-slow) var(--ease-entrance),
+      opacity var(--dur-base) var(--ease-out);
+  }
+
+  /* Their layers are ready before they move. */
+  .all-projects:has(.ap-close[data-x]) [data-ap-pull],
+  .all-projects[data-state='closing'] [data-ap-pull] {
+    will-change: scale, opacity;
+  }
+
+  .all-projects[data-state='closing'] [data-ap-pull] {
+    scale: 0;
+    opacity: 0;
+    transition:
+      scale var(--pull-time) var(--ease-pull),
+      opacity calc(var(--pull-time) * 0.5) var(--ease-in-out) calc(var(--pull-time) * 0.4);
+    pointer-events: none;
+  }
+
+  /* The X waits for the rest to arrive. */
+  .all-projects .ap-close {
+    opacity: 1;
+  }
+
+  .all-projects[data-state='closing'] .ap-close {
+    opacity: 0;
+    transition:
+      color var(--io-base) var(--io-ease),
+      border-color var(--io-base) var(--io-ease),
+      scale var(--io-fast) var(--io-ease),
+      opacity var(--dur-fast-out) var(--ease-in-out) calc(var(--pull-time) - var(--dur-fast-out));
   }
 
   /* A shared #all-projects link: open from the first paint, nothing to watch. */
@@ -138,6 +183,10 @@ const { projects, names } = Astro.props;
     .all-projects .ap-panel,
     .all-projects [data-enter] {
       translate: none;
+    }
+
+    .all-projects[data-state='closing'] [data-ap-pull] {
+      scale: none;
     }
   }
 
@@ -235,8 +284,8 @@ const { projects, names } = Astro.props;
      turns 90° and grows to 1.15 together over --dur-slow on --ease-spring, so it swings past 90° and
      settles (--io-pop; --x-turn, polish 2h). Back at the -out timing with --ease-in-out. A close
      with the X or the keyboard (all-projects.ts): data-x="press" holds the button at .88, then
-     data-x="collapse" un-draws the four half strokes toward the center while the X turns 45° more, with
-     the overlay's fade (--dur-base-out, --ease-in). Reduced motion: the colors only, at once. */
+     data-x="collapse" un-draws the four half strokes toward the center while the X turns 45° more, over the
+     last --dur-base-out of the pull. Reduced motion: the colors only, at once. */
   .all-projects .ap-close {
     /* The turn's duration: slow enough that the spring's ease and settle show. */
     --x-turn: var(--io-slow);
@@ -245,9 +294,7 @@ const { projects, names } = Astro.props;
     transition-timing-function: var(--io-ease);
   }
 
-  /* Pressed: the press's in timing, whatever the button's hover or focus. Collapsing: the overlay's
-     close timing, so the X un-draws as the overlay fades (only the new transitions take it: the press
-     and the colors have nothing left to change). */
+  /* Pressed: the press's in timing, whatever the button's hover or focus. */
   .all-projects .ap-close[data-x] {
     --io-fast: var(--dur-fast);
     --io-base: var(--dur-base);
@@ -255,10 +302,15 @@ const { projects, names } = Astro.props;
     --io-pop: var(--ease-out);
   }
 
+  /* The X un-draws as the menu arrives in it. */
   .all-projects .ap-close[data-x='collapse'] {
     --io-base: var(--dur-base-out);
-    --io-ease: var(--ease-in);
-    --io-pop: var(--ease-in);
+    --io-ease: var(--ease-in-out);
+    --io-pop: var(--ease-in-out);
+  }
+
+  .all-projects .ap-close[data-x='collapse'] :is(.ap-close-x, .ap-close-x path) {
+    transition-delay: calc(var(--pull-time) - var(--dur-base-out));
   }
 
   .all-projects .ap-close-disc {
@@ -274,7 +326,7 @@ const { projects, names } = Astro.props;
   }
 
   /* Turn and grow (rotate, scale) at --x-turn on the pop curve; the collapse (transform) at the
-     overlay's close timing. */
+     button's own timing. */
   .all-projects .ap-close-x {
     transition-property: rotate, scale, transform;
     transition-duration: var(--x-turn), var(--x-turn), var(--io-base);

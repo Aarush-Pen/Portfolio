@@ -17,7 +17,6 @@
 export interface Timing {
   fastIn: number;
   baseIn: number;
-  baseOut: number;
   slowIn: number;
   slowOut: number;
   stagger: number;
@@ -39,7 +38,6 @@ export function readTiming(): Timing {
   return {
     fastIn: ms('--dur-fast'),
     baseIn: ms('--dur-base'),
-    baseOut: ms('--dur-base-out'),
     slowIn: ms('--dur-slow'),
     slowOut: ms('--dur-slow-out'),
     stagger: ms('--stagger'),
