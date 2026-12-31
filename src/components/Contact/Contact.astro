@@ -7,7 +7,6 @@ import CopyEmailButton from '../ui/CopyEmailButton.astro';
 import ResumeButton from '../ui/ResumeButton.astro';
 import SocialLink from '../ui/SocialLink.astro';
 import { getSections } from '../../lib/site';
-import RevealLines from '../ui/RevealLines.astro';
 import SectionStage from '../ui/SectionStage.astro';
 import { BODY, revealAt } from '../../lib/reveal';
 
@@ -17,7 +16,7 @@ const section = (await getSections()).contact;
 
 <SectionStage id="contact" eyebrow={section.eyebrow} heading={section.heading} accent="section-accent-5" hold={false} line={false}>
   {/* The underline (polish 2j, DESIGN.md 8.40) is the wrapper's: as wide as the heading's text. */}
-  <span slot="heading" class="talk-heading"><RevealLines text={section.heading} /></span>
+  <span slot="heading" class="talk-heading">{section.heading}</span>
   <!-- First-scroll entrance (DESIGN.md 8.39): the line, the email button, then Resume, GitHub and
        LinkedIn, one --stagger-intro apart, like the hero's intro. -->
   <p data-reveal style={revealAt(BODY)} class="stage-first mt-heading max-w-measure text-pretty text-text-muted max-sm:leading-6.5">{section.text}</p>

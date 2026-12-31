@@ -20,8 +20,7 @@ const calendar = data && getCalendar(data);
 // Same colors as the calendar's cells, lowest level first.
 const legend = ['bg-gh-0', 'bg-gh-1', 'bg-gh-2', 'bg-gh-3', 'bg-gh-4'];
 const section = (await getSections()).activity;
-// First-scroll entrance (DESIGN.md 8.39): the squares' diagonal sweep (--dur-base across the calendar),
-// then the text under it, one step after.
+// First-scroll entrance (DESIGN.md 8.39): the calendar's columns, left to right, then the text under it.
 const textAt = revealAt(BODY, 'var(--dur-base)', 'var(--stagger-intro)');
 
 ---

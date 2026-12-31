@@ -22,8 +22,8 @@ const logos = new Map(
 const rolesHaveLogos = roles.some((e) => logos.get(e.id));
 const section = (await getSections()).experience;
 
-// First-scroll entrance (DESIGN.md 8.39): roles two --stagger-intro apart (the line draws between
-// them), then each degree one step after the last role.
+// First-scroll entrance (DESIGN.md 8.39): roles two --stagger-intro apart, each with its logo or dot and
+// the rule below it, then each degree one step after the last role.
 const roleAt = (i: number) => revealAt(BODY, `var(--stagger-intro) * ${2 * Math.min(i, MAX_STEPS - 1)}`);
 const eduAt = (i: number) =>
   revealAt(BODY, `var(--stagger-intro) * ${Math.min((roles.length > 0 ? 2 * (Math.min(roles.length, MAX_STEPS) - 1) + 1 : 0) + i, 2 * MAX_STEPS)}`);
@@ -194,45 +194,6 @@ const eduAt = (i: number) =>
     .edu-tile:hover::before {
       opacity: 1;
       transition: opacity var(--dur-base) var(--ease-out);
-    }
-  }
-
-  /* First-scroll entrance (DESIGN.md 8.39), at --reveal-pace (the --reveal-* timings). Each role rises (ScrollReveal's `entry`) while its circle,
-     or dot, pops from .8; the rule below it draws downward from its center, one --stagger-intro later,
-     reaching the next circle as that role lands. */
-  .timeline > li:not(:last-child)::before {
-    transform-origin: top;
-  }
-
-  :global(html.js) .timeline > li[data-reveal-state='shown'] .timeline-logo,
-  :global(html.js) .timeline > li[data-reveal-state='shown']:not(.has-logo)::after {
-    transition:
-      opacity var(--reveal-base) var(--ease-out) var(--reveal-delay, 0ms),
-      scale var(--reveal-base) var(--ease-spring) var(--reveal-delay, 0ms);
-  }
-
-  :global(html.js) .timeline > li[data-reveal-state='shown']::before {
-    transition: scale var(--reveal-base) var(--ease-in-out) calc(var(--reveal-delay, 0ms) + var(--reveal-step));
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    :global(html.js) .timeline > li[data-reveal-state='hidden'] .timeline-logo,
-    :global(html.js) .timeline > li[data-reveal-state='hidden']:not(.has-logo)::after {
-      opacity: 0;
-      scale: var(--reveal-pop-scale);
-    }
-
-    :global(html.js) .timeline > li[data-reveal-state='hidden']::before {
-      scale: 1 0;
-    }
-  }
-
-  @media print {
-    :global(html.js) .timeline > li[data-reveal-state='hidden'] .timeline-logo,
-    :global(html.js) .timeline > li[data-reveal-state='hidden']:not(.has-logo)::after,
-    :global(html.js) .timeline > li[data-reveal-state='hidden']::before {
-      opacity: 1 !important;
-      scale: none !important;
     }
   }
 </style>

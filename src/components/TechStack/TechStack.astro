@@ -19,7 +19,7 @@ const section = sections.stack;
 // Chips link to the projects built with them, so only while the Projects section shows.
 const links = techLinks(sections.projects.visible ? await getProjects() : []);
 
-// First-scroll entrance (DESIGN.md 8.39): the group headings fade in together, then the tiles pop in
+// First-scroll entrance (DESIGN.md 8.39): the group headings fade in together, then the tiles in
 // reading order (group by group), --stagger-tile apart from one step later. Past 12 tiles they share
 // the last step, so the wave stays quick.
 const TILE_STEPS = 12;

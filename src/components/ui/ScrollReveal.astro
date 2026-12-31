@@ -1,32 +1,28 @@
 ---
 /**
- * First-scroll entrances (DESIGN.md 8.39, polish 2i; 8.17 for M9c's scroll reveals they grew from), home
- * page only. Each section plays a short sequence the first time it nears the screen, then stays put:
- * no replays until the next page load. A piece is marked `data-reveal="<kind>"` (empty: a block) and
- * starts at its `--reveal-at` within its section (src/lib/reveal.ts); pieces of one section that arrive
- * together play from the earliest one's start, so nothing waits on a piece that came earlier.
+ * First-scroll entrances (DESIGN.md 8.39), home page only. Every piece marked `data-reveal` fades in and
+ * rises --reveal-rise the first time the reader gets to it, then stays put until the next page load. One
+ * soft curve (--ease-entrance) and one length (--reveal-fade) for all of them; `fade` and `fade-slow`
+ * only fade, and `calendar` fades its weeks column by column (ContributionCalendar).
  *
- * Every timing below runs at --reveal-pace (1.3x the token, polish 2i follow-up).
- * Kinds: a block rises 20 px and grows from .98 as it fades in (--dur-base); `card` rises 16 px
- * (--dur-slow, 9c's project cards); `eyebrow` fades in while its letter-spacing settles; `heading`
- * slides each line up from behind a mask (ui/RevealLines); `fade` and `fade-slow` only fade; `tile`
- * pops from .94; `entry`, `edu` and `calendar` are blocks whose parts the Experience and Activity
- * sections choreograph themselves (the timeline, the calendar's column wipe).
+ * Made to be seen. A piece waits until it's well inside the screen:
+ * - Scrolling: it starts once its top is LINE of the screen up from the bottom edge.
+ * - Stopped, or at the end of the page: whatever is on screen starts, so nothing stays blank.
+ * - Moving fast, or jumping (a nav link): everything down to where the reader is starts at once, with the
+ *   full entrance. Nothing is skipped or cut short, and nothing waits for its turn.
  *
- * Skim-proof (polish/motion-skim): a piece starts as soon as it's about to come onto the screen (5% of
- * the screen's height below the bottom edge), and a group that arrives together spreads its starts over
- * 180 ms at most (--stagger-cap: each step is min(its stagger, the cap / the group's size)), so a section
- * reads within about 250 ms of arriving. When the reader moves fast (over 2 screen heights a second in the
- * last 100 ms) or has just jumped (a nav link, an anchor: for 1 s), every waiting piece on or
- * above the screen is simply shown, with no entrance.
+ * Smooth by design:
+ * - Only opacity and translate, both on the compositor: no scale, letter-spacing or masks, which redraw
+ *   text on every frame and make it shimmer. Waiting pieces already have their own layer (will-change).
+ * - An entrance that has started always finishes.
+ * - A section's pieces that arrive together start in order, spread over --stagger-cap at most.
+ * - The pinned sections' fade on the way out (8.52) moves the same opacity, so it's off until a piece has
+ *   played: Chrome starts no transition on a property an animation holds, and the piece would pop in. One
+ *   that's already on its way out by then gets that fade back once it's clear of it, so it never jumps.
  *
  * Nothing is hidden by CSS alone: the script hides only pieces below what the visitor sees when it runs,
- * and only while <html> has the `js` class, so without JS everything is simply there. It hides nothing
- * under reduced motion or on back/forward (the scroll is restored after it runs), and never a /#link
- * target, anything before it or anything within a screen after it. A piece the visitor scrolls past
- * before it played (a fast fling) just appears. Focusing into a hidden piece shows it at once; printing
- * shows them all. Once a piece has played, its state attribute is removed, so its own transitions are
- * untouched.
+ * under <html class="js">. Not under reduced motion, on back/forward, or up to a screen past a /#link
+ * target. Keyboard focus and printing show pieces at once.
  */
 ---
 
@@ -37,135 +33,69 @@
     initial-value: 0s;
   }
 
-  @property --reveal-total {
-    syntax: '<time>';
-    inherits: false;
-    initial-value: 0s;
+  [data-reveal] {
+    --reveal-fade: calc(var(--dur-slow) * var(--reveal-pace));
   }
 
-  /* The entrances' timings: the motion tokens at --reveal-pace (a little slower than the UI's, so the
-     first scroll is easy to follow). Inherited by each piece's parts (heading words, timeline markers,
-     calendar columns). The script stretches the starts (--reveal-at) the same way. */
-  [data-reveal] {
-    --reveal-fast: calc(var(--dur-fast) * var(--reveal-pace));
-    --reveal-base: calc(var(--dur-base) * var(--reveal-pace));
-    --reveal-slow: calc(var(--dur-slow) * var(--reveal-pace));
-    --reveal-step: calc(var(--stagger-intro) * var(--reveal-pace));
-  }
-
-  /* How long each kind takes once it starts (the script cleans up after it). */
-  [data-reveal] {
-    --reveal-total: var(--reveal-base);
-  }
-  [data-reveal='card'],
-  [data-reveal='eyebrow'],
-  [data-reveal='fade-slow'],
-  [data-reveal='edu'] {
-    --reveal-total: var(--reveal-slow);
-  }
   [data-reveal='heading'] {
     --reveal-at: var(--stagger-intro);
-    --reveal-total: var(--reveal-slow);
-  }
-  [data-reveal='tile'] {
-    --reveal-total: var(--reveal-fast);
-  }
-  [data-reveal='entry'] {
-    --reveal-total: calc(var(--reveal-step) + var(--reveal-base));
-  }
-  /* The calendar's columns are a group too: their starts spread over at most --stagger-cap. */
-  [data-reveal='calendar'] {
-    --reveal-spread: min(var(--reveal-base), var(--stagger-cap));
-    --reveal-total: calc(var(--reveal-spread) + var(--reveal-fast));
   }
 
-  /* Heading words: inline-blocks always (the same layout with or without JS), masked while they play. */
-  .reveal-word,
-  .reveal-word > span {
-    display: inline-block;
+  html.js [data-reveal-state]:not([data-reveal='calendar']) {
+    will-change: opacity, translate;
   }
 
-  html.js [data-reveal-state] .reveal-word {
-    clip-path: inset(-0.5em -0.25em -0.15em);
-  }
-
-  /* Transitions only on the way in: hiding is instant. A piece that moves appears first (opacity on
-     --ease-out: three quarters there while it has moved a tenth), then travels on --ease-entrance (eases
-     in, runs, lands slowly). Pure fades run on --ease-entrance too. */
+  /* Transitions only on the way in: hiding is instant. */
   html.js [data-reveal-state='shown'] {
-    transition-timing-function: var(--ease-out), var(--ease-entrance);
+    transition-property: opacity, translate;
+    transition-duration: var(--reveal-fade);
+    transition-timing-function: var(--ease-entrance);
     transition-delay: var(--reveal-delay, 0ms);
   }
-  html.js [data-reveal-state='shown']:is([data-reveal=''], [data-reveal='entry'], [data-reveal='edu']) {
-    transition-property: opacity, translate, scale;
-    transition-duration: var(--reveal-base);
-    transition-timing-function: var(--ease-out), var(--ease-entrance), var(--ease-entrance);
+
+  /* Project cards: the card rises, its glass and content fade. Opacity on the card itself would switch
+     the glass's blur off until the end, then on with a pop. */
+  html.js [data-reveal-state][data-reveal='card'] {
+    will-change: translate;
   }
-  html.js [data-reveal-state='shown'][data-reveal='card'] {
-    transition-property: opacity, translate;
-    transition-duration: var(--reveal-slow);
+
+  html.js [data-reveal-state][data-reveal='card'] :is(.card-glass, .card-body) {
+    will-change: opacity;
   }
-  html.js [data-reveal-state='shown'][data-reveal='eyebrow'] {
-    transition-property: opacity, letter-spacing;
-    transition-duration: var(--reveal-base), var(--reveal-slow);
-    letter-spacing: 0em;
+
+  html.js [data-reveal-state='shown'][data-reveal='card'] :is(.card-glass, .card-body) {
+    transition: opacity var(--reveal-fade) var(--ease-entrance) var(--reveal-delay, 0ms);
   }
-  html.js [data-reveal-state='shown'][data-reveal='fade'] {
-    transition-property: opacity;
-    transition-duration: var(--reveal-base);
-    transition-timing-function: var(--ease-entrance);
-  }
-  html.js [data-reveal-state='shown'][data-reveal='fade-slow'] {
-    transition-property: opacity;
-    transition-duration: var(--reveal-slow);
-    transition-timing-function: var(--ease-entrance);
-  }
-  html.js [data-reveal-state='shown'][data-reveal='tile'] {
-    transition-property: opacity, scale;
-    transition-duration: var(--reveal-fast);
-  }
-  html.js [data-reveal-state='shown'] .reveal-word > span {
-    transition: translate var(--reveal-slow) var(--ease-entrance)
-      calc(var(--reveal-delay, 0ms) + var(--line, 0) * var(--reveal-step));
+
+  html.js .stage-step[data-reveal-state],
+  html.js .stage-card[data-reveal-state] :is(.card-glass, .card-body) {
+    animation-name: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    html.js [data-reveal-state='hidden']:is([data-reveal=''], [data-reveal='entry'], [data-reveal='edu']) {
+    html.js [data-reveal-state='hidden']:not([data-reveal='calendar']) {
       opacity: 0;
       translate: 0 var(--reveal-rise);
-      scale: var(--reveal-scale);
     }
+
     html.js [data-reveal-state='hidden'][data-reveal='card'] {
-      opacity: 0;
-      translate: 0 var(--reveal-card-rise);
+      opacity: 1;
     }
-    html.js [data-reveal-state='hidden'][data-reveal='eyebrow'] {
+
+    html.js [data-reveal-state='hidden'][data-reveal='card'] :is(.card-glass, .card-body) {
       opacity: 0;
-      letter-spacing: var(--reveal-tracking);
     }
+
     html.js [data-reveal-state='hidden']:is([data-reveal='fade'], [data-reveal='fade-slow']) {
-      opacity: 0;
-    }
-    html.js [data-reveal-state='hidden'][data-reveal='tile'] {
-      opacity: 0;
-      scale: var(--reveal-tile-scale);
-    }
-    html.js [data-reveal-state='hidden'] .reveal-word > span {
-      translate: 0 var(--reveal-line-drop);
+      translate: none;
     }
   }
 
-  /* Printing shows everything (the script also reveals all on beforeprint). !important: the hidden
-     rules above are more specific, and they used to win here. */
   @media print {
     html.js [data-reveal-state='hidden'],
-    html.js [data-reveal-state='hidden'] .reveal-word > span {
+    html.js [data-reveal-state='hidden'][data-reveal='card'] :is(.card-glass, .card-body) {
       opacity: 1 !important;
       translate: none !important;
-      scale: none !important;
-    }
-    html.js [data-reveal-state='hidden'][data-reveal='eyebrow'] {
-      letter-spacing: 0em !important;
     }
   }
 </style>
@@ -175,176 +105,153 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const blocks = [...document.querySelectorAll<HTMLElement>('[data-reveal]')];
   const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-  // Back/forward restores the scroll after this runs. A reload always opens at the top (8.27), so it
-  // plays like a fresh visit.
+  // Back/forward restores the scroll after this runs. A reload always opens at the top (8.27).
   const restored = navigation?.type === 'back_forward';
 
   /** A time in ms ("60ms", or ".06s" as the build or a registered property may write it). */
-  const time = (value: string) => {
-    const v = value.trim();
+  const ms = (style: CSSStyleDeclaration, name: string) => {
+    const v = style.getPropertyValue(name).trim();
     return (parseFloat(v) || 0) * (v.endsWith('ms') ? 1 : 1000);
   };
-  const ms = (name: string, el: Element = root) => time(getComputedStyle(el).getPropertyValue(name));
-  /** The entrances' pace (tokens.css): starts and steps stretch with it, like the CSS durations. */
-  const pace = parseFloat(getComputedStyle(root).getPropertyValue('--reveal-pace')) || 1;
 
   if (!reduce.matches && !restored && 'IntersectionObserver' in window && root.classList.contains('js')) {
-    const timers = new WeakMap<HTMLElement, number>();
-    const starts = new WeakMap<HTMLElement, number>();
+    const tokens = getComputedStyle(root);
+    /** The entrances' pace (tokens.css): starts and lengths stretch with it. */
+    const pace = parseFloat(tokens.getPropertyValue('--reveal-pace')) || 1;
+    const fade = ms(tokens, '--dur-slow') * pace;
+    /** The longest a group's starts may spread over. */
+    const cap = ms(tokens, '--stagger-cap');
+    const starts = new Map<HTMLElement, number>();
 
-    /** What the entrances animate (on the piece and its parts: heading words, markers, weeks). */
-    const ENTRANCE = new Set(['opacity', 'translate', 'scale', 'letter-spacing']);
+    /** Pieces that haven't played, and those of them that are on or above the screen. */
+    const waiting = new Set<HTMLElement>();
+    const reached = new Set<HTMLElement>();
 
-    // Played: back to no state, so nothing of the entrance is left on the piece. Called before it
-    // played (fast scroll, focus, print), it just appears: without the state there's no transition.
-    // Called mid-entrance (`land`, a fast move), its running transitions jump to their end: dropping the
-    // state alone leaves them running (transition-property falls back to `all`).
-    const done = (block: HTMLElement, land = false) => {
-      if (land && block.dataset.revealState === 'shown') {
-        for (const animation of block.getAnimations({ subtree: true })) {
-          if (animation instanceof CSSTransition && ENTRANCE.has(animation.transitionProperty)) animation.finish();
-        }
-      }
-      window.clearTimeout(timers.get(block));
+    // Back to no state, so nothing of the entrance is left on the piece.
+    const done = (block: HTMLElement) => {
+      forget(block);
       block.removeAttribute('data-reveal-state');
       block.style.removeProperty('--reveal-delay');
-      observer.unobserve(block);
+    };
+    const forget = (block: HTMLElement) => {
+      leaving.delete(block);
+      waiting.delete(block);
+      reached.delete(block);
+      atLine.unobserve(block);
+      onScreen.unobserve(block);
     };
 
-    /** The section a piece belongs to: its sequence's clock. */
-    const sectionOf = (block: HTMLElement) => block.closest('section, footer');
-
-    /** The longest a group's starts may spread over (ms; --stagger-cap), whatever the pace. */
-    const cap = ms('--stagger-cap');
-
-    /**
-     * A group's starts with each step held to min(its own step, cap / the group's size), in order, so the
-     * whole group spreads over less than the cap. `starts` are ms from the group's first piece.
-     */
-    const capped = (group: HTMLElement[], starts: Map<HTMLElement, number>) => {
-      const sorted = [...group].sort((a, b) => starts.get(a)! - starts.get(b)!);
-      const step = cap / sorted.length;
-      const out = new Map<HTMLElement, number>();
-      let at = 0;
-      sorted.forEach((block, i) => {
-        if (i > 0) at += Math.min(starts.get(block)! - starts.get(sorted[i - 1])!, step);
-        out.set(block, at);
-      });
-      return out;
+    /** Pieces that have played while on their way out under the header. */
+    const leaving = new Set<HTMLElement>();
+    /** Whether a piece is on its way out (8.52: its last --stage-fade before --stage-top) and not gone yet. */
+    const isLeaving = (block: HTMLElement) => {
+      if (!block.matches('.stage-step, .stage-card')) return false;
+      const rem = parseFloat(tokens.fontSize);
+      const from = (parseFloat(tokens.getPropertyValue('--stage-top')) + parseFloat(tokens.getPropertyValue('--stage-fade'))) * rem;
+      const { bottom } = block.getBoundingClientRect();
+      return bottom > 0 && bottom < from;
+    };
+    const played = (block: HTMLElement) => {
+      if (isLeaving(block)) leaving.add(block);
+      else done(block);
     };
 
-    /** Sets a piece's parts up just before it plays; returns any time it adds to its kind's. */
-    const prepare = (block: HTMLElement) => {
-      if (block.dataset.reveal === 'heading') {
-        // Words on one line share a line index; each line starts one --reveal-step after the last.
-        let line = -1;
-        let top = NaN;
-        for (const word of block.querySelectorAll<HTMLElement>('.reveal-word')) {
-          if (word.offsetTop !== top) {
-            top = word.offsetTop;
-            line += 1;
-          }
-          word.style.setProperty('--line', String(line));
-        }
-        return Math.max(line, 0) * ms('--stagger-intro') * pace;
-      }
-      return 0;
-    };
-
-    const play = (entries: IntersectionObserverEntry[]) => {
-      const arriving: HTMLElement[] = [];
-      const moving = skipping();
-      for (const entry of entries) {
-        const block = entry.target as HTMLElement;
-        if (!entry.isIntersecting || block.dataset.revealState !== 'hidden') continue;
-        // Scrolled past before it could play, or arriving while the reader moves fast: it just appears.
-        if (moving || entry.boundingClientRect.bottom <= 0) done(block);
-        else arriving.push(block);
-      }
-      // Each section's pieces that arrive together play from the earliest one's start, their steps capped.
+    /** Plays these pieces now. Every section starts at the same moment, and runs through its own in order. */
+    const play = (blocks: Iterable<HTMLElement>) => {
       const groups = new Map<Element | null, HTMLElement[]>();
-      for (const block of arriving) {
-        const section = sectionOf(block);
+      for (const block of blocks) {
+        if (!waiting.has(block)) continue;
+        const section = block.closest('section, footer');
         groups.set(section, [...(groups.get(section) ?? []), block]);
       }
-      const delays = new Map<HTMLElement, number>();
+      // Writes only, no style reads: starting a section never forces a layout.
       for (const group of groups.values()) {
-        const first = Math.min(...group.map((block) => starts.get(block) ?? 0));
-        const relative = new Map(group.map((block) => [block, (starts.get(block) ?? 0) - first]));
-        for (const [block, delay] of capped(group, relative)) delays.set(block, delay);
-      }
-      for (const block of arriving) {
-        const delay = delays.get(block) ?? 0;
-        const total = ms('--reveal-total', block) + prepare(block);
-        block.style.setProperty('--reveal-delay', `${delay}ms`);
-        block.dataset.revealState = 'shown';
-        observer.unobserve(block);
-        // Clean up by time, not transitionend: a piece hidden mid-entrance (a filtered-out card)
-        // never fires one.
-        timers.set(block, window.setTimeout(() => done(block), delay + total + 50));
+        group.sort((a, b) => starts.get(a)! - starts.get(b)!);
+        let delay = 0;
+        group.forEach((block, i) => {
+          if (i > 0) delay += Math.min(starts.get(block)! - starts.get(group[i - 1])!, cap / group.length);
+          forget(block);
+          block.style.setProperty('--reveal-delay', `${delay}ms`);
+          block.dataset.revealState = 'shown';
+          // By time, not transitionend: a piece hidden mid-entrance never fires one. The calendar's last
+          // column starts up to the cap later.
+          const spread = block.dataset.reveal === 'calendar' ? cap : 0;
+          window.setTimeout(() => played(block), delay + fade + spread + 50);
+        });
       }
     };
 
-    // As soon as a piece is about to come onto the screen (5% of the screen's height below its bottom
-    // edge), so it's under way as it appears (until polish/motion-skim it waited until its top was 12%
-    // of the screen up, and a skimming reader saw blank space). The root reaches far above the screen
-    // too, so a piece flung past in one frame (which never intersects the screen itself) is still
-    // reported.
-    const observer = new IntersectionObserver(play, { rootMargin: '100000px 0px 5% 0px' });
-
-    // Fast moves and jumps: every waiting piece on or above the screen just appears. Fast is over
-    // SKIP_SPEED screen heights a second across the last SKIP_WINDOW ms of scrolling; a jump is a click on
-    // an in-page link, or a hash change, for JUMP_MS.
-    const SKIP_SPEED = 2;
-    const SKIP_WINDOW = 100;
+    /** How far up from the bottom edge a piece's top starts it, in screen heights. */
+    const LINE = 0.2;
+    /** How far up it counts as on screen, once the page is still or moving fast. */
+    const EDGE = 0.08;
+    /** The page is still after this long without scrolling (ms). */
+    const REST_MS = 250;
+    /** Fast is over this many screen heights a second, over the last 100 ms of scrolling. */
+    const FAST = 3;
+    /** A click on an in-page link or a hash change counts as fast for this long (ms). */
     const JUMP_MS = 1000;
-    const samples: { t: number; y: number }[] = [];
-    let fastAt = -Infinity;
-    let jumpUntil = -Infinity;
-    const skipping = () => performance.now() < jumpUntil || performance.now() - fastAt < 50;
-    // Waiting pieces, and entrances already under way (they land at once: without the state there's no
-    // transition), on or above the screen.
-    const showPassed = () => {
-      const waiting = [...document.querySelectorAll<HTMLElement>('[data-reveal-state]')];
-      // Reads first, then writes, so this lays the page out once.
-      const passed = waiting.filter((block) => block.getBoundingClientRect().top < window.innerHeight);
-      for (const block of passed) done(block, true);
+
+    let from = { t: 0, y: 0 };
+    let last = { t: 0, y: 0 };
+    let fastUntil = -Infinity;
+    let rest: number | undefined;
+    const settle = () => {
+      window.clearTimeout(rest);
+      rest = window.setTimeout(() => play(reached), REST_MS);
     };
     addEventListener(
       'scroll',
       () => {
-        const t = performance.now();
-        samples.push({ t, y: window.scrollY });
-        // Keep the newest sample older than the window as the window's start.
-        while (samples.length > 2 && t - samples[1].t >= SKIP_WINDOW) samples.shift();
-        // No scroll event between two samples means the page stood still there, so a window that starts
-        // before the newest older sample starts at its position.
-        const start = samples[0];
-        const span = Math.min(t - start.t, SKIP_WINDOW);
-        const speed = span > 0 ? (Math.abs(window.scrollY - start.y) / span) * 1000 : 0;
-        if (speed > SKIP_SPEED * window.innerHeight) fastAt = t;
-        if (skipping()) showPassed();
+        for (const block of leaving) played(block);
+        if (waiting.size === 0) return;
+        const now = { t: performance.now(), y: window.scrollY };
+        if (now.t - last.t > 100) from = { t: now.t - 16, y: last.y };
+        else if (now.t - from.t > 100) from = last;
+        last = now;
+        const span = Math.max(now.t - from.t, 50);
+        if ((Math.abs(now.y - from.y) / span) * 1000 > FAST * window.innerHeight) {
+          fastUntil = Math.max(fastUntil, now.t + 100);
+          play(reached);
+        }
+        settle();
       },
       { passive: true },
     );
-    const jumped = () => {
-      jumpUntil = performance.now() + JUMP_MS;
-      showPassed();
-    };
+    const jumped = () => (fastUntil = performance.now() + JUMP_MS);
     document.addEventListener(
       'click',
       (event) => {
-        const el = (event.target as Element).closest<HTMLAnchorElement>('a[href*="#"]');
-        if (el && el.pathname === location.pathname && el.origin === location.origin) jumpUntil = performance.now() + JUMP_MS;
+        const link = (event.target as Element).closest<HTMLAnchorElement>('a[href*="#"]');
+        if (link && link.pathname === location.pathname && link.origin === location.origin) jumped();
       },
       { capture: true },
     );
     addEventListener('hashchange', jumped);
     addEventListener('popstate', jumped);
 
-    // What the visitor sees as the page opens: the screen, or, with a /#link on a fresh visit, the
-    // target and a screen after it (the browser may not have scrolled there yet), and everything
-    // before the target. A reload stays at the top whatever the fragment (8.27).
+    // Both reach far above the screen, so a piece flung past in one frame is still reported.
+    const watch = (up: number, arrived: (blocks: HTMLElement[]) => void) =>
+      new IntersectionObserver(
+        (entries) => arrived(entries.filter((entry) => entry.isIntersecting).map((entry) => entry.target as HTMLElement)),
+        { rootMargin: `100000px 0px ${-100 * up}% 0px` },
+      );
+    const atLine = watch(LINE, play);
+    const onScreen = watch(EDGE, (blocks) => {
+      for (const block of blocks) if (waiting.has(block)) reached.add(block);
+      if (performance.now() < fastUntil) play(reached);
+      else if (reached.size > 0) settle();
+    });
+    // The last pieces can't climb to either line.
+    const end = document.querySelector('[data-page-end]');
+    if (end) {
+      new IntersectionObserver(([entry]) => entry.isIntersecting && play(waiting), {
+        rootMargin: '0px 0px 2px 0px',
+      }).observe(end);
+    }
+
+    // What the visitor sees as the page opens: the screen, or, with a /#link on a fresh visit, the target
+    // and a screen after it, and everything before the target.
     const target =
       location.hash && navigation?.type !== 'reload'
         ? document.getElementById(decodeURIComponent(location.hash.slice(1)))
@@ -354,23 +261,28 @@
     const before = (block: HTMLElement) =>
       target !== null && (block.contains(target) || Boolean(block.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING));
 
-    const hidden: HTMLElement[] = [];
-    for (const block of blocks) {
+    // Every read, then every write.
+    const hidden = blocks.filter((block) => {
       const blockTop = block.getBoundingClientRect().top + window.scrollY;
-      if (before(block) || (blockTop < bottom && blockTop + block.offsetHeight > top)) continue;
-      hidden.push(block);
-    }
-    for (const block of hidden) starts.set(block, ms('--reveal-at', block) * pace);
+      return !before(block) && !(blockTop < bottom && blockTop + block.offsetHeight > top);
+    });
+    for (const block of hidden) starts.set(block, ms(getComputedStyle(block), '--reveal-at') * pace);
     for (const block of hidden) {
       block.dataset.revealState = 'hidden';
-      observer.observe(block);
+      waiting.add(block);
+      atLine.observe(block);
+      onScreen.observe(block);
     }
 
-    const revealAll = () => document.querySelectorAll<HTMLElement>('[data-reveal-state]').forEach((block) => done(block, true));
-    // Focus inside a hidden piece (Tab, or find-in-page landing there) shows it at once.
+    const revealAll = () => document.querySelectorAll<HTMLElement>('[data-reveal-state]').forEach(done);
+    // Keyboard focus inside a waiting piece shows it at once. A tap only starts it: showing it at once would
+    // move it from under the finger, and the click would be lost.
     document.addEventListener('focusin', (event) => {
-      const block = (event.target as Element).closest<HTMLElement>('[data-reveal-state="hidden"]');
-      if (block) done(block);
+      const target = event.target as Element;
+      const block = target.closest<HTMLElement>('[data-reveal-state="hidden"]');
+      if (!block) return;
+      if (target.matches(':focus-visible')) done(block);
+      else play([block]);
     });
     addEventListener('beforeprint', revealAll);
     reduce.addEventListener('change', () => reduce.matches && revealAll());

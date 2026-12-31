@@ -24,6 +24,7 @@
 - [x] Projects section (feat/projects-section)
 - [x] Technology filter (feat/tech-filter)
 - [x] Pinned sections (feat/pinned-sections)
+- [ ] Smooth entrances (feat/smooth-entrances)
 
 ## Tweaks backlog
 Small polish items, worked in batches (one branch per batch, one commit per tweak). Nothing open.
