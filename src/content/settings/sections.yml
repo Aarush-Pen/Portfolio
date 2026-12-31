@@ -11,7 +11,7 @@ projects:
 stack:
   visible: true
   eyebrow: Tools I use
-  heading: Tech stack
+  heading: Tech Stack
   navLabel: Stack
 activity:
   visible: true

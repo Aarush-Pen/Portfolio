@@ -166,6 +166,16 @@
   }
 }
 
+/* Until the fonts are in (Base.astro): only the page's color shows, and the hero intro hasn't started. It waits
+   for the page's first frame too (intro-wait). */
+html.fonts-wait body {
+  visibility: hidden;
+}
+
+html:is(.fonts-wait, .intro-wait) .intro-item {
+  animation-play-state: paused !important;
+}
+
 /* The scroll lock (DESIGN.md 8.31) while the menu or the overlay is open: Base.astro's scrollLock sets
    html[data-scroll-lock] and --scroll-lock-y (the page's scrollY). The body is pinned where it was, so
    the page behind doesn't move, and iOS Safari can't scroll it (overflow: hidden alone can leak there).

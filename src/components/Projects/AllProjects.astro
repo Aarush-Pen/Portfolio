@@ -33,9 +33,12 @@ const { projects, names } = Astro.props;
        transition). WebKit's screenshots leave out its blur, like every top-layer backdrop-filter; its
        video shows it. A click on the empty area around the grid closes the overlay. -->
   <div class="ap-scrim" aria-hidden="true"></div>
-  <!-- Rises into place as it opens and drops back as it closes (the bar with it). -->
+  <!-- The title bar, which turns from the page's header into this one and back, and the projects, which rise in. -->
   <div data-ap-panel class="ap-panel relative">
-    <div data-ap-bar class="ap-bar glass sticky top-0 z-10 border-b border-border [--glass-tint:var(--glass-tint-menu)]">
+    <div data-ap-bar class="ap-bar sticky top-0 z-10 border-b border-transparent">
+      <!-- The bar's glass is its own box: the page's header is right behind it, and as the menu opens and closes one
+           gives way to the other, while what's in them changes places. -->
+      <div class="ap-bar-glass glass absolute inset-x-0 top-0 -bottom-px -z-1 border-b border-border [--glass-tint:var(--glass-tint-menu)]" aria-hidden="true"></div>
       <!-- One row from 640 px: title, filter, X. Below, the filter gets a row of its own. -->
       <div class="ap-bar-row mx-auto w-full max-w-overlay px-gutter">
         <div class="ap-title flex items-center gap-3">
@@ -58,11 +61,17 @@ const { projects, names } = Astro.props;
       </div>
     </div>
 
-    <div class="mx-auto w-full max-w-overlay px-gutter pt-6 pb-edge">
+    <div data-ap-cut class="mx-auto w-full max-w-overlay px-gutter pt-6 pb-edge">
       <p data-filter-status aria-live="polite" class="sr-only"></p>
       <p id="all-tech-link-hint" hidden>Filters the projects by it</p>
       <AllProjectsGrid projects={projects} wide />
     </div>
+  </div>
+  <!-- The blur that rides on the menu's bottom edge as it closes: each layer blurs what's under it more, and starts
+       further down, so together they go from sharp to unreadable. Only there while it closes, and never over the
+       title bar: the outer box ends below it. -->
+  <div class="ap-veil-port" aria-hidden="true">
+    <div data-ap-veil class="ap-veil"><i></i><i></i><i></i><i></i></div>
   </div>
 </dialog>
 
@@ -70,12 +79,19 @@ const { projects, names } = Astro.props;
   /* The page behind stays still: the scroll lock (global.css, Base.astro) holds it while open. */
 
   /* Open (data-state="open", set by the script once the closed state is styled): the frost fades in
-     over --dur-base while the panel fades in and rises --overlay-rise over --dur-slow; the cards on
-     the first screen (data-enter) rise in after it, one --stagger apart. Close: all of it goes back
-     together over --dur-base-out on ease-in (an exit), then the dialog closes. Each rule's timing
-     belongs to the state it moves toward. */
+     over --open-fade while the projects fade in and rise --overlay-rise over --open-rise; the cards on
+     the first screen (data-enter) rise in after it, one --stagger apart. The title bar doesn't move: the page's
+     header turns into it (data-turning, below). Close (data-state="closing"): below.
+     Each rule's timing belongs to the state it moves toward. */
   .all-projects::backdrop {
     background-color: transparent;
+  }
+
+  .all-projects {
+    /* Opening: the frost's and the projects' fade, and their rise (the first cards' fade and rise too). The title bar has
+       its own time (--turn-time). */
+    --open-fade: var(--dur-slow);
+    --open-rise: var(--dur-slow-out);
   }
 
   .all-projects .ap-scrim {
@@ -84,50 +100,258 @@ const { projects, names } = Astro.props;
     background-color: var(--overlay-tint);
     -webkit-backdrop-filter: blur(var(--overlay-blur));
     backdrop-filter: blur(var(--overlay-blur));
+    clip-path: inset(0);
     opacity: 0;
-    transition: opacity var(--dur-base-out) var(--ease-in);
   }
 
-  .all-projects[data-state='open'] .ap-scrim {
+  .all-projects:is([data-state='open'], [data-state='closing']) .ap-scrim {
     opacity: 1;
-    transition: opacity var(--dur-base) var(--ease-out);
+    transition:
+      opacity var(--open-fade) var(--ease-out),
+      clip-path var(--dur-base) var(--ease-in-out);
   }
 
-  .all-projects .ap-panel {
+  .all-projects [data-ap-cut] {
+    --rise-in: opacity var(--open-fade) var(--ease-out), translate var(--open-rise) var(--ease-out);
     opacity: 0;
     translate: 0 var(--overlay-rise);
-    transition:
-      opacity var(--dur-base-out) var(--ease-in),
-      translate var(--dur-base-out) var(--ease-in);
   }
 
-  .all-projects[data-state='open'] .ap-panel {
+  .all-projects:is([data-state='open'], [data-state='closing']) [data-ap-cut] {
     opacity: 1;
     translate: none;
-    transition:
-      opacity var(--dur-base) var(--ease-out),
-      translate var(--dur-slow) var(--ease-out);
+    transition: var(--rise-in);
   }
 
   .all-projects [data-enter] {
     opacity: 0;
     translate: 0 var(--reveal-card-rise);
-    transition:
-      opacity var(--dur-base-out) var(--ease-in),
-      translate var(--dur-base-out) var(--ease-in);
   }
 
-  .all-projects[data-state='open'] [data-enter] {
+  .all-projects:is([data-state='open'], [data-state='closing']) [data-enter] {
     opacity: 1;
     translate: none;
     transition:
-      opacity var(--dur-slow) var(--ease-out) calc((var(--enter-i) + 1) * var(--stagger)),
-      translate var(--dur-slow) var(--ease-out) calc((var(--enter-i) + 1) * var(--stagger));
+      opacity var(--open-rise) var(--ease-out) calc((var(--enter-i) + 1) * var(--stagger)),
+      translate var(--open-rise) var(--ease-out) calc((var(--enter-i) + 1) * var(--stagger));
+  }
+
+  /* Closing, in two parts.
+     The projects go up like a blind: the menu's bottom edge rises from the bottom of the screen to the title bar,
+     slowly at first and faster as it goes (--ease-lift). A blur rides on the edge, from full there to none --veil
+     higher up, and takes in the cards, which drift up a little. The page behind is sharp below the edge.
+     The title bar turns into the page's header: the X un-draws, then the title and the filter give way to the name and
+     the links (all-projects.ts), and the bar's glass to the header's.
+     The blind reads --exit (0 open, 1 gone), a registered number that each part runs with the same timing: numbers
+     never go to the compositor, so the parts are in step on every frame. --drift is the cards' own. data-exit is on
+     from the start of a close until it's over, or until the menu is back (all-projects.ts). */
+  @property --exit {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+  }
+
+  @property --drift {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+  }
+
+  .all-projects {
+    --exit-time: var(--dur-slow-out);
+    /* Opening, the title bar's turn is quicker than on the way out. */
+    --turn-time: var(--dur-base-out);
+    /* The blur's height: from the bottom to halfway to the middle. */
+    --veil: 25dvh;
+    /* It softens the edge itself too: it runs on this far below. */
+    --veil-tail: 3rem;
+    /* How far the edge travels: to the title bar, and on until the blur's tail is behind it too. */
+    --exit-way: calc(100dvh - var(--header-height) + var(--veil-tail));
+    /* How far the cards drift up. */
+    --exit-drift: 2rem;
+    /* Scroll anchoring would nudge a scrolled list as the close starts (Firefox, and Chrome before it). */
+    overflow-anchor: none;
+  }
+
+  /* The frost leaves the title bar's place first (in the first fifth of the close, before the bar's glass goes): the
+     page's header shows through there. */
+  .all-projects[data-exit] .ap-scrim {
+    --clear: min(1, var(--exit) * 25);
+    translate: 0 calc(var(--exit) * -1 * var(--exit-way));
+    clip-path: inset(calc(var(--clear) * var(--header-height) + var(--exit) * var(--exit-way)) 0 0 0);
+  }
+
+  /* Closed while it was still opening: it's away from there already. */
+  .all-projects[data-exit][data-turning] .ap-scrim {
+    --clear: 1;
+  }
+
+  .all-projects[data-exit] .ap-veil {
+    translate: 0 calc(var(--exit) * -1 * var(--exit-way));
+  }
+
+  .all-projects[data-exit] .ap-panel {
+    pointer-events: none;
+  }
+
+  /* The cards are cut at the edge, and at the header's bottom before the bar's glass goes. --above and --below
+     (all-projects.ts) are how much of the list is over the bar's bottom and below the screen. */
+  .all-projects[data-exit] [data-ap-cut] {
+    transform: translateY(calc(var(--drift) * -1 * var(--exit-drift)));
+    clip-path: inset(
+      calc(var(--above) + var(--drift) * var(--exit-drift) - var(--ap-bar) + min(1, var(--drift) * 6) * var(--header-height)) -100vw
+        calc(var(--below) + var(--exit) * var(--exit-way) - var(--drift) * var(--exit-drift)) -100vw
+    );
+  }
+
+  /* Back again, when it's opened before it has gone. */
+  .all-projects[data-exit] :is(.ap-scrim, .ap-veil, [data-ap-cut]) {
+    transition:
+      --exit var(--dur-slow) var(--ease-out),
+      --drift var(--dur-slow) var(--ease-out);
+  }
+
+  .all-projects[data-state='closing'] :is(.ap-scrim, .ap-veil, [data-ap-cut]) {
+    --exit: 1;
+    --drift: 1;
+    transition:
+      --exit var(--exit-time) var(--ease-lift),
+      --drift var(--exit-time) var(--ease-sweep);
+  }
+
+  /* Closed mid-open, the projects finish rising in as they go. */
+  .all-projects[data-exit] [data-ap-cut] {
+    transition:
+      --exit var(--dur-slow) var(--ease-out),
+      --drift var(--dur-slow) var(--ease-out),
+      var(--rise-in);
+  }
+
+  .all-projects[data-exit][data-state='closing'] [data-ap-cut] {
+    transition:
+      --exit var(--exit-time) var(--ease-lift),
+      --drift var(--exit-time) var(--ease-sweep),
+      var(--rise-in);
+  }
+
+  /* Opening, the title bar's close played backwards (turnBar() in all-projects.ts). Until it's done (data-turning) the
+     frost stays off the bar's place, so the page's header can be seen turning into this one; then it slides in behind
+     the bar's glass. */
+  .all-projects[data-turning]:not([data-exit]) .ap-scrim {
+    clip-path: inset(var(--header-height) 0 0 0);
+  }
+
+  .all-projects .ap-bar-glass {
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+
+  .all-projects:not([data-state]) .ap-bar-glass {
+    opacity: 0;
+  }
+
+  .all-projects[data-turning][data-state='open'] .ap-bar-glass {
+    transition: opacity calc(var(--turn-time) * 0.38) var(--ease-in-out) calc(var(--turn-time) * 0.46);
+  }
+
+  .all-projects[data-state='closing'] .ap-bar-glass {
+    opacity: 0;
+    transition: opacity calc(var(--exit-time) * 0.38) var(--ease-in-out) calc(var(--exit-time) * 0.16);
+  }
+
+  .all-projects .ap-veil-port {
+    position: fixed;
+    inset: var(--header-height) 0 0;
+    z-index: 20;
+    display: none;
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .all-projects[data-exit] .ap-veil-port {
+    display: block;
+  }
+
+  .all-projects .ap-veil {
+    --start: calc(100dvh - var(--header-height) - var(--veil));
+    position: absolute;
+    inset-inline: 0;
+    top: var(--start);
+    height: calc(var(--veil) + var(--veil-tail));
+  }
+
+  /* The layers fade in themselves: opacity around them would leave them nothing to blur. */
+  .all-projects .ap-veil > i {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--dur-slow) var(--ease-out);
+    --edge: calc(100% - var(--veil-tail));
+    -webkit-backdrop-filter: blur(var(--by));
+    backdrop-filter: blur(var(--by));
+    -webkit-mask-image: linear-gradient(transparent var(--from), black var(--to), black var(--edge), transparent);
+    mask-image: linear-gradient(transparent var(--from), black var(--to), black var(--edge), transparent);
+  }
+
+  .all-projects[data-state='closing'] .ap-veil > i {
+    opacity: 1;
+    transition: opacity calc(var(--exit-time) * 0.4) var(--ease-out);
+  }
+
+  .all-projects .ap-veil > :nth-child(1) {
+    --by: 2px;
+    --from: 0%;
+    --to: 30%;
+  }
+
+  .all-projects .ap-veil > :nth-child(2) {
+    --by: 5px;
+    --from: 15%;
+    --to: 50%;
+  }
+
+  .all-projects .ap-veil > :nth-child(3) {
+    --by: 12px;
+    --from: 32%;
+    --to: 70%;
+  }
+
+  .all-projects .ap-veil > :nth-child(4) {
+    --by: 28px;
+    --from: 50%;
+    --to: 82%;
+  }
+
+  /* WebKit stops drawing masked blurs while what holds them is being translated, so there the blur moves by top.
+     Not elsewhere: Chrome would count it as layout shift when the menu closes with Back. */
+  @supports (font: -apple-system-body) {
+    .all-projects[data-exit] .ap-veil {
+      translate: none;
+      top: calc(var(--start) - var(--exit) * var(--exit-way));
+    }
+  }
+
+  /* Firefox: two layers, spread over the same height. Four drop a third of its frames on a large screen. */
+  @supports (-moz-appearance: none) {
+    .all-projects .ap-veil > :nth-child(-n + 2) {
+      display: none;
+    }
+
+    .all-projects .ap-veil > :nth-child(3) {
+      --by: 7px;
+      --from: 0%;
+      --to: 50%;
+    }
+
+    .all-projects .ap-veil > :nth-child(4) {
+      --from: 35%;
+      --to: 80%;
+    }
   }
 
   /* A shared #all-projects link: open from the first paint, nothing to watch. */
   .all-projects[data-instant] .ap-scrim,
-  .all-projects[data-instant] .ap-panel,
+  .all-projects[data-instant] [data-ap-cut],
+  .all-projects[data-instant] .ap-bar-glass,
   .all-projects[data-instant] .filter-chips,
   .all-projects[data-instant] .card-body,
   .all-projects[data-instant] [data-all-cards] [data-tag] {
@@ -135,7 +359,7 @@ const { projects, names } = Astro.props;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .all-projects .ap-panel,
+    .all-projects [data-ap-cut],
     .all-projects [data-enter] {
       translate: none;
     }
@@ -235,8 +459,8 @@ const { projects, names } = Astro.props;
      turns 90° and grows to 1.15 together over --dur-slow on --ease-spring, so it swings past 90° and
      settles (--io-pop; --x-turn, polish 2h). Back at the -out timing with --ease-in-out. A close
      with the X or the keyboard (all-projects.ts): data-x="press" holds the button at .88, then
-     data-x="collapse" un-draws the four half strokes toward the center while the X turns 45° more, with
-     the overlay's fade (--dur-base-out, --ease-in). Reduced motion: the colors only, at once. */
+     data-x="collapse" un-draws the four half strokes toward the center while the X turns 45° more, as the
+     menu starts to go. Reduced motion: the colors only, at once. */
   .all-projects .ap-close {
     /* The turn's duration: slow enough that the spring's ease and settle show. */
     --x-turn: var(--io-slow);
@@ -245,9 +469,7 @@ const { projects, names } = Astro.props;
     transition-timing-function: var(--io-ease);
   }
 
-  /* Pressed: the press's in timing, whatever the button's hover or focus. Collapsing: the overlay's
-     close timing, so the X un-draws as the overlay fades (only the new transitions take it: the press
-     and the colors have nothing left to change). */
+  /* Pressed: the press's in timing, whatever the button's hover or focus. */
   .all-projects .ap-close[data-x] {
     --io-fast: var(--dur-fast);
     --io-base: var(--dur-base);
@@ -255,10 +477,18 @@ const { projects, names } = Astro.props;
     --io-pop: var(--ease-out);
   }
 
+  /* Collapsing, the close's first part: the strokes go, then the ring. */
   .all-projects .ap-close[data-x='collapse'] {
-    --io-base: var(--dur-base-out);
-    --io-ease: var(--ease-in);
-    --io-pop: var(--ease-in);
+    --io-base: calc(var(--exit-time) * 0.4);
+    --io-ease: var(--ease-in-out);
+    --io-pop: var(--ease-in-out);
+  }
+
+  .all-projects[data-state='closing'] .ap-close {
+    opacity: 0;
+    transition:
+      opacity calc(var(--exit-time) * 0.35) var(--ease-in-out) calc(var(--exit-time) * 0.25),
+      scale calc(var(--exit-time) * 0.45) var(--ease-in-out) calc(var(--exit-time) * 0.15);
   }
 
   .all-projects .ap-close-disc {
@@ -274,7 +504,7 @@ const { projects, names } = Astro.props;
   }
 
   /* Turn and grow (rotate, scale) at --x-turn on the pop curve; the collapse (transform) at the
-     overlay's close timing. */
+     button's own timing. */
   .all-projects .ap-close-x {
     transition-property: rotate, scale, transform;
     transition-duration: var(--x-turn), var(--x-turn), var(--io-base);
@@ -314,6 +544,19 @@ const { projects, names } = Astro.props;
     .all-projects .ap-close:active,
     .all-projects .ap-close[data-x] {
       scale: 0.88;
+    }
+
+    /* Below 768 the page's menu button is right behind it, the same ring: it only changes what's inside. */
+    @media (width >= 48rem) {
+      .all-projects[data-state='closing'] .ap-close {
+        scale: 0.6;
+      }
+    }
+
+    @media (width < 48rem) {
+      .all-projects[data-state='closing'] .ap-close {
+        scale: 1;
+      }
     }
 
     /* 45° on top of wherever hover left it (transform applies after rotate and scale). */

@@ -12,8 +12,6 @@
  * as it leaves gets the class `stage-step`; a project card's li gets `stage-card` instead (never a stage-step on
  * a card or around one: its glass would lose its blur). Nothing may come between two sections in the HTML.
  */
-import RevealLines from './RevealLines.astro';
-
 interface Props {
   /** The section's id (nav links, #fragments); the heading's is `<id>-title`. */
   id: string;
@@ -46,7 +44,7 @@ const { id, eyebrow, heading, accent, hold = true, arrive = false, last = false,
   <div class="stage-title">
     <div class="stage-title-inner">
       {eyebrow && <p data-reveal="eyebrow" class="type-eyebrow text-(--section-accent)">{eyebrow}</p>}
-      <h2 data-reveal="heading" id={`${id}-title`} class:list={['type-h2', eyebrow && 'mt-eyebrow']}><slot name="heading"><RevealLines text={heading} /></slot></h2>
+      <h2 data-reveal="heading" id={`${id}-title`} class:list={['type-h2', eyebrow && 'mt-eyebrow']}><slot name="heading">{heading}</slot></h2>
       {line && <span class="stage-line" aria-hidden="true" />}
     </div>
   </div>
