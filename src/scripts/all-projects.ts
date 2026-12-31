@@ -199,7 +199,8 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
     resetX();
     dialog.dataset.state = 'open';
     window.clearTimeout(enterTimer);
-    enterTimer = window.setTimeout(clearEntering, t.slowIn + (ENTERING + 1) * t.stagger + 50);
+    // Not before the last card is in (--open-rise in AllProjects.astro).
+    enterTimer = window.setTimeout(clearEntering, t.slowOut + (ENTERING + 1) * t.stagger + 50);
   };
 
   // Everything is back in place after the visitor's last look: the page is live again and focus goes

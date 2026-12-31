@@ -79,12 +79,19 @@ const { projects, names } = Astro.props;
   /* The page behind stays still: the scroll lock (global.css, Base.astro) holds it while open. */
 
   /* Open (data-state="open", set by the script once the closed state is styled): the frost fades in
-     over --dur-base while the projects fade in and rise --overlay-rise over --dur-slow; the cards on
+     over --open-fade while the projects fade in and rise --overlay-rise over --open-rise; the cards on
      the first screen (data-enter) rise in after it, one --stagger apart. The title bar doesn't move: the page's
      header turns into it (data-turning, below). Close (data-state="closing"): below.
      Each rule's timing belongs to the state it moves toward. */
   .all-projects::backdrop {
     background-color: transparent;
+  }
+
+  .all-projects {
+    /* Opening: the frost's and the projects' fade, and their rise (the first cards' fade and rise too). The title bar has
+       its own time (--turn-time). */
+    --open-fade: var(--dur-slow);
+    --open-rise: var(--dur-slow-out);
   }
 
   .all-projects .ap-scrim {
@@ -100,12 +107,12 @@ const { projects, names } = Astro.props;
   .all-projects:is([data-state='open'], [data-state='closing']) .ap-scrim {
     opacity: 1;
     transition:
-      opacity var(--dur-base) var(--ease-out),
+      opacity var(--open-fade) var(--ease-out),
       clip-path var(--dur-base) var(--ease-in-out);
   }
 
   .all-projects [data-ap-cut] {
-    --rise-in: opacity var(--dur-base) var(--ease-out), translate var(--dur-slow) var(--ease-out);
+    --rise-in: opacity var(--open-fade) var(--ease-out), translate var(--open-rise) var(--ease-out);
     opacity: 0;
     translate: 0 var(--overlay-rise);
   }
@@ -125,8 +132,8 @@ const { projects, names } = Astro.props;
     opacity: 1;
     translate: none;
     transition:
-      opacity var(--dur-slow) var(--ease-out) calc((var(--enter-i) + 1) * var(--stagger)),
-      translate var(--dur-slow) var(--ease-out) calc((var(--enter-i) + 1) * var(--stagger));
+      opacity var(--open-rise) var(--ease-out) calc((var(--enter-i) + 1) * var(--stagger)),
+      translate var(--open-rise) var(--ease-out) calc((var(--enter-i) + 1) * var(--stagger));
   }
 
   /* Closing, in two parts.
