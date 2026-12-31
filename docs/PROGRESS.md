@@ -409,6 +409,7 @@ Smooth entrances (feat/smooth-entrances):
   been still for 250 ms. A fast scroll or a jump plays every entrance it passed, in full.
 - [x] The roles, education tile, cards and projects' buttons really fade in Chrome (they popped in since Pinned sections).
 - [x] The first visit opens in Manrope and Inter, never Arial: the page waits for its fonts, 3 seconds at most.
+- [x] All projects opens with the page's header turning into its title bar; the body opens as before.
 - [x] All projects closes in two parts, 546 ms: the projects go up like a blind with a blur on its edge, and the title bar turns
   into the page's header. As it opens, the first cards rise in after the panel again.
 - [x] The Tech stack section's heading reads "Tech Stack". Measured in DESIGN.md 2.4, 8.21, 8.39.
@@ -427,6 +428,8 @@ Smooth entrances (feat/smooth-entrances):
   a quicker blind over the whole screen tried on the way.
 - 2026-12-31 - Smooth entrances: only the projects leave; the title bar turns into the page's header, the X first and then the title into
   the name (Aarush). The filter gives way to the links, Resume and the menu button (Claude's reading of "the entire title").
+- 2026-12-31 - Smooth entrances: opening All projects plays the title bar's close backwards, so the page's header turns into it; the body's
+  entrance stays as it was (Aarush).
 - 2026-12-31 - Smooth entrances: the blur's height is a quarter of the screen for the whole close (Claude's reading of "from the bottom to halfway to
   the middle"), and it doesn't shrink with the menu.
 - 2026-12-31 - Smooth entrances: the X's press before a close shows for 60 ms, not 90 (Aarush: a lot quicker).

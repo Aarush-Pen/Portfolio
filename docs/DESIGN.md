@@ -2213,10 +2213,21 @@ scrolled to the end:       All projects 8   ░ript ×] [Stripe ×] [Supabase ×
 
 **Open and close.**
 - Open: `showModal()`, then, once the closed state is styled, `data-state="open"`. The frost fades in over
-  `--dur-base`; the panel (bar and grid) fades in over `--dur-base` and rises `--overlay-rise` (24 px)
+  `--dur-base`; the projects (`data-ap-cut`) fade in over `--dur-base` and rise `--overlay-rise` (24 px)
   over `--dur-slow`; the cards on the first screen (`data-enter`, six at most) rise 16 px
   (`--reveal-card-rise`) and fade in over `--dur-slow`, one `--stagger` apart from one stagger in. All
   `--ease-out`; done by ~660 ms with six cards (1440), ~500 ms with two (390).
+  - **The title bar doesn't arrive: the page's header turns into it** (Smooth entrances, Aarush). It's the close's title bar played
+    backwards (below; `turnBar(true)`, each part's share mirrored) over the same `--exit-time`: the links and Resume roll out, the name
+    turns into "All projects", the filter rolls in, the X's ring grows and its strokes draw last. The bar itself never moves;
+    until then it faded in and rose with the projects.
+  - While it turns (`data-turning`) the frost stays off the bar's place, so the header shows. Then it slides in behind the bar's glass
+    over `--dur-base`, and only after that does the header get its contents back. Switched on at once it changed the bar by 3 of 255 levels in a
+    frame. The close slides it out the same way in its first fifth.
+  - Closed mid-open, the bar turns back from where it is. A shared link opens with the bar in place, no turn. Reduced motion: at once.
+  - Measured (`qa/smooth-entrances/open.mjs`, `open-body.mjs`, `open-video.mjs`; three engines, 1440, 700 and 390): the bar never moves, title and name
+    never add up to less than 85%, focus is on the X from the start; the frost, the list and the cards are where the build before had them
+    at nine moments; layout shift 0.
   Fixed in Smooth entrances: the cards' rise wasn't playing in any browser. Their starting style was never applied before the
   open one (only the panel's was read), and after a real click WebKit measured them a page's scroll too low, so none was marked
   (`qa/smooth-entrances/enter-cards.mjs`).
@@ -2229,7 +2240,7 @@ scrolled to the end:       All projects 8   ░ript ×] [Stripe ×] [Supabase ×
     the bottom to the middle). Four layers of `backdrop-filter` (2, 5, 12, 28 px), each starting further down behind a gradient mask, so it
     builds up evenly. It runs 48 px past the edge (`--veil-tail`), which softens the edge itself. It never covers the title bar
     (`.ap-veil-port` ends below it) and isn't there at all while the menu is open.
-  - **The title bar turns into the page's header,** which is right behind it: same height, same type. First the X un-draws and its ring goes
+  - **The title bar turns into the page's header,** which is right behind it (opening plays this backwards): same height, same type. First the X un-draws and its ring goes
     (8.35). Then the title rolls up and out as the name rolls in, both sliding the 40 px between their places at 1440 (0 from 1024 down);
     the filter rolls out, and the links, Resume and the menu button roll in one after another; the bar's glass fades to
     the header's (`turnBar()` in all-projects.ts, Web Animations; times are shares of `--exit-time`). Title and name never add up to less than
