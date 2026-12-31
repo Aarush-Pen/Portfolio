@@ -2218,7 +2218,7 @@ scrolled to the end:       All projects 8   ░ript ×] [Stripe ×] [Supabase ×
   (`--reveal-card-rise`) and fade in over `--dur-slow`, one `--stagger` apart from one stagger in. All
   `--ease-out`; done by ~660 ms with six cards (1440), ~500 ms with two (390).
   - **The title bar doesn't arrive: the page's header turns into it** (Smooth entrances, Aarush). It's the close's title bar played
-    backwards (below; `turnBar(true)`, each part's share mirrored) over the same `--exit-time`: the links and Resume roll out, the name
+    backwards (below; `turnBar(true)`, each part's share mirrored), quicker: `--turn-time` (`--dur-base-out`, 312 ms): the links and Resume roll out, the name
     turns into "All projects", the filter rolls in, the X's ring grows and its strokes draw last. The bar itself never moves;
     until then it faded in and rose with the projects.
   - While it turns (`data-turning`) the frost stays off the bar's place, so the header shows. Then it slides in behind the bar's glass
