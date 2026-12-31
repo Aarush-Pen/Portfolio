@@ -18,8 +18,8 @@
  *   its ring only after a keyboard close (polish 2d).
  *   html[data-overlay] tells the cursor glow to fade out.
  * - Motion is CSS (AllProjects.astro): data-state="open" after the closed state is styled, then "closing",
- *   and close() once that's over (its own transitionend): the projects go up like a blind, and the title bar turns
- *   into the page's header (turnBar()). Reduced motion: instant.
+ *   and close() once that's over (its own transitionend): the projects go up like a blind. The title bar
+ *   turns from the page's header into the menu's as it opens, and back as it closes (turnBar()). Reduced motion: instant.
  * - The filter (tech-filter.ts) replaces the URL on every choice (Back still closes). While nothing is chosen, a
  *   card's tag starts it: buttons (polish 2b: no link preview). With its checklist open, Esc and a press
  *   outside close only that.
@@ -171,8 +171,20 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
       filter.refresh();
       if (!reduce.matches) markEntering();
       // The closed state has to be styled before the open one, or there's nothing to transition from. The cards
-      // too: reading the panel's style leaves theirs waiting, and they'd skip their rise.
-      for (const part of [panel, ...list.querySelectorAll('[data-enter]')]) void getComputedStyle(part).opacity;
+      // too: reading one part's style leaves the others' waiting, and they'd skip their rise.
+      dialog.toggleAttribute('data-turning', !reduce.matches);
+      for (const part of [cut, ...list.querySelectorAll('[data-enter]'), ...dialog.querySelectorAll('.ap-bar-glass, .ap-scrim')]) {
+        void getComputedStyle(part).opacity;
+      }
+      if (!reduce.matches) {
+        turnBar(true);
+        window.clearTimeout(backTimer);
+        // Turned: the frost slides in behind the bar, over the page's header, which can come back then.
+        backTimer = window.setTimeout(() => {
+          dialog.removeAttribute('data-turning');
+          backTimer = window.setTimeout(endExit, t.baseIn + 50);
+        }, exitTime() + 50);
+      }
       if (filter.selected.length > 0) filter.highlight(filter.selected);
     } else if (hashFor(slugs) !== hashFor(filter.selected)) {
       // Open already (or closing, and opened again): the cards move to the new choice.
@@ -219,11 +231,12 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
     if (closeButton) closeButton.dataset.x = 'collapse';
     for (const part of [cut, veil, ...veil.children]) void getComputedStyle(part).opacity;
     if (bar.length > 0) for (const move of bar) move.reverse();
-    else turnBar();
+    else turnBar(false);
   };
   const endExit = () => {
     window.clearTimeout(backTimer);
     dialog.removeAttribute('data-exit');
+    dialog.removeAttribute('data-turning');
     cut.style.removeProperty('--above');
     cut.style.removeProperty('--below');
     for (const move of bar) move.cancel();
@@ -231,35 +244,51 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
   };
   const exiting = () => cut.getAnimations().filter((a) => (a as CSSTransition).transitionProperty === '--exit');
 
-  // The title bar turns into the page's header, right behind it: once the X is on its way, the title and the filter roll up
-  // and out, and the name and the links roll in one after another. The title and the name have the same type and
-  // height, so each also slides the distance between them. All of it ends with the blind.
+  /** How long the close takes, and the title bar's turn as the menu opens (--exit-time in AllProjects.astro, ms). */
+  const exitTime = () => {
+    const value = getComputedStyle(dialog).getPropertyValue('--exit-time').trim();
+    return parseFloat(value) * (value.endsWith('ms') ? 1 : 1000) || 0;
+  };
+
+  // The title bar and the page's header, right behind it, turn into each other. Closing: once the X is on its way, the
+  // title and the filter roll up and out, and the name and the links roll in one after another. The title and the name have
+  // the same type and height, so each also slides the distance between them. All of it ends with the blind. Opening is
+  // the same thing backwards, the X last.
   let bar: Animation[] = [];
-  const turnBar = () => {
-    const style = getComputedStyle(dialog);
-    const value = style.getPropertyValue('--exit-time').trim();
-    const time = parseFloat(value) * (value.endsWith('ms') ? 1 : 1000) || 0;
+  const turnBar = (opening: boolean) => {
+    const time = exitTime();
     const easing = readTiming().easeMove;
     const title = dialog.querySelector<HTMLElement>('.ap-title');
-    const filterBox = dialog.querySelector<HTMLElement>('.ap-filter');
     const name = document.querySelector<HTMLElement>('[data-home-link]');
     // The links, then Resume and the menu button: whichever show at this width.
     const items = [...document.querySelectorAll<HTMLElement>('.site-header nav li, .site-header nav ~ *')].filter(
       (item) => item.getClientRects().length > 0,
     );
     const across = title && name ? name.getBoundingClientRect().left - title.getBoundingClientRect().left : 0;
-    const go = (el: HTMLElement | null, x: number, y: number, way: 'in' | 'out', from: number, to: number) => {
+    /** One part's move while the menu closes, `from` and `to` shares of the close. Opening mirrors it. */
+    const go = (el: Element | null, frames: [Keyframe, Keyframe], from: number, to: number) => {
       if (!el) return;
-      const away = { opacity: 0, translate: `${x}px ${y}px` };
-      const here = { opacity: 1, translate: '0px 0px' };
-      const options = { duration: (to - from) * time, delay: from * time, easing, fill: 'both' as const };
-      bar.push(el.animate(way === 'in' ? [away, here] : [here, away], options));
+      const [start, end] = opening ? [1 - to, 1 - from] : [from, to];
+      const options = { duration: (end - start) * time, delay: start * time, easing, fill: 'both' as const };
+      bar.push(el.animate(opening ? [frames[1], frames[0]] : frames, options));
     };
-    // Times are shares of the close.
-    go(title, across, -ROLL, 'out', 0.24, 0.72);
-    go(filterBox, 0, -ROLL, 'out', 0.08, 0.42);
-    go(name, -across, ROLL, 'in', 0.22, 0.7);
-    items.forEach((item, i) => go(item, 0, ROLL, 'in', 0.26 + (i / items.length) * 0.16, 0.76 + ((i + 1) / items.length) * 0.16));
+    const here = { opacity: 1, translate: '0px 0px' };
+    const away = (x: number, y: number) => ({ opacity: 0, translate: `${x}px ${y}px` });
+    go(title, [here, away(across, -ROLL)], 0.24, 0.72);
+    go(dialog.querySelector('.ap-filter'), [here, away(0, -ROLL)], 0.08, 0.42);
+    go(name, [away(-across, ROLL), here], 0.22, 0.7);
+    items.forEach((item, i) =>
+      go(item, [away(0, ROLL), here], 0.26 + (i / items.length) * 0.16, 0.76 + ((i + 1) / items.length) * 0.16),
+    );
+    // The X's own part: closing, it's CSS (data-x="collapse"), so it can follow the press.
+    if (!opening || !closeButton) return;
+    // Below 768 the page's menu button has the same ring in the same place, so this one only fades.
+    const small = matchMedia('(max-width: 47.99rem)').matches ? 1 : 0.6;
+    go(closeButton, [{ opacity: 1, scale: 1 }, { opacity: 0, scale: small }], 0.2, 0.6);
+    go(closeButton.querySelector('.ap-close-x'), [{ transform: 'rotate(0deg)' }, { transform: 'rotate(45deg)' }], 0, 0.4);
+    for (const stroke of closeButton.querySelectorAll('.ap-close-x path')) {
+      go(stroke, [{ strokeDashoffset: 0 }, { strokeDashoffset: 9.5 }], 0, 0.4);
+    }
   };
 
   const hide = () => {

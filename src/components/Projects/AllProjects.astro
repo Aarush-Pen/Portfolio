@@ -33,11 +33,11 @@ const { projects, names } = Astro.props;
        transition). WebKit's screenshots leave out its blur, like every top-layer backdrop-filter; its
        video shows it. A click on the empty area around the grid closes the overlay. -->
   <div class="ap-scrim" aria-hidden="true"></div>
-  <!-- Rises into place as it opens (the bar with it). -->
+  <!-- The title bar, which turns from the page's header into this one and back, and the projects, which rise in. -->
   <div data-ap-panel class="ap-panel relative">
     <div data-ap-bar class="ap-bar sticky top-0 z-10 border-b border-transparent">
-      <!-- The bar's glass is its own box: as the menu closes it gives way to the page's header, while what's in the
-           bar turns into what's in the header. -->
+      <!-- The bar's glass is its own box: the page's header is right behind it, and as the menu opens and closes one
+           gives way to the other, while what's in them changes places. -->
       <div class="ap-bar-glass glass absolute inset-x-0 top-0 -bottom-px -z-1 border-b border-border [--glass-tint:var(--glass-tint-menu)]" aria-hidden="true"></div>
       <!-- One row from 640 px: title, filter, X. Below, the filter gets a row of its own. -->
       <div class="ap-bar-row mx-auto w-full max-w-overlay px-gutter">
@@ -79,8 +79,9 @@ const { projects, names } = Astro.props;
   /* The page behind stays still: the scroll lock (global.css, Base.astro) holds it while open. */
 
   /* Open (data-state="open", set by the script once the closed state is styled): the frost fades in
-     over --dur-base while the panel fades in and rises --overlay-rise over --dur-slow; the cards on
-     the first screen (data-enter) rise in after it, one --stagger apart. Close (data-state="closing"): below.
+     over --dur-base while the projects fade in and rise --overlay-rise over --dur-slow; the cards on
+     the first screen (data-enter) rise in after it, one --stagger apart. The title bar doesn't move: the page's
+     header turns into it (data-turning, below). Close (data-state="closing"): below.
      Each rule's timing belongs to the state it moves toward. */
   .all-projects::backdrop {
     background-color: transparent;
@@ -92,25 +93,27 @@ const { projects, names } = Astro.props;
     background-color: var(--overlay-tint);
     -webkit-backdrop-filter: blur(var(--overlay-blur));
     backdrop-filter: blur(var(--overlay-blur));
+    clip-path: inset(0);
     opacity: 0;
   }
 
   .all-projects:is([data-state='open'], [data-state='closing']) .ap-scrim {
     opacity: 1;
-    transition: opacity var(--dur-base) var(--ease-out);
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      clip-path var(--dur-base) var(--ease-in-out);
   }
 
-  .all-projects .ap-panel {
+  .all-projects [data-ap-cut] {
+    --rise-in: opacity var(--dur-base) var(--ease-out), translate var(--dur-slow) var(--ease-out);
     opacity: 0;
     translate: 0 var(--overlay-rise);
   }
 
-  .all-projects:is([data-state='open'], [data-state='closing']) .ap-panel {
+  .all-projects:is([data-state='open'], [data-state='closing']) [data-ap-cut] {
     opacity: 1;
     translate: none;
-    transition:
-      opacity var(--dur-base) var(--ease-out),
-      translate var(--dur-slow) var(--ease-out);
+    transition: var(--rise-in);
   }
 
   .all-projects [data-enter] {
@@ -161,10 +164,17 @@ const { projects, names } = Astro.props;
     overflow-anchor: none;
   }
 
-  /* The frost leaves the title bar's place at once: the page's header shows through there. */
+  /* The frost leaves the title bar's place first (in the first fifth of the close, before the bar's glass goes): the
+     page's header shows through there. */
   .all-projects[data-exit] .ap-scrim {
+    --clear: min(1, var(--exit) * 25);
     translate: 0 calc(var(--exit) * -1 * var(--exit-way));
-    clip-path: inset(calc(var(--header-height) + var(--exit) * var(--exit-way)) 0 0 0);
+    clip-path: inset(calc(var(--clear) * var(--header-height) + var(--exit) * var(--exit-way)) 0 0 0);
+  }
+
+  /* Closed while it was still opening: it's away from there already. */
+  .all-projects[data-exit][data-turning] .ap-scrim {
+    --clear: 1;
   }
 
   .all-projects[data-exit] .ap-veil {
@@ -200,8 +210,38 @@ const { projects, names } = Astro.props;
       --drift var(--exit-time) var(--ease-sweep);
   }
 
+  /* Closed mid-open, the projects finish rising in as they go. */
+  .all-projects[data-exit] [data-ap-cut] {
+    transition:
+      --exit var(--dur-slow) var(--ease-out),
+      --drift var(--dur-slow) var(--ease-out),
+      var(--rise-in);
+  }
+
+  .all-projects[data-exit][data-state='closing'] [data-ap-cut] {
+    transition:
+      --exit var(--exit-time) var(--ease-lift),
+      --drift var(--exit-time) var(--ease-sweep),
+      var(--rise-in);
+  }
+
+  /* Opening, the title bar's close played backwards (turnBar() in all-projects.ts). Until it's done (data-turning) the
+     frost stays off the bar's place, so the page's header can be seen turning into this one; then it slides in behind
+     the bar's glass. */
+  .all-projects[data-turning]:not([data-exit]) .ap-scrim {
+    clip-path: inset(var(--header-height) 0 0 0);
+  }
+
   .all-projects .ap-bar-glass {
     transition: opacity var(--dur-base) var(--ease-out);
+  }
+
+  .all-projects:not([data-state]) .ap-bar-glass {
+    opacity: 0;
+  }
+
+  .all-projects[data-turning][data-state='open'] .ap-bar-glass {
+    transition: opacity calc(var(--exit-time) * 0.38) var(--ease-in-out) calc(var(--exit-time) * 0.46);
   }
 
   .all-projects[data-state='closing'] .ap-bar-glass {
@@ -301,7 +341,8 @@ const { projects, names } = Astro.props;
 
   /* A shared #all-projects link: open from the first paint, nothing to watch. */
   .all-projects[data-instant] .ap-scrim,
-  .all-projects[data-instant] .ap-panel,
+  .all-projects[data-instant] [data-ap-cut],
+  .all-projects[data-instant] .ap-bar-glass,
   .all-projects[data-instant] .filter-chips,
   .all-projects[data-instant] .card-body,
   .all-projects[data-instant] [data-all-cards] [data-tag] {
@@ -309,7 +350,7 @@ const { projects, names } = Astro.props;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .all-projects .ap-panel,
+    .all-projects [data-ap-cut],
     .all-projects [data-enter] {
       translate: none;
     }
