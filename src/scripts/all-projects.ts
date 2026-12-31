@@ -171,7 +171,7 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
       filter.set(slugs, { animate: true });
     }
     // The whole grid is back while it grows out of the X again.
-    if (closing) for (const part of pulled) part.style.removeProperty('clip-path');
+    if (closing) list.style.removeProperty('clip-path');
     closing = false;
     resetX();
     dialog.dataset.state = 'open';
@@ -196,8 +196,9 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
   };
 
   // Closing pulls every part of the menu into the X: they all shrink toward the middle of it, each from its own
-  // box. The grid is cut to what's on screen first, so cards further down or up don't come into view as it
-  // shrinks. Every box is read before anything is written. A part that's still on its way back from a close
+  // box, and blur right away, so the projects can't be made out as they go. The cards are cut to what's on screen
+  // first, so none from further down or up comes into view (inside the blurred part, so the cut is blurred too).
+  // Every box is read before anything is written. A part that's still on its way back from a close
   // keeps its aim, and its real edges are worked out from the X (its box isn't its real size).
   const pulled = [...dialog.querySelectorAll<HTMLElement>('[data-ap-pull]')];
   const aim = () => {
@@ -208,26 +209,25 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
       const { scale } = getComputedStyle(part);
       const box = part.getBoundingClientRect();
       const whole = scale === 'none' || scale === '1';
-      return { box, whole, size: whole ? 1 : box.width / part.offsetWidth || 1 };
+      return { box, whole };
     });
+    const cards = list.getBoundingClientRect();
+    const size = boxes.at(-1)?.whole ? 1 : cards.width / list.offsetWidth || 1;
     const height = dialog.clientHeight;
     pulled.forEach((part, i) => {
-      const { box, whole, size } = boxes[i];
+      const { box, whole } = boxes[i];
       if (whole) part.style.transformOrigin = `${x.left + x.width / 2 - box.left}px ${middle - box.top}px`;
-      if (part.dataset.apPull !== 'view') return;
-      const edge = (at: number) => middle + (at - middle) / size;
-      const above = Math.max(0, -edge(box.top));
-      const below = Math.max(0, edge(box.bottom) - height);
-      part.style.clipPath = `inset(${above}px -100vw ${below}px -100vw)`;
     });
+    const edge = (at: number) => middle + (at - middle) / size;
+    // Only where there's something to cut: the cards' shadows reach past the list.
+    const cut = (over: number) => (over > 0 ? `${over}px` : '-100vw');
+    list.style.clipPath = `inset(${cut(-edge(cards.top))} -100vw ${cut(edge(cards.bottom) - height)} -100vw)`;
   };
   /** How long the pull takes (ms), from its own transition. */
   const pullTime = () => parseFloat(getComputedStyle(pulled[0]).transitionDuration) * 1000 || 0;
   const unaim = () => {
-    for (const part of pulled) {
-      part.style.removeProperty('transform-origin');
-      part.style.removeProperty('clip-path');
-    }
+    for (const part of pulled) part.style.removeProperty('transform-origin');
+    list.style.removeProperty('clip-path');
   };
 
   const hide = () => {

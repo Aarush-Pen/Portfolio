@@ -34,7 +34,7 @@ const { projects, names } = Astro.props;
        video shows it. A click on the empty area around the grid closes the overlay. -->
   <div class="ap-scrim" aria-hidden="true"></div>
   <!-- Rises into place as it opens (the bar with it). Closing, each data-ap-pull part shrinks into the
-       middle of the X, together as one sheet; the X stays put and goes last. -->
+       middle of the X, together as one blurred sheet; the X stays put and goes last. -->
   <div data-ap-panel class="ap-panel relative">
     <div data-ap-bar class="ap-bar sticky top-0 z-10 border-b border-transparent">
       <!-- The bar's glass is its own box, so it can shrink while the X stays. -->
@@ -66,7 +66,7 @@ const { projects, names } = Astro.props;
       </div>
     </div>
 
-    <div data-ap-pull="view" class="mx-auto w-full max-w-overlay px-gutter pt-6 pb-edge">
+    <div data-ap-pull class="mx-auto w-full max-w-overlay px-gutter pt-6 pb-edge">
       <p data-filter-status aria-live="polite" class="sr-only"></p>
       <p id="all-tech-link-hint" hidden>Filters the projects by it</p>
       <AllProjectsGrid projects={projects} wide />
@@ -81,7 +81,7 @@ const { projects, names } = Astro.props;
      over --dur-base while the panel fades in and rises --overlay-rise over --dur-slow; the cards on
      the first screen (data-enter) rise in after it, one --stagger apart. Close (data-state="closing"): the
      bar's glass, the title, the filter and the grid (data-ap-pull) shrink into the middle of the X as one
-     sheet over --pull-time on --ease-pull, fading on the way, while the frost clears; the X goes last, then
+     sheet over --pull-time on --ease-pull, blurring at once and fading on the way, while the frost clears; the X goes last, then
      the dialog closes (all-projects.ts). Each rule's timing belongs to the state it moves toward. */
   .all-projects::backdrop {
     background-color: transparent;
@@ -131,6 +131,8 @@ const { projects, names } = Astro.props;
   .all-projects {
     /* Everything about the close follows this: the parts, the frost, the X's un-draw and fade. */
     --pull-time: var(--dur-base);
+    /* The parts blur this much right away, so the projects can't be made out as they go. */
+    --pull-blur: 2.5rem;
     /* Chrome's scroll anchoring would jump a scrolled list to its top as the parts get their layers. */
     overflow-anchor: none;
   }
@@ -139,22 +141,32 @@ const { projects, names } = Astro.props;
   .all-projects [data-ap-pull] {
     transition:
       scale var(--dur-slow) var(--ease-entrance),
+      filter var(--dur-slow) var(--ease-entrance),
       opacity var(--dur-base) var(--ease-out);
   }
 
   /* Their layers are ready before they move. */
   .all-projects:has(.ap-close[data-x]) [data-ap-pull],
   .all-projects[data-state='closing'] [data-ap-pull] {
-    will-change: scale, opacity;
+    will-change: scale, filter, opacity;
   }
 
   .all-projects[data-state='closing'] [data-ap-pull] {
     scale: 0;
+    filter: blur(var(--pull-blur));
     opacity: 0;
     transition:
       scale var(--pull-time) var(--ease-pull),
-      opacity calc(var(--pull-time) * 0.5) var(--ease-in-out) calc(var(--pull-time) * 0.4);
+      filter calc(var(--pull-time) * 0.5) var(--ease-glide),
+      opacity calc(var(--pull-time) * 0.5) var(--ease-in-out) calc(var(--pull-time) * 0.1);
     pointer-events: none;
+  }
+
+  /* The bar's glass blurs like the rest: with its own blur of what's behind on, its edges would stay sharp, and
+     Firefox drops frames. The page behind is blurred already (ap-scrim). */
+  .all-projects[data-state='closing'] .glass[data-ap-pull] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   /* The X waits for the rest to arrive. */
@@ -188,6 +200,7 @@ const { projects, names } = Astro.props;
 
     .all-projects[data-state='closing'] [data-ap-pull] {
       scale: none;
+      filter: none;
     }
   }
 
