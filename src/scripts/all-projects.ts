@@ -183,7 +183,7 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
         backTimer = window.setTimeout(() => {
           dialog.removeAttribute('data-turning');
           backTimer = window.setTimeout(endExit, t.baseIn + 50);
-        }, exitTime() + 50);
+        }, turnTime(true) + 50);
       }
       if (filter.selected.length > 0) filter.highlight(filter.selected);
     } else if (hashFor(slugs) !== hashFor(filter.selected)) {
@@ -244,19 +244,19 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
   };
   const exiting = () => cut.getAnimations().filter((a) => (a as CSSTransition).transitionProperty === '--exit');
 
-  /** How long the close takes, and the title bar's turn as the menu opens (--exit-time in AllProjects.astro, ms). */
-  const exitTime = () => {
-    const value = getComputedStyle(dialog).getPropertyValue('--exit-time').trim();
+  /** How long the title bar's turn takes (AllProjects.astro, ms): as long as the close, or quicker as the menu opens. */
+  const turnTime = (opening: boolean) => {
+    const value = getComputedStyle(dialog).getPropertyValue(opening ? '--turn-time' : '--exit-time').trim();
     return parseFloat(value) * (value.endsWith('ms') ? 1 : 1000) || 0;
   };
 
   // The title bar and the page's header, right behind it, turn into each other. Closing: once the X is on its way, the
   // title and the filter roll up and out, and the name and the links roll in one after another. The title and the name have
   // the same type and height, so each also slides the distance between them. All of it ends with the blind. Opening is
-  // the same thing backwards, the X last.
+  // the same thing backwards, the X last, and quicker.
   let bar: Animation[] = [];
   const turnBar = (opening: boolean) => {
-    const time = exitTime();
+    const time = turnTime(opening);
     const easing = readTiming().easeMove;
     const title = dialog.querySelector<HTMLElement>('.ap-title');
     const name = document.querySelector<HTMLElement>('[data-home-link]');
@@ -265,7 +265,7 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
       (item) => item.getClientRects().length > 0,
     );
     const across = title && name ? name.getBoundingClientRect().left - title.getBoundingClientRect().left : 0;
-    /** One part's move while the menu closes, `from` and `to` shares of the close. Opening mirrors it. */
+    /** One part's move while the menu closes, `from` and `to` shares of the time. Opening mirrors it. */
     const go = (el: Element | null, frames: [Keyframe, Keyframe], from: number, to: number) => {
       if (!el) return;
       const [start, end] = opening ? [1 - to, 1 - from] : [from, to];

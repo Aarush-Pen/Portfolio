@@ -152,6 +152,8 @@ const { projects, names } = Astro.props;
 
   .all-projects {
     --exit-time: var(--dur-slow-out);
+    /* Opening, the title bar's turn is quicker than on the way out. */
+    --turn-time: var(--dur-base-out);
     /* The blur's height: from the bottom to halfway to the middle. */
     --veil: 25dvh;
     /* It softens the edge itself too: it runs on this far below. */
@@ -241,7 +243,7 @@ const { projects, names } = Astro.props;
   }
 
   .all-projects[data-turning][data-state='open'] .ap-bar-glass {
-    transition: opacity calc(var(--exit-time) * 0.38) var(--ease-in-out) calc(var(--exit-time) * 0.46);
+    transition: opacity calc(var(--turn-time) * 0.38) var(--ease-in-out) calc(var(--turn-time) * 0.46);
   }
 
   .all-projects[data-state='closing'] .ap-bar-glass {
