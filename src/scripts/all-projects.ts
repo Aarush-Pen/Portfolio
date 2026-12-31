@@ -29,8 +29,8 @@ const HASH = /^#all-projects(?:\?tech=([a-z0-9,-]+))?$/;
 const hashFor = (slugs: readonly string[]) => (slugs.length > 0 ? `#all-projects?tech=${slugs.join(',')}` : '#all-projects');
 /** At most this many cards rise in as it opens (the first screen's). */
 const ENTERING = 6;
-/** The X's press shows for this share of --dur-fast before it collapses (90 ms: closing waits that at most). */
-const PRESS = 0.6;
+/** The X's press shows for this share of --dur-fast before it collapses (60 ms: closing waits that at most). */
+const PRESS = 0.4;
 
 /** How the visitor got into the overlay's history entry: from the page, or landing on the URL. */
 type Arrival = 'pushed' | 'landed';

@@ -129,7 +129,8 @@ const { projects, names } = Astro.props;
   }
 
   .all-projects {
-    --pull-time: calc(var(--dur-slow-out) * 1.1);
+    /* Everything about the close follows this: the parts, the frost, the X's un-draw and fade. */
+    --pull-time: var(--dur-base);
     /* Chrome's scroll anchoring would jump a scrolled list to its top as the parts get their layers. */
     overflow-anchor: none;
   }
@@ -167,7 +168,7 @@ const { projects, names } = Astro.props;
       color var(--io-base) var(--io-ease),
       border-color var(--io-base) var(--io-ease),
       scale var(--io-fast) var(--io-ease),
-      opacity var(--dur-fast-out) var(--ease-in-out) calc(var(--pull-time) - var(--dur-fast-out));
+      opacity calc(var(--pull-time) * 0.35) var(--ease-in-out) calc(var(--pull-time) * 0.65);
   }
 
   /* A shared #all-projects link: open from the first paint, nothing to watch. */
@@ -285,7 +286,7 @@ const { projects, names } = Astro.props;
      settles (--io-pop; --x-turn, polish 2h). Back at the -out timing with --ease-in-out. A close
      with the X or the keyboard (all-projects.ts): data-x="press" holds the button at .88, then
      data-x="collapse" un-draws the four half strokes toward the center while the X turns 45° more, over the
-     last --dur-base-out of the pull. Reduced motion: the colors only, at once. */
+     second half of the pull. Reduced motion: the colors only, at once. */
   .all-projects .ap-close {
     /* The turn's duration: slow enough that the spring's ease and settle show. */
     --x-turn: var(--io-slow);
@@ -304,13 +305,13 @@ const { projects, names } = Astro.props;
 
   /* The X un-draws as the menu arrives in it. */
   .all-projects .ap-close[data-x='collapse'] {
-    --io-base: var(--dur-base-out);
+    --io-base: calc(var(--pull-time) * 0.5);
     --io-ease: var(--ease-in-out);
     --io-pop: var(--ease-in-out);
   }
 
   .all-projects .ap-close[data-x='collapse'] :is(.ap-close-x, .ap-close-x path) {
-    transition-delay: calc(var(--pull-time) - var(--dur-base-out));
+    transition-delay: calc(var(--pull-time) * 0.5);
   }
 
   .all-projects .ap-close-disc {
