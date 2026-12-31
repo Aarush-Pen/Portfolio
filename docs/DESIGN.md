@@ -2213,10 +2213,11 @@ scrolled to the end:       All projects 8   ░ript ×] [Stripe ×] [Supabase ×
 
 **Open and close.**
 - Open: `showModal()`, then, once the closed state is styled, `data-state="open"`. The frost fades in over
-  `--dur-base`; the projects (`data-ap-cut`) fade in over `--dur-base` and rise `--overlay-rise` (24 px)
-  over `--dur-slow`; the cards on the first screen (`data-enter`, six at most) rise 16 px
-  (`--reveal-card-rise`) and fade in over `--dur-slow`, one `--stagger` apart from one stagger in. All
-  `--ease-out`; done by ~660 ms with six cards (1440), ~500 ms with two (390).
+  `--open-fade` (`--dur-slow`, 420 ms); the projects (`data-ap-cut`) fade in over the same and rise `--overlay-rise` (24 px)
+  over `--open-rise` (`--dur-slow-out`, 546 ms); the cards on the first screen (`data-enter`, six at most) rise 16 px
+  (`--reveal-card-rise`) and fade in over `--open-rise`, one `--stagger` apart from one stagger in. All
+  `--ease-out`; done by ~790 ms with six cards (1440), ~630 ms with two (390). (240 and 420 ms until Smooth entrances; Aarush: slightly
+  slower. The frost is 90% there at 140 ms, not 80.)
   - **The title bar doesn't arrive: the page's header turns into it** (Smooth entrances, Aarush). It's the close's title bar played
     backwards (below; `turnBar(true)`, each part's share mirrored), quicker: `--turn-time` (`--dur-base-out`, 312 ms): the links and Resume roll out, the name
     turns into "All projects", the filter rolls in, the X's ring grows and its strokes draw last. The bar itself never moves;
@@ -2226,8 +2227,10 @@ scrolled to the end:       All projects 8   ░ript ×] [Stripe ×] [Supabase ×
     frame. The close slides it out the same way in its first fifth.
   - Closed mid-open, the bar turns back from where it is. A shared link opens with the bar in place, no turn. Reduced motion: at once.
   - Measured (`qa/smooth-entrances/open.mjs`, `open-body.mjs`, `open-video.mjs`; three engines, 1440, 700 and 390): the bar never moves, title and name
-    never add up to less than 85%, focus is on the X from the start; the frost, the list and the cards are where the build before had them
-    at nine moments; layout shift 0.
+    never add up to less than 85%, focus is on the X from the start; `open-body.mjs` compares the body and the bar with an
+    earlier build; layout shift 0.
+  - The turn's clock starts with the first frame. WebKit starts a Web Animation at the last frame before the click, so after the work of
+    opening the menu 85% of the turn was over before any of it was drawn; the script sets `startTime` there.
   Fixed in Smooth entrances: the cards' rise wasn't playing in any browser. Their starting style was never applied before the
   open one (only the panel's was read), and after a real click WebKit measured them a page's scroll too low, so none was marked
   (`qa/smooth-entrances/enter-cards.mjs`).

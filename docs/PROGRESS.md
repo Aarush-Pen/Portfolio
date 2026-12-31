@@ -430,6 +430,8 @@ Smooth entrances (feat/smooth-entrances):
   the name (Aarush). The filter gives way to the links, Resume and the menu button (Claude's reading of "the entire title").
 - 2026-12-31 - Smooth entrances: opening All projects plays the title bar's close backwards, so the page's header turns into it; the body's
   entrance stays as it was (Aarush). It takes 312 ms, the close 546 (Aarush: quicker).
+- 2026-12-31 - Smooth entrances: the menu's frost and projects come in slightly slower, 420 ms for the fade and 546 for the rise (Aarush);
+  the title bar keeps its 312.
 - 2026-12-31 - Smooth entrances: the blur's height is a quarter of the screen for the whole close (Claude's reading of "from the bottom to halfway to
   the middle"), and it doesn't shrink with the menu.
 - 2026-12-31 - Smooth entrances: the X's press before a close shows for 60 ms, not 90 (Aarush: a lot quicker).
