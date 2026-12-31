@@ -1321,7 +1321,7 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 | `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Reversals (hover-out), fills both ways (polish 2h: they accelerate and settle), background loops |
 | `--ease-glide` | `cubic-bezier(0.22, 0.61, 0.36, 1)` | The project image's zoom only, in and back (8.15 C8): follows the card's tilt (a .12 lerp per frame) |
 | `--ease-in` | `cubic-bezier(0.55, 0, 1, 0.45)` | Exits (polish 2h): something leaving the page (the mobile menu's close, a removed filter chip and the copy hint hiding). Not the All projects menu since Smooth entrances |
-| `--ease-pull` | `cubic-bezier(0.45, 0, 0.3, 1)` | The All projects menu closing into its X (8.21): gathers itself, runs, lands softly |
+| `--ease-lift` | `cubic-bezier(0.45, 0, 0.75, 0.15)` | The All projects menu closing (8.21): starts slowly, snaps away at the end. Softer than `--ease-in` |
 | `--ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Small pops only (polish 2h): a press released, the email's copy icon popping in, the overlay X's turn (via `--io-pop`). Overshoots ~10% |
 | `--ease-bounce` | `linear(0, 0.232 2.5%, … 2.250 37.5%, … 1.005 97.5%, 1)` (41 stops, tokens.css) | The link arrows only (polish 2h, via `--io-bounce`): out to 2.25x the move (~4.5 px for 2 px), decelerating into a rounded peak at 38% of the time, then an S-curve back that slows into the rest. Two sine halves sampled every 2.5%. Without `linear()` (Safari < 17.2) it falls back to `--ease-spring` |
 | `--dur-fast` / `--dur-fast-out` | 150 / 195 ms | Colors, arrows, icon pops, press, nav letters |
@@ -1362,7 +1362,8 @@ Rules:
 - Only `transform` and `opacity` animate, plus: the grid glow's mask and color custom properties,
   the nav letters' `color`, the existing link fills (`clip-path`, `stroke-dashoffset`, link
   `color`), the project title's shimmer (`background-position`, M9b), the All projects X's `color`
-  and its strokes' `stroke-dashoffset` (polish 2f, 8.35), the technology filter's grey and the All projects menu's blur as it closes (`filter`, 8.21) and its row's fades (two registered
+  and its strokes' `stroke-dashoffset` (polish 2f, 8.35), the technology filter's grey (`filter`, 8.21), the All projects menu's close (`--exit`, a registered number in
+  `translate`, `transform` and two `clip-path`s; `top` in WebKit) and its row's fades (two registered
   lengths in a mask), and a contribution day's `--day-scale` (polish 2j, 8.40: a registered
   number its tooltip divides back out; one element at a time). `will-change` only while interacting (exceptions: 8.2, and pieces waiting for
   their entrance, 8.39). No layout shift.
@@ -1683,7 +1684,7 @@ hover or keyboard focus of its own link:
 | Email press | CopyEmailButton | fill `clip-path`, labels `transform`, then the check `stroke-dashoffset` | slow, then base; holds 1.5 s | reverse: base, then slow |
 | Press | Button, ResumeButton, SocialLink, CopyEmailButton, tech tiles, the technology filter's button, chips and actions (`press` + `press-timing`) | `scale(.97)` (.98 until polish 2h) | fast, ease-out | back on ease-spring (polish 2h): fast while still hovered, fast-out otherwise; overshoots to ~1.003 |
 | Overlay X hover (polish 2f, 8.35) | the All projects close button | frosted disc `opacity`; X and ring `color` → accent; X `rotate: 90deg`, `scale: 1.15` (1.08 until polish 2h) | disc and colors base, ease-out; the turn and grow together, slow, ease-spring (polish 2h: to ~99° and back to 90°) | disc and colors base-out; turn and grow slow-out; ease-in-out |
-| Overlay X close (polish 2f) | the same, closed with it or the keyboard | button `scale: .88` (press), then the strokes' `stroke-dashoffset` (un-draw toward the center) and the X's `rotate(45deg)` more | press fast, ease-out, the overlay's close waiting ≤ 60 ms for it; collapse over the second half of the pull, ease-in-out (Smooth entrances, 8.21) | — (closed) |
+| Overlay X close (polish 2f) | the same, closed with it or the keyboard | button `scale: .88` (press), then the strokes' `stroke-dashoffset` (un-draw toward the center) and the X's `rotate(45deg)` more | press fast, ease-out, the overlay's close waiting ≤ 60 ms for it; collapse over the first 60% of the close, ease-in-out (Smooth entrances, 8.21) | — (closed) |
 | Project card | ProjectCard (M9b, 8.15) | lift, ring, glare, title grow and shimmer, image zoom, tag lift, tilt, magnet (the glass is the same at rest and hovered since polish 2a) | 0 / 60 / 120 / 160 + 40·i ms, base, slow, fast; shimmer 630 ms `--ease-sweep` (M9c) | -out partners, all at once |
 | First-scroll entrance (8.39) | every piece after the hero | `opacity`, `translate: 0 28px → 0` | slow × 2 (0.84 s), ease-entrance, 320 ms of steps at most, once, 20% up the screen | — |
 | Featured parallax (M9c) | the Projects section's first card's image (M9e: `data-parallax`) | `translate: 0 -4% → 4%` (image at `scale` 1.1) | follows its time on screen (view timeline) | — |
@@ -2219,32 +2220,34 @@ scrolled to the end:       All projects 8   ░ript ×] [Stripe ×] [Supabase ×
   Fixed in Smooth entrances: the cards' rise wasn't playing in any browser. Their starting style was never applied before the
   open one (only the panel's was read), and after a real click WebKit measured them a page's scroll too low, so none was marked
   (`qa/smooth-entrances/enter-cards.mjs`).
-- Close (Smooth entrances, Aarush; a fade until then): the menu is pulled into its X. The bar's glass, the title, the filter
-  and the grid (`data-ap-pull`) shrink toward the middle of the X as one sheet, over `--pull-time` (`--dur-base`,
-  240 ms; 0.6 s in the first version, Aarush: a lot quicker) on `--ease-pull`, while the frost clears and the page comes back into focus.
-  The X stays put, un-draws as they arrive (8.35) and goes last. Then `close()`.
-  - They blur at once, so the projects can't be made out as they go (Aarush: it should look like it's just vanishing):
-    `filter: blur()` to `--pull-blur` (40 px) over the first half of the pull on `--ease-glide`, about 11 px after one 60 fps frame. They
-    fade from a tenth to six tenths of the way.
-  - The bar's glass drops its own `backdrop-filter` meanwhile: with it, the glass's edges stayed sharp and Firefox dropped more
-    frames. The page behind is blurred already.
-  - Each part is its own box with its own `transform-origin`, the X's middle (`aim()` in all-projects.ts). The list of cards is first cut to
-    what's on screen (`clip-path`, inside the blurred part, so the cut is soft), so no card from further down or up comes into view as it shrinks.
-  - It ends on the pull's own `transitionend`. A timer is only there for a pull that never runs: it waits for one that a busy
-    phone started late.
-  - `overflow-anchor: none`: as the parts got their layers (`will-change`), Chrome's scroll anchoring moved a list
-    that was scrolled a little up by as much as 65 px, just as the X was pressed.
-  - To change it: `--pull-time` (AllProjects.astro; the blur, the frost, the X's un-draw and its fade follow it), `--pull-blur` beside it, and
-    `--ease-pull` (tokens.css).
-  - Measured (`qa/smooth-entrances/close.mjs`, `reopen.mjs`; eight projects, three engines, 1440, 700 and 390; the X, Esc, Enter, the
-    backdrop and Back; the list scrolled, filters chosen): every part shrinks toward the X's middle at the same scale and never grows back; the
-    largest change of scale in a 60 fps frame is 0.17 (0.07 at 0.6 s); it's tiny and invisible before the dialog goes; the page keeps its place to the
-    pixel, focus returns, no inline style stays. From the start of the pull to the dialog's close: 270-304 ms in Chrome, 262-371 in a Firefox
-    window, which can drop the last frame or two. At 6x CPU slowdown (measured at 0.6 s) it starts late but still plays in full.
-    The blur costs Chrome nothing (`close-perf.mjs`, `first-close.mjs`: a full 30 frames at 120 Hz, also on a browser's first close); Firefox
-    runs at about 55 fps with it at 1440 @2x, 100 or more without. Opened, it matches main but for antialiasing on the X's ring and an icon.
-- Reopened mid-close (Back then Forward), it grows back out of the X with the whole list, over `--dur-slow`; closed again on the
-  way, it turns around and the grid is cut again. Closed mid-open, it shrinks from where it is. Reduced motion: no rise, stagger or pull; opens and closes at once.
+- Close (Smooth entrances, Aarush; a fade until then, and for a while a shrink into the X): the menu goes up like a blind.
+  Its bottom edge rises from the bottom of the screen past the top, slowly at first and then away: `--exit-time`
+  (`--dur-base-out`, 312 ms) on `--ease-lift`. Below the edge the page is there, sharp. Then `close()`.
+  - **The blur** rides on the edge (`.ap-veil`): full at the edge, none a quarter of the screen higher up (`--veil`, halfway from
+    the bottom to the middle), taking in everything as it goes. Four layers of `backdrop-filter` (2, 5, 12, 28 px), each starting
+    further down behind a gradient mask, so it builds up evenly. It runs 48 px past the edge (`--veil-tail`), which softens the edge
+    itself. It fades in over the first 40% and isn't there at all while the menu is open.
+  - **The content** drifts up 112 px (`--exit-drift`) on the same curve, and the list fades out from 45% of the way. The bar doesn't
+    fade: cards would show through it. It leaves over the top.
+  - **One number** moves it all: `--exit` (0 to 1), a registered property that the frost, the bar, the list, the panel and the blur each
+    run with the same timing. A number never goes to the compositor, so every part is on the same frame: their edges are never more than
+    1.5 px apart.
+  - The bar and the list are cut at the edge separately (`data-ap-cut`, `clip-path`, `--below` from the script): one clip around both
+    switched the bar's own blur off in Chrome.
+  - WebKit stops drawing masked blurs while what holds them is translated, so there the blur moves by `top`. Chrome would count that as
+    layout shift after Back, so everyone else gets `translate`. Firefox gets two layers instead of four: they cost it a third
+    of its frames on a large screen.
+  - `overflow-anchor: none`: scroll anchoring nudged a scrolled list as the close started.
+  - It ends on its own `transitionend`. A timer is only there for a close that never runs: it waits for one a busy phone started late.
+  - To change it (AllProjects.astro): `--exit-time` for how long, `--veil` for the blur's height, `--exit-drift` for how far the projects move;
+    `--ease-lift` (tokens.css) for the curve.
+  - Measured (`qa/smooth-entrances/close.mjs`, `reopen.mjs`, `close-video.mjs`, `close-perf.mjs`; eight projects, three engines, 1440, 700
+    and 390; the X, Esc, Enter, the backdrop and Back; the list scrolled, at its end, filters chosen): the edge only rises, and is less than a
+    quarter of the way at half time; the page keeps its place to the pixel, focus returns, nothing is left behind, layout shift 0. 332-365 ms in
+    Chrome from the start to the dialog's close. At 1440 @2x Chrome draws 29-38 frames at 120 Hz (38 without the blur), Firefox 11-18. WebKit's and
+    Firefox's screenshots leave background blur out: check them by video.
+- Reopened mid-close (Back then Forward), it comes back down with the list where it was, over `--dur-slow`; closed again on the way, it turns
+  around. Reduced motion: no rise, stagger or blind; opens and closes at once.
 - A shared link opens it from the first paint (an inline script after the dialog, `data-instant`): its chips in the
   link's order, the row at its width and faded, the cards in their order and colors, the tags marked. CLS 0.
 - The cursor glow fades out while it's open (`html[data-overlay]`), so nothing moves under the frost.
@@ -2921,14 +2924,14 @@ symmetric, so the turn shows only while it moves.
    once), at `--dur-fast` with `--ease-out`.
 2. Collapse: `data-x="collapse"` un-draws the four half strokes toward the center (`stroke-dashoffset`
    0 → 9.5, which stops short of leaving a dot) while the X turns 45° more (`transform`, on top of its
-   hover turn), over the second half of the pull on `--ease-in-out`, so it vanishes as the menu arrives in it.
-   The button itself fades last (the pull's last third). The menu's close (8.21) starts at the same moment.
+   hover turn), over the first 60% of the close on `--ease-in-out`, so it's gone before the edge gets there. The menu's
+   close (8.21) starts at the same moment.
 - The press shows for 0.4 × `--dur-fast` (60 ms; 90 until Smooth entrances) before the collapse, counted from when the X went down: a
   click (or Space) held that long collapses at once on release; Enter, Esc and a quick tap wait up to
   60 ms. Closing never waits longer.
 - A second click, Esc or key during the press does nothing more. Reopened mid-collapse (Back, then
   Forward), the X redraws; once closed, it resets at once (hidden).
-- The backdrop and browser Back close without the press or collapse (the X holds still and fades last).
+- The backdrop and browser Back close without the press or collapse (the X leaves with the bar).
 - Touch: no hover look (the `interact:` media gate, and the quiet focus after a tap open, 8.21); a tap
   plays the press and the collapse.
 - Reduced motion: no turn, scale, press or un-draw; the colors and the disc change at once, and the
@@ -3088,7 +3091,7 @@ Durations, effects and reduced motion are unchanged. The one change in effect is
   their timing.
 - Measured (`qa/polish-2h/pops.mjs`): the GitHub arrow is past 2.5 px at 50 ms, peaks at 4.50 px at
   ~130 ms, is back to 2.9 px at 250 ms and settles at 2 px at 336 ms (the fill ends at 420); the X reaches 61° at 80 ms, 98.8° at 240 ms and settles at 90° at 420 ms.
-- **Exits**: `--ease-in` for the menu's close fade, the overlay's close (until Smooth entrances: it's pulled into its X now, 8.21), the tech pill and the copy hint hiding, and cards leaving the grid (`tech-order.ts` sink,
+- **Exits**: `--ease-in` for the menu's close fade, the overlay's close (until Smooth entrances: `--ease-lift` now, 8.21), the tech pill and the copy hint hiding, and cards leaving the grid (`tech-order.ts` sink,
   `easeIn` in `readTiming`).
 - **Reversals**: the nav wave's in-passing letters come back on `--ease-in-out` (they went back on
   ease-out), and the metric flicker's dips run on `--ease-in-out` per keyframe (they were linear).
