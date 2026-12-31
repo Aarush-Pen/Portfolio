@@ -192,7 +192,7 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
     }
     // Opened again before it had gone: it comes back down, then the exit's styles go.
     if (closing) {
-      for (const move of bar) move.reverse();
+      turnBack();
       backTimer = window.setTimeout(endExit, t.slowOut + 100);
     }
     closing = false;
@@ -231,7 +231,7 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
     dialog.toggleAttribute('data-exit', true);
     if (closeButton) closeButton.dataset.x = 'collapse';
     for (const part of [cut, veil, ...veil.children]) void getComputedStyle(part).opacity;
-    if (bar.length > 0) for (const move of bar) move.reverse();
+    if (bar.length > 0) turnBack();
     else turnBar(false);
   };
   const endExit = () => {
@@ -242,6 +242,7 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
     cut.style.removeProperty('--below');
     for (const move of bar) move.cancel();
     bar = [];
+    unseen = [];
   };
   const exiting = () => cut.getAnimations().filter((a) => (a as CSSTransition).transitionProperty === '--exit');
 
@@ -256,7 +257,21 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
   // the same type and height, so each also slides the distance between them. All of it ends with the blind. Opening is
   // the same thing backwards, the X last, and quicker.
   let bar: Animation[] = [];
+  /** The moves that haven't been drawn yet. */
+  let unseen: Animation[] = [];
+  // From wherever it is, the other way.
+  const turnBack = () => {
+    unseen = [];
+    for (const move of bar) move.reverse();
+  };
   const turnBar = (opening: boolean) => {
+    // The clock starts with the first frame, as it does by itself in Chrome and Firefox (still unset here). WebKit's has
+    // started at the last frame before the click, so with the work of opening the menu in between, most of the turn
+    // was over before any of it was drawn.
+    requestAnimationFrame(() => {
+      for (const move of unseen) if (move.startTime !== null) move.startTime = performance.now();
+      unseen = [];
+    });
     const time = turnTime(opening);
     const easing = readTiming().easeMove;
     const title = dialog.querySelector<HTMLElement>('.ap-title');
@@ -271,7 +286,9 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
       if (!el) return;
       const [start, end] = opening ? [1 - to, 1 - from] : [from, to];
       const options = { duration: (end - start) * time, delay: start * time, easing, fill: 'both' as const };
-      bar.push(el.animate(opening ? [frames[1], frames[0]] : frames, options));
+      const move = el.animate(opening ? [frames[1], frames[0]] : frames, options);
+      bar.push(move);
+      unseen.push(move);
     };
     const here = { opacity: 1, translate: '0px 0px' };
     const away = (x: number, y: number) => ({ opacity: 0, translate: `${x}px ${y}px` });
