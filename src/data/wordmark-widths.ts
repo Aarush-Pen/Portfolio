@@ -1,7 +1,7 @@
 /**
  * Advance widths (em) of the footer wordmark's font, Manrope 800, for printable ASCII and the Latin-1 letters:
- * per character the wider of Manrope and 'Manrope Fallback' (Arial Bold, size-adjusted; fonts are `optional`,
- * so either may render). Footer.astro adds them up to size the name to the column at build time, with no
+ * per character the wider of Manrope and 'Manrope Fallback' (Arial Bold, size-adjusted; it
+ * shows when the font is missing or over 3 seconds late). Footer.astro adds them up to size the name to the column at build time, with no
  * script (DESIGN.md 4.8). Kerning only narrows a word, so the sum is an upper bound: "Aarush Penmetsa" is 8.87
  * here, 8.65 in Manrope and 8.52 in the fallback. Measured in Chrome (polish/elements,
  * qa/elements/wordmark-widths.mjs); a character not listed counts as the widest one.
