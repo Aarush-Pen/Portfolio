@@ -127,9 +127,10 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
   let ownClose = false;
 
   // The cards on the first screen rise in, one --stagger apart; the rest are in place already.
-  // Every position is read before anything is written: a read after a write restyles again.
+  // Every position is read before anything is written: a read after a write restyles again. From the menu's own
+  // top: after a real click, WebKit still counts the scroll of the page that has just been locked in both.
   const markEntering = () => {
-    const bottom = dialog.clientHeight;
+    const bottom = dialog.getBoundingClientRect().top + dialog.clientHeight;
     const first = [...list.children]
       .slice(0, ENTERING)
       .filter((card) => card.getBoundingClientRect().top < bottom) as HTMLElement[];
@@ -161,8 +162,9 @@ export function setUpAllProjects(dialog: HTMLDialogElement, opener: HTMLAnchorEl
       // The chips have a size only now.
       filter.refresh();
       if (!reduce.matches) markEntering();
-      // The closed state has to be styled before the open one, or there's nothing to transition from.
-      void getComputedStyle(panel).opacity;
+      // The closed state has to be styled before the open one, or there's nothing to transition from. The cards
+      // too: reading the panel's style leaves theirs waiting, and they'd skip their rise.
+      for (const part of [panel, ...list.querySelectorAll('[data-enter]')]) void getComputedStyle(part).opacity;
       if (filter.selected.length > 0) filter.highlight(filter.selected);
     } else if (hashFor(slugs) !== hashFor(filter.selected)) {
       // Open already (or closing, and opened again): the cards move to the new choice.
