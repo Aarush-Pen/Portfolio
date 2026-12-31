@@ -1362,7 +1362,7 @@ Rules:
 - Only `transform` and `opacity` animate, plus: the grid glow's mask and color custom properties,
   the nav letters' `color`, the existing link fills (`clip-path`, `stroke-dashoffset`, link
   `color`), the project title's shimmer (`background-position`, M9b), the All projects X's `color`
-  and its strokes' `stroke-dashoffset` (polish 2f, 8.35), the technology filter's grey (`filter`, 8.21) and its row's fades (two registered
+  and its strokes' `stroke-dashoffset` (polish 2f, 8.35), the technology filter's grey and the All projects menu's blur as it closes (`filter`, 8.21) and its row's fades (two registered
   lengths in a mask), and a contribution day's `--day-scale` (polish 2j, 8.40: a registered
   number its tooltip divides back out; one element at a time). `will-change` only while interacting (exceptions: 8.2, and pieces waiting for
   their entrance, 8.39). No layout shift.
@@ -2221,20 +2221,28 @@ scrolled to the end:       All projects 8   ░ript ×] [Stripe ×] [Supabase ×
   (`qa/smooth-entrances/enter-cards.mjs`).
 - Close (Smooth entrances, Aarush; a fade until then): the menu is pulled into its X. The bar's glass, the title, the filter
   and the grid (`data-ap-pull`) shrink toward the middle of the X as one sheet, over `--pull-time` (`--dur-base`,
-  240 ms; 0.6 s in the first version, Aarush: a lot quicker) on `--ease-pull`, and fade over the middle half of it, while the frost clears and the page comes back into focus.
+  240 ms; 0.6 s in the first version, Aarush: a lot quicker) on `--ease-pull`, while the frost clears and the page comes back into focus.
   The X stays put, un-draws as they arrive (8.35) and goes last. Then `close()`.
-  - Each part is its own box with its own `transform-origin`, the X's middle (`aim()` in all-projects.ts). The grid is first cut to
-    what's on screen (`clip-path`), so no card from further down or up comes into view as it shrinks.
+  - They blur at once, so the projects can't be made out as they go (Aarush: it should look like it's just vanishing):
+    `filter: blur()` to `--pull-blur` (40 px) over the first half of the pull on `--ease-glide`, about 11 px after one 60 fps frame. They
+    fade from a tenth to six tenths of the way.
+  - The bar's glass drops its own `backdrop-filter` meanwhile: with it, the glass's edges stayed sharp and Firefox dropped more
+    frames. The page behind is blurred already.
+  - Each part is its own box with its own `transform-origin`, the X's middle (`aim()` in all-projects.ts). The list of cards is first cut to
+    what's on screen (`clip-path`, inside the blurred part, so the cut is soft), so no card from further down or up comes into view as it shrinks.
   - It ends on the pull's own `transitionend`. A timer is only there for a pull that never runs: it waits for one that a busy
     phone started late.
   - `overflow-anchor: none`: as the parts got their layers (`will-change`), Chrome's scroll anchoring moved a list
     that was scrolled a little up by as much as 65 px, just as the X was pressed.
-  - To change it: `--pull-time` (AllProjects.astro; the frost, the X's un-draw and its fade follow it) and `--ease-pull` (tokens.css).
+  - To change it: `--pull-time` (AllProjects.astro; the blur, the frost, the X's un-draw and its fade follow it), `--pull-blur` beside it, and
+    `--ease-pull` (tokens.css).
   - Measured (`qa/smooth-entrances/close.mjs`, `reopen.mjs`; eight projects, three engines, 1440, 700 and 390; the X, Esc, Enter, the
     backdrop and Back; the list scrolled, filters chosen): every part shrinks toward the X's middle at the same scale and never grows back; the
     largest change of scale in a 60 fps frame is 0.17 (0.07 at 0.6 s); it's tiny and invisible before the dialog goes; the page keeps its place to the
     pixel, focus returns, no inline style stays. From the start of the pull to the dialog's close: 270-304 ms in Chrome, 262-371 in a Firefox
-    window, which can drop the last frame or two. At 6x CPU slowdown (measured at 0.6 s) it starts late but still plays in full. Opened, it matches main but for antialiasing on the X's ring and an icon.
+    window, which can drop the last frame or two. At 6x CPU slowdown (measured at 0.6 s) it starts late but still plays in full.
+    The blur costs Chrome nothing (`close-perf.mjs`, `first-close.mjs`: a full 30 frames at 120 Hz, also on a browser's first close); Firefox
+    runs at about 55 fps with it at 1440 @2x, 100 or more without. Opened, it matches main but for antialiasing on the X's ring and an icon.
 - Reopened mid-close (Back then Forward), it grows back out of the X with the whole list, over `--dur-slow`; closed again on the
   way, it turns around and the grid is cut again. Closed mid-open, it shrinks from where it is. Reduced motion: no rise, stagger or pull; opens and closes at once.
 - A shared link opens it from the first paint (an inline script after the dialog, `data-instant`): its chips in the

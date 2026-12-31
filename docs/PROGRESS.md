@@ -409,7 +409,7 @@ Smooth entrances (feat/smooth-entrances):
   been still for 250 ms. A fast scroll or a jump plays every entrance it passed, in full.
 - [x] The roles, education tile, cards and projects' buttons really fade in Chrome (they popped in since Pinned sections).
 - [x] The first visit opens in Manrope and Inter, never Arial: the page waits for its fonts, 3 seconds at most.
-- [x] All projects closes into its X as one sheet, 240 ms. As it opens, the first cards rise in after the panel again.
+- [x] All projects closes into its X as one sheet, 240 ms, blurring at once. As it opens, the first cards rise in after the panel again.
 - [x] The Tech stack section's heading reads "Tech Stack". Measured in DESIGN.md 2.4, 8.21, 8.39.
 
 ## Decisions
@@ -423,6 +423,8 @@ Smooth entrances (feat/smooth-entrances):
   `optional`, which left some first visits in Arial. Font files are cached for a year: a changed file needs a new name.
 - 2026-12-31 - Smooth entrances: All projects is pulled into its X as it closes (Aarush) - replaces polish 2f's fade on ease-in.
 - 2026-12-31 - Smooth entrances: the close takes 240 ms, not 600, and the X's press 60 ms, not 90 (Aarush: a lot quicker, still on a curve).
+- 2026-12-31 - Smooth entrances: the menu blurs quickly as it closes, so it seems to vanish and the projects can't be seen
+  going into the X (Aarush).
 - 2026-12-31 - Smooth entrances: the heading is "Tech Stack", with a capital S (Aarush), an exception to the locked content.
 - 2026-12-31 - Smooth entrances: the accent line under each title keeps having no entrance (Aarush).
 - 2026-12-31 - Smooth entrances: the menu's first cards rise in as designed in M9e (Aarush) - the rise wasn't playing in any browser.
