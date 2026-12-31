@@ -24,7 +24,7 @@
 - [x] Projects section (feat/projects-section)
 - [x] Technology filter (feat/tech-filter)
 - [x] Pinned sections (feat/pinned-sections)
-- [ ] Smooth entrances (feat/smooth-entrances)
+- [x] Smooth entrances (feat/smooth-entrances)
 
 ## Tweaks backlog
 Small polish items, worked in batches (one branch per batch, one commit per tweak). Nothing open.
@@ -59,7 +59,8 @@ Polish 2b2: reload scroll jump fix (chore/polish-2b2):
   scrolling; only a fresh visit to a shared link lands on the projects (at once, under the header);
   `#all-projects` reopens the overlay with the page behind at the top. Back/Forward still return to
   where each entry was left. Scroll-spy and the nav wave never write to the URL. Inter is preloaded and
-  both fonts are `optional`, so no font swap moves the page (DESIGN.md 2.4, 8.27, 8.28).
+  both fonts are `optional`, so no font swap moves the page (DESIGN.md 2.4, 8.27, 8.28; since Smooth entrances the page waits
+  for them instead).
 
 Polish 2c: nav color wave in sync with scrolling (chore/polish-2c):
 - [x] The nav's purple slides like one color in the direction of travel: moving right, the old item
@@ -403,8 +404,31 @@ Pinned sections (feat/pinned-sections):
 - [x] Nav links land a title exactly on its pin, tabbing backwards never hides a control, and the menu and overlay move
   nothing behind them (in Firefox too, where the header used to jump). Lighthouse mobile 100 ×3. Measured in DESIGN.md 8.52.
 
+Smooth entrances (feat/smooth-entrances):
+- [x] Every piece fades in and rises 28 px over 0.84 s, starting a fifth of the way up the screen, or once the page has
+  been still for 250 ms. A fast scroll or a jump plays every entrance it passed, in full.
+- [x] The roles, education tile, cards and projects' buttons really fade in Chrome (they popped in since Pinned sections).
+- [x] The first visit opens in Manrope and Inter, never Arial: the page waits for its fonts, 3 seconds at most.
+- [x] All projects closes into its X as one sheet, 0.6 s. Opening is unchanged. Measured in DESIGN.md 2.4, 8.21, 8.39.
+
 ## Decisions
 (date - decision - why)
+- 2026-12-31 - Smooth entrances: one fade and rise for every piece, slower and later, so each is seen; no scale, letter-spacing or
+  masks (Aarush) - replaces polish 2i's masked heading lines, letter-spacing, tile and circle pops and the timeline rule's
+  draw. The calendar keeps its column wipe.
+- 2026-12-31 - Smooth entrances: a fast scroll or a jump skips nothing; everything passed plays its full entrance at once (Aarush) -
+  replaces polish/motion-skim's start below the screen and its skipping. `qa/motion-skim` is retired.
+- 2026-12-31 - Smooth entrances: fonts are `block` and the page waits for them, 3 seconds at most (Aarush) - replaces polish 2b2's
+  `optional`, which left some first visits in Arial. Font files are cached for a year: a changed file needs a new name.
+- 2026-12-31 - Smooth entrances: All projects is pulled into its X as it closes (Aarush) - replaces polish 2f's fade on ease-in.
+- 2026-12-31 - Smooth entrances: a piece gets the pinned sections' leaving fade only once it has played, and never while it's
+  halfway under the header (Claude) - both move the same opacity, and Chrome skipped the entrance altogether.
+- 2026-12-31 - Smooth entrances: the hero intro waits for the page's first frame as well as the fonts (Claude) - WebKit's first
+  paint took part of it.
+- 2026-12-31 - Smooth entrances, All projects close (Claude): the fallback timer waits for a pull that started late; closing again
+  while it grows back cuts the grid again; scroll anchoring is off in the menu, since Chrome moved a slightly scrolled list
+  as the X was pressed.
+
 - 2026-12-30 - Pinned sections: titles pin from 640 px of height, in their own column from 1024 px and as a row under the header
   below; position: sticky and scroll-driven animations, no script (Aarush's CSS and values). Experience never starts dimmed,
   Activity never fades out (Aarush).
@@ -1659,8 +1683,6 @@ Pinned sections (feat/pinned-sections):
   applies from 768 up; "all widths" there means 768 and 1440.
 
 ## Open questions for Aarush
-- Motion skim: at normal speed headings still take 630 ms to rise (pace 1.5 on `--dur-slow`), so a section
-  is fully in after ~600 ms, not ~250. Lower `--reveal-pace` (1.0: headings 420 ms) or leave it?
 - M11 fresh-eyes review, left for you (each reverses an earlier call, so I didn't change them):
   - (polish/elements tried counts instead; Aarush kept the arrow.) The ↗ on the mobile tech chips read as "leads off the site, but where?" (they open All projects with it
     first). Keep it, swap it for another cue, or drop it (M9d after-PR)?
@@ -1729,8 +1751,12 @@ Pinned sections (feat/pinned-sections):
 - M10a: screen readers hear "Users: 120 weekly active users" and so on. Keep the labels, or reword
   any (Percentage, Result)?
 
-- First-scroll entrances (next milestone): in WebKit a project card's blur stays off after its entrance until something repaints
-  it, on main too (DESIGN.md 8.52). Fix it when the entrances change; `qa/pinned/wk-rest.mjs` with `NOSETTLE=1` shows it.
+- All projects, in WebKit (before Smooth entrances too): opened by a real click, the first screen's cards don't get their own
+  small rise after the panel's; opened by script they do. Left alone, since opening wasn't to change. Look into it?
+- Smooth entrances: the accent line under each title (8.52) has no entrance, so it's there before its title fades in. Fade it in with
+  the heading?
+- Smooth entrances: a very fast scroll on a slow computer drops more frames than before (55% over 12.5 ms at 4x slowdown,
+  38% when it skipped the entrances). A lower `--reveal-pace` brings it down (47% at 1). Keep 2?
 - Technology filter: a grey card's body text is at most 4.4:1 and its role line and tags 2.8:1 (the brief asks for 4.5:1), back
   to full on hover or focus. Keep `opacity(0.55)`, or raise it? 0.57 brings the body text to 4.5, and about 0.8 the rest.
 
