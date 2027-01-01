@@ -29,6 +29,7 @@
 - [x] Hero layout (feat/hero-layout)
 - [x] Phone layout (feat/phone-layout)
 - [x] Background washes (feat/background-washes)
+- [ ] Tilting project cards (feat/card-lean)
 
 ## Tweaks backlog
 Small polish items, worked in batches (one branch per batch, one commit per tweak). Nothing open.

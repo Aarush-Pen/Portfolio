@@ -151,8 +151,15 @@
       const { bottom } = block.getBoundingClientRect();
       return bottom > 0 && bottom < from;
     };
+    /** Whether a card's fade still runs: its pose (Projects.astro) changed during the entrance and turned it. */
+    const isFading = (block: HTMLElement) =>
+      block.dataset.reveal === 'card' &&
+      (block.querySelector('.card-glass')?.getAnimations() ?? []).some(
+        (animation) => animation instanceof CSSTransition && animation.transitionProperty === 'opacity',
+      );
     const played = (block: HTMLElement) => {
       if (isLeaving(block)) leaving.add(block);
+      else if (isFading(block)) window.setTimeout(() => played(block), 50);
       else done(block);
     };
 
