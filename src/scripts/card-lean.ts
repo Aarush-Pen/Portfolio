@@ -21,6 +21,22 @@ const RELEASE = 40;
 /** How long (ms) the browser may take to scroll a link into view when it gets the keyboard focus. */
 const FOLLOW = 1000;
 
+/**
+ * A pose that changes during the card's entrance turns the entrance's fade (ScrollReveal). Left alone, the fade
+ * would start over at its full length, and the card could reach the header before it's done. So it gets the time it
+ * had left, or a pose's own time if that's longer.
+ */
+function keepEntranceTime(item: HTMLElement): void {
+  const lean = item.querySelector<HTMLElement>('.card-lean');
+  const fade = item
+    .querySelector('.card-glass')
+    ?.getAnimations()
+    .find((animation) => animation instanceof CSSTransition && animation.transitionProperty === 'opacity');
+  const left = fade ? Number(fade.effect?.getComputedTiming().endTime ?? 0) - Number(fade.currentTime ?? 0) : 0;
+  lean?.style.setProperty('--reveal-fade', `max(${Math.max(left, 0).toFixed()}ms, var(--dur-slow))`);
+  lean?.style.setProperty('--reveal-delay', '0ms');
+}
+
 export function setUpCardLean(list: HTMLElement): void {
   const items = [...list.children] as HTMLElement[];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -38,7 +54,9 @@ export function setUpCardLean(list: HTMLElement): void {
     for (const item of items) {
       const top = item.offsetTop;
       const lean = focus >= 0 && top === row ? 'now' : top < row ? 'past' : top === below ? 'next' : 'later';
-      if (item.dataset.lean !== lean) item.dataset.lean = lean;
+      if (item.dataset.lean === lean) continue;
+      if (item.dataset.revealState === 'shown') keepEntranceTime(item);
+      item.dataset.lean = lean;
     }
   };
 
