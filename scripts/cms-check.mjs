@@ -12,6 +12,7 @@
  * 5. Project colors (polish 2g): a color select's labels differ from the code's (a renamed preset), a
  *    preset name clashes with a fixed choice, a custom hex isn't # and six hex digits, or a field set to
  *    Custom hex has no hex.
+ * 6. The Background crop field's pattern differs from the code's (src/lib/backdrop.ts).
  * The content schemas themselves (src/content.config.ts) are checked by the build that follows.
  * It also prints, without failing (polish 2n): a note listing the technologies a hidden tech group
  * leaves out of the Tech stack, and a warning when two tech groups have the same name.
@@ -19,6 +20,7 @@
 import { access, readdir, readFile } from 'node:fs/promises';
 import { parse } from 'yaml';
 import { imageFocusOptions, imageFrameOptions, logoBackgroundOptions, logoFitOptions } from '../src/data/content-options.ts';
+import { BACKDROP_PATTERN } from '../src/lib/backdrop.ts';
 import { metricTypeOptions } from '../src/data/metric-types.ts';
 import { CUSTOM, HEX_PATTERN, accentChoices, choiceLabel, colorFields, presetNames, shimmerChoices } from '../src/lib/project-colors.ts';
 
@@ -101,6 +103,13 @@ for (const entry of entries) {
 }
 for (const path of Object.keys(selectSources)) {
   if (!seenSelects.has(path)) problem(`.pages.yml ${path}`, 'expected a select field here (scripts/cms-check.mjs lists it)');
+}
+
+// 6. The crop line: the form must accept exactly what the site and the crop tool write (or nothing).
+const cropField = entryByName.get('education')?.fields.find((field) => field.name === 'backgroundCrop');
+const cropPattern = `^(${BACKDROP_PATTERN.slice(1, -1)})?$`;
+if (cropField?.pattern?.regex !== cropPattern) {
+  problem('.pages.yml education.backgroundCrop', `the pattern differs from BACKDROP_PATTERN in src/lib/backdrop.ts; it should be ${cropPattern}`);
 }
 
 // The content files behind each entry.

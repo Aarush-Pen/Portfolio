@@ -1,0 +1,131 @@
+---
+/**
+ * A degree in its own tile (DESIGN.md 4.3): the project cards' glass, the school's logo, and, when the entry has
+ * one, a photo behind it all (EducationBackdrop). Not a link: hovering it only shows the UVA ring. Used by the
+ * Experience section and by the crop tool (/cms/education/card/), so what the tool shows is the real tile.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import type { Backdrop } from '../../lib/backdrop';
+import type { EntryView } from '../../lib/experience';
+import type { ResolvedLogo } from '../../lib/logo';
+import EducationBackdrop from './EducationBackdrop.astro';
+import ExperienceEntry from './ExperienceEntry.astro';
+import OrgLogo from './OrgLogo.astro';
+
+interface Props extends HTMLAttributes<'div'> {
+  entry: EntryView;
+  logo?: ResolvedLogo;
+  /** The crop tool: a backdrop even with no photo yet, for it to fill. */
+  backdrop?: Backdrop;
+}
+
+const { entry, logo, backdrop = entry.photo?.crop, class: className, ...attrs } = Astro.props;
+---
+
+<div {...attrs} class:list={['edu-tile glass-card rounded-md border border-border-card p-card', backdrop && 'has-photo', className]}>
+  {backdrop && <EducationBackdrop photo={entry.photo?.src} crop={backdrop} />}
+  {
+    logo ? (
+      <div class="tile-with-logo">
+        <span class="tile-logo">
+          <OrgLogo logo={logo} />
+        </span>
+        <div class="min-w-0">
+          <ExperienceEntry entry={entry} />
+        </div>
+      </div>
+    ) : (
+      <ExperienceEntry entry={entry} />
+    )
+  }
+</div>
+
+<style>
+  /* Over a photo, a dark halo right around the letters, so the photo itself only has to be a little darker: with
+     it every line has 4.5:1 over the Rotunda's lit windows (8.57). */
+  .has-photo {
+    --halo: var(--color-bg);
+    text-shadow:
+      0 0 2px var(--halo),
+      0 0 4px var(--halo),
+      0 0 6px var(--halo),
+      0 0 9px var(--halo),
+      0 0 12px var(--halo),
+      0 0 16px var(--halo);
+  }
+
+  @media print, (forced-colors: active) {
+    .has-photo {
+      text-shadow: none;
+    }
+  }
+
+  /* Education tile with a logo: the circle left of the title, its top at the title's cap top. */
+  .tile-with-logo {
+    display: grid;
+    grid-template-columns: var(--logo-size) minmax(0, 1fr);
+    column-gap: calc(var(--spacing) * 3);
+  }
+
+  .tile-logo {
+    margin-top: var(--type-h3-cap-top);
+  }
+
+  @media (width < 40rem) {
+    /* The tile leads with the degree, so it doesn't open like the roles, with a logo and an org: its parts
+       (ExperienceEntry) go straight into this grid, and the logo sits beside the school, under the date. */
+    .tile-with-logo {
+      --logo-size: 2.5rem;
+    }
+
+    .tile-with-logo > div,
+    .tile-with-logo :global(.degree-head) {
+      display: contents;
+    }
+
+    .tile-logo {
+      order: 4;
+      margin-top: calc(var(--spacing) * 3.5);
+    }
+  }
+
+  /* Education tile border (DESIGN.md 8.4). At rest the tile has the project cards' edge: a 1 px
+     --color-border-card border, opaque, so it's no louder than the roles above it. The UVA ring, a
+     gradient from UVA's light Jefferson Blue on the left to Rotunda Orange on the right, mixed in OKLab
+     so the middle doesn't go muddy, under the glass's top-left glint (8.8), fades in over that border
+     while the tile is hovered (fine pointer) or has focus inside: --dur-base on ease-out in, the -out
+     timing back. Reduced motion zeroes the durations, so it swaps at once. It's a masked
+     pseudo-element over the border (the content box is cut out); opacity is all that moves. */
+  .edu-tile::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    background-image:
+      var(--glass-card-glint),
+      linear-gradient(in oklab to right, var(--color-uva-blue-light), var(--color-uva-orange));
+    pointer-events: none;
+    -webkit-mask:
+      linear-gradient(black 0 0) content-box,
+      linear-gradient(black 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(black 0 0) content-box exclude,
+      linear-gradient(black 0 0);
+    opacity: 0;
+    transition: opacity var(--dur-base-out) var(--ease-in-out);
+  }
+
+  .edu-tile:focus-within::before {
+    opacity: 1;
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .edu-tile:hover::before {
+      opacity: 1;
+      transition: opacity var(--dur-base) var(--ease-out);
+    }
+  }
+</style>

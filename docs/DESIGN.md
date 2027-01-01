@@ -650,6 +650,21 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
     only on hover (fine pointer) or focus inside; at rest the border itself is `--color-border-card`,
     the project cards' edge (8.4). Its entrance is the plain block rise; the UVA light that ran once around
     the ring as it scrolled in (8.39) was removed in polish/elements (Aarush's call).
+  - Background photo (Education card photo, Aarush): the Rotunda at dusk, on the glass and under the text
+    (`EducationBackdrop.astro`; the tile is `EducationTile.astro`). Optional: with none the tile is as before.
+    - The entry's `backgroundCrop` is one line (`src/lib/backdrop.ts`): a zoom and an offset for the wide card (from 640 px) and for the
+      phone's, then the blur and the darkness. Zoom is the photo's height in % of the card's, since the card's height hardly changes with
+      the screen while its width does: what fits from top to bottom at one width fits at all of them.
+    - Now: 215% at +20 / -41% and 125% at +36 / -6%, blur 2 px, 55% darker. The whole building shows at every width, between the degree and
+      the date, or beside the courses on phones.
+    - The photo's edges fade out (24% at the sides, 14% at the top, 8% at the bottom), into the glass.
+    - The text keeps its colors. A dark halo right around the letters (six black text shadows, 2-16 px) lets the photo be only a little
+      darker: every line has at least 4.5:1 against the brightest pixel behind it (8.57).
+    - Decorative (`alt=""`), left out of print and forced colors. Blur, darkness and edges are plain CSS, so the crop tool shows the same.
+    - Crop tool: `/cms/education/`, embedded in the Education form (docs/CMS.md). Its two cards are frames of `/cms/education/card/`, the real
+      tile in a 1440 and a 390 px wide page. Built in production (the form loads it from there), `noindex`, not in the sitemap. Pages CMS's
+      frame allows scripts only: the pages have no origin, so the fonts carry an `Access-Control-Allow-Origin` header (vercel.json), the scripts
+      are inline and Copy uses `execCommand`.
   - The school name is bold (`small`, 700, muted). Coursework is `small` 14/20 at 400 instead of
     `body`, so the degree reads first.
 - Interactions: none (entries and the tile aren't links; the section has no controls). Logos get no
@@ -4061,3 +4076,14 @@ in a scratch copy; main beside it.
 - The older suites that expect cards at rest at 100%, or that sample while a card springs, pass with the poses switched off.
 - `perf.mjs` (a full scroll at 4x CPU, headed Chrome at 120 Hz, main in turn), frames over 12.5 ms: 2.2% at 1440 (main 0.6) and 1.4% at 390
   (0.3). With four projects 6.6% (0.9), about one point of it the fade. No long tasks, no layout shift. The page is 78.8 KB gzipped (77.6).
+
+### 8.57 Measured (Education card photo, feat/edu-background)
+The spec is in 4.3. Local production build, `qa/edu-background/`. (8.56 is the Tilting project cards milestone's.)
+- `contrast.mjs` (Chrome; every line against the brightest pixel behind it, 1440 to 320 px, nine widths): the lowest is 4.51:1, "Computer Systems" over the
+  lit columns at 1024. Without the halo, and 35% darker instead of 55, that line had 2.03.
+- `plain.mjs`: without a photo the tile equals main's to the pixel, at 1440 and 390.
+- `tool.mjs` (Chrome, WebKit, Firefox; in a copy of Pages CMS 3.12's frame, from another origin, 680 and 340 px wide): dragging, sliders, arrow keys, a
+  pasted line, a wrong line, another photo, and Copy then paste into a field outside the frame: 28 of 28 in each. Not tested in Pages CMS itself.
+- `diff.mjs`: the tool's card and the page's are the same picture.
+- `perf.mjs` (a full scroll at 4x CPU, headed Chrome at 120 Hz, in turns), frames over 12.5 ms: 5.0%, and 3.5 and 4.2% for main measured twice. No long
+  tasks, none over 17.5 ms more often than main. No layout shift. The page is 78.1 KB gzipped (77.6); the photo is 86 KB, loaded lazily.

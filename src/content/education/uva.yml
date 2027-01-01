@@ -7,6 +7,9 @@ coursework:
   - Computer Systems
   - Discrete Math
   - Data Privacy in ML
+background: ../../assets/media/site/uva-rotunda-dusk.jpg
+backgroundTool: <iframe src="https://www.aarushpenmetsa.com/cms/education/" title="Crop tool" width="720" height="860"></iframe>
+backgroundCrop: desktop zoom 215 x 20 y -41, phone zoom 125 x 36 y -6, blur 2, dark 55
 visible: true
 order: 999
 logo: ../../assets/media/logos/622f3dc9ae7f8f3715381b2b-1.png

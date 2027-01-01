@@ -1,0 +1,356 @@
+---
+/**
+ * The crop tool for the photo behind the education tile (docs/CMS.md). The Education form in Pages CMS embeds it
+ * (the Background preview field): the real tile, at its desktop and phone sizes, where dragging moves the photo.
+ * Pages CMS doesn't let an embedded page fill in its fields, so the result is one line to copy into Background crop.
+ *
+ * The two cards are frames of ./card.astro, each as wide as a real screen and scaled to fit, so the site's own
+ * layout and styles decide what they look like.
+ */
+import Cms from '../../../layouts/Cms.astro';
+import { DEFAULT_BACKDROP, LIMITS, formatBackdrop } from '../../../lib/backdrop';
+import { getExperience } from '../../../lib/experience';
+
+const entry = (await getExperience()).education[0];
+const published = formatBackdrop(entry?.photo?.crop ?? DEFAULT_BACKDROP);
+
+const cards = [
+  { id: 'desktop', label: 'Computers and tablets', screen: 1440, width: 704, height: 138 },
+  { id: 'phone', label: 'Phones', screen: 390, width: 358, height: 283 },
+] as const;
+const placing = [
+  { key: 'zoom', label: 'Zoom', step: 1 },
+  { key: 'x', label: 'Left / right', step: 0.5 },
+  { key: 'y', label: 'Up / down', step: 0.5 },
+] as const;
+const looks = [
+  { key: 'blur', label: 'Blur', step: 0.5 },
+  { key: 'dark', label: 'Darkness', step: 1 },
+] as const;
+---
+
+<Cms title="Education card photo">
+  <main class="tool" data-published={published}>
+    <p class="type-small text-text-muted">Drag the photo on either card to move it. This is the real card, at its real sizes.</p>
+
+    {
+      cards.map(({ id, label, screen, width, height }) => (
+        <section class:list={['card-row', id]} aria-labelledby={`${id}-label`}>
+          <div class="min-w-0">
+            <h2 id={`${id}-label`} class="type-small text-text-subtle">
+              {label} <span data-size>{width} × {height}</span>
+            </h2>
+            <div class="stage-box" data-card={id} data-width={width} style={`--w: ${width}; --h: ${height}; --screen: ${screen}`}>
+              <iframe src="/cms/education/card/" title={`The card on ${label.toLowerCase()}`} tabindex="-1" scrolling="no" />
+              <div class="handle" data-handle />
+            </div>
+          </div>
+          <div class="sliders">
+            {placing.map(({ key, label: name, step }) => (
+              <label class="slider type-small">
+                <span>{name}</span>
+                <output data-out={`${id}.${key}`} />
+                <input type="range" data-in={`${id}.${key}`} min={LIMITS[key][0]} max={LIMITS[key][1]} step={step} aria-label={`${label}: ${name}`} />
+              </label>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+
+    <section class="sliders looks" aria-label="Both cards">
+      {looks.map(({ key, label, step }) => (
+        <label class="slider type-small">
+          <span>{label}</span>
+          <output data-out={key} />
+          <input type="range" data-in={key} min={LIMITS[key][0]} max={LIMITS[key][1]} step={step} />
+        </label>
+      ))}
+    </section>
+
+    <section class="result" aria-labelledby="crop-label">
+      <label id="crop-label" for="crop" class="type-small text-text-subtle">Crop: copy it, then paste it into Background crop, under this preview</label>
+      <div class="result-row">
+        <input id="crop" type="text" spellcheck="false" autocomplete="off" aria-describedby="note" />
+        <button type="button" class="tool-button is-main" data-copy>Copy</button>
+      </div>
+      <p id="note" class="type-small text-text-subtle" role="status" data-note></p>
+      <div class="result-row">
+        <button type="button" class="tool-button" data-reset>Back to the live crop</button>
+        <button type="button" class="tool-button" data-pick>Try another photo</button>
+        <input type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden data-file />
+      </div>
+    </section>
+  </main>
+</Cms>
+
+<style>
+  .tool {
+    display: grid;
+    gap: calc(var(--spacing) * 4);
+    max-width: 46rem;
+    margin-inline: auto;
+    padding: calc(var(--spacing) * 4);
+  }
+
+  .card-row {
+    display: grid;
+    gap: calc(var(--spacing) * 3);
+  }
+
+  /* The phone's card beside its sliders, when there's room. */
+  @media (width >= 34rem) {
+    .phone {
+      grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+      align-items: center;
+      gap: calc(var(--spacing) * 6);
+    }
+
+    .desktop .sliders {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .looks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* --scale (the script): this box's width over the card's. Never larger than life. */
+  .stage-box {
+    position: relative;
+    width: 100%;
+    max-width: calc(var(--w) * 1px);
+    aspect-ratio: var(--w) / var(--h);
+    margin-top: calc(var(--spacing) * 2);
+    overflow: clip;
+  }
+
+  /* Out of the flow: its unscaled height would stretch the box. */
+  .stage-box iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(var(--screen) * 1px);
+    height: calc(var(--h) * 1px);
+    max-width: none;
+    border: 0;
+    transform: scale(var(--scale, 1));
+    transform-origin: 0 0;
+  }
+
+  .handle {
+    position: absolute;
+    inset: 0;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .handle:active {
+    cursor: grabbing;
+  }
+
+  .sliders {
+    display: grid;
+    gap: calc(var(--spacing) * 3) calc(var(--spacing) * 6);
+  }
+
+  .slider {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    color: var(--color-text-muted);
+  }
+
+  .slider output {
+    color: var(--color-text-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .slider input {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 1.5rem;
+    accent-color: var(--color-accent);
+  }
+
+  .result {
+    display: grid;
+    gap: calc(var(--spacing) * 2);
+    padding-top: calc(var(--spacing) * 4);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .result-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) * 2);
+  }
+
+  #crop {
+    flex: 1 1 16rem;
+    min-width: 0;
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    /* Inter draws the x between two numbers as a multiplication sign. */
+    font-feature-settings: 'calt' 0;
+  }
+
+  .tool-button {
+    min-height: 2.5rem;
+    padding-inline: calc(var(--spacing) * 4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .tool-button:hover {
+    border-color: var(--color-accent);
+  }
+
+  .tool-button.is-main {
+    border-color: var(--color-text);
+    background-color: var(--color-text);
+    color: var(--color-bg);
+  }
+</style>
+
+<script>
+  import { LIMITS, backdropVars, formatBackdrop, parseBackdrop, type Backdrop } from '../../../lib/backdrop';
+
+  const $ = <T extends HTMLElement>(selector: string, from: ParentNode = document) => from.querySelector<T>(selector)!;
+  const tool = $('.tool');
+  const line = $<HTMLInputElement>('#crop');
+  const note = $('[data-note]');
+  const cards = (['desktop', 'phone'] as const).map((id) => {
+    const box = $(`[data-card="${id}"]`);
+    return { id, box, frame: $<HTMLIFrameElement>('iframe', box), width: Number(box.dataset.width), height: 0 };
+  });
+
+  const published = parseBackdrop(tool.dataset.published ?? '');
+  if ('error' in published) throw new Error(published.error);
+  let crop: Backdrop = structuredClone(published);
+
+  const clamp = (value: number, [min, max]: readonly [number, number]) => Math.min(max, Math.max(min, value));
+  const send = (message: object) => cards.forEach(({ frame }) => frame.contentWindow?.postMessage(message, '*'));
+
+  /** A slider's place in the crop: "phone.zoom", or "blur". */
+  const read = (path: string) => {
+    const [a, b] = path.split('.');
+    return b ? crop[a as 'desktop' | 'phone'][b as 'zoom' | 'x' | 'y'] : crop[a as 'blur' | 'dark'];
+  };
+
+  /** Everything follows `crop`. While the line is being typed in, it's left alone. */
+  const show = (typing = false) => {
+    send({ type: 'crop', vars: backdropVars(crop) });
+    for (const input of document.querySelectorAll<HTMLInputElement>('[data-in]')) input.value = String(read(input.dataset.in!));
+    for (const out of document.querySelectorAll<HTMLOutputElement>('[data-out]')) {
+      const key = out.dataset.out!;
+      out.value = `${Math.round(read(key) * 10) / 10 || 0}${key === 'blur' ? ' px' : '%'}`;
+    }
+    if (!typing) line.value = formatBackdrop(crop);
+  };
+
+  // Zooming keeps what's in the middle of the card in the middle.
+  const zoomTo = (id: 'desktop' | 'phone', zoom: number) => {
+    const at = crop[id];
+    const ratio = zoom / at.zoom;
+    crop[id] = { zoom, x: clamp(at.x * ratio, LIMITS.x), y: clamp(at.y * ratio, LIMITS.y) };
+  };
+
+  document.addEventListener('input', ({ target }) => {
+    const input = target as HTMLInputElement;
+    const path = input.dataset.in;
+    if (path) {
+      const [a, b] = path.split('.');
+      if (b === 'zoom') zoomTo(a as 'desktop' | 'phone', input.valueAsNumber);
+      else if (b) crop[a as 'desktop' | 'phone'][b as 'x' | 'y'] = input.valueAsNumber;
+      else crop[a as 'blur' | 'dark'] = input.valueAsNumber;
+      note.textContent = '';
+      show();
+    } else if (input === line) {
+      // A saved line pasted in here shows that crop.
+      const typed = parseBackdrop(line.value);
+      if ('error' in typed) {
+        note.textContent = `${typed.error}.`;
+        return;
+      }
+      crop = typed;
+      note.textContent = '';
+      show(true);
+    }
+  });
+
+  for (const card of cards) {
+    const handle = $('[data-handle]', card.box);
+    let from: { x: number; y: number } | null = null;
+    handle.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
+      handle.setPointerCapture(event.pointerId);
+      from = { x: event.clientX, y: event.clientY };
+    });
+    handle.addEventListener('pointermove', (event) => {
+      if (!from) return;
+      const at = crop[card.id];
+      // In shares of the card, so the photo stays under the pointer at any scale.
+      at.x = clamp(at.x + ((event.clientX - from.x) / card.box.offsetWidth) * 100, LIMITS.x);
+      at.y = clamp(at.y + ((event.clientY - from.y) / card.box.offsetHeight) * 100, LIMITS.y);
+      from = { x: event.clientX, y: event.clientY };
+      note.textContent = '';
+      show();
+    });
+    for (const end of ['pointerup', 'pointercancel']) handle.addEventListener(end, () => (from = null));
+    const fit = () => card.box.style.setProperty('--scale', String(card.box.offsetWidth / card.width));
+    new ResizeObserver(fit).observe(card.box);
+  }
+
+  // The cards say how big they really are (the text can change), and get the crop once they're there.
+  addEventListener('message', ({ source, data }: MessageEvent<{ type?: string; width?: number; height?: number }>) => {
+    const card = cards.find(({ frame }) => frame.contentWindow === source);
+    if (!card || data?.type !== 'size' || !data.width || !data.height) return;
+    card.width = data.width;
+    card.box.style.setProperty('--w', String(data.width));
+    card.box.style.setProperty('--h', String(data.height));
+    card.box.style.setProperty('--scale', String(card.box.offsetWidth / data.width));
+    $('[data-size]', card.box.parentElement!).textContent = `${data.width} × ${data.height}`;
+    show(document.activeElement === line);
+  });
+  for (const { frame } of cards) frame.addEventListener('load', () => frame.contentWindow?.postMessage({ type: 'hello' }, '*'));
+  send({ type: 'hello' });
+
+  $('[data-copy]').addEventListener('click', () => {
+    line.value = formatBackdrop(crop);
+    line.focus();
+    line.select();
+    // Not navigator.clipboard: Pages CMS's frame isn't allowed to use it.
+    note.textContent = document.execCommand('copy')
+      ? 'Copied. Paste it into Background crop, then Save.'
+      : 'Press Ctrl+C (or ⌘C) to copy the selected line, then paste it into Background crop.';
+  });
+  $('[data-reset]').addEventListener('click', () => {
+    crop = structuredClone(published);
+    note.textContent = '';
+    show();
+  });
+
+  const tryPhoto = (file?: File) => {
+    if (!file?.type.startsWith('image/')) return;
+    send({ type: 'photo', file });
+    note.textContent = `Showing ${file.name}, only here. Choose the same file in Background photo to use it.`;
+  };
+  const picker = $<HTMLInputElement>('[data-file]');
+  $('[data-pick]').addEventListener('click', () => picker.click());
+  picker.addEventListener('change', () => {
+    tryPhoto(picker.files?.[0]);
+    picker.value = '';
+  });
+  addEventListener('dragover', (event) => event.preventDefault());
+  addEventListener('drop', (event) => {
+    event.preventDefault();
+    tryPhoto(event.dataTransfer?.files[0]);
+  });
+
+  show();
+</script>

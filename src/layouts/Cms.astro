@@ -1,0 +1,27 @@
+---
+/**
+ * A bare page for the tools the Pages CMS forms embed (docs/CMS.md): the site's styles and fonts, nothing else.
+ * Built in production, since that's where the forms load them from, but noindex, out of the sitemap and not linked.
+ *
+ * Pages CMS shows an embed in a frame sandboxed to scripts only, so these pages have no origin: no storage, no
+ * clipboard API, and fonts need the Access-Control-Allow-Origin header in vercel.json.
+ */
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{Astro.props.title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

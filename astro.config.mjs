@@ -37,9 +37,10 @@ export default defineConfig({
   build: { inlineStylesheets: 'always' },
   integrations: [
     previewPages,
-    // Check pages stay out: /preview/ (never built in production; /styleguide went in M11).
+    // Check pages stay out: /preview/ (never built in production; /styleguide went in M11), and /cms/, the tools
+    // the Pages CMS forms embed.
     sitemap({
-      filter: (page) => !/^\/preview\//.test(new URL(page).pathname),
+      filter: (page) => !/^\/(preview|cms)\//.test(new URL(page).pathname),
     }),
   ],
   // Astro's sharp service, plus the experience logo transform (src/lib/logo.ts).

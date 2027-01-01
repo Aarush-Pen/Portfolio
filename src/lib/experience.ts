@@ -2,7 +2,9 @@
  * Experience entries in page order (DESIGN.md 4.3), shared by the section and /preview/logos: roles
  * (src/content/experience/) on the timeline, then degrees (src/content/education/) in tiles.
  */
+import type { ImageMetadata } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { DEFAULT_BACKDROP, type Backdrop } from './backdrop';
 import { techNames } from './technologies';
 
 type Role = CollectionEntry<'experience'>;
@@ -32,6 +34,8 @@ export interface EntryView {
   /** Education only: short honors after the GPA. */
   honors: readonly string[];
   education: boolean;
+  /** Education only: the photo behind the tile. */
+  photo?: { src: ImageMetadata; crop: Backdrop };
   /** The logo fields, for src/lib/logo.ts. */
   data: Role['data'] | Degree['data'];
 }
@@ -86,6 +90,7 @@ export async function getExperience(): Promise<{ roles: EntryView[]; education: 
         gpa: entry.data.gpa,
         honors: entry.data.honors,
         education: true,
+        photo: entry.data.background && { src: entry.data.background, crop: entry.data.backgroundCrop ?? DEFAULT_BACKDROP },
         data: entry.data,
         order: entry.data.order,
       }),

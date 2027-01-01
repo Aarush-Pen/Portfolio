@@ -1,6 +1,7 @@
 import { defineCollection, reference, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { parseBackdrop } from './lib/backdrop';
 import { imageFocusOptions, imageFrameOptions, logoBackgroundOptions, logoFitOptions } from './data/content-options';
 import { metricTypeOptions } from './data/metric-types';
 import { fromSettings } from './lib/content-paths';
@@ -328,6 +329,29 @@ const education = defineCollection({
             (list) => (Array.isArray(list) ? list.filter((item) => String(item ?? '').trim() !== '') : list === '' || list === null ? undefined : list),
             z.array(z.string().trim()).default([]),
           ),
+          /** Optional: a photo behind the tile (EducationBackdrop). Not SVG, like the logos. */
+          background: blank(
+            z.preprocess((path, ctx) => {
+              if (typeof path === 'string' && /\.svg$/i.test(path)) {
+                ctx.addIssue({ code: 'custom', message: 'Use a photo (JPG, PNG, WebP or AVIF), not an SVG' });
+              }
+              return path;
+            }, image().optional()),
+          ),
+          /** Its crop, blur and darkness, as one line from the crop tool (src/lib/backdrop.ts). Empty: centered. */
+          backgroundCrop: blank(
+            z
+              .string()
+              .transform((line, ctx) => {
+                const crop = parseBackdrop(line);
+                if (!('error' in crop)) return crop;
+                ctx.addIssue({ code: 'custom', message: crop.error });
+                return z.NEVER;
+              })
+              .optional(),
+          ),
+          /** Only for the Pages CMS form: the crop tool's iframe. The site doesn't read it. */
+          backgroundTool: z.unknown().optional(),
           /** Shown on the page. */
           visible: blank(z.boolean().default(true)),
           /** Lower numbers show first; equal numbers (999 by default) go newest first. */

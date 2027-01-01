@@ -30,6 +30,7 @@
 - [x] Phone layout (feat/phone-layout)
 - [x] Background washes (feat/background-washes)
 - [x] Tilting project cards (feat/card-lean)
+- [x] Education card photo (feat/edu-background)
 
 ## Tweaks backlog
 Small polish items, worked in batches (one branch per batch, one commit per tweak). Nothing open.
@@ -452,8 +453,21 @@ Tilting project cards (feat/card-lean):
   before. Specs in DESIGN.md 4.4, measured in 8.56.
 - [x] Every first-scroll entrance starts sooner: 8% up the screen (20%), or 150 ms after a stop (250). Same fade.
 
+Education card photo (feat/edu-background):
+- [x] The UVA Rotunda at dusk is behind the education card, whole at every width, slightly blurred and darker, with the text as readable as
+  before. Specs in DESIGN.md 4.3, measured in 8.57.
+- [x] Pages CMS, Education: Background photo, a live Background preview to drag and zoom the photo on the real card, and Background crop.
+
 ## Decisions
 (date - decision - why)
+- 2027-01-01 - Education card photo: the Rotunda goes behind the education card (Aarush) - his exception to the locked content. The photo is Todd
+  Vance's from Wikimedia Commons (Claude): front on, at dusk, dark at the edges, openly licensed. Aarush's example was the fallback.
+- 2027-01-01 - Education card photo: desktop and phone have separate crops (Claude) - the card is 5:1 on one and nearly square on the other, and no
+  single crop shows the whole building in both.
+- 2027-01-01 - Education card photo: the crop is one line of text, not ten number fields (Claude) - Pages CMS's hosted app has no crop field and
+  can't take values from an embedded page, so the result has to be one copy and paste.
+- 2027-01-01 - Education card photo: a dark halo around the letters instead of a much darker photo or brighter text (Claude) - the text colors are
+  locked, and the photo stays visible.
 - 2027-01-01 - Tilting project cards: the featured cards take four poses as they scroll (Aarush; angles, fades, spring and code are his) -
   scrolling through the projects should feel playful. His exception to the locked card interactions: the lean has its own wrapper and never
   touches the card's transforms. Cards are 32 px apart (24), and still 24 side by side.
@@ -1812,6 +1826,8 @@ Tilting project cards (feat/card-lean):
   applies from 768 up; "all widths" there means 768 and 1440.
 
 ## Open questions for Aarush
+- Education card photo: its license (CC BY-SA 2.5) asks for a visible credit. Add one to the footer (Pages CMS, Settings, footer credits)? Proposed:
+  "Rotunda photo by [Todd Vance](https://commons.wikimedia.org/wiki/File:Rotunda-dusk.jpg), [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/), edited."
 - M11 fresh-eyes review, left for you (each reverses an earlier call, so I didn't change them):
   - (polish/elements tried counts instead; Aarush kept the arrow.) The ↗ on the mobile tech chips read as "leads off the site, but where?" (they open All projects with it
     first). Keep it, swap it for another cue, or drop it (M9d after-PR)?
