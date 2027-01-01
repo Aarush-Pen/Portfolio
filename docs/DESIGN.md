@@ -1809,7 +1809,7 @@ hover or keyboard focus of its own link:
 | Overlay X hover (polish 2f, 8.35) | the All projects close button | frosted disc `opacity`; X and ring `color` → accent; X `rotate: 90deg`, `scale: 1.15` (1.08 until polish 2h) | disc and colors base, ease-out; the turn and grow together, slow, ease-spring (polish 2h: to ~99° and back to 90°) | disc and colors base-out; turn and grow slow-out; ease-in-out |
 | Overlay X close (polish 2f) | the same, closed with it or the keyboard | button `scale: .88` (press), then the strokes' `stroke-dashoffset` (un-draw toward the center) and the X's `rotate(45deg)` more | press fast, ease-out, the overlay's close waiting ≤ 60 ms for it; collapse over the first 40% of the close, ease-in-out, then the ring (Smooth entrances, 8.21) | — (closed) |
 | Project card | ProjectCard (M9b, 8.15) | lift, ring, glare, title grow and shimmer, image zoom, tag lift, tilt, magnet (the glass is the same at rest and hovered since polish 2a) | 0 / 60 / 120 / 160 + 40·i ms, base, slow, fast; shimmer 630 ms `--ease-sweep` (M9c) | -out partners, all at once |
-| First-scroll entrance (8.39) | every piece after the hero | `opacity`, `translate: 0 28px → 0` | slow × 2 (0.84 s), ease-entrance, 320 ms of steps at most, once, 20% up the screen | — |
+| First-scroll entrance (8.39) | every piece after the hero | `opacity`, `translate: 0 28px → 0` | slow × 2 (0.84 s), ease-entrance, 320 ms of steps at most, once, 8% up the screen | — |
 | Featured parallax (M9c) | the Projects section's first card's image (M9e: `data-parallax`) | `translate: 0 -4% → 4%` (image at `scale` 1.1) | follows its time on screen (view timeline) | — |
 | Filter chip (M9c, removed in M9d) | ColorWaveLabel letters, the pressed ring | letter `color` (wave), ring `opacity` | fast per letter, 20 ms apart; ring base | fast-out; ring base-out |
 | Filter reflow (M9c, replaced in M9d) | project cards, everything after the grid | view-transition groups (`transform`), snapshots `opacity` | staying: slow, ease-out, 40 ms apart; arriving: base, after half of base; after-content: slow | leaving: base-out, ease-in-out |
@@ -3278,8 +3278,8 @@ git history (PRs #38 and #55).
 
 | The reader | What starts |
 |---|---|
-| Scrolls | A piece whose top is 20% of the screen up from the bottom edge (`LINE`) |
-| Stops for 250 ms (`REST_MS`) | Everything whose top is above the bottom 8% (`EDGE`) |
+| Scrolls | A piece whose top is 8% of the screen up from the bottom edge (`LINE`; 20% until Tilting project cards) |
+| Stops for 150 ms (`REST_MS`; 250 until then) | Everything whose top is above the bottom 4% (`EDGE`; 8% until then) |
 | Moves fast (over 3 screens a second for the last 100 ms, `FAST`), or jumps (an in-page link, a hash change, Back or Forward in the page; for 1 s) | Everything down to where they are, at once, each with its full entrance |
 | Reaches the page's end | Everything left |
 
@@ -3316,6 +3316,8 @@ load each time). `qa/motion-skim/` is retired: its skim test asks for the opposi
 - `trace.mjs`, every piece's opacity on every frame, scrolled at 0.45, 0.75 and 1.1 screens a second and in hard flicks: the
   largest change in a 60 fps frame is 0.057 in Chrome and Firefox and 0.08 in WebKit (which draws at 30 fps here; two readings
   of 0.10 with other tests running beside it). Main: 1.00 in Chrome (the pop above). No scale, no letter-spacing, no layout shift, nothing left.
+- (Since Tilting project cards pieces start 8% up, and 150 ms after a stop: Aarush, they came slightly too late. The fade is the same. At 1.1
+  screens a second at least 90% of each fade is on screen at 1440 in Chrome, 77% before. The numbers below are from before.)
 - Scrolling, pieces start 20% up. At 0.45 and 0.75 screens a second the whole fade is on screen (99-100%). At a steady 1.1 the last
   few tiles finish past the top edge (67-92% on screen).
 - `behave.mjs`: to the bottom in one frame and by flinging, every piece gets its full entrance; `/#stack`, nav links, Back,

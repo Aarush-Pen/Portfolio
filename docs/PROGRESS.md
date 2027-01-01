@@ -450,12 +450,15 @@ Tilting project cards (feat/card-lean):
   other way, and the one after next swings in from its own angle. Each change is one small spring.
 - [x] The mouse or the keyboard straightens a card. Its hover, the entrance, the fade under the header, All projects and /projects are as
   before. Specs in DESIGN.md 4.4, measured in 8.56.
+- [x] Every first-scroll entrance starts sooner: 8% up the screen (20%), or 150 ms after a stop (250). Same fade.
 
 ## Decisions
 (date - decision - why)
 - 2027-01-01 - Tilting project cards: the featured cards take four poses as they scroll (Aarush; angles, fades, spring and code are his) -
   scrolling through the projects should feel playful. His exception to the locked card interactions: the lean has its own wrapper and never
   touches the card's transforms. Cards are 32 px apart (24), and still 24 side by side.
+- 2027-01-01 - Tilting project cards, after the PR: entrances start at 8% of the screen instead of 20%, and 150 ms after a stop instead of 250
+  (Aarush: the fade's length is good, it came slightly too late; the numbers are Claude's).
 - 2027-01-01 - Tilting project cards: the fade moves as a registered number the glass and content inherit, not as a transition of their
   opacity (Claude) - Chrome starts no transition on a property the pinned sections' animation holds, so the fade jumped in one frame.
 - 2027-01-01 - Tilting project cards: a card measures its hover boxes as if it were straight (Claude) - measured while leaning, the tilt was up to
