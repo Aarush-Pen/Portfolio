@@ -3,6 +3,10 @@
  * One role or degree (DESIGN.md 4.3), in F-pattern order (hireability item 7): bold title, org,
  * dates, then one or two impact bullets (or coursework for education). A role's technologies aren't shown
  * (polish 2j, Aarush's pick): the project cards carry the tech tags.
+ *
+ * Below 640 px the picture differs, not the source order: the org and its place come first, beside the logo
+ * (--entry-logo and --entry-gap, from Experience.astro; no logo, no indent), then the title, the dates and the
+ * bullets at full width.
  */
 import { formatDateRange } from '../../lib/dates';
 import type { EntryView } from '../../lib/experience';
@@ -11,7 +15,8 @@ interface Props {
   entry: EntryView;
 }
 
-// The education tile bolds the school and keeps coursework small, so the degree reads first.
+// The education tile bolds the school (every org is bold below 640) and keeps coursework small, so the degree
+// reads first.
 const { title, org, location, start, end, expected, bullets, coursework, gpa, honors, education: isEducation } = Astro.props.entry;
 const { from, to } = formatDateRange(start, end, expected);
 // Education: the GPA and honors, a line of their own after the date ("GPA 4.0/4.0 · Dean's List"); the GPA
@@ -21,16 +26,18 @@ const extras = [...(gpa ? [{ gpa: true, text: gpa }] : []), ...honors.map((text)
 ---
 
 <!-- Source order is title, org, dates, then a degree's GPA and honors (what a screen reader hears). From
-     640 px the dates move up to the right end of the title row; below that they sit under the org line. -->
-<div class="sm:grid sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-x-4">
-  <h3 class="type-h3">{title}</h3>
-  <p class="type-small">
-    <span class:list={['text-text-muted', isEducation && 'font-bold']}>{org}</span>
-    <!-- On a narrow screen the line breaks after the dot, never inside "Charlottesville, VA". -->
-    {location && <span class="text-text-subtle">&nbsp;· <span class="whitespace-nowrap">{location}</span></span>}
+     640 px the dates move up to the right end of the title row; below that `order` puts the org first and
+     the dates under the title. -->
+<div class="entry-head sm:grid sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-x-4">
+  <h3 class="entry-title type-h3">{title}</h3>
+  <p class="entry-org type-small">
+    <span class:list={['text-text-muted', isEducation ? 'font-bold' : 'max-sm:font-bold']}>{org}</span>
+    <!-- From 640 px the line breaks after the dot, never inside "Charlottesville, VA". Below, the place has its
+         own line and no dot. -->
+    {location && <span class="text-text-subtle max-sm:block"><span class="max-sm:hidden">&nbsp;· </span><span class="whitespace-nowrap">{location}</span></span>}
   </p>
   <!-- The dash is read as "to"; screen readers skip a bare en dash. -->
-  <p class="type-small whitespace-nowrap text-text-subtle sm:col-start-2 sm:row-start-1 sm:text-right">
+  <p class="entry-date type-small whitespace-nowrap text-text-subtle sm:col-start-2 sm:row-start-1 sm:text-right">
     {expected && 'Expected '}
     {
       from && (
@@ -45,7 +52,7 @@ const extras = [...(gpa ? [{ gpa: true, text: gpa }] : []), ...honors.map((text)
   </p>
   {
     extras.length > 0 && (
-      <p class="type-small text-text-muted sm:col-span-2">
+      <p class="entry-extras type-small text-text-muted sm:col-span-2">
         {extras.map((item, i) => (
           <>
             {i > 0 && ' · '}
@@ -68,7 +75,7 @@ const extras = [...(gpa ? [{ gpa: true, text: gpa }] : []), ...honors.map((text)
 
 {
   bullets.length > 0 && (
-    <ul class="mt-2 max-w-measure list-disc pl-4 text-text-muted marker:text-text-subtle">
+    <ul class="mt-3 max-w-measure list-disc space-y-1.5 pl-4 sm:mt-2 sm:space-y-0 text-text-muted marker:text-(--section-accent) sm:marker:text-text-subtle">
       {bullets.map((bullet) => <li>{bullet}</li>)}
     </ul>
   )
@@ -76,8 +83,38 @@ const extras = [...(gpa ? [{ gpa: true, text: gpa }] : []), ...honors.map((text)
 
 {
   coursework.length > 0 && (
-    <p class="mt-2 max-w-measure type-small font-normal text-text-muted">
+    <p class="mt-3 max-w-measure type-small font-normal text-text-muted sm:mt-2">
       <span class="text-text-subtle">Relevant coursework:</span> {coursework.join(', ')}
     </p>
   )
 }
+
+<style>
+  @media (width < 40rem) {
+    .entry-head {
+      display: grid;
+    }
+
+    /* Beside the logo, as tall as it is, its lines centered on it. */
+    .entry-org {
+      order: 1;
+      align-content: center;
+      min-height: var(--entry-logo, 0px);
+      padding-left: calc(var(--entry-logo, 0px) + var(--entry-gap, 0px));
+    }
+
+    .entry-title {
+      order: 2;
+      margin-top: calc(var(--spacing) * 3);
+      text-wrap: balance;
+    }
+
+    .entry-date {
+      order: 3;
+    }
+
+    .entry-extras {
+      order: 4;
+    }
+  }
+</style>
