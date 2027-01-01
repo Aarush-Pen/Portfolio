@@ -2,7 +2,7 @@
 /**
  * Experience & Education (DESIGN.md 4.3): roles (src/content/experience/) on a timeline, then each
  * degree (src/content/education/) in its own tile. Below 640 px there's no timeline: the roles are an open list, a
- * line between them, and education keeps its tile. No resume link here: the hero has one.
+ * line between them, and education keeps its tile, laid out its own way. No resume link here: the hero has one.
  */
 import { getExperience } from '../../lib/experience';
 import { resolveLogo } from '../../lib/logo';
@@ -195,6 +195,22 @@ const eduAt = (i: number) =>
     .timeline-logo {
       top: var(--above);
       left: 0;
+    }
+
+    /* The tile leads with the degree, so it doesn't open like the roles, with a logo and an org: its parts
+       (ExperienceEntry) go straight into this grid, and the logo sits beside the school, under the date. */
+    .tile-with-logo {
+      --logo-size: 2.5rem;
+    }
+
+    .tile-with-logo > div,
+    .tile-with-logo :global(.degree-head) {
+      display: contents;
+    }
+
+    .tile-logo {
+      order: 4;
+      margin-top: calc(var(--spacing) * 3.5);
     }
   }
 

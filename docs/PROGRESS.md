@@ -432,7 +432,9 @@ Phone layout (feat/phone-layout):
 - [x] The phone header is the full name and the menu button. Resume is in the hero, the open menu and Contact.
 - [x] Every button is as wide as its text, with 44 px touch areas.
 - [x] The roles are one open list below 640: logo, org and place, then title, dates and bullets at full width, with a fading
-  line between them. The education card is as it was at every width, and the rest from 640.
+  line between them. Identical to before from 640.
+- [x] The education card, on phones: the degree first, then the school beside its logo, then one course a line. The degree
+  reads "Bachelor's in Computer Science" everywhere.
 - [x] All projects and /projects have compact cards below 640, and every card's text ends as far from its edge on all sides.
 - [x] The menu unrolls from the header and rolls back into it, while three bars fold into the X and back. A tap halfway turns
   it around. Measured in DESIGN.md 8.54.
@@ -446,6 +448,10 @@ Phone layout (feat/phone-layout):
 - 2027-01-01 - Phone layout: below 640 the roles are one open list, a line in the section's color fading out between them (Aarush) - the
   words, their source order and everything from 640 stay.
 - 2027-01-01 - Phone layout: education keeps its card on phones (Aarush, after the PR) - in the open list it read as one more job.
+- 2027-01-01 - Phone layout: on phones the card leads with the degree, with the school beside its logo and one course a line under it (Aarush asked
+  for easier to read and still unlike the jobs; the layout is Claude's) - school first repeated the UVA job's header right above it, and chips
+  looked like the tech tags, which are buttons. From 640 it's unchanged.
+- 2027-01-01 - Phone layout: the degree is "Bachelor's in Computer Science", with a capital S (Aarush).
 - 2027-01-01 - Phone layout: All projects and /projects show a small image beside the title below 640 (Aarush) - a shorter, easier list. The
   home page's featured cards keep their large image.
 - 2027-01-01 - Phone layout: below 768 a card's links count their touch height as the space around them (Aarush) - even spacing inside cards.

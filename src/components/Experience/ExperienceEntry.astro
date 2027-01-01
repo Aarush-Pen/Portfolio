@@ -6,7 +6,8 @@
  *
  * Below 640 px a role's picture differs, not its source order: the org and its place come first, beside the logo
  * (--entry-logo and --entry-gap, from Experience.astro; no logo, no indent), then the title, the dates and the
- * bullets at full width. A degree, in its tile, looks the same at every width.
+ * bullets at full width. A degree, in its tile, leads with itself instead: the degree, the date, GPA and honors,
+ * then the school beside its logo, and under a line the coursework, one course a line.
  */
 import { formatDateRange } from '../../lib/dates';
 import type { EntryView } from '../../lib/experience';
@@ -26,15 +27,15 @@ const extras = [...(gpa ? [{ gpa: true, text: gpa }] : []), ...honors.map((text)
 ---
 
 <!-- Source order is title, org, dates, then a degree's GPA and honors (what a screen reader hears). From
-     640 px the dates move up to the right end of the title row; below that they sit under the org line, and in
-     a role `order` (role-head) puts the org first and the dates under the title. -->
-<div class:list={[!isEducation && 'role-head', 'sm:grid sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-x-4']}>
+     640 px the dates move up to the right end of the title row; below that `order` puts a role's org first
+     (role-head) and a degree's school last (degree-head), the dates under the title in both. -->
+<div class:list={[isEducation ? 'degree-head' : 'role-head', 'sm:grid sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-x-4']}>
   <h3 class="entry-title type-h3">{title}</h3>
   <p class="entry-org type-small">
     <span class:list={['text-text-muted', isEducation ? 'font-bold' : 'max-sm:font-bold']}>{org}</span>
-    <!-- The line breaks after the dot, never inside "Charlottesville, VA". A role's place has its own line below
-         640 px, and no dot. -->
-    {location && <span class:list={['text-text-subtle', !isEducation && 'max-sm:block']}>{isEducation ? <>&nbsp;· </> : <span class="max-sm:hidden">&nbsp;· </span>}<span class="whitespace-nowrap">{location}</span></span>}
+    <!-- From 640 px the line breaks after the dot, never inside "Charlottesville, VA". Below, the place has its
+         own line and no dot. -->
+    {location && <span class="text-text-subtle max-sm:block"><span class="max-sm:hidden">&nbsp;· </span><span class="whitespace-nowrap">{location}</span></span>}
   </p>
   <!-- The dash is read as "to"; screen readers skip a bare en dash. -->
   <p class="entry-date type-small whitespace-nowrap text-text-subtle sm:col-start-2 sm:row-start-1 sm:text-right">
@@ -52,7 +53,7 @@ const extras = [...(gpa ? [{ gpa: true, text: gpa }] : []), ...honors.map((text)
   </p>
   {
     extras.length > 0 && (
-      <p class="type-small text-text-muted sm:col-span-2">
+      <p class="entry-extras type-small text-text-muted sm:col-span-2">
         {extras.map((item, i) => (
           <>
             {i > 0 && ' · '}
@@ -83,8 +84,12 @@ const extras = [...(gpa ? [{ gpa: true, text: gpa }] : []), ...honors.map((text)
 
 {
   coursework.length > 0 && (
-    <p class="mt-2 max-w-measure type-small font-normal text-text-muted">
-      <span class="text-text-subtle">Relevant coursework:</span> {coursework.join(', ')}
+    <p class="entry-courses mt-2 max-w-measure type-small font-normal text-text-muted">
+      <!-- Below 640 px a label over one course a line, so its colon and the commas go. -->
+      <span class="courses-label text-text-subtle">Relevant coursework<span class="max-sm:hidden">:</span></span>{' '}
+      {coursework.map((course, i) => (
+        <span class="max-sm:block">{course}{i < coursework.length - 1 && <span class="max-sm:hidden">, </span>}</span>
+      ))}
     </p>
   )
 }
@@ -111,6 +116,45 @@ const extras = [...(gpa ? [{ gpa: true, text: gpa }] : []), ...honors.map((text)
 
     .role-head > .entry-date {
       order: 3;
+    }
+
+    /* A degree. Beside a logo these are the tile's own grid items (Experience.astro): the logo is 4, before
+       the school. */
+    .degree-head {
+      display: grid;
+    }
+
+    .degree-head > :not(.entry-org),
+    .entry-courses {
+      grid-column: 1 / -1;
+    }
+
+    .degree-head > .entry-title {
+      order: 1;
+      text-wrap: balance;
+    }
+
+    .degree-head > .entry-date {
+      order: 2;
+    }
+
+    .degree-head > .entry-extras {
+      order: 3;
+    }
+
+    .degree-head > .entry-org {
+      order: 5;
+      align-self: center;
+      margin-top: calc(var(--spacing) * 3.5);
+    }
+
+    .entry-courses {
+      display: grid;
+      order: 6;
+      gap: calc(var(--spacing) * 1);
+      margin-top: calc(var(--spacing) * 4);
+      padding-top: calc(var(--spacing) * 3.5);
+      border-top: 1px solid var(--color-border-card);
     }
   }
 </style>
