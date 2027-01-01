@@ -18,6 +18,8 @@ const HEAD = 140;
 const SLACK = 24;
 /** How far the page scrolls (px) before it takes the focus back from the pointer or the keyboard. */
 const RELEASE = 40;
+/** How long (ms) the browser may take to scroll a link into view when it gets the keyboard focus. */
+const FOLLOW = 1000;
 
 export function setUpCardLean(list: HTMLElement): void {
   const items = [...list.children] as HTMLElement[];
@@ -25,7 +27,7 @@ export function setUpCardLean(list: HTMLElement): void {
   if (items.length < 2) return;
 
   let reached = -1;
-  let held: { index: number; y: number } | null = null;
+  let held: { index: number; y: number; follow: number } | null = null;
   let frame = 0;
 
   const paint = () => {
@@ -52,15 +54,16 @@ export function setUpCardLean(list: HTMLElement): void {
     const head = (item: HTMLElement) => item.offsetTop + Math.min(item.offsetHeight / 2, HEAD);
     while (reached + 1 < items.length && head(items[reached + 1]) <= line) reached += 1;
     while (reached >= 0 && head(items[reached]) > line + SLACK) reached -= 1;
+    if (held && performance.now() < held.follow) held.y = window.scrollY;
     if (held && Math.abs(window.scrollY - held.y) > RELEASE) held = null;
     paint();
   };
   const schedule = () => (frame ||= requestAnimationFrame(update));
 
-  const hold = (target: EventTarget | null) => {
+  const hold = (target: EventTarget | null, follow = 0) => {
     const index = items.findIndex((item) => item.contains(target as Node));
     if (index < 0 || reduce.matches) return;
-    held = { index, y: window.scrollY };
+    held = { index, y: window.scrollY, follow: performance.now() + follow };
     paint();
   };
   // Real pointer moves only: scrolling under a still pointer also sends them, from the same spot. By position,
@@ -80,7 +83,7 @@ export function setUpCardLean(list: HTMLElement): void {
     schedule();
   });
   list.addEventListener('focusin', (event) => {
-    if ((event.target as Element).matches(':focus-visible')) hold(event.target);
+    if ((event.target as Element).matches(':focus-visible')) hold(event.target, FOLLOW);
   });
 
   addEventListener('scroll', schedule, { passive: true });
