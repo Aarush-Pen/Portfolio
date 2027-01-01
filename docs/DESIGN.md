@@ -330,6 +330,9 @@ M9a replaced the motion tokens; section 8.5 is the current set. The M1-M9 values
 Added in Phone layout: `--ease-drawer`, `cubic-bezier(0.32, 0.72, 0, 1)`, for the phone menu's panel, bars and links
 (4.1). It sets off at once and settles softly, like an iOS sheet.
 
+Added in Tilting project cards: `--ease-snap`, a 25-stop `linear()` spring for a featured card moving between its poses
+(4.4). One swing about 10% past and back, 1% under, then exactly at rest. Without `linear()` (Safari < 17.2) it's `--ease-spring`.
+
 Reduced motion (`prefers-reduced-motion: reduce`): durations become 0.01 ms (delays 0), reveals
 don't run (sections render in place), the header shadow is hidden (and the progress bar was, until Wide layout),
 `scroll-behavior` is `auto`, there's no lift, nudge or press scale, and every sweep, fill, trace and
@@ -776,7 +779,32 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
     pink, aqua (aqua → blue), orange (orange → rose), rose; the others violet → pink.
 - Images all load lazily: the section starts below the first screen at 390, 768 and 1440, so the
   LCP is the hero one-liner (M5).
-- Layout (Projects section milestone): the section's two columns (2.6), cards 24 px apart in one list.
+- Poses (Tilting project cards, Aarush's design; `src/scripts/card-lean.ts` sets `data-lean` on each `<li>`, the CSS is in
+  `Projects.astro`). Only the featured list: not All projects, not /projects.
+
+  | `data-lean` | Which card | `rotate` | Opacity (`--card-fade`) | |
+  |---|---|---|---|---|
+  | `now` | the one in focus | 0 | 100% | |
+  | `next` | the row below it | 3° | 70% | |
+  | `later` | further down | -4° | 45% | 2rem lower |
+  | `past` | above it | -1.5° | 80% | |
+
+  - In focus: the last card whose top part (half its height, 140 px at most) has risen to the middle of the screen. Going
+    back up it changes 24 px later, so resting on the line can't flicker. Before the first card gets there, none is straight.
+  - The pose changes at that point and plays by itself: `rotate` and `translate` over 1.7 × `--dur-slow` (714 ms) on
+    `--ease-snap`, the fade over `--dur-slow` on `--ease-entrance`. A card is never left half straight.
+  - Cards side by side (640-767) share a pose. Below 768 every angle is × 0.6 (`--lean`): upright cards swing their corners further.
+  - A mouse moving onto a card, or keyboard focus in it, straightens it. It leans again when the pointer leaves the list or the page
+    scrolls 40 px on. The browser's own scroll to a focused link doesn't count (1 s).
+  - The fade is on the glass and the content, never around them, so the glass keeps its blur. It's a registered number, `--pose-fade`,
+    that moves on `.card-lean` and that both inherit, not a transition of their `opacity`: `stage-end` (8.52) always holds that,
+    and Chrome starts no transition on a held property (the fade jumped in one frame). Set on the glass itself it
+    didn't work either: Chrome leaves it out under an added animation, and WebKit doesn't re-read it in a keyframe. With `inherits: false`
+    WebKit left the opacity where it was.
+  - Reduced motion, no JavaScript and print: every card straight and in full color.
+  - To change it: the three `rotate` and three `--card-fade` values in `Projects.astro`.
+- Layout (Projects section milestone): the section's two columns (2.6), cards 32 px apart in one list (24 until Tilting project cards;
+  still 24 between the two side by side at 640-767).
   - From 768 landscape cards (`row`, `data-row`), 704 px wide from 1056 (672 at 1024, 720 at 768): a 20rem image
     column and the text beside it, 24 px apart. The image box is on top of the tags; the title, role, summary and
     metrics are on top of the links. The bottom row is as tall as its taller side, both centered on it, 16 px under
@@ -1386,6 +1414,7 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 | `--ease-in` | `cubic-bezier(0.55, 0, 1, 0.45)` | Exits (polish 2h): something leaving the page (a removed filter chip and the copy hint hiding; the mobile menu's close until Phone layout). Not the All projects menu since Smooth entrances |
 | `--ease-lift` | `cubic-bezier(0.33, 0, 0.67, 0.33)` | The All projects menu closing (8.21): a little slow, then steadily faster to the end (twice the average speed) |
 | `--ease-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | The phone menu (4.1), opening and closing: its panel, bars and links' move. Sets off at once, settles softly |
+| `--ease-snap` | `linear(0, 0.07, 0.234, … 1.105, … 0.996, 1)` (25 stops, tokens.css) | A featured card between its poses (4.4): a soft spring, ~10% past and back. Falls back to `--ease-spring` |
 | `--ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Small pops only (polish 2h): a press released, the email's copy icon popping in, the overlay X's turn (via `--io-pop`). Overshoots ~10% |
 | `--ease-bounce` | `linear(0, 0.232 2.5%, … 2.250 37.5%, … 1.005 97.5%, 1)` (41 stops, tokens.css) | The link arrows only (polish 2h, via `--io-bounce`): out to 2.25x the move (~4.5 px for 2 px), decelerating into a rounded peak at 38% of the time, then an S-curve back that slows into the rest. Two sine halves sampled every 2.5%. Without `linear()` (Safari < 17.2) it falls back to `--ease-spring` |
 | `--dur-fast` / `--dur-fast-out` | 150 / 195 ms | Colors, arrows, icon pops, press, nav letters |
@@ -1916,6 +1945,10 @@ way in; on leave everything unwinds together, so nothing waits half-animated.
   frame is `ProjectFrame.astro` (4.4): every screenshot in it carries `.card-image`, which the card styles
   with `:global()`, so C8's zoom and the parallax reach a framed screenshot inside its own window or
   phone screen, and the frame's surface, bar and outlines stay still.
+- The featured cards sit in one more box, `.card-lean`, between the `<li>` and the card (Tilting project cards, 4.4): the `<li>`
+  moves for the entrance, `.card-lean` leans, `.card-surface` lifts and tilts, so no two share a transform. The hover target leans
+  with it. A card can lean as the pointer enters, when `measure()` runs, and is straight a moment later: so it takes the card's box from
+  the `<li>`, which never leans, and turns the links' boxes back around its center. Without that the tilt was up to 0.5° off.
 - State: `--on` is 1 on fine-pointer `:hover` or `:has(:focus-visible)` (a mouse click on a link
   doesn't count, M4). Every effect reads it (`opacity: var(--on)`, `translate`, `scale` and the
   delays multiply it), and card-level `--card-fast/-base/-slow/-ease` switch between the in and out
@@ -3256,6 +3289,8 @@ git history (PRs #38 and #55).
   group's size, so a group spreads over 320 ms at most. Sections don't wait for each other.
 - After its entrance (by time, not `transitionend`) a piece's state and delay are removed, so its own transitions are
   untouched.
+- A featured card's pose (4.4) can change during its entrance. That turns the entrance's own fade toward the new opacity, in the time it
+  had left (at least `--dur-slow`), and the state stays until it's there.
 
 **With the pinned sections (8.52).** What leaves the screen fades on the same `opacity`, with scroll-driven animations.
 Chrome starts no transition on a property an animation holds, and `stage-end` always holds it, so from the Pinned
@@ -3848,6 +3883,7 @@ Under 640 px of height nothing pins, and the page is as before.
 - Sections stay directly next to each other in the HTML (2.6): the CSS uses `.stage[data-hold] + section`.
 - The first-scroll entrances (8.39) play as things come in, these as they leave, on the same `opacity`. A piece gets its leaving
   fade only once it has played: `stage-end` always holds the opacity, and Chrome starts no transition under it.
+- A project card leaves with `card-leave`, `stage-leave` from wherever its pose has it (`--pose-fade`, 4.4) instead of from 100%.
 - The scroll-spy (3.3) is unchanged: its line at 40% of the screen matches the handover.
 
 **Added to the brief's CSS**, each for something measured:
@@ -4006,3 +4042,20 @@ The spec is in 8.6, the contrast in 8.7. Local production build, `qa/background-
   18.3-19.0 on main. Frames over 20 ms: 101 of 5,385, 85 of 5,389 on main, three runs together; within the spread between runs, though
   each run leaned the same way. `dropped.mjs`: raster 10 and 16 ms a scroll at 1440 and 390 (10 and 15 on main).
 - Lighthouse mobile, three runs each, the same here and on main: performance 99, 100 in the rest. The page is 77.6 KB gzipped (77.2 on main).
+
+### 8.56 Measured (Tilting project cards, feat/card-lean)
+The spec is in 4.4. Local production build, `qa/card-lean/`; Chrome, WebKit 26.6 and Firefox 155; the real two projects, and four temporary ones
+in a scratch copy; main beside it.
+- `trace.mjs` (every card on every frame, down and back up at 350-600 px a second; 1440, 1024 and 390, plus 768 in Chrome and WebKit, and 700): each goes
+  later, next, now, past and back, and only one row is ever `now`. Outside the fade under the header, no opacity jumps. With a plain opacity
+  transition Chrome went from 70 to 100% in one frame.
+- `behave.mjs`: rocking 10 px either side of each change point never flickers. A click on a link of a `next` or `later` card lands, and the card ends at
+  exactly 0°. Tabbing through four cards, each focused one is straight. Reduced motion (also switched on mid-page), no JavaScript and print: all straight.
+  At 18 widths from 320 to 1920 there's no sideways scroll, and the nearest corner, the spring's overshoot included, is 2.6 px from the screen's edge (639 px).
+- `hover.mjs`: on a card that was leaning, the tilt, glare, link pull, lift, ring and zoom equal main's at six pointer spots on two cards (Chrome, WebKit).
+- `glass.mjs` (hard stripes behind the cards, video frames): the glass blurs in every pose: the sharpest step is 14-16 on the straight card, 39-54 on the
+  faded ones (the stripes show through the fade), 134-136 with the blur off. The straight card's text equals main's to the pixel level (1x and 2x).
+- `menu.mjs`: opening All projects from a tag or the button and closing it moves no card and changes no pose. The filter's `behave.mjs` passes.
+- The older suites that expect cards at rest at 100%, or that sample while a card springs, pass with the poses switched off.
+- `perf.mjs` (a full scroll at 4x CPU, headed Chrome at 120 Hz, main in turn), frames over 12.5 ms: 2.2% at 1440 (main 0.6) and 1.4% at 390
+  (0.3). With four projects 6.6% (0.9), about one point of it the fade. No long tasks, no layout shift. The page is 78.8 KB gzipped (77.6).
