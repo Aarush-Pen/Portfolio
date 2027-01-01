@@ -6,6 +6,16 @@
  * under reduced motion) nothing is hidden or moves. Its own 64 px grid sits behind it (grid-backdrop);
  * the cursor window lights its lines (DESIGN.md 8.6). No bottom padding: the section gap below it is the
  * whole space to Experience (2.5), as between every two sections.
+ *
+ * From 1024 it uses the sections' two columns (ui/SectionStage): the photo above their titles, everything
+ * else on the content edge.
+ *
+ * The buttons: below 640, [Resume][GitHub][LinkedIn] (icons only), then the email pill across the row; 640-767,
+ * the same two rows; from 768, one row. Visual order is DOM order at every width. Every two neighbors are 24 px
+ * apart edge to edge: a pill's border to a bare link's icon or text is a 12 px gap plus the link's own 12 px
+ * padding, GitHub and LinkedIn touch (their paddings make the 24), and the rows are 24 px apart. Every control
+ * keeps its 44 px target. The row stays packed to the left, with the email pill last: its box holds the room it
+ * grows into on hover, so spreading the row would leave it short of the edge and break the 24 px.
  */
 import { Image } from 'astro:assets';
 import CopyEmailButton from '../ui/CopyEmailButton.astro';
@@ -20,50 +30,34 @@ const densities = site.photo.format === 'svg' ? {} : { densities: [1, 2, 3] };
 
 ---
 
-<section id="hero" aria-labelledby="hero-title" class="grid-backdrop pt-edge">
-  <!-- The photo is as tall as the old photo + gap + name stack (72 + 16 + the h1's line), so the role
-       line hasn't moved. The name is centered on the photo; the location hangs below it (absolute),
-       so it never pulls the name off center. Under ~467 px the name wraps at its one space. -->
-  <div class="flex items-center gap-4">
-    <!-- Above the fold: loaded eagerly. 128 px from 768 (124 below, 96 under 368 px so the name's longer word
-         still fits beside it at 320); a photo is cropped square. -->
-    <Image
-      src={site.photo}
-      alt={site.photoAlt}
-      width={128}
-      height={128}
-      {...densities}
-      fit="cover"
-      loading="eager"
-      class="intro-item size-31 shrink-0 rounded-full border border-border max-[23rem]:size-24 md:size-32"
-      style="--n: 0"
-    />
-    <div class="intro-item relative min-w-0" style="--n: 1">
-      <h1 id="hero-title" class="type-h1">{site.name}</h1>
-      {
-        site.location && (
-          <p data-location class="absolute top-full left-0 mt-1 inline-flex items-center gap-1.5 type-small whitespace-nowrap text-text-muted">
-            <Icon name="map-pin" />
-            <span class="sr-only">Location: </span>
-            {site.location}
-          </p>
-        )
-      }
-    </div>
+<section id="hero" aria-labelledby="hero-title" class="hero grid-backdrop pt-edge">
+  <Image
+    src={site.photo}
+    alt={site.photoAlt}
+    width={240}
+    height={280}
+    {...densities}
+    fit="cover"
+    loading="eager"
+    class="hero-photo intro-item border border-border"
+    style="--n: 0"
+  />
+  <h1 id="hero-title" class="hero-name intro-item type-h1" style="--n: 1">{site.name}</h1>
+  <div class="hero-meta intro-item" style="--n: 2">
+    <p class="type-lead font-medium text-text">{site.roleLine}</p>
+    {
+      site.location && (
+        <p data-location class="inline-flex items-center gap-1.5 type-small whitespace-nowrap text-text-muted">
+          <Icon name="map-pin" />
+          <span class="sr-only">Location: </span>
+          {site.location}
+        </p>
+      )
+    }
   </div>
-
-  <p class="intro-item mt-2 type-lead font-medium text-text" style="--n: 2">{site.roleLine}</p>
-  <p class="intro-item mt-3 max-w-measure type-lead text-text-muted" style="--n: 3">{site.oneLiner}</p>
-
-  <!-- The email pill comes last, so the room it keeps for growing on hover (copy icon) never sits
-       between two controls.
-       Phone: [Resume][GitHub][LinkedIn] (icons only), then the email pill across the row. 640-767:
-       the same two rows, email at its own width. >=768: one row. Visual order is DOM order at every
-       width. Every two neighbors are 24 px apart edge to edge (polish rhythm): a pill's border to a bare
-       link's icon or text is a 12 px gap plus the link's own 12 px padding, GitHub and LinkedIn touch
-       (their paddings make the 24), and the rows are 24 px apart. Every control keeps its 44 px target. -->
+  <p class="hero-line intro-item max-w-measure type-lead text-text-muted" style="--n: 3">{site.oneLiner}</p>
   <div
-    class="intro-item mt-6 grid grid-cols-[1fr_auto] gap-x-3 gap-y-6 sm:flex sm:flex-wrap sm:items-center md:mt-8"
+    class="hero-actions intro-item grid grid-cols-[1fr_auto] gap-x-3 gap-y-6 sm:flex sm:flex-wrap sm:items-center"
     style="--n: 4"
   >
     <ResumeButton />
@@ -76,6 +70,116 @@ const densities = site.photo.format === 'svg' ? {} : { densities: [1, 2, 3] };
 </section>
 
 <style>
+  /* Phones: one stack. */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-photo {
+    width: 7rem;
+    height: 7rem;
+    border-radius: var(--radius-lg);
+    object-fit: cover;
+  }
+
+  .hero-name {
+    margin-top: 1.25rem;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.25rem;
+    margin-top: 0.5rem;
+  }
+
+  .hero-line {
+    margin-top: 0.75rem;
+    text-wrap: pretty;
+  }
+
+  .hero-actions {
+    margin-top: 1.5rem;
+  }
+
+  /* 640 to 1023: the photo beside the name and role. */
+  @media (40rem <= width < 64rem) {
+    .hero {
+      grid-template-columns: 8rem minmax(0, 1fr);
+      column-gap: 1.5rem;
+    }
+
+    .hero-photo {
+      grid-row: 1 / span 2;
+      width: 8rem;
+      height: 8rem;
+    }
+
+    .hero-name {
+      align-self: end;
+      margin-top: 0;
+    }
+
+    .hero-line,
+    .hero-actions {
+      grid-column: 1 / -1;
+    }
+
+    .hero-line {
+      margin-top: 1.5rem;
+    }
+  }
+
+  /* From 1024: the sections' two columns. The photo is as tall as the text beside it. */
+  @media (width >= 64rem) {
+    .hero {
+      grid-template-columns: var(--stage-title-width) minmax(0, 1fr);
+      column-gap: 4rem;
+    }
+
+    .hero > :not(.hero-photo) {
+      grid-column: 2;
+    }
+
+    .hero-photo {
+      grid-row: 1 / span 4;
+      width: 100%;
+      /* Fills the rows without adding to them: with height: 100%, a real photo's own 280 px pushed the text
+         beside it 24 px apart. */
+      height: 0;
+      min-height: 100%;
+    }
+
+    /* The name's size here and at 66rem is fitted to "Aarush Penmetsa" in Manrope at a 704 px column (672 at
+       1024): if the name, the font or the column ever changes, refit it. It's the hero's own, larger than
+       type-h1, which the 404 and /projects share.
+       The margins line the capitals up with the photo's top and the column's left edge. */
+    .hero-name {
+      margin-top: -0.163em;
+      margin-left: -0.05em;
+      font-size: 5.1rem;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .hero-meta {
+      margin-top: 1rem;
+    }
+
+    .hero-actions {
+      margin-top: 1.75rem;
+    }
+  }
+
+  /* The full column: the name runs edge to edge. */
+  @media (width >= 66rem) {
+    .hero-name {
+      font-size: 5.35rem;
+    }
+  }
+
   /* The intro (DESIGN.md 8.11): each group rises 12 px and fades in over --dur-base (ease-out), one
      --stagger-intro after the one before; the last ends at 480 ms. `backwards` holds the start while
      a group waits, and the animation leaves nothing behind. */
