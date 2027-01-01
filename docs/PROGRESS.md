@@ -27,7 +27,7 @@
 - [x] Smooth entrances (feat/smooth-entrances)
 - [x] Eased wheel scrolling (feat/wheel-easing)
 - [x] Hero layout (feat/hero-layout)
-- [ ] Phone layout (feat/phone-layout)
+- [x] Phone layout (feat/phone-layout)
 
 ## Tweaks backlog
 Small polish items, worked in batches (one branch per batch, one commit per tweak). Nothing open.
@@ -428,8 +428,39 @@ Hero layout (feat/hero-layout):
 - [x] 640-1023: the photo beside the name and role. Phones: one stack. The location sits beside the role line.
 - [x] The intro's five groups are the photo, name, role with location, one-liner and buttons. Measured in DESIGN.md 4.2.
 
+Phone layout (feat/phone-layout):
+- [x] The phone header is the full name and the menu button. Resume is in the hero, the open menu and Contact.
+- [x] Every button is as wide as its text, with 44 px touch areas.
+- [x] Experience and education are one open list below 640: logo, org and place, then title, dates and bullets at full width,
+  with a fading line between entries. Identical to before from 640.
+- [x] All projects and /projects have compact cards below 640, and every card's text ends as far from its edge on all sides.
+- [x] The menu unrolls from the header and rolls back into it, while three bars fold into the X and back. A tap halfway turns
+  it around. Measured in DESIGN.md 8.54.
+
 ## Decisions
 (date - decision - why)
+- 2027-01-01 - Phone layout: no Resume button in the phone header (Aarush) - the hero, the open menu and Contact have it, and the full name
+  fits at 320 without it, so the initials are gone. Replaces "Resume stays visible outside the menu".
+- 2027-01-01 - Phone layout: buttons are as wide as their text, never full width (Aarush) - replaces M9's filled rows; `fill` is gone from
+  CopyEmailButton.
+- 2027-01-01 - Phone layout: below 640 experience and education are one open list with no cards, a line in the section's color fading out
+  between entries (Aarush) - the words, their source order and everything from 640 stay.
+- 2027-01-01 - Phone layout: All projects and /projects show a small image beside the title below 640 (Aarush) - a shorter, easier list. The
+  home page's featured cards keep their large image.
+- 2027-01-01 - Phone layout: below 768 a card's links count their touch height as the space around them (Aarush) - even spacing inside cards.
+- 2027-01-01 - Phone layout: the menu unrolls from the header and rolls back up, and the bars fold into the X, all on `--ease-drawer` and as two states
+  of the same transitions (Aarush) - replaces the fade and M11's fade-first workaround for WebKit; the ease-in close started slowly.
+- 2027-01-01 - Phone layout: the menu's panel is solid black, not glass (Aarush) - blurring the whole screen while it moves cost frames on
+  slow phones, and it hardly showed.
+- 2027-01-01 - Phone layout: the project cards' hover animations don't have to run on phones (Aarush) - nothing changed on desktop.
+- 2027-01-01 - Phone layout: below 768 a tag's 44 px touch area reaches 18 px above the tag and 4 below, not 11 and 11 (Claude) - with the links now
+  4 px under the tags, it covered the top 7.5 px of GitHub and Live demo.
+- 2027-01-01 - Phone layout: wrapped rows of tech tiles are 12 px apart up to 767, not 639 (Claude) - at 640-767 their touch areas
+  overlapped by 2.5 px, before this milestone too.
+- 2027-01-01 - Phone layout: /projects' image `sizes` end in 112px too, not only the menu's (Claude) - its cards are compact as well, and a 3x phone
+  would have fetched the 1080 px file for a 112 px image.
+- 2027-01-01 - Phone layout: below 768 a card's link note is as tall as a link (Claude) - on a row of its own it would have ended 4 px from
+  the card's edge.
 - 2027-01-01 - Hero name: 80 px from 1024 and 85.6 from 1072 (Aarush; 81.6, and 85.6 from 1056, in Hero layout) - a visible scrollbar
   (Windows) narrows the column by 15 px, and the name ran up to 10 px past its edge.
 - 2027-01-01 - Hero layout: the hero uses the same two columns as the sections below it, and the location moves beside the role line
@@ -1745,8 +1776,7 @@ Hero layout (feat/hero-layout):
   - The giant cropped "Aarush" looked "clipped, not intentional" to it; both reference sites crop theirs (M8:
     keep). Keep?
   - "Software Engineer" next to "Computer science student": fine, or "Software Engineering student"?
-- M11: Safari closes the menu with a fade now; real-device check on your iPhone when convenient (Playwright's
-  WebKit shows the header and menu glass blurred in its video frames, and the fade per frame).
+- Phone layout: try the menu on your iPhone when convenient. Playwright's WebKit is close to Safari, not the same.
 - Polish 2g: the placeholder covers are gray, so Auto and Image colors give grays until real screenshots
   land; the placeholders keep their old presets. Switch each real project to Auto (or an image color) when
   its screenshot is in?

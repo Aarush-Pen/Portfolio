@@ -243,14 +243,17 @@ Site 1 uses the Tailwind 4 px scale (measured frequency: 8 ×107, 4 ×78, 16 ×3
   4 px; h2 → first content `--space-heading` 16 px below 768, 20 from 768 (`mt-eyebrow`, `mt-heading`). Until
   then: eyebrow → h2 0 (4 on phones in Tech stack, Activity, Let's talk), h2 → content 16 (8 in Let's talk;
   24 / 24 / 12 on phones in the dense sections).
-  Card internal padding: 16 px (<640), 20 px (≥768).
+  Card internal padding: 16 px (<768), 20 px (≥768). Below 768 a project card's links count part of their 44 px
+  touch height as that padding, so the text is as far from the card's edge on every side (Phone layout, 4.4).
   From 1024 (Wide layout) the four `SectionStage` sections (2.6) have their title beside the content, so their
   first item has no h2 → content space (`stage-first`): its top is level with the eyebrow's.
 - Card frame `--card-frame` (Wide layout): 3 px, 4 from 640 (4.4).
 - Tech stack (polish rhythm): group label → tiles 12 px and group → group 24 px at every width (the phone
-  values from 2m; 8 and 16 from 640 until then).
+  values from 2m; 8 and 16 from 640 until then). Wrapped rows are 12 px apart below 768 (below 640 until Phone
+  layout: at 640-767 the tiles' 44 px touch areas overlapped by 2.5 px), 8 from there.
 - Button rows, hero and Let's talk (polish rhythm): every two neighboring controls are 24 px apart from visible
-  edge to visible edge (a pill's border, a bare link's icon or text), rows too. Pill → pill a 24 px gap; pill →
+  edge to visible edge (a pill's border, a bare link's icon or text), rows too (16 px between rows below 640 since
+  Phone layout). Every button is as wide as its text, at every width. Pill → pill a 24 px gap; pill →
   bare link a 12 px gap plus the link's 12 px padding; GitHub → LinkedIn touch (their paddings make 24). Every
   target stays 44 px. One exception: the email pill's box keeps its grown size (3.3), so in Let's talk from 768 (but 1024-1037, where
   the links wrap under it),
@@ -277,6 +280,7 @@ Site 1 uses the Tailwind 4 px scale (measured frequency: 8 ×107, 4 ×78, 16 ×3
   20 px. Its top sits at `--type-h3-cap-top`, the top of the title's capitals: Manrope's caps start
   0.337em above the middle of the line, so 7.9 px (<768) and 7.3 px (≥768) below the line's top.
   From 768 the circle spans the title's cap top to the org line's baseline (M5a).
+  Below 640 there's no timeline (4.3) and the circle is 40 px, as tall as the org and place lines beside it.
 - Gutters: 16 px (<640), 24 px (≥640). Site 1 uses 12 px; 16 px is the minimum comfortable
   touch gutter.
 
@@ -322,6 +326,9 @@ M9a replaced the motion tokens; section 8.5 is the current set. The M1-M9 values
 | `--ease-standard` | `cubic-bezier(0.4, 0, 0.2, 1)` (retired, `--ease-out` / `--ease-in-out`) | sites 2 and 3 transitions |
 | `--ease-out-soft` | `cubic-bezier(0.21, 0.47, 0.32, 0.98)` (retired) | site 3 blur-fade (WAAPI timing) |
 | `--stagger` | 40 ms (unchanged) | site 3 menu stagger ~65 ms, hero 100-150 ms steps, shortened |
+
+Added in Phone layout: `--ease-drawer`, `cubic-bezier(0.32, 0.72, 0, 1)`, for the phone menu's panel, bars and links
+(4.1). It sets off at once and settles softly, like an iOS sheet.
 
 Reduced motion (`prefers-reduced-motion: reduce`): durations become 0.01 ms (delays 0), reveals
 don't run (sections render in place), the header shadow is hidden (and the progress bar was, until Wide layout),
@@ -377,7 +384,7 @@ on the way back); the current durations are in 8.13. The descriptions below stil
 
 All CSS unless noted. Only `transform` and `opacity` animate, plus the listed exceptions: text color
 on links, `clip-path` and `stroke-dashoffset` on the email button's icon and
-border, and `clip-path` on the GitHub and LinkedIn icons. Nothing changes layout, so nothing shifts.
+border, and `clip-path` on the GitHub and LinkedIn icons and the phone menu's panel. Nothing changes layout, so nothing shifts.
 Hover rules need a hover-capable fine pointer (`(hover: hover) and (pointer: fine)`) for the M9
 components and `(hover: hover)` for the older ones; keyboard focus (`:focus-visible`) plays the
 same effect plus the focus ring, so focus is always at least as visible as hover. There are no
@@ -401,8 +408,8 @@ M9 timings were the 2.8 tokens: fast 150, base 200, slow 300, reveal 500 ms, sta
 | Hero entrance | avatar, status pill (M9; replaced by the 8.11 intro, and the pill by the location line in polish 1) | `opacity 0 → 1` | 500 soft-out, 40 ms apart | #8 without blur or rise |
 | Progress bar | page top | `scaleX(progress)` on a CSS scroll timeline | follows scroll, linear | #10 without smoothing |
 | Header shadow | sticky header | `--shadow-overlay` pseudo-element `opacity 0 → 1` over the first 64 px of scroll | follows scroll, linear | 2.7 |
-| Menu open | `<dialog>` | panel `opacity 0 → 1`; links `opacity` + `translateY(16px → 0)` | panel 200 standard; links 300 soft-out, 40 ms apart | #17 |
-| Menu close | `<dialog>` | panel `opacity 1 → 0`, links still (in WebKit since M11: no `overlay` transition there, so the X and Esc fade the panel first, then close) | 200 standard | #18 |
+| Menu open (Phone layout; a fade until then) | `<dialog>` | the panel unrolls from the header (`clip-path`); the three bars fold into the X (`transform`); links `opacity` + `translateY(-12px → 0)` | panel, bars and the links' move 504 `--ease-drawer`; the links' fade 420 ease-out, 40 ms apart from 75 ms in | #17 |
+| Menu close | `<dialog>` | the same backwards: the panel rolls up into the header, the X unfolds into the bars; the links go together | 504 `--ease-drawer`; the links' fade 195 ease-out | #18 |
 | Focus ring | every control | 2 px accent outline, 2 px offset, `:focus-visible` only (never plain `:focus`) | instant | #21 |
 
 Component notes:
@@ -416,8 +423,8 @@ Component notes:
   in-animation; another press only restarts the hold (same state, so nothing stacks). If the
   Clipboard API fails, the address is selected and a "Press Ctrl/Cmd+C" tag shows above the pill;
   copying with the keyboard then plays the confirmation. While copied the pill stays grown and
-  outlined. Full-width pills (below 640 in the hero and Contact) can't grow, so their
-  content shifts left by half the icon slot to stay centered. Without JS it's the address as plain
+  outlined. It's as wide as its text everywhere (Phone layout; until then it filled the row below 640 in the hero
+  and Contact). Without JS it's the address as plain
   text in the same pill (`select-all`). Accessible name "Copy email address <address>".
 - **ResumeButton** (`ui/ResumeButton.astro`): filled (cream, hero) or outline (header, Contact). Everything that moves only translates, inside one rounded clip (the pill's border box),
   and overshoots the pill by 2 px on each side, so only the clip forms the rounded ends.
@@ -467,7 +474,8 @@ its nav link. Design stays in code.
 the top of the page. `--gradient-brand` stays for the favicon and the OG image (8.4).
 
 **1. Header** (site 1 height + site 3 treatment)
-- Purpose: orientation, and one-click Resume from anywhere.
+- Purpose: orientation, and from 768 one-click Resume from anywhere. On phones Resume is in the hero, the open menu
+  and Contact (Phone layout, Aarush's call).
 - Content: "Aarush Penmetsa" home link · Experience · Projects · Stack · **Resume**
   (outline pill, opens `/resume.pdf` in a new tab; since M10b a prerendered endpoint,
   `src/pages/resume.pdf.ts`, serves the PDF chosen in Settings there, whatever it's called).
@@ -483,19 +491,31 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
   blur(12px)`), 1 px bottom border.
   - 1440/768: all links inline, `small` size, muted; the active item and the hover preview are the
     color wave's (M9a, 8.9).
-  - 390: name + Resume (compact) + Menu button. Resume stays visible outside the menu.
-  - <360: the name shows as initials ("AP"); name + Resume + Menu need 331 px. The full name stays
-    as the link's accessible text.
+  - Below 768: the full name and the menu button, nothing else (Phone layout). Until then a compact Resume pill sat
+    between them, and below 360 the name was cut to its initials to make room.
 - Interactions: link color 150 ms; the section being read is `aria-current` and accent in the nav
   and the menu (3.3); the overlay shadow fades in over the first 64 px of scroll; Resume is the
-  outline ResumeButton (sweep); menu dialog at <768, fading in with its links rising (3.3). The menu
+  outline ResumeButton (sweep); menu dialog at <768 (below). The menu
   footer is a row in the hero's order (polish/elements): the Resume link, GitHub and LinkedIn as 44 px
   icon squares (SocialLink `labels="never"`: icon only at every width, label in the accessible name,
   the usual brand fills on hover and focus), then the CopyEmailButton (M9; it was a mailto link), 24 px
   apart, wrapping (the email pill takes its own line at every menu width). The row's four items join the
-  links' entrance stagger after the nav links (`--i` 3-6: rise 16 px and fade in over `--dur-slow`, one
-  `--stagger` apart); under reduced motion they're in place at once, like the links. Until polish/elements
-  the row was Resume and email only, and it didn't move.
+  links' entrance stagger after the nav links (`--i` 3-6); under reduced motion they're in place at once, like the
+  links. Until polish/elements the row was Resume and email only, and it didn't move.
+- The phone menu's motion (Phone layout, Aarush; a fade until then, and the icon just swapped). `data-open` on the
+  dialog switches between two states of the same transitions, so a tap halfway turns everything around from where it is.
+  - **The panel** unrolls from the header and rolls back up into it: `clip-path` only, 504 ms (`--dur-slow` × 1.2) on
+    `--ease-drawer`. Closed, the clip ends at the header's bottom edge.
+  - **The header's strip** of the dialog is clear, so the real header and its bottom line show there throughout. The menu
+    draws the same name and button on top, in the same place, and the header's own are off (`opacity: 0`) while it's up: nothing
+    changes when the dialog comes or goes.
+  - **The icon** (`Header/MenuIcon.astro`, in both buttons): three bars, all drawn on the middle line and moved 5 px up and
+    down, so they meet in the center of the X. They turn 45° with the panel; the middle one shrinks and fades in 150 ms.
+  - **The links** drop 12 px into place and fade in one `--stagger` apart, from 75 ms in. Closing, they go together in 195 ms.
+  - The panel is solid `bg`, not glass (8.8).
+  - **The script**: `showModal()`, then `data-open`. Closing takes `data-open` off, lets go of the page at once (a link's scroll
+    runs behind the closing panel) and calls `close()` when the panel's own transition is over. The X, in the menu button's
+    place, closes, or opens again while the panel is still rolling up. Widened past 768 px, the menu goes at once.
 
 **2. Hero** (site 1 structure, site 3 color)
 - Purpose: who, what, and the three actions, within 5 seconds.
@@ -515,8 +535,9 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
     center; the browser crops them again to the box: a square below 1024, 240 × 256 from there. From 1024 it has `height: 0;
     min-height: 100%`, so its own 280 px can't make the row taller than the text.
   - The name (2.3) is on one line from 390 up and wraps at its space at 320.
-- Buttons: ≥768 one row, Resume · GitHub · LinkedIn · email pill. 640-767: the pill on its own row. Below 640: Resume
-  filling the row, then GitHub and LinkedIn as icons (44 × 44 tap targets); then the email pill, full width. Visual
+- Buttons, each as wide as its text: ≥768 one row, Resume · GitHub · LinkedIn · email pill. Below 768: the pill on
+  its own row, and below 640 GitHub and LinkedIn as icons (44 × 44 tap targets) and 16 px between the rows (Phone
+  layout; Resume and the pill filled their rows until then). Visual
   order is DOM order at every width, so the tab order never changes. The row stays packed to the left: the pill's box
   always holds its grown size (M9), so spreading the row would leave it short of the edge and break the 24 px
   spacing (2.5).
@@ -537,7 +558,7 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
 
 **3. Experience & Education** (site 1 timeline, ADAPT)
 - Purpose: credibility (dates, orgs, education) in a scannable F-pattern.
-- Content: eyebrow "Background" + `h2` (no resume link: the sticky header and hero have one) ·
+- Content: eyebrow "Background" + `h2` (no resume link: the hero has one, and from 768 the sticky header) ·
   entries: role (`h3`), org (`small`, muted) · location (subtle), dates (`small`, subtle), 1-2
   impact bullets (`body`, muted); no tech tags since polish 2j (Aarush: only the project cards show
   them; roles still list their technologies in the CMS) · Education: its own tile after the roles (University of Virginia, degree TODO,
@@ -565,8 +586,18 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
   fields). Until M10b both were one collection with `kind`.
 - Layout: from 1024 beside the section's title (2.6), its h2 on two lines there. Vertical list with a 1 px dashed `--color-border-strong` rule on the left and 9 px nodes
   (2 px accent ring, bg fill) centered on the first title line; text indented 24 px; entries 24 px
-  apart, 32 px at ≥768. ≥640: dates right-aligned on the title row. <640: dates under the org line
-  (source order stays title → org → dates).
+  apart, 32 px at ≥768. Dates right-aligned on the title row.
+- Below 640 (Phone layout, Aarush): one open list, roles and degrees alike, with no timeline, dots or cards.
+  - Each entry: the 40 px logo at the left edge with the org (bold) and, on a line of its own and without the dot, the
+    place beside it, 12 px away and centered on it; 12 px lower the title, then the dates (still `text-subtle`), then the
+    bullets or coursework another 12 px lower. Everything under the logo is full width, on the same left edge. Without a logo the
+    org starts at that edge too.
+  - Bullets are 6 px apart, their markers in the section's color.
+  - Between two entries, a 1 px line with 28 px on both sides: the section's color at the left, `border-strong` by 35%,
+    nothing at the right. None before the first entry or after the last.
+  - The source order stays title → org → dates at every width (CSS `order` in `ExperienceEntry`): what screen readers and
+    search engines get hasn't changed.
+  - The bullets about the timeline, the markers and the tile below are for 640 and up, where nothing changed.
 - Logos (M5a): a role's logo replaces its node, a circle of `--logo-size` whose top lines up with
   the top of the title's capitals (`--type-h3-cap-top`), so it reads as a mark beside the title and
   org lines. Nodes stay centered on the title's first line. Every marker sits on one vertical axis
@@ -624,7 +655,8 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
   buttons under them, aligned left with the cards: "View all projects" (outline Button, grid icon; opens the All
   projects overlay, 8.21, or /projects without JS) and "All repos on GitHub ↗" (an outline FillLink: GitHub's green
   fill, label and outline, arrow nudge; "View all repos" until M11, when the fresh-eyes review couldn't tell the
-  two apart). Side by side from 640, stacked full width below. (Projects section milestone, Aarush's call. From
+  two apart). Side by side, each as wide as its text; below 640 their side padding is 16 px and they're 8 px apart, and on a
+  narrow phone the second wraps under the first (Phone layout; stacked full width until then). (Projects section milestone, Aarush's call. From
   polish 2e the section was a grid that always showed four, filtered by a technology, 8.33.)
   Both always render (8.48): project-cards-v2 showed "View all projects" and the overlay only with more
   than four visible projects, and Aarush put them back right after.
@@ -747,6 +779,14 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
     image, text, tags, links. CSS layout only: every interaction is 8.15's.
   - 640-767: portrait cards, two side by side. Below 640: one column.
   - Images: `sizes` 312 px from 768 (20rem less the 4 px frame), half the column from 640, the column below.
+  - Spacing below 768 (Phone layout): the links are 44 px tall around 20 px of text, and that room counts as the
+    space over and under them (`.card-links`: 4 px above, -12 px below), so the text ends 16 px from the card's edge on
+    every side. A link note is as tall as a link, so it does too when it drops to a row of its own.
+  - Compact cards (`compact`, `data-compact`: All projects and /projects) below 640 (Phone layout, Aarush: a shorter, easier
+    list): a 7rem image (2 px frame, `radius-sm` corners) beside the title and role, 14 px apart and centered on each other, then
+    the summary, metrics, tags and links across the card. In a browser frame the dots shrink to 3 px and the hostname goes.
+    Images: `sizes` ends in 112px, and the smallest files (360 px; 320 in a browser, 160 in a phone) cover that at 3x. A grid on
+    `.card-body`; the DOM order is the same. The home page's featured cards keep their large image.
   - /projects: 2 columns 24 px apart, 492 px cards, with `sizes` to match (8.49). The overlay keeps 352 px columns.
     Both keep the portrait card (they don't pass `row`), and cards in a row share a height.
 - Tag targets (project-cards-v2; M11 had the same areas on `::after`): each tag button is 16 px of text
@@ -756,6 +796,8 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
   (8 elsewhere) so stacked areas meet too. Across, the area is the chip plus 4 px a side, and on coarse
   pointers a chip is at least 36 px wide with its name centered (8.48), so every area is at least 44 px
   wide: C's chip goes from 27 to 36 px on touch and is unchanged with a mouse. No two areas overlap.
+  Below 768 on touch the links are 4 px under the tags (Phone layout), so the same 44 px reach 18 px above the chip, where
+  there's only text, and 4 below it: a tag never covers a link, and wrapped rows still meet without overlapping.
 - Interactions (M9b, 8.15): hover or keyboard focus inside plays a sequence within ~300 ms: lift,
   accent ring, glare and a 4% image zoom at 0; the title grows 4% and shimmers at 60 ms; the tags lift 40 ms apart from 160 ms, and each metric icon makes its own small move from
   160 ms, 40 ms apart (M10a, 8.15 C14). A fine pointer also tilts the card (6° at most) and
@@ -880,10 +922,10 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
   GitHub and LinkedIn SocialLinks (M9: the hero's components, email first).
 - Layout: left-aligned, from 1024 beside the section's title (2.6). ≥768: one row (but 1024-1037, where the 672 px
   beside the title are a few short, so the links wrap as at 640-767), pill then Resume, GitHub, LinkedIn (664 px; the pill's box
-  always holds its grown size, so hovering never moves anything). 640-767: the links wrap under the
-  pill as a group. <640: the pill fills the row; then Resume fills the next row beside the GitHub and
-  LinkedIn icons (44 × 44), as in the hero. Visual order is DOM order. Phones (polish 2m, 2.5): 12 px
-  heading → line (26 px line height), 24 → pill, 16 → links, links 12 apart.
+  always holds its grown size, so hovering never moves anything). Below 768 the links wrap under the
+  pill as a group, GitHub and LinkedIn as icons (44 × 44) below 640, as in the hero. Every button is as wide as its text
+  (Phone layout; the pill and Resume filled their rows below 640 until then). Visual order is DOM order. Phones (polish 2m,
+  2.5): 16 px heading → line (26 px line height), 24 → pill, 16 → links.
 - Interactions: the components' (3.3).
 
 **8. Footer** (M8; M9's controls row removed in M9d)
@@ -1020,7 +1062,7 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
 ### 390 (16 px gutters, 358 px content)
 ```
 ┌──────────────────────────────────┐
-│ Aarush P.        (Resume) [Menu] │ 64 sticky
+│ Aarush Penmetsa           [Menu] │ 64 sticky
 ├──────────────────────────────────┤
 │ ╭────╮                           │
 │ │ ◯  │               (photo 112) │
@@ -1029,21 +1071,23 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
 │ Software Engineer · UVA '28  ⌖ … │ ⌖ Virginia
 │ One-liner, lead 18/28, muted,    │
 │ wraps to 2-3 lines.              │
-│ [      Resume ↗      ]  ◯   ◯    │ 44 px tall; GitHub, LinkedIn icons
-│ [ ✉ penmetsa.aarush@gmail.com  ] │ email pill, full width
+│ [ Resume ↗ ]  ◯   ◯              │ 44 px tall; GitHub, LinkedIn icons
+│ [ ✉ penmetsa.aarush@gmail.com ]  │ email pill, as wide as its text
 ├──────────────────────────────────┤
 │ Background                       │
 │ Experience & Education           │
-│ ◉ Role (h3)                      │
-│ ┆ Org · City, ST                 │
-│ ┆ Sep 2025 – Present             │
-│ ┆ • Impact bullet                │
-│ ◉ Role (h3) ...                  │
-│ ┌──────────────────────────────┐ │ education tile
-│ │ Degree (TODO)                │ │
-│ │ University of Virginia · …   │ │
-│ │ Expected May 2028            │ │
-│ └──────────────────────────────┘ │
+│ ◉  Org (bold)                    │ 40 px logo
+│    City, ST                      │
+│ Role (h3)                        │
+│ Sep 2025 – Present               │
+│ • Impact bullet, full width      │
+│ ━━━━────────── ─ ─  ·            │ line, fading out
+│ ◉  Org ... Role (h3) ...         │
+│ ━━━━────────── ─ ─  ·            │
+│ ◉  University of Virginia        │ education, the same
+│    Charlottesville, VA           │
+│ Degree                           │
+│ Expected May 2028                │
 ├──────────────────────────────────┤
 │ Featured                         │
 │ Projects              (h2 20/28) │
@@ -1056,6 +1100,8 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
 │ │ GitHub ↗  Live demo ↗        │ │
 │ └──────────────────────────────┘ │
 │ ┌ ... the others, stacked ─────┐ │
+│ (View all projects)              │ beside each other where both fit
+│ (All repos on GitHub ↗)          │
 ├──────────────────────────────────┤
 │ Tech stack                       │
 │ Languages                        │
@@ -1074,8 +1120,8 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
 ├──────────────────────────────────┤
 │ Let's talk                       │
 │ One short line, wraps.           │
-│ [ ✉ penmetsa.aarush@gmail.com  ] │ full width
-│ (       Resume ↗       )  ◯   ◯  │ outline Resume, GitHub, LinkedIn
+│ [ ✉ penmetsa.aarush@gmail.com ]  │
+│ ( Resume ↗ )  ◯   ◯              │ outline Resume, GitHub, LinkedIn
 ├──────────────────────────────────┤
 │ © 2026 Aarush Penmetsa · Built … │ footer (no controls since M9d; centered, polish 2l)
 │      AARUSH (80px, cropped)      │ wordmark centered (polish 2l)
@@ -1083,13 +1129,13 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
 
 Menu open (<dialog>, full screen):
 ┌──────────────────────────────────┐
-│ Aarush P.                    [✕] │
+│ Aarush Penmetsa              [✕] │
 │                                  │
 │ 01  Experience      (menu 40/44) │
 │ 02  Projects                     │
 │ 03  Stack                        │
 │ ──────────────────────────────── │
-│ Resume ↗                         │
+│ Resume ↗   ◯   ◯                 │
 │ [ ✉ penmetsa.aarush@gmail.com ]  │ CopyEmailButton (M9)
 └──────────────────────────────────┘
 ```
@@ -1168,7 +1214,8 @@ total line, a Less/More legend and per-day hover tooltips. No pinned repos, no s
 1. In 5 seconds a visitor knows who I am and what I build (name, role, one-liner above the fold
    at 390 and 1440). Polish 1 removed the "open to internships" status line (Aarush's call).
 2. Projects are one click from the nav; on the page they follow Experience & Education.
-3. The resume opens in one click from anywhere (sticky header, hero).
+3. The resume opens in one click: from anywhere with the sticky header, and on phones from the hero, the open menu and
+   Contact.
 4. 3-4 finished projects, not many half-done ones. Each says what it is and why, my role, the
    stack, and an outcome with a number where possible.
 5. Every project has a working GitHub link and live demo, or one line saying why not. Links are
@@ -1324,13 +1371,14 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 | `--ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | Entrances, hover-in, every state moving toward "on" |
 | `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Reversals (hover-out), fills both ways (polish 2h: they accelerate and settle), background loops |
 | `--ease-glide` | `cubic-bezier(0.22, 0.61, 0.36, 1)` | The project image's zoom only, in and back (8.15 C8): follows the card's tilt (a .12 lerp per frame) |
-| `--ease-in` | `cubic-bezier(0.55, 0, 1, 0.45)` | Exits (polish 2h): something leaving the page (the mobile menu's close, a removed filter chip and the copy hint hiding). Not the All projects menu since Smooth entrances |
+| `--ease-in` | `cubic-bezier(0.55, 0, 1, 0.45)` | Exits (polish 2h): something leaving the page (a removed filter chip and the copy hint hiding; the mobile menu's close until Phone layout). Not the All projects menu since Smooth entrances |
 | `--ease-lift` | `cubic-bezier(0.33, 0, 0.67, 0.33)` | The All projects menu closing (8.21): a little slow, then steadily faster to the end (twice the average speed) |
+| `--ease-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | The phone menu (4.1), opening and closing: its panel, bars and links' move. Sets off at once, settles softly |
 | `--ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Small pops only (polish 2h): a press released, the email's copy icon popping in, the overlay X's turn (via `--io-pop`). Overshoots ~10% |
 | `--ease-bounce` | `linear(0, 0.232 2.5%, … 2.250 37.5%, … 1.005 97.5%, 1)` (41 stops, tokens.css) | The link arrows only (polish 2h, via `--io-bounce`): out to 2.25x the move (~4.5 px for 2 px), decelerating into a rounded peak at 38% of the time, then an S-curve back that slows into the rest. Two sine halves sampled every 2.5%. Without `linear()` (Safari < 17.2) it falls back to `--ease-spring` |
 | `--dur-fast` / `--dur-fast-out` | 150 / 195 ms | Colors, arrows, icon pops, press, nav letters |
-| `--dur-base` / `--dur-base-out` | 240 / 312 ms | Fades, the glass tint, the hero intro, the menu panel |
-| `--dur-slow` / `--dur-slow-out` | 420 / 546 ms | Sweeps, fills, strokes, scroll reveal, menu links |
+| `--dur-base` / `--dur-base-out` | 240 / 312 ms | Fades, the glass tint, the hero intro |
+| `--dur-slow` / `--dur-slow-out` | 420 / 546 ms | Sweeps, fills, strokes, scroll reveal, menu links; the menu's panel and bars at 1.2x (504 ms) |
 | `--stagger` | 40 ms | Menu links, email stroke start |
 | `--stagger-intro` | 60 ms | Hero intro |
 | `--stagger-card` | 60 ms | Project cards fading in on the first scroll (8.39) |
@@ -1369,7 +1417,7 @@ Rules:
   and its strokes' `stroke-dashoffset` (polish 2f, 8.35), the technology filter's grey (`filter`, 8.21), the All projects menu's close (`--exit`, a registered number in
   `translate`, `transform` and `clip-path`; `top` in WebKit) and its row's fades (two registered
   lengths in a mask), and a contribution day's `--day-scale` (polish 2j, 8.40: a registered
-  number its tooltip divides back out; one element at a time). `will-change` only while interacting (exceptions: 8.2, and pieces waiting for
+  number its tooltip divides back out; one element at a time), the phone menu's panel (`clip-path`, 4.1). `will-change` only while interacting (exceptions: 8.2, and pieces waiting for
   their entrance, 8.39). No layout shift.
 
 ### 8.6 Background (illuminated grid)
@@ -1510,7 +1558,7 @@ header and four cards at 1440). With the overlay open it was eight (the header u
 frost, its bar and five cards); since the Technology filter milestone the overlay's cards don't blur, since the
 frost behind them has blurred the page already, so it's three.
 The fallback, real blur only for cards in or near the viewport (an IntersectionObserver), wasn't
-needed. M9e added the overlay's frost layer and its bar (8.21). The menu and the overlay are modal:
+needed. M9e added the overlay's frost layer and its bar (8.21). (The menu's panel is solid since Phone layout.) The menu and the overlay are modal:
 while either is open the page is inert, and the other can't open.
 - **Header**: `backdrop-filter: blur(22px) saturate(180%)` (with `-webkit-`), `bg` tint at 55%, a
   1 px inner top highlight (white 11%), a soft shadow (`0 6px 20px` black 25%), grain at 22%, the 1 px
@@ -1523,8 +1571,9 @@ while either is open the page is inert, and the other can't open.
   each label sampled at every 16 px of scroll, brightest 2%). On black (M9c): nav labels at least
   5.34:1 as accent and 11.30:1 at rest, the name 11.30:1 (390), the Resume label 11.46:1. M9a, on
   `#0e100f` with the washes: 4.59, 9.71, 9.13, 9.41.
-- **Mobile menu panel**: the same glass at 82%. Its small text (Resume, email) sits over a blurred
-  page.
+- **Mobile menu panel**: solid `bg` since Phone layout, no longer glass, with the real header showing in its top strip
+  (4.1). It was the header's glass at 82%; blurring the whole screen while it moves cost frames on slow phones, and it
+  hardly showed.
 - **Faux frost** (`@utility frost`, no `backdrop-filter`): `surface` at 86%, a top sheen (white 3% →
   0 over the top 40%), a 1 px inner top highlight (white 7%), `0 8px 24px` black 25%, grain at 20%.
   Used by the tech chips (and the education tile until polish 2a, the hero status pill until polish 1).
@@ -1704,11 +1753,11 @@ hover or keyboard focus of its own link:
 | Tech tile (M9d) | tech chips that lead to projects (buttons since polish 2b) | border → cyan mix, name → `text`; press `.97` | fast, ease-out | fast-out, ease-in-out; press back on ease-spring |
 | Hero intro | hero (8.11) | `opacity`, `translateY(12px → 0)` | base, 60 ms apart | — |
 | Glass tint | header | tint layer `opacity` | base, ease-out | base-out, ease-in-out |
-| Menu open / close | `<dialog>` | panel `opacity`; links `opacity` + `translateY(16px)` | panel base; links slow, 40 ms apart | panel base-out, ease-in (an exit, polish 2h) |
+| Menu open / close (Phone layout, 4.1) | `<dialog>` | panel `clip-path`; bars `transform`; links `opacity` + `translateY(-12px)` | panel, bars and the links' move 1.2 × slow, `--ease-drawer`; the links' fade slow, 40 ms apart | the same backwards; the links' fade fast-out, together |
 | Cursor glow | background (8.6) | window `transform`, `--glow-u` (M9c; `--px`/`--py` before) | ~70 ms trailing, follows the pointer and the scroll; fades in over slow (M9b; base in M9a) | fades out over slow-out when the pointer leaves (M9b; base-out in M9a) |
 | Progress bar | page top | `scaleX` on the scroll timeline | follows scroll | — |
 | Focus ring | every control | outline | instant | — |
-| Header name (polish 2j, 8.40) | the name link (initials below 360) | `color` → accent; text `scale: .96` from its left edge; a click: a damped-spring bounce on `transform` (to ~.94, ~1.02, ~.99, rest) | color fast, scale base, ease-out; bounce 630 ms (1.5 × slow), sampled spring | fast-out / base-out, ease-in-out |
+| Header name (polish 2j, 8.40) | the name link | `color` → accent; text `scale: .96` from its left edge; a click: a damped-spring bounce on `transform` (to ~.94, ~1.02, ~.99, rest) | color fast, scale base, ease-out; bounce 630 ms (1.5 × slow), sampled spring | fast-out / base-out, ease-in-out |
 | Menu number (polish 2j) | the menu's 01/02/03 | `translate: 4px 0` | fast, ease-out | fast-out, ease-in-out |
 | Project tag (polish 2j) | a card's tag buttons (grid and overlay) | `transform: translateY(-1px)` on top of the card's tag lift; border → 70% accent mix; text → `text-muted` | fast, ease-out | fast-out, ease-in-out |
 | Tech tile lift (polish 2j) | linked tech tiles | `translate: 0 -2px`; logo `rotate: -4deg` | lift fast, ease-out; tilt slow, ease-bounce (to ~-9°, settles at -4°) | fast-out / slow-out, ease-in-out |
@@ -2189,7 +2238,7 @@ until then a "<Tech> first ×" pill put one technology's projects first.)
     that took focus off the close button right after `showModal()` had put it there (found in QA).
 - The frost: a fixed layer under the panel, `--overlay-tint` (bg at 60%) and `blur(--overlay-blur)`
   (16 px). The dialog's own `::backdrop` is transparent.
-- A glass bar pinned to the top (`glass` at the menu's 82% tint, bottom border), full width; its content matches the
+- A glass bar pinned to the top (`glass` at an 82% tint, bottom border), full width; its content matches the
   grid's column. From 640 one 64 px row, 16 px gaps: "All projects" (`h2`, `type-h3`, the dialog's accessible name)
   with the count (`small`, subtle, `aria-hidden`), the technology filter against the close button, and the close button
   (44 px circle, `border-strong`, accent on hover and focus like the menu's; a frosted disc, a turning X and a
@@ -2197,7 +2246,9 @@ until then a "<Tech> first ×" pill put one technology's projects first.)
   height: links and tags in the cards keep it as `scroll-margin`, so keyboard focus moving up never hides under it.
 - The grid (`AllProjectsGrid`, `wide`): three 352 px columns from 1024 (`--container-overlay`: 1088 px
   plus 24 px gutters), two at 640-1023 (720 px at 768), one below 640 (358 px at 390); 16 px gaps; 24 px
-  under the bar, a section gap at the end. Image `sizes` follow those columns; `loading="lazy"`.
+  under the bar, a section gap at the end. Image `sizes` follow those columns; `loading="lazy"`. With one column the
+  cards are compact (Phone layout, 4.4): a 112 px image beside the title, so at 390 today's two are 300 and 360 px tall and fit
+  one 844 px screen (`featured` cards, with their large image, are on the home page only).
 - /projects (no JS) uses the same grid in the page column (two columns, 24 px apart since Wide layout), with `h2` card titles under
   its `h1`.
 
@@ -2208,7 +2259,7 @@ until then a "<Tech> first ×" pill put one technology's projects first.)
 ├─────────────────────────────────────────────┤            │ [Filter by tech ⌄]   │
 │frost │ card │ │ card │ │ card │      frost │            ├──────────────────────┤
 │      └──────┘ └──────┘ └──────┘            │            │ ┌──────────────────┐ │
-│      ┌──────┐ ┌──────┐   1088 px column    │            │ │ card, 358 px     │ │
+│      ┌──────┐ ┌──────┐   1088 px column    │            │ │ [img] title, role│ │
 
 with four or more chosen:  All projects 8   [React ×] [TypeScript ×] [Stripe ×] [Supa░   (×)
 scrolled to the end:       All projects 8   ░ript ×] [Stripe ×] [Supabase ×] [Python ×]  (×)
@@ -2779,7 +2830,8 @@ changes once it has loaded.
   - Scroll-driven animations (the first card's parallax image, 8.17) are paused first, where they are
     (`getAnimations()`, only those on a scroll or view timeline). (`--scroll-lock-progress`, which held the
     progress bar's place, went with the bar in Wide layout.)
-  - `release()`: on every close (X, Esc, backdrop, a menu link, Back, the 768 px switch): drops the
+  - `release()`: on every close (X, Esc, backdrop, a menu link, Back, the 768 px switch; the menu's as it starts to roll
+    up, Phone layout): drops the
     attribute and scrolls back to exactly the stored y, instantly, in the same task, has Lenis measure the page again
     and start (8.53), then resumes the paused animations. A menu link releases before the browser starts its scroll to the section.
   - `moveTo(y)`: while locked, moves the page behind (Back/Forward's restored position; the overlay
@@ -3114,7 +3166,7 @@ Durations, effects and reduced motion are unchanged. The one change in effect is
   their timing.
 - Measured (`qa/polish-2h/pops.mjs`): the GitHub arrow is past 2.5 px at 50 ms, peaks at 4.50 px at
   ~130 ms, is back to 2.9 px at 250 ms and settles at 2 px at 336 ms (the fill ends at 420); the X reaches 61° at 80 ms, 98.8° at 240 ms and settles at 90° at 420 ms.
-- **Exits**: `--ease-in` for the menu's close fade, the overlay's close (until Smooth entrances: `--ease-lift` now, 8.21), the tech pill and the copy hint hiding, and cards leaving the grid (`tech-order.ts` sink,
+- **Exits**: `--ease-in` for the menu's close fade (until Phone layout: `--ease-drawer` now, 4.1), the overlay's close (until Smooth entrances: `--ease-lift` now, 8.21), the tech pill and the copy hint hiding, and cards leaving the grid (`tech-order.ts` sink,
   `easeIn` in `readTiming`).
 - **Reversals**: the nav wave's in-passing letters come back on `--ease-in-out` (they went back on
   ease-out), and the metric flicker's dips run on `--ease-in-out` per keyframe (they were linear).
@@ -3211,7 +3263,7 @@ they were dropped. Two items on the request already existed: the menu's items ri
 
 | Element | Hover (fine pointer) or keyboard focus | In | Out |
 |---|---|---|---|
-| Header name (and the initials below 360) | the color fades to `accent` (it was `link-hover`) as the text shrinks to .96 from its left edge (it stays on the column). A click (or tap, or Enter) bounces the text's size: a damped spring, independent of the scroll to the top | color `--dur-fast`, shrink `--dur-base`, `--ease-out`; bounce 630 ms (below) | `--dur-fast-out` / `--dur-base-out`, `--ease-in-out` |
+| Header name | the color fades to `accent` (it was `link-hover`) as the text shrinks to .96 from its left edge (it stays on the column). A click (or tap, or Enter) bounces the text's size: a damped spring, independent of the scroll to the top | color `--dur-fast`, shrink `--dur-base`, `--ease-out`; bounce 630 ms (below) | `--dur-fast-out` / `--dur-base-out`, `--ease-in-out` |
 | Menu numbers | "01/02/03" slide 4 px right, toward the label, as the label turns accent-2 | `--dur-fast`, `--ease-out` | `--dur-fast-out`, `--ease-in-out` |
 | Project tags (grid and overlay) | the chip lifts 1 px (`transform`) on top of the card's own 2 px tag lift (`translate`, 8.15); border to 70% of the card's accent (the tiles' mix); text to `text-muted` (as before, now eased) | `--dur-fast`, `--ease-out` | `--dur-fast-out`, `--ease-in-out` |
 | Tech tiles (linked only) | lift 2 px; the logo tilts 4° back on `--io-bounce` (out to ~9°, settling at 4°) and stays tilted while hovered | lift `--dur-fast`, `--ease-out`; tilt `--dur-slow`, `--ease-bounce` | `--dur-fast-out` / `--dur-slow-out`, `--ease-in-out` |
@@ -3542,6 +3594,10 @@ One rhythm for the whole page: every section 96 px from the next (72 below 768; 
 since Pinned sections, 8.52), every section header the same,
 bigger and fluid headings, even button rows and a flush activity graph. Values are in 2.3 and 2.5.
 
+Phone layout changed three things here: below 640 the button rows are 16 px apart, not 24 (neighbors in a row still are);
+Experience's entries are 28 px from the line between them, on both sides (4.3); and a project card's text ends as far from its bottom edge
+as from its sides (4.4). The section gaps and headers are unchanged. The table is as measured then.
+
 **How a gap is measured** (`qa/rhythm/measure.mjs`, Chrome, reduced motion): from the bottom of the last visible
 item in one block to the top of the first in the next. Visible: text (each line's line box: the text's range
 grown by half-leading to its line height), images and icons, and anything drawn with a border or background
@@ -3862,3 +3918,28 @@ rule sets `overflow` on html, which would override the scroll lock.
 - The older suites (`qa/pinned/` history and behave, `qa/smooth-entrances/behave.mjs`) give main's results.
 - Lighthouse mobile, three runs each: the same here and on main: performance 99, 100 in the rest (FCP 1.1 s, LCP 2.0 s, TBT 0,
   CLS 0), no Lenis request. The page is 75.5 KB gzipped (74.7 on main).
+
+### 8.54 Phone layout (feat/phone-layout)
+The specs are in 4.1 (header and menu), 4.2, 4.3, 4.4, 4.7 and 2.5. From 640 px Experience & Education is as it was, and from
+768 so is everything else.
+
+**Measured** (local production build, `qa/phone-layout/`; Chrome and WebKit 26.6 with touch; main on :4341; browser and phone frames, a
+role without a logo, a second degree and a long link note in a throwaway copy, never committed)
+- `layout.mjs` at 320, 344, 360, 375, 390, 412, 430, 639, 640, 767, 768 and 1440, on the home page, the open menu, All projects and
+  /projects/: no sideways scroll, no text cut off, and below 768 every link and button answers over 44 px, none covering another.
+- `exp-phone.mjs` at the eight widths below 640: one left edge, 40 px logos, one line between entries with 28 px on each side, none
+  before the first or after the last. The same without a logo.
+- `exp-same.mjs` at 640, 768, 1023 and 1440: every box, style and pixel of Experience & Education equals main's, and the tile's ring
+  shows on hover. `same.mjs` at 768, 1024 and 1440: so do the home page, All projects and /projects/.
+- `menu.mjs` at 320, 390 and 767: the X and the bars are on the same pixels as the header's button, and the header's strip doesn't
+  change when the menu comes or goes. The panel never steps back; it opens in 450 ms and closes in 500, to the eye. The X, Esc and
+  each link: the page keeps its place or lands on the section, the lock is gone, focus is on the menu button. Two and three quick taps turn
+  the panel around without a jump. Reduced motion: at once. `frames.mjs` draws both directions at seven moments.
+- `perf.mjs` (390, 4x CPU, 20 openings and closings, main's in turn): no dropped frame while the panel moves, here or on main. Opening drops
+  the same frames as it starts. Closing, main dropped one as it started to fade; now it comes after the panel is at rest.
+- `images.mjs`: the small cards load the smallest file at 1x to 3x (360 px bare for 324 needed at 3x, 320 in a browser frame for 289, 160 in
+  a phone for 65), so none was added.
+- `regress.sh`: the older suites at 390 (and 320 for the filter) pass as on main: pinned titles, entrances, history, All projects opening and
+  closing, the filter.
+- Lighthouse mobile, three runs each, the same here and on main: performance 99, 100 in the rest (FCP 1.1 s, LCP 2.0 s, TBT 0, CLS 0). The
+  page is 77.0 KB gzipped (76.0 on main).
