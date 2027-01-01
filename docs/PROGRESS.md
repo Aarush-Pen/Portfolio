@@ -27,6 +27,7 @@
 - [x] Smooth entrances (feat/smooth-entrances)
 - [x] Eased wheel scrolling (feat/wheel-easing)
 - [x] Hero layout (feat/hero-layout)
+- [ ] Phone layout (feat/phone-layout)
 
 ## Tweaks backlog
 Small polish items, worked in batches (one branch per batch, one commit per tweak). Nothing open.

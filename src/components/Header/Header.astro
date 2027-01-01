@@ -1,8 +1,8 @@
 ---
 /**
  * Sticky site header (DESIGN.md 4.1): name, in-page links and a Resume button, aligned to the
- * 1056 px column. Links are "/#id" so they also work from other pages (404). Below 768 px the links
- * move into MobileMenu; Resume stays visible.
+ * 1056 px column. Links are "/#id" so they also work from other pages (404). Below 768 px it's the name and
+ * the menu button: the links and Resume are in MobileMenu (Resume in the hero and Contact too).
  */
 import ColorWaveLabel from '../ui/ColorWaveLabel.astro';
 import Icon from '../ui/Icon.astro';
@@ -11,11 +11,6 @@ import ResumeButton from '../ui/ResumeButton.astro';
 import { getSite } from '../../lib/site';
 
 const site = await getSite();
-
-const initials = site.name
-  .split(' ')
-  .map((part) => part[0])
-  .join('');
 ---
 
 <!-- At the page's very top: once it scrolls out of view, the page is under the header (data-scrolled). -->
@@ -25,16 +20,14 @@ const initials = site.name
      strengthens to 70% once the page scrolls under it. -->
 <header class="site-header glass sticky top-0 z-40 h-header border-b border-border">
   <div class="page-column flex h-full items-center justify-between gap-4">
-    <!-- Below 360 px the full name doesn't fit next to Resume and Menu: show initials, keep the
-         name as the link's accessible text. Hover or keyboard focus: the name fades to purple and
-         shrinks a little; a click bounces it (polish 2j, DESIGN.md 8.40). -->
+    <!-- Hover or keyboard focus: the name fades to purple and shrinks a little; a click bounces it
+         (polish 2j, DESIGN.md 8.40). -->
     <a
       href="/#top"
       data-home-link
       class="inline-flex min-h-11 min-w-11 items-center type-h3 whitespace-nowrap text-text transition-colors ui-timing interact:text-accent"
     >
-      <span class="name-text max-[22.5rem]:sr-only">{site.name}</span>
-      <span class="name-text hidden max-[22.5rem]:inline" aria-hidden="true">{initials}</span>
+      <span class="name-text">{site.name}</span>
     </a>
 
     <div class="flex items-center gap-2 md:gap-3">
@@ -52,7 +45,7 @@ const initials = site.name
         </ul>
       </nav>
 
-      <ResumeButton variant="outline" class="max-md:px-4" />
+      <ResumeButton variant="outline" class="max-md:hidden" />
 
       <!-- Needs the menu script, so it only shows when JS runs. -->
       <button
