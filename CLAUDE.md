@@ -23,6 +23,8 @@ Personal portfolio. Astro + Tailwind CSS, static output, deployed on Vercel from
   their sizes and weights. A cream light theme comes later. Don't build it, but keep every color a
   token so it can be added by changing tokens alone.
   One exception, mine (Hero layout milestone): the name's larger size from 1024, in the hero only.
+  Another, mine (Background washes milestone): the five `--wash` tokens, the faint section colors at the
+  page's edges. `--color-bg` stays #000000. They stand still: no breathing glow, no page grain.
 - Hero content is locked: same photo, words, links and intro.
 - Project card interactions are locked: everything in DESIGN.md 8.15, including tilt, lift, glare,
   ring, zoom, parallax, title growth, shimmer, tag lift, metric motions and magnet.

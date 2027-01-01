@@ -1287,7 +1287,7 @@ through `getComputedStyle`; output and stitched captures in `reference/thegr8bin
 | Raw hex outside tokens.css | Only the placeholder images `src/assets/projects/project-1..4.svg` and `public/placeholders/avatar.svg` (neutral `#191917 #22221f #6b6b5a #9a9a8b`) | Documented exception: an `<img>` can't read CSS variables; real images replace them. Devicon logos keep their own colors (2.2) |
 | Gradients | Progress bar, favicon bar, OG rule: accent → cyan → yellow. Resume strip: accent \| cream (hard stop). Hero grid | Brand gradient accent → accent-2 → accent-3 (8.4); hero grid replaced by the page grid (8.6; M9b gave the hero its own grid back) |
 | SVG fills | `currentColor` everywhere (ui/Icon); favicon from tokens | Unchanged |
-| Focus ring | 2 px accent, 2 px offset | Unchanged (5.32:1 on the brightest background) |
+| Focus ring | 2 px accent, 2 px offset | Unchanged (5.32:1 on the brightest background then; 5.80 now, a wash's peak under the cursor window, 8.7) |
 | `::selection` | accent bg, `on-cta` text | Unchanged |
 | Scrollbar, caret | Browser default (dark) | Palette (8.4) |
 | `theme-color` | `bg` via `color('bg')` | Unchanged |
@@ -1300,7 +1300,7 @@ through `getComputedStyle`; output and stitched captures in `reference/thegr8bin
 ### 8.3 Palette
 | Token | Value | Source | Use |
 |---|---|---|---|
-| `--color-bg` | `#000000` | M9c (was site 3's `--background` `#0e100f`) | Page: solid black |
+| `--color-bg` | `#000000` | M9c (was site 3's `--background` `#0e100f`) | Page: black, with faint washes at its edges (8.6) |
 | `--color-surface` | `#191917` | site 3 `--bgcard` | Cards, menu (unchanged) |
 | `--color-surface-hover` | `#22221f` | derived | Card hover (unchanged) |
 | `--color-border` | `#323228` | site 3 `--bline` | Dividers, the hero grid and the cursor window's faint lines (unchanged) |
@@ -1315,6 +1315,7 @@ through `getComputedStyle`; output and stitched captures in `reference/thegr8bin
 | `--color-accent-4` | `#ee46d3` | site 3 `--accentp` | Glow bottom left, Activity eyebrow (Contact's too until the color system), a wash (was `highlight-pink`, unused) |
 | `--color-accent-5` | `var(--color-project-amber)` (`#f9ad26`, OKLCH .80/.16/75) | color system | Contact eyebrow. An alias, so the preset and the section share one amber. Amber because it's the one family the sections didn't have (violet, blue, aqua, pink) and is far from all four, and it sits after pink going down the page as the brand gradient's journey continues warm. Not in the brand gradient or the cursor glow |
 | ~~`--color-metric`~~ | ~~`#ffd074`~~ | site 3 `--accenty` | Removed in the color system: nothing reads it. It was the project metrics' text and icons (M10a) and the impact number before. A fixed yellow on every card clashed with each card's own accent and made a result line the loudest text on the card; now the text is `text-subtle` (`text-muted` in the color system, until the card text tiers) and only the icon carries the card's accent |
+| `--wash-violet`, `-blue`, `-aqua`, `-pink`, `-amber` | `accent`, `-2`, `-3`, `-4`, `-5` at 10, 10, 6.5, 10, 7% | Background washes (Aarush's exception to the locked colors) | The page's edge washes (8.6), each at the alpha that gives it about the same brightness. To make the washes fainter or stronger, change these five |
 | `--color-on-cta` | `#0e100f` | derived | Text on accent fills (unchanged) |
 | `--color-status` | `#0ae448` | site 3 `--bgreen` | Status dot (unchanged; the dot went in polish 1; since M10a `--color-live` aliases it, and /styleguide, its other user, went in M11) |
 | `--color-github` / `--color-linkedin` | `#2da44e` / `#0a66c2` | brands | SocialLink (unchanged) |
@@ -1432,9 +1433,10 @@ Rules:
   their entrance, 8.39). No layout shift.
 
 ### 8.6 Background (illuminated grid)
-`src/components/Background/Background.astro`, rendered by `Base.astro` on every page. Since M9c the
-page is solid `--color-bg`, black `#000000`: no washes, no breathing glow, no page grain. The layer
-holds only the cursor window: absolute, `inset: 0` over the whole body, `overflow: clip`,
+`src/components/Background/Background.astro`, rendered by `Base.astro` on every page. The page is
+`--color-bg`, black `#000000` (M9c), with faint washes at its edges (Background washes, Aarush; they replace
+M9c's "no washes"). Still no breathing glow and no page grain. The layer holds the washes and the
+cursor window: absolute, `inset: 0` over the whole body, `overflow: clip`,
 `z-index: -1` inside an isolated body, `pointer-events: none`, so it can never cause horizontal
 scroll.
 1. **Hero grid** (M9b; not part of this layer): outside the hero there's no grid at rest. The hero
@@ -1484,13 +1486,36 @@ scroll.
      M9a): 16.8 / 14.5 / 13.9 / 9.3%; balanced and vivid were 6.6-7.9% and 16.4-28.6%.
    - `will-change: transform` only while it's moving: set while the window eases toward the pointer,
      cleared 400 ms after it settles or when the pointer leaves.
+3. **Washes** (Background washes): five `.bg-wash` pools under the cursor window, each section's accent, very faint. They break up
+   the black and must never get in the way of reading.
+   - Each is a circle, `clamp(30rem, 64vw, 68rem)` across, centered on the page's edge, on alternating sides, so the color is
+     strongest at the edge and fades out toward the text (70% at a quarter of the radius, 30% at 55%, 8% at 80%).
+
+     | Wash | Side | Center, down the page |
+     |---|---|---|
+     | violet (Experience) | right | 26rem, beside the hero at any page length |
+     | blue (Projects) | left | 35% |
+     | aqua (Tech stack) | right | 55% |
+     | pink (Activity) | left | 75% |
+     | amber (Contact) | right | 94% |
+
+   - Below 1024, where the text reaches the edges and the pinned titles have a solid strip, the centers sit 16% of the page's
+     width outside it, 7.5rem at least, so only the rim shows. (The pools stop shrinking at 750 px: with 16% alone a phone
+     got twice a tablet's strength, and the strip's edge showed, 8.55.)
+   - A page shorter than 110rem (the 404, /projects with a few projects) shows only violet and pink (`container-type: size` on `.bg`).
+   - Strength: the five `--wash` tokens, and nothing else. The later cream theme needs new values there only.
+   - Smoothness: the element is a flat `--wash`, and its mask is the falloff times `--wash-grain` (the film grain as alpha).
+     The grain breaks up the stripes soft gradients show near black. The falloff is in the mask, not in a gradient of the
+     color: Firefox rounds such a faint gradient to whole levels before the mask, which left rings (8.55).
+   - They stand still on purpose (Aarush): a version that drifted with the scroll added slow frames, and at this strength nobody
+     can see it move.
 - Hidden tab: the pointer loop stops. (M9a paused the washes and the glow there too.)
-- Touch: the hero grid on black; no cursor glow, so no grid outside the hero.
-- Reduced motion: the hero grid; the cursor glow is off (M9a's choice). Off is the calmer choice: a
+- Touch: the washes and the hero grid; no cursor glow, so no grid outside the hero.
+- Reduced motion: the washes and the hero grid; the cursor glow is off (M9a's choice). Off is the calmer choice: a
   large light field chasing the pointer is motion triggered by interaction (WCAG 2.3.3), and
   following without easing would still sweep color across the page.
-- Without JS: the hero grid on black.
-- Removed in M9c: the three washes (purple, blue, pink radial fields, 4.5-5%, on 66 / 78 / 88 s
+- Without JS: the washes and the hero grid.
+- Removed in M9c, for contrast: the three old washes (purple, blue, pink radial fields behind the content, 4.5-5%, on 66 / 78 / 88 s
   drifts), the breathing glow behind the hero's name (5%, 8 s) and the fixed page grain (overlay,
   22%). The header keeps its own grain (8.8). `theme-color`, the favicon tile and the timeline node
   fill follow `--color-bg`; `og.png` was regenerated on black.
@@ -1499,33 +1524,36 @@ scroll.
 Method (M9a): `qa/m9a/palette.mjs` composites every layer the way browsers do (sRGB "over") and finds
 the brightest pixel each color can sit on; `qa/m9a/measure-preview.mjs` checked it against rendered
 pixels (line maxima within 0.1). M9c re-ran it on black (`qa/m9c/palette-black.mjs`):
-- **Brightest area** `#040306`: the cursor window's soft fill on black (M9a: `#171b26`, a wash's peak
-  with the breathing glow's tail and the fill).
+- **Brightest area** `#04131e` (Background washes): the cursor window's soft fill on the brightest wash pixel, `#031019`, the blue
+  one's peak at the page's edge. Without the cursor the floor is `#031019` itself: accent-4 5.91, border-strong 3.55, LinkedIn
+  3.38. (M9c: `#040306`, the fill on black. M9a: `#171b26`, a wash's peak with the breathing glow's tail and the fill.)
 - **Frost card** `#171715`: the project cards' M9c frost on black. Since polish 2a the cards are glass
   (8.8), darker: `#181818` at the top-left corner to `#0b0b0b` at the bottom-right on black (8.25).
 - **Lit line pixel** `#35162f`: the brightest 1 px line inside the cursor glow (the faint line, then
   the brightest ramp color, pink, over the brightest area). Strong (M11): `#1c273d`, the brightest point
   along the ramp, a purple-blue mix at `--glow-u` 1.63 (the ends are `#3f1937`, `#2c223e`, `#0e293a`,
-  `#0d2b25`): an OKLCH mix can be lighter than both ends, so the ramp is sampled every 0.01.
+  `#0d2b25`): an OKLCH mix can be lighter than both ends, so the ramp is sampled every 0.01. On a wash's peak: `#0f3636`, at
+  the cyan end.
 
-| Color | bg | surface | surface-hover | brightest area | frost card | lit: bold | lit: strong (M11) |
-|---|---|---|---|---|---|---|---|
-| text `#ffffe3` | 20.67 | 17.33 | 15.70 | 20.25 | 17.75 | 15.77 | 14.69 |
-| text-muted `#d2d2c8` (color system; `#d1d1d1` was 13.75 / 11.53 / 10.44 / 13.47 / 11.81 / 10.49 / 9.77) | 13.79 | 11.56 | 10.48 | 13.51 | 11.84 | 10.55 | 9.82 |
-| text-subtle `#9a9a8b` | 7.37 | 6.18 | 5.60 | 7.22 | 6.33 | 5.62 | 5.24 |
-| accent `#a374ff` | 6.50 | 5.45 | 4.94 | 6.37 | 5.58 | 4.96 | 4.62 |
-| accent-2 `#18a0fb` | 7.46 | 6.25 | 5.67 | 7.31 | 6.41 | 5.69 | 5.30 |
-| accent-3 `#17f1d1` | 14.54 | 12.19 | 11.04 | 14.25 | 12.49 | 11.09 | 10.33 |
-| accent-4 `#ee46d3` | 6.45 | 5.41 | 4.90 | 6.32 | 5.54 | 4.92 | 4.59 |
-| accent-5 `#f9ad26` (color system) | 11.03 | 9.25 | 8.38 | 10.81 | 9.47 | 8.44 | 7.85 |
-| metric `#ffd074` (removed in the color system) | 14.53 | 12.18 | 11.03 | 14.23 | 12.47 | 11.08 | 10.32 |
-| github `#2da44e` | 6.53 | 5.48 | 4.96 | 6.40 | 5.61 | 4.98 | 4.64 |
-| UI: border-strong `#6b6b5a` | 3.88 | 3.25 | 2.94 | 3.80 | 3.33 | 2.96 | 2.75 |
-| UI: linkedin `#0a66c2` | 3.69 | 3.10 | 2.80 | 3.62 | 3.17 | 2.82 | 2.62 |
-| UI: uva-blue-light `#6c7eb1` | 5.26 | 4.41 | 3.99 | 5.15 | 4.51 | 4.01 | 3.74 |
-| UI: uva-orange `#e57200` | 6.74 | 5.65 | 5.12 | 6.60 | 5.79 | 5.14 | 4.79 |
+| Color | bg | surface | surface-hover | brightest area | frost card | lit: bold | lit: strong (M11) | lit: strong, on a wash's peak |
+|---|---|---|---|---|---|---|---|---|
+| text `#ffffe3` | 20.67 | 17.33 | 15.70 | 18.45 | 17.75 | 15.77 | 14.69 | 12.92 |
+| text-muted `#d2d2c8` (color system; `#d1d1d1` was 13.75 / 11.53 / 10.44 / 13.47 / 11.81 / 10.49 / 9.77) | 13.79 | 11.56 | 10.48 | 12.32 | 11.84 | 10.55 | 9.82 | 8.62 |
+| text-subtle `#9a9a8b` | 7.37 | 6.18 | 5.60 | 6.58 | 6.33 | 5.62 | 5.24 | 4.61 |
+| accent `#a374ff` | 6.50 | 5.45 | 4.94 | 5.80 | 5.58 | 4.96 | 4.62 | 4.06 |
+| accent-2 `#18a0fb` | 7.46 | 6.25 | 5.67 | 6.66 | 6.41 | 5.69 | 5.30 | 4.66 |
+| accent-3 `#17f1d1` | 14.54 | 12.19 | 11.04 | 12.98 | 12.49 | 11.09 | 10.33 | 9.09 |
+| accent-4 `#ee46d3` | 6.45 | 5.41 | 4.90 | 5.76 | 5.54 | 4.92 | 4.59 | 4.03 |
+| accent-5 `#f9ad26` (color system) | 11.03 | 9.25 | 8.38 | 9.85 | 9.47 | 8.44 | 7.85 | 6.90 |
+| metric `#ffd074` (removed in the color system) | 14.53 | 12.18 | 11.03 | 12.97 | 12.47 | 11.08 | 10.32 | 9.08 |
+| github `#2da44e` | 6.53 | 5.48 | 4.96 | 5.83 | 5.61 | 4.98 | 4.64 | 4.08 |
+| UI: border-strong `#6b6b5a` | 3.88 | 3.25 | 2.94 | 3.46 | 3.33 | 2.96 | 2.75 | 2.42 |
+| UI: linkedin `#0a66c2` | 3.69 | 3.10 | 2.80 | 3.30 | 3.17 | 2.82 | 2.62 | 2.31 |
+| UI: uva-blue-light `#6c7eb1` | 5.26 | 4.41 | 3.99 | 4.69 | 4.51 | 4.01 | 3.74 | 3.29 |
+| UI: uva-orange `#e57200` | 6.74 | 5.65 | 5.12 | 6.02 | 5.79 | 5.14 | 4.79 | 4.21 |
 
-- On black every text color keeps 4.5:1 everywhere, the 1 px lit-line pixels included; M9a's
+- On black every text color keeps 4.5:1 everywhere, the 1 px lit-line pixels included, and on a wash everywhere but those
+  pixels (the next exception); M9a's
   "bold" had accent-colored text at ~4:1 there. Every UI color keeps 3:1 on the page.
 - Strong (M11, `qa/m11/glow-strong.mjs` solves it, `qa/m11/glow/lit-check.mjs` measures it): the model's
   floor is accent-4 4.59. Rendered, 44 pointer spots in the page margin covering `--glow-u` 0.03-2.96,
@@ -1536,7 +1564,10 @@ pixels (line maxima within 0.1). M9c re-ran it on black (`qa/m9c/palette-black.m
   and Chromium's rounding took to 4.44). Hairline exceptions, both already there at bold: where two lit
   lines cross, one pixel reaches accent-4 3.06 (bold 3.60); on the hero's own `#323228` lines under the
   window, GitHub's green label 2.91 (bold 3.18; M9b's ~3:1 note) and body text 6.13 and up. UI colors on a
-  lit pixel: border-strong 2.75, LinkedIn 2.62 (bold 2.96, 2.82), the same 1 px exception.
+  lit pixel: border-strong 2.75, LinkedIn 2.62 (bold 2.96, 2.82), the same 1 px exception. Background washes adds one: a lit line
+  over a wash's peak, at the page's very edge. Rendered (`qa/background-washes/lit.mjs`, the pointer on all five washes): accent-4
+  4.04 in Chrome and 4.10 in WebKit, accent 4.07, GitHub's green 4.09, border-strong 2.43, LinkedIn 2.31 (4.55, 4.58, 4.61, 2.73 and
+  2.60 on main). The other text colors keep 4.6:1 there.
 - Project colors (polish 2g) model the glow behind the glass, so their brightest card background moved
   from `#221c21` to `#1b1f1e`: every resolved color kept its exact hex, ratios moved 0.01-0.05 (accents
   3.01:1 and up, the shimmer's lowest frame 4.68:1), and the build's warnings are unchanged.
@@ -3956,3 +3987,22 @@ role without a logo, a second degree and a long link note in a throwaway copy, n
   closing, the filter.
 - Lighthouse mobile, three runs each, the same here and on main: performance 99, 100 in the rest (FCP 1.1 s, LCP 2.0 s, TBT 0, CLS 0). The
   page is 77.0 KB gzipped (76.0 on main).
+
+### 8.55 Measured (Background washes, feat/background-washes)
+The spec is in 8.6, the contrast in 8.7. Local production build, `qa/background-washes/`; Chrome, WebKit 26.6 and Firefox 155; 1440, 1920,
+1024, 768 and 390; the home page, /projects and the 404; main on :4341.
+- `wash.mjs` (content hidden): the brightest pixel is `#02101a` to `#110c1a` (luminance .0046) from 1024 and `#010609` to `#06040a` (.0016)
+  below. The middle 30% of the page is pure black at every width. No sideways scroll.
+- `rings.mjs`: the largest step between two neighboring 6 px rings around a wash's center, in 8-bit levels: 0.45-0.53 in all three engines at
+  1x and 2x. With the falloff as a gradient of the color, Firefox stepped 0.90-0.93, visible rings at five times the brightness
+  (Chrome 0.53-0.61, WebKit 0.44-0.49).
+- `text.mjs` (Chrome; every text against what's drawn behind it, screen by screen): only two colors' lowest changed, accent-2 7.46 to 7.09 and accent-4
+  6.45 to 6.10, both eyebrows at 1024. `hover.mjs`: text on a hovered card or the education tile equals main's (titles aren't read).
+- `strip.mjs`: the pinned titles' black strip against the color beside it in the 24 px at each side, the header's own edge left out: at most
+  0.84 of a lightness step (L*) at 768 and 0.93 at 390. About 1 is the least an eye can tell apart. With `--out` at 16% alone it was
+  1.87 at 390.
+- `idle.mjs` (Chrome's trace, 4 s left alone, 1440 and 390, three pages): no paint, raster, layout or running animation, as on main.
+- `perf.mjs` (4x CPU, a full scroll, main in turn): no frame over 33 ms, so none dropped, here or on main. p95 18.1-19.0 ms,
+  18.3-19.0 on main. Frames over 20 ms: 101 of 5,385, 85 of 5,389 on main, three runs together; within the spread between runs, though
+  each run leaned the same way. `dropped.mjs`: raster 10 and 16 ms a scroll at 1440 and 390 (10 and 15 on main).
+- Lighthouse mobile, three runs each, the same here and on main: performance 99, 100 in the rest. The page is 77.6 KB gzipped (77.2 on main).
