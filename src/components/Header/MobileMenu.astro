@@ -1,20 +1,21 @@
 ---
 /**
- * Full-screen menu below 768 px (DESIGN.md 4.1, 3.1 #17-19), frosted glass at 82% (8.8). A modal
+ * Full-screen menu below 768 px (DESIGN.md 4.1, 3.1 #17-19), solid black under the header's strip. A modal
  * <dialog> traps focus and closes on Esc; the script keeps the toggle's aria-expanded in sync and
  * returns focus to it.
- * Opening fades the panel in while the links rise into place one after another, the bottom row's
- * Resume, GitHub, LinkedIn and email after them; closing fades it out (CSS only).
+ * Opening unrolls the panel from the header while the three bars fold into the X and the links drop into
+ * place one after another, the bottom row's Resume, GitHub, LinkedIn and email after them; closing plays it
+ * back. Two states (data-open) of the same transitions, so a tap halfway turns it around from where it is.
  */
 import CopyEmailButton from '../ui/CopyEmailButton.astro';
 import Icon from '../ui/Icon.astro';
+import MenuIcon from './MenuIcon.astro';
 import SocialLink from '../ui/SocialLink.astro';
 import { getSite } from '../../lib/site';
 
 const site = await getSite();
 // The bottom row continues the nav links' stagger.
 const rowStart = site.nav.length;
-
 ---
 
 <!-- tabindex="-1": WebKit makes the dialog (a scroll container) a Tab stop of its own, a ring around the
@@ -25,10 +26,11 @@ const rowStart = site.nav.length;
   data-lenis-prevent
   aria-label="Menu"
   tabindex="-1"
-  class="glass m-0 h-dvh max-h-none w-full max-w-none flex-col p-0 text-text [--glass-tint:var(--glass-tint-menu)] open:flex"
+  class="m-0 h-dvh max-h-none w-full max-w-none flex-col p-0 text-text open:flex"
 >
-  <!-- Mirrors the header row so the close button sits exactly where the menu button was. -->
-  <div class="h-header shrink-0 border-b border-border">
+  <!-- Mirrors the header row so the close button sits exactly where the menu button was. The line under it is
+       the real header's, which shows through here. -->
+  <div class="h-header shrink-0 border-b border-transparent">
     <div class="page-column flex h-full items-center justify-between gap-4">
       <span class="type-h3 whitespace-nowrap" aria-hidden="true">{site.name}</span>
       <button
@@ -37,7 +39,7 @@ const rowStart = site.nav.length;
         aria-label="Close menu"
         class="inline-flex size-11 items-center justify-center rounded-full border border-border-strong transition-colors ui-timing interact:border-accent interact:text-accent"
       >
-        <Icon name="close" class="size-5" />
+        <MenuIcon />
       </button>
     </div>
   </div>
@@ -85,40 +87,60 @@ const rowStart = site.nav.length;
 </dialog>
 
 <style is:global>
-  /* Open: the panel fades in (--dur-base, ease-out) as the links rise 16 px and fade in, one stagger
-     apart (--dur-slow, ease-out). Close: the panel fades out (--dur-base-out, ease-in: an exit), links
-     still. Each rule's timing belongs to the state it moves toward. allow-discrete keeps the dialog
-     displayed and in the top layer until the fade ends; browsers without it open and close
-     instantly. */
+  /* Only the clip moves. The panel's color starts under the header's strip, so the real header shows there
+     the whole time and nothing changes when the dialog goes. Solid, not glass: blurring the whole screen
+     while it moves cost frames on slow phones, and it hardly showed. */
   #site-menu {
-    opacity: 0;
-    transition:
-      opacity var(--dur-base-out) var(--ease-in),
-      display var(--dur-base-out) allow-discrete,
-      overlay var(--dur-base-out) allow-discrete;
+    --menu-time: calc(var(--dur-slow) * 1.2);
+    clip-path: inset(0 0 calc(100% - var(--header-height)) 0);
+    background: linear-gradient(var(--color-bg) 0 0) 0 var(--header-height) / 100% 100% no-repeat;
+    transition: clip-path var(--menu-time) var(--ease-drawer);
   }
 
-  #site-menu[open] {
-    opacity: 1;
-    transition:
-      opacity var(--dur-base) var(--ease-out),
-      display var(--dur-base) allow-discrete,
-      overlay var(--dur-base) allow-discrete;
+  #site-menu::backdrop {
+    background: none;
   }
 
-  /* Browsers that can't animate `overlay` (WebKit 26) take the dialog out of the top layer the moment
-     close() runs, so the fade above never shows there: the X and Esc fade it here first, and the script
-     closes once it's out (M11). */
-  #site-menu[open][data-closing] {
-    opacity: 0;
-    transition: opacity var(--dur-base-out) var(--ease-in);
+  #site-menu[data-open] {
+    clip-path: inset(0);
   }
 
+  /* Each rule's timing belongs to the state it moves toward: the links drop in one --stagger apart as the
+     panel opens, and go together, quicker, as it closes. */
   #site-menu li {
+    opacity: 0;
+    transform: translateY(calc(var(--spacing) * -3));
+    transition:
+      opacity var(--dur-fast-out) var(--ease-out),
+      transform var(--menu-time) var(--ease-drawer);
+  }
+
+  #site-menu[data-open] li {
+    opacity: 1;
+    transform: none;
     transition:
       opacity var(--dur-slow) var(--ease-out),
-      transform var(--dur-slow) var(--ease-out);
-    transition-delay: calc(var(--i) * var(--stagger));
+      transform var(--menu-time) var(--ease-drawer);
+    transition-delay: calc(var(--dur-fast) / 2 + var(--i) * var(--stagger));
+  }
+
+  /* The bars (MenuIcon) fold into the X. */
+  #site-menu[data-open] .menu-bar-top {
+    transform: translateY(0) rotate(45deg);
+  }
+
+  #site-menu[data-open] .menu-bar-middle {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+
+  #site-menu[data-open] .menu-bar-bottom {
+    transform: translateY(0) rotate(-45deg);
+  }
+
+  /* The menu draws the same name and button in the same place, so the header's own are off while it's up. */
+  .site-header:has([aria-controls='site-menu'][aria-expanded='true']) > .page-column {
+    opacity: 0;
   }
 
   /* Hover (fine pointer) or keyboard focus: the number slides 4 px toward its label (polish 2j, DESIGN.md
@@ -138,17 +160,6 @@ const rowStart = site.nav.length;
       }
     }
   }
-
-  @starting-style {
-    #site-menu[open] {
-      opacity: 0;
-    }
-
-    #site-menu[open] li {
-      opacity: 0;
-      transform: translateY(calc(var(--spacing) * 4));
-    }
-  }
 </style>
 
 <script>
@@ -166,58 +177,66 @@ const rowStart = site.nav.length;
     };
     const closeButton = menu.querySelector<HTMLElement>('[data-menu-close]');
 
-    toggle.addEventListener('click', () => {
-      window.scrollLock?.hold();
-      menu.showModal();
-      toggle.setAttribute('aria-expanded', 'true');
-      // showModal() focused the X.
-      if (closeButton) focusWith(closeButton);
-    });
+    let timer: number | undefined;
+    /** How long the panel takes to roll up, in ms, from its own transition. */
+    const rollUp = () => parseFloat(getComputedStyle(menu).transitionDuration) * 1000 || 0;
 
-    // Fires for close(), Esc and form submission alike (a task after the close).
+    const open = () => {
+      window.clearTimeout(timer);
+      if (!menu.open) {
+        window.scrollLock?.hold();
+        menu.showModal();
+        toggle.setAttribute('aria-expanded', 'true');
+        // showModal() focused the X.
+        if (closeButton) focusWith(closeButton);
+        // The closed state has to be drawn once for the opening to have somewhere to start.
+        menu.getBoundingClientRect();
+      }
+      menu.dataset.open = '';
+    };
+
+    // Rolls the panel up, then closes the dialog. The page is let go at once, so a link's scroll starts from
+    // the page's real position and runs behind the closing panel.
+    const close = () => {
+      if (!menu.open || !('open' in menu.dataset)) return;
+      delete menu.dataset.open;
+      window.scrollLock?.release();
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => menu.close(), rollUp());
+    };
+
+    toggle.addEventListener('click', open);
+
+    // However it closed.
     menu.addEventListener('close', () => {
-      window.clearTimeout(fadeTimer);
-      delete menu.dataset.closing;
+      window.clearTimeout(timer);
+      delete menu.dataset.open;
       window.scrollLock?.release();
       toggle.setAttribute('aria-expanded', 'false');
       focusWith(toggle);
     });
 
-    // Closes and unlocks at once, so a link's scroll starts from the page's real position.
-    const close = () => {
-      menu.close();
-      window.scrollLock?.release();
-    };
-
-    // The X and Esc: where the CSS can't fade a closing dialog (no `overlay` transition, WebKit 26),
-    // fade it first (data-closing), then close. Elsewhere the CSS fades it after close().
-    const fadeFirst = !CSS.supports('overlay', 'auto');
-    let fadeTimer: number | undefined;
-    const closeSoftly = () => {
-      if (!fadeFirst) return close();
-      if ('closing' in menu.dataset) return;
-      menu.dataset.closing = '';
-      // The minifier may write the token in seconds (".312s").
-      const value = getComputedStyle(document.documentElement).getPropertyValue('--dur-base-out').trim();
-      const ms = (parseFloat(value) || 0) * (value.endsWith('ms') ? 1 : 1000);
-      fadeTimer = window.setTimeout(close, ms);
-    };
-
-    closeButton?.addEventListener('click', closeSoftly);
+    // The same spot opens and closes: a tap while the panel is still rolling up brings it back down.
+    closeButton?.addEventListener('click', () => {
+      if ('open' in menu.dataset) close();
+      else {
+        window.scrollLock?.hold();
+        open();
+      }
+    });
     menu.addEventListener('cancel', (event) => {
-      if (!fadeFirst) return;
       event.preventDefault();
-      closeSoftly();
+      close();
     });
 
-    // In-page links: close first, then the browser scrolls to the section.
+    // In-page links: the browser scrolls to the section behind the closing panel.
     for (const link of menu.querySelectorAll('a[href^="/#"]')) {
       link.addEventListener('click', close);
     }
 
     // The inline nav takes over at 768 px; don't leave a stale modal open behind it.
     window.matchMedia('(width >= 48rem)').addEventListener('change', (event) => {
-      if (event.matches && menu.open) close();
+      if (event.matches && menu.open) menu.close();
     });
   }
 </script>

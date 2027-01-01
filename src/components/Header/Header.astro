@@ -5,7 +5,7 @@
  * the menu button: the links and Resume are in MobileMenu (Resume in the hero and Contact too).
  */
 import ColorWaveLabel from '../ui/ColorWaveLabel.astro';
-import Icon from '../ui/Icon.astro';
+import MenuIcon from './MenuIcon.astro';
 import MobileMenu from './MobileMenu.astro';
 import ResumeButton from '../ui/ResumeButton.astro';
 import { getSite } from '../../lib/site';
@@ -56,7 +56,7 @@ const site = await getSite();
         aria-controls="site-menu"
         class="hidden size-11 items-center justify-center rounded-full border border-border-strong text-text transition-colors ui-timing interact:border-accent interact:text-accent js:max-md:inline-flex"
       >
-        <Icon name="menu" class="size-5" />
+        <MenuIcon />
       </button>
     </div>
   </div>

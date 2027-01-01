@@ -1,0 +1,45 @@
+---
+/**
+ * The phone menu's icon (DESIGN.md 4.1): three bars that fold into an X and back. The header's button and
+ * the menu's own button both draw it in the same place, so the change of button never shows. The bars are
+ * the resting state; MobileMenu.astro folds the menu's copy while the menu is open.
+ */
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  aria-hidden="true"
+  focusable="false"
+  class="menu-icon size-5 shrink-0"
+>
+  <path class="menu-bar menu-bar-top" d="M4 12h16"></path>
+  <path class="menu-bar menu-bar-middle" d="M4 12h16"></path>
+  <path class="menu-bar menu-bar-bottom" d="M4 12h16"></path>
+</svg>
+
+<style is:global>
+  /* All three are drawn on the middle line and moved from there, so they meet in the center of the X. */
+  .menu-bar {
+    transform-origin: 12px 12px;
+    transition:
+      transform calc(var(--dur-slow) * 1.2) var(--ease-drawer),
+      opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .menu-bar-top {
+    transform: translateY(-5px) rotate(0deg);
+  }
+
+  .menu-bar-middle {
+    transform: scaleX(1);
+  }
+
+  .menu-bar-bottom {
+    transform: translateY(5px) rotate(0deg);
+  }
+</style>
