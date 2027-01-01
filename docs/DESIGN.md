@@ -167,7 +167,7 @@ so on a Mac it renders as system-ui. We self-host Inter so it looks the same eve
 | Token | <640 | ≥768 | Family / weight | Site 1 measured | Use |
 |---|---|---|---|---|---|
 | `display` | 80/80 | 180/180 | Manrope 800 | Clash Display Bold 70/70 → 180/180 | Footer wordmark (aria-hidden); phones 70 → 80 in polish 2l (Aarush) |
-| `h1` | 36 → 52 fluid, line 1.05, −0.02em | (same clamp) | Manrope 700 | name 30/36 → 36/40 | Name. Polish rhythm: `clamp()` from 36 px at a 390 px screen to 52 at 1440 (was 30/36 → 36/40); one line beside the photo from ~467 px, wraps at its space below |
+| `h1` | 36 → 52 fluid, line 1.05, −0.02em | (same clamp) | Manrope 700 | name 30/36 → 36/40 | Name. Polish rhythm: `clamp()` from 36 px at a 390 px screen to 52 at 1440 (was 30/36 → 36/40). **In the hero from 1024** (Hero layout, Aarush's one exception to the locked sizes): 81.6 px (5.1rem), 85.6 (5.35rem) from 1056, line 1, so the name fills its column. Hero only: the 404 and /projects keep `type-h1` |
 | `h2` | 24 → 30 fluid, line 1.2 | (same clamp) | Manrope 700 | section titles 20/28 → 24/32 | Section titles. Polish rhythm: `clamp()` from 24 px at 390 to 30 at 1440 (was 20/28 → 24/32) |
 | `h3` | 18/28 | 20/28 | Manrope 700 | project title 16/24 → 24/32; site 2 card name 18/28 | Project, role titles |
 | `lead` | 18/28 | 18/28 | Manrope 400 | role line 16/24 → 20/28 | Hero role line (500, `text`) and one-liner (400, `text-muted`); the 404's line. Polish rhythm: 18/28 at every width (was 16/24 → 20/28) |
@@ -184,6 +184,8 @@ Fluid sizes (polish rhythm): `h1` and `h2` are a straight line between their siz
 screen, held at both ends (`clamp(rem, rem + vw, rem)`, so browser text zoom still scales them). At 768: h1
 41.8 px, h2 26.2. `h3` (card and role titles) is unchanged: 18 below 768, 20 from 768.
 Measure: body copy max 65ch.
+The hero's name size (4.2) is fitted to "Aarush Penmetsa" in Manrope at a 704 px column (672 at 1024). **If the name, the
+font or the column ever changes, refit it** (`Hero.astro`).
 
 ### 2.4 Fonts
 | Font | Where seen | License | Plan |
@@ -284,7 +286,7 @@ Site 1 uses the Tailwind 4 px scale (measured frequency: 8 ×107, 4 ×78, 16 ×3
   at 640-1055, viewport − 32 px at <640. The header, hero, sections and footer share it through `page-column`.
   Body text stays at `--container-measure` (65ch).
 - Two-column sections (Wide layout; `ui/SectionStage.astro`): every section but the hero (Projects since the
-  Projects section milestone).
+  Projects section milestone), which has the same two columns in its own grid (4.2, Hero layout).
   From 1024: `grid-template-columns: var(--stage-title-width) minmax(0, 1fr)` (15rem), column gap 4rem, so a 240 px title column (eyebrow,
   h2) and the content in 704 px (672 at 1024), their tops level. Below 1024 the title sits above the content, as
   before. Markup: `section.stage.pt-section > div.stage-title > div.stage-title-inner` (eyebrow, h2, `.stage-line`), then
@@ -497,35 +499,37 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
 
 **2. Hero** (site 1 structure, site 3 color)
 - Purpose: who, what, and the three actions, within 5 seconds.
-- Content: avatar (placeholder until a photo arrives) with `h1` Aarush Penmetsa beside it and the
-  location line (map pin + "Virginia", Settings' location, none when empty; polish 1 replaced the
-  status pill with it) under the name · role line "Software
-  Engineer · UVA '28" · one-liner (`lead`, muted; option 1 below) · [Resume ↗] (filled
-  ResumeButton) · GitHub and LinkedIn SocialLinks with visible labels at ≥640 · the
-  CopyEmailButton (3.3). M8 replaced M3's Email (mailto) button + icon-only copy button with the
-  pill (BRIEF #5, Aarush's call); M9 made it the shared CopyEmailButton.
-- Layout: 1440/768: left-aligned in the column, padding 64 px top / 40 px bottom, its own faint
-  64 px grid (`grid-backdrop`: `--color-border` lines over the column and gutters, fading out in an
-  ellipse; M9a's page-wide grid replaced it until M9b, 8.6), with the breathing glow behind the name.
-  The cursor window lights the grid's lines from above. ≥768: one row, Resume · GitHub · LinkedIn · email pill (672 px, in a 720 px column at 768; since M9 the
-  pill's box always holds its grown size, and it comes last so that room never sits between two
-  controls). 640-767: the same, with the pill on its own row. 390 (everything below 640): same
-  stack, padding 40/32. Row 1: Resume filling the row, then GitHub and LinkedIn as icons (44 × 44
-  tap targets). Row 2: the email pill, full width. Visual order is DOM order at every width (Resume,
-  GitHub, LinkedIn, email), so the tab order never changes.
-- Interactions: on the first load in a tab, the hero intro (M9a, 8.11; it replaced M9's avatar and
-  status fade); the Resume sweep, icon fills and email trace (3.3).
-- Location line (polish 1): the `map-pin` icon (16 px, from `ui/Icon`, drawn for the site like the
-  rest of the set; decorative) + a visually hidden "Location:" + "Virginia", `small` (the status
-  line's size), `text-muted`, no pill or frost. Muted on bg is 13.79:1 (on black, color system).
-- Photo and name row (polish 1; until then the avatar was 72 px with the name on its own line 16 px
-  below): the photo is 124 px below 768 and 128 px from 768, the old avatar + gap + name line
-  (72 + 16 + 36 or 40), so the row is as tall as before and the role line sits exactly where it did
-  (measured: 0 px change at 390, 768, 1440). 16 px gap, then the name, vertically centered on the
-  photo, at the h1 type unchanged. The location hangs 4 px under the name (absolutely positioned,
-  so the name stays centered). Below ~410 px the name doesn't fit one line beside a 124 px photo
-  (it needs 256 px; 218 are left at 390), so it wraps at its one space onto two lines ("Aarush /
-  Penmetsa", 72 px) and the photo keeps its size; at 320 "Penmetsa" fits with 1 px to spare.
+- Content, in order: photo (placeholder until a real one arrives) · `h1` Aarush Penmetsa · role line "Software
+  Engineer · UVA '28" with the location line (map pin + "Virginia", Settings' location, none when empty) ·
+  one-liner (`lead`, muted; option 1 below) · [Resume ↗] (filled ResumeButton) · GitHub and LinkedIn
+  SocialLinks with visible labels at ≥640 · the CopyEmailButton (3.3; BRIEF #5, Aarush's call).
+- Layout (Hero layout, Aarush; it replaced polish 1's photo and name row): one grid, `--space-edge` (40 px below
+  768, 64 from 768) above it, and the section gap is the whole space below it (2.5).
+  - From 1024: the sections' two columns (2.6, `--stage-title-width` and a 4rem gap). The photo sits above the section titles,
+    240 px wide and as tall as the text beside it (256 px, 252 at 1024); the name and everything else start on the
+    content edge.
+  - 640-1023: a 128 px photo with the name and role beside it (24 px gap), then the one-liner and the buttons
+    across the column.
+  - Below 640: one stack, with a 112 px photo.
+  - The photo is a rounded rectangle (`--radius-lg`) with a 1 px border. Files are 240 × 280 at 1x-3x, cropped from the
+    center; the browser crops them again to the box: a square below 1024, 240 × 256 from there. From 1024 it has `height: 0;
+    min-height: 100%`, so its own 280 px can't make the row taller than the text.
+  - The name (2.3) is on one line from 390 up and wraps at its space at 320.
+- Buttons: ≥768 one row, Resume · GitHub · LinkedIn · email pill. 640-767: the pill on its own row. Below 640: Resume
+  filling the row, then GitHub and LinkedIn as icons (44 × 44 tap targets); then the email pill, full width. Visual
+  order is DOM order at every width, so the tab order never changes. The row stays packed to the left: the pill's box
+  always holds its grown size (M9), so spreading the row would leave it short of the edge and break the 24 px
+  spacing (2.5).
+- Background: its own faint 64 px grid (`grid-backdrop`: `--color-border` lines over the column and gutters, fading
+  out in an ellipse; 8.6). The cursor window lights the grid's lines from above.
+- Interactions: on the first load in a tab, the hero intro (8.11); the Resume sweep, icon fills and email trace (3.3).
+- Location line: the `map-pin` icon (16 px, from `ui/Icon`, drawn for the site like the rest of the set; decorative) +
+  a visually hidden "Location:" + "Virginia", `small`, `text-muted`, no pill or frost. It sits beside the role line, 20 px
+  away (under the name until Hero layout), and wraps under it where both don't fit. Muted on bg is 13.79:1.
+- Measured (`qa/hero-layout/`; Chrome, WebKit and Firefox at 1440, 1920, 1056, 1024, 768, 640, 390 and 320): no
+  horizontal scroll; from 1024 the photo is on the titles' left edge and the text on the content's; hovering and pressing
+  the email pill moves nothing else; layout shift 0. The same with real photos, 1600 × 2000 and 200 × 200. The A's foot
+  hangs 2.5 px outside the content edge, and the name ends 8 px short of the column's.
 - One-liner options (option 1 chosen 2026-10-01):
   1. "Computer science student at UVA who builds full-stack web apps and ML projects end to end."
   2. "I build fast, reliable software at UVA, from full-stack web apps to the ML features inside them."
@@ -964,14 +968,12 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ Aarush Penmetsa                      Experience  Projects  Stack  (Resume ↗) │ 64 sticky
 ├──────────────────────────────────────────────────────────────────────────────┤
-│  ╭────╮                                                                      │
-│  │    │  Aarush Penmetsa                                 (h1 36/40)          │
-│  │ ◯  │  ⌖ Virginia                                      (photo 128)         │
-│  ╰────╯                                                                      │
-│  Software Engineer · UVA '28                                                  │
-│  One-liner in lead 20/28, muted, max 65ch ......................             │
-│  [ Resume ↗ ]  ◯ GitHub ↗  ◯ LinkedIn ↗  [ ✉ penmetsa.aarush@gmail.com ]     │
-│                                         (faint static grid, fades out)       │
+│  ╭──────────────╮    Aarush Penmetsa          (85.6 px, fills the column)    │
+│  │              │    Software Engineer · UVA '28   ⌖ Virginia                │
+│  │      ◯       │    One-liner in lead 18/28, muted, max 65ch .........      │
+│  │              │    ...........                                             │
+│  ╰──────────────╯    [ Resume ↗ ]  ◯ GitHub ↗  ◯ LinkedIn ↗  [ ✉ email ]     │
+│  (240 x 256)         (faint static grid, fades out)                          │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  Background          ◉ Role (h3)                      Sep 2025 – Present     │
 │  Experience &        ┆ Org · City, ST                                        │
@@ -1019,11 +1021,12 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
 ┌──────────────────────────────────┐
 │ Aarush P.        (Resume) [Menu] │ 64 sticky
 ├──────────────────────────────────┤
-│ ╭────╮  Aarush                   │
-│ │ ◯  │  Penmetsa      (h1 30/36) │
-│ ╰────╯  ⌖ Virginia   (photo 124) │
-│ Software Engineer · UVA '28      │
-│ One-liner, lead 16/24, muted,    │
+│ ╭────╮                           │
+│ │ ◯  │               (photo 112) │
+│ ╰────╯                           │
+│ Aarush Penmetsa          (h1 36) │
+│ Software Engineer · UVA '28  ⌖ … │ ⌖ Virginia
+│ One-liner, lead 18/28, muted,    │
 │ wraps to 2-3 lines.              │
 │ [      Resume ↗      ]  ◯   ◯    │ 44 px tall; GitHub, LinkedIn icons
 │ [ ✉ penmetsa.aarush@gmail.com  ] │ email pill, full width
@@ -1644,9 +1647,8 @@ hover or keyboard focus of its own link:
 - On the first load of the home page in a tab (sessionStorage, read and set by the inline head
   script; never with a `#hash`), `html` gets `.intro`.
 - The hero's five groups rise 12 px and fade in, `--dur-base` `--ease-out`, `--stagger-intro` (60 ms)
-  apart, done at 480 ms. The groups are: the photo, the name with the location under it, the role line, the
-  one-liner and the button row.
-- Polish 1 replaced the status line with a location line (pin + "Virginia") in the same spot.
+  apart, done at 480 ms. The groups are: the photo, the name, the role line with the
+  location, the one-liner and the button row (Hero layout; the location was in the name's group until then).
 - CSS only. Everything is in the HTML from the start: without JS there's no `.intro` and nothing is
   hidden. Under reduced motion, no animation.
 - Replaces M9's avatar/status fade. This reverses the M1 decision "no entrance on the h1/lead"; LCP

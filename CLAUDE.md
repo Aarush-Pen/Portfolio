@@ -22,8 +22,8 @@ Personal portfolio. Astro + Tailwind CSS, static output, deployed on Vercel from
 - Colors and fonts are locked: every color token in tokens.css, the accents, Manrope and Inter, and
   their sizes and weights. A cream light theme comes later. Don't build it, but keep every color a
   token so it can be added by changing tokens alone.
-- Hero content is locked: same photo, words, links and intro. Leave its layout alone too, apart from
-  following the new column width. A later milestone, "Hero layout", rearranges it.
+  One exception, mine (Hero layout milestone): the name's larger size from 1024, in the hero only.
+- Hero content is locked: same photo, words, links and intro.
 - Project card interactions are locked: everything in DESIGN.md 8.15, including tilt, lift, glare,
   ring, zoom, parallax, title growth, shimmer, tag lift, metric motions and magnet.
   One exception, mine (Projects section milestone): the image zoom's timing. It starts with the card and

@@ -467,7 +467,7 @@ const settings = defineCollection({
           oneLiner: z.string().trim().min(1),
           /** The meta description (search results, link previews). */
           seoDescription: z.string().trim().min(1).max(160, 'Keep the description to 160 characters or fewer'),
-          /** The hero photo, 128 px. */
+          /** The hero photo, a 6:7 portrait, 240 px wide at most. */
           photo: image(),
           /** Empty is fine: the name sits right next to the photo. */
           photoAlt: blank(z.string().trim().default('')),
