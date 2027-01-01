@@ -26,6 +26,7 @@
 - [x] Pinned sections (feat/pinned-sections)
 - [x] Smooth entrances (feat/smooth-entrances)
 - [x] Eased wheel scrolling (feat/wheel-easing)
+- [x] Hero layout (feat/hero-layout)
 
 ## Tweaks backlog
 Small polish items, worked in batches (one branch per batch, one commit per tweak). Nothing open.
@@ -420,8 +421,22 @@ Eased wheel scrolling (feat/wheel-easing):
   the scrollbar, find-in-page, nav links and Back/Forward stay the browser's. Phones and reduced motion never download it.
   The feel is two numbers, `DISTANCE` and `LERP` (DESIGN.md 8.53).
 
+Hero layout (feat/hero-layout):
+- [x] From 1024 the hero uses the sections' two columns: the photo above their titles, as tall as the text beside it, and the
+  name, role, one-liner and buttons on the content edge. The name fills its column.
+- [x] 640-1023: the photo beside the name and role. Phones: one stack. The location sits beside the role line.
+- [x] The intro's five groups are the photo, name, role with location, one-liner and buttons. Measured in DESIGN.md 4.2.
+
 ## Decisions
 (date - decision - why)
+- 2027-01-01 - Hero layout: the hero uses the same two columns as the sections below it, and the location moves beside the role line
+  (Aarush) - replaces polish 1's photo and name row, with the location under the name.
+- 2027-01-01 - Hero layout: the name is 81.6 px from 1024 and 85.6 from 1056 (Aarush), his one exception to the locked font sizes, hero only -
+  fitted to "Aarush Penmetsa" in Manrope at a 704 px column; refit it if the name, font or column changes.
+- 2027-01-01 - Hero layout: the button row stays packed to the left (Aarush) - the email pill's box holds its hover growth, so a spread
+  row would stop short of the edge and break the 24 px spacing.
+- 2027-01-01 - Hero layout: from 1024 the photo has `height: 0; min-height: 100%`, not `height: 100%` (Claude) - a real photo's own 280 px
+  pushed the text rows 24 px apart; the square placeholder hid it.
 - 2027-01-01 - Eased wheel scrolling: Lenis is back, for the wheel only (Aarush) - replaces M1's decision to drop it, which was about it
   taking over all scrolling. The one new package is lenis (1.3.32).
 - 2027-01-01 - Eased wheel scrolling: `LERP` is 0.16 (Aarush, after trying 0.13: tighter): 95% of a wheel turn in about
@@ -1754,7 +1769,7 @@ Eased wheel scrolling (feat/wheel-easing):
 - Experience entries, or keep 2 placeholders?
 - Tech stack: your real list per group (Languages / Frameworks / Developer Tools to start; add, rename or hide
   groups in Tech groups). A placeholder set is in Pages CMS, Technologies.
-- Hero avatar: send a photo (the placeholder SVG shows for now).
+- Hero avatar: send a photo, 6:7 portrait, at least 720 x 840 px (the placeholder SVG shows for now).
 - Dark only for v1, or do you want a light theme later?
 - Contact line: keep "Hiring an intern, or building something interesting? Email is the fastest way
   to reach me." or write your own (Pages CMS, Sections, Contact).

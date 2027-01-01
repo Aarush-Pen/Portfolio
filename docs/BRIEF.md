@@ -30,7 +30,7 @@ Since M10b every item below is edited in Pages CMS (Settings, Projects, Technolo
 Experience, Education, Sections); the files are YAML in src/content/ and docs/CMS.md describes every field.
 - Name: Aarush Penmetsa
 - Title: Software Engineer
-- Location: Virginia (hero, under the name, after a map pin; it replaced the "open to internships"
+- Location: Virginia (hero, beside the role line, after a map pin; under the name until Hero layout; it replaced the "open to internships"
   status line in polish 1)
 - Hero one-liner: [FILL IN, e.g. "CS student at UVA building full-stack and ML projects".
   If left blank, propose 2 options.]

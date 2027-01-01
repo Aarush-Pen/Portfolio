@@ -155,7 +155,7 @@ content:
         label: Photo
         type: image
         required: true
-        description: "Your photo in the hero, cropped to a 128 px circle. Square, at least 400 px wide."
+        description: "Your photo in the hero, a rounded portrait. 6:7, at least 720 x 840 px, with your face in the middle."
         options:
           media: images
           path: src/assets/media/site

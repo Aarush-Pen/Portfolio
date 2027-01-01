@@ -166,7 +166,7 @@ use steps of 10 (10, 20, 30) so a new item can go between two others (15). New e
 | One-liner | The sentence under the role line. Also the default link-preview alt text. |
 | Bio | 2-3 sentences. Not shown on the page: search engines read it (the Person structured data). |
 | SEO description | The description in search results and link previews, 160 characters at most. |
-| Photo | The hero photo, cropped to a 128 px circle (images below). |
+| Photo | The hero photo, a rounded portrait (images below). |
 | Photo alt text | Usually empty: your name sits right beside the photo. |
 | Email | The address the copy-email buttons show and copy (hero, Contact, mobile menu). |
 | GitHub username | Profile links ("View all repos", GitHub buttons) and whose Activity calendar shows. |
@@ -367,8 +367,9 @@ resizes them. File names are made safe on upload ("My Screenshot.PNG" becomes
   - Phone: portrait phone screenshots (e.g. 1179 x 2556 from an iPhone), the Image and up to 2 More
     images. Each is cropped to the screen (about 9:20.5) around the Image focus; files at 160, 320 and
     480 px. Screenshots with the status bar look most like a phone.
-- **Photo**: shown in a 128 px circle, cropped to a square from the center; files at 1x-3x. Use a
-  square photo at least 400 px wide.
+- **Photo**: a rounded portrait, 240 x 256 px on a desktop and a 112-128 px square on phones and tablets. It's cropped to
+  6:7 from the center, files at 1x-3x. Use a 6:7 portrait at least 720 x 840 px, with your face in the middle: the phone
+  crop takes another 7% off the top and the bottom.
 - **Link preview image**: cropped to 1200 x 630 from the center. Not SVG (link previews don't read it).
   The default is a screenshot of /preview/og (`src/previews/og.astro` says how to regenerate it).
 - **Logos**: PNG, JPG or WebP, 256 px or more, not SVG. See below.

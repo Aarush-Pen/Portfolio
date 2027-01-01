@@ -337,8 +337,7 @@
     --type-display-leading: 5rem;
 
     /* The name (polish rhythm): fluid, 36 px at a 390 px screen to 52 px at 1440 (16 / 1050 px per px), held
-       at those ends; line height 1.05, tracked in 2%. Beside the hero photo it fits on one line from about
-       467 px; narrower, it wraps at its space. */
+       at those ends; line height 1.05, tracked in 2%. From 1024 the hero sets its own larger size (Hero.astro). */
     --type-h1-family: var(--font-display);
     --type-h1-weight: 700;
     --type-h1-size: clamp(2.25rem, 1.8786rem + 1.5238vw, 3.25rem);
