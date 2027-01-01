@@ -92,7 +92,7 @@ Experience, Education, Sections); the files are YAML in src/content/ and docs/CM
   Icons, else a neutral glyph and a build warning; `npm run icons:check` lists them. (M10b: four fixed
   categories, Languages / Frontend / Backend / Tools; M6: Languages / Frameworks / Tools.)
 - Resume: /resume.pdf always serves the PDF chosen in Settings, whatever it's called (a placeholder
-  PDF until I add mine). Resume button in the nav and the hero.
+  PDF until I add mine). Resume button in the nav (from 768 px), the hero, the phone menu and Contact.
 - Sections: each section (not the hero) can be hidden, which also removes its nav link, and has an
   editable eyebrow, heading and, for the linked ones, nav label; the contact line lives there too.
 - Email: penmetsa.aarush@gmail.com. One shared copy button (no mailto): envelope icon and the address; hover/focus expands it and reveals a copy icon; pressing it copies, animates to "Copied!" and back. Used in the hero, Contact, the footer and the mobile menu (M9).
@@ -126,7 +126,8 @@ Rebuild whatever site 1's GitHub feature is (contribution graph, pinned repos, s
 1. In 5 seconds a visitor knows who I am and what I build (name, role, one-liner above the
    fold at 390 and 1440).
 2. Projects are one click from the nav; on the page they follow Experience & Education.
-3. The resume opens in one click from anywhere (sticky header, hero).
+3. The resume opens in one click: from anywhere with the sticky header, and on phones from the hero, the open
+   menu and Contact (Phone layout).
 4. 3-4 finished projects, not many half-done ones. Each says what it is and why, my role,
    the stack, and an outcome with a number where possible.
 5. Every project has a working GitHub link and live demo, or one line saying why not.

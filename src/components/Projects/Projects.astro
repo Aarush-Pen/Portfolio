@@ -43,16 +43,17 @@ const sizes = '(min-width: 48rem) 312px, (min-width: 40rem) calc(50vw - 2.75rem)
     }
   </ul>
 
-  <!-- Side by side from 640, stacked full width below. They rise in one card step after the last card
+  <!-- Side by side, each as wide as its text; on a narrow phone the second wraps under the first. They rise in one card step after the last card
        (8.39). -->
-  <div data-reveal style={revealAt(BODY, `var(--stagger-card) * ${Math.min(cards.length, MAX_STEPS)}`)} class="stage-step mt-6 flex flex-col gap-3 sm:flex-row">
-    <Button href="/projects/" label="View all projects" icon="grid" data-all-projects-open />
+  <div data-reveal style={revealAt(BODY, `var(--stagger-card) * ${Math.min(cards.length, MAX_STEPS)}`)} class="stage-step mt-6 flex flex-wrap gap-x-2 gap-y-3 sm:gap-x-3">
+    <Button href="/projects/" label="View all projects" icon="grid" class="max-sm:px-4" data-all-projects-open />
     <FillLink
       href={site.github.repos}
       label="All repos on GitHub"
       icon="github"
       brand="github"
       outline
+      class="max-sm:px-4"
     />
   </div>
 
@@ -196,6 +197,14 @@ const sizes = '(min-width: 48rem) 312px, (min-width: 40rem) calc(50vw - 2.75rem)
     [data-tag]:has(> .tag-filter) {
       min-width: 2.25rem;
       text-align: center;
+    }
+
+    /* Below 768 the links sit 4 px under the tags (ProjectCard), so the same 44 px reach 4 px below a chip and 18
+       above, where there's only text: the tags never cover a link, and wrapped rows, 22 px apart, still meet. */
+    @media (width < 48rem) {
+      .tag-filter::before {
+        inset-block: -19px -5px;
+      }
     }
   }
 

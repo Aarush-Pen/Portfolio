@@ -1,7 +1,8 @@
 ---
 /**
  * Experience & Education (DESIGN.md 4.3): roles (src/content/experience/) on a timeline, then each
- * degree (src/content/education/) in its own tile. No resume link here: the sticky header and the hero have one.
+ * degree (src/content/education/) in its own tile. Below 640 px there's no timeline: the roles are an open list, a
+ * line between them, and education keeps its tile, laid out its own way. No resume link here: the hero has one.
  */
 import { getExperience } from '../../lib/experience';
 import { resolveLogo } from '../../lib/logo';
@@ -31,7 +32,7 @@ const eduAt = (i: number) =>
 ---
 
 <SectionStage id="experience" eyebrow={section.eyebrow} heading={section.heading} accent="section-accent">
-  <!-- Vertical timeline: a 9 px accent-ringed node, or the org's logo, on each title, joined by a
+  <!-- From 640 px a vertical timeline: a 9 px accent-ringed node, or the org's logo, on each title, joined by a
        dashed rule. -->
   {
     roles.length > 0 && (
@@ -39,7 +40,7 @@ const eduAt = (i: number) =>
         {roles.map((entry, i) => {
           const logo = logos.get(entry.id);
           return (
-            <li data-reveal="entry" style={roleAt(i)} class:list={['stage-step relative pb-6 last:pb-0 md:pb-8', logo && 'has-logo']}>
+            <li data-reveal="entry" style={roleAt(i)} class:list={['stage-step relative sm:pb-6 sm:last:pb-0 md:pb-8', logo && 'has-logo']}>
               {logo && (
                 <span class="timeline-logo">
                   <OrgLogo logo={logo} />
@@ -115,17 +116,19 @@ const eduAt = (i: number) =>
     --next-center: var(--logo-center);
   }
 
-  /* The node. Its fill hides the rule ends underneath it. */
-  .timeline > li:not(.has-logo)::after {
-    content: '';
-    position: absolute;
-    top: calc(var(--node-center) - var(--node-size) / 2);
-    left: calc(var(--axis) - var(--node-size) / 2);
-    width: var(--node-size);
-    height: var(--node-size);
-    border: 2px solid var(--color-accent);
-    border-radius: var(--radius-full);
-    background-color: var(--color-bg);
+  @media (width >= 40rem) {
+    /* The node. Its fill hides the rule ends underneath it. */
+    .timeline > li:not(.has-logo)::after {
+      content: '';
+      position: absolute;
+      top: calc(var(--node-center) - var(--node-size) / 2);
+      left: calc(var(--axis) - var(--node-size) / 2);
+      width: var(--node-size);
+      height: var(--node-size);
+      border: 2px solid var(--color-accent);
+      border-radius: var(--radius-full);
+      background-color: var(--color-bg);
+    }
   }
 
   /* The logo, in the node's place. */
@@ -135,15 +138,17 @@ const eduAt = (i: number) =>
     left: calc(var(--axis) - var(--logo-size) / 2);
   }
 
-  /* The rule, one segment per gap: from this marker's center to the next marker's center. Each
-     segment starts and ends under a marker, so the dash pattern never shows a seam. */
-  .timeline > li:not(:last-child)::before {
-    content: '';
-    position: absolute;
-    top: var(--center);
-    bottom: calc(var(--next-center) * -1);
-    left: calc(var(--axis) - 0.5px);
-    border-left: 1px dashed var(--color-border-strong);
+  @media (width >= 40rem) {
+    /* The rule, one segment per gap: from this marker's center to the next marker's center. Each
+       segment starts and ends under a marker, so the dash pattern never shows a seam. */
+    .timeline > li:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      top: var(--center);
+      bottom: calc(var(--next-center) * -1);
+      left: calc(var(--axis) - 0.5px);
+      border-left: 1px dashed var(--color-border-strong);
+    }
   }
 
   /* Education tile with a logo: the circle left of the title, its top at the title's cap top. */
@@ -155,6 +160,58 @@ const eduAt = (i: number) =>
 
   .tile-logo {
     margin-top: var(--type-h3-cap-top);
+  }
+
+  /* Phones: the roles are an open list (Phone layout), and education keeps its card, so it never reads as one more
+     job. Every role's logo, text and bullets start on the same left edge, and --above is the room over a role: none
+     for the first, else the same as under the one before it, with the line in the middle. */
+  @media (width < 40rem) {
+    .timeline > li {
+      --logo-size: 2.5rem;
+      --above: 0px;
+      padding-left: 0;
+    }
+
+    .timeline > li + li {
+      --above: calc(var(--spacing) * 7);
+      margin-top: calc(var(--spacing) * 7);
+      padding-top: var(--above);
+    }
+
+    /* The line: the section's color under the logo, fading out toward the right. */
+    .timeline > li + li::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      height: 1px;
+      background: linear-gradient(to right, var(--section-accent), var(--color-border-strong) 35%, transparent);
+    }
+
+    .timeline > li.has-logo {
+      --entry-logo: var(--logo-size);
+      --entry-gap: calc(var(--spacing) * 3);
+    }
+
+    .timeline-logo {
+      top: var(--above);
+      left: 0;
+    }
+
+    /* The tile leads with the degree, so it doesn't open like the roles, with a logo and an org: its parts
+       (ExperienceEntry) go straight into this grid, and the logo sits beside the school, under the date. */
+    .tile-with-logo {
+      --logo-size: 2.5rem;
+    }
+
+    .tile-with-logo > div,
+    .tile-with-logo :global(.degree-head) {
+      display: contents;
+    }
+
+    .tile-logo {
+      order: 4;
+      margin-top: calc(var(--spacing) * 3.5);
+    }
   }
 
   /* Education tile border (DESIGN.md 8.4). At rest the tile has the project cards' edge: a 1 px
