@@ -17,6 +17,9 @@
  * Lite (All projects, 8.21): the card lifts, its accent ring and glare fade in (the glare at its
  * resting spot) and the links fill; no tilt, magnet, title grow or shimmer, image zoom or tag lift, and
  * no script. The same glass.
+ *
+ * Compact (All projects and /projects, below 640 px only): a small image beside the title and role, the rest
+ * across the card, so the list is shorter and quicker to read. Layout only.
  */
 import FillLink from '../ui/FillLink.astro';
 import TagList from '../ui/TagList.astro';
@@ -34,6 +37,8 @@ interface Props {
   row?: boolean;
   /** All projects (8.21): the lighter hover, no script. */
   lite?: boolean;
+  /** All projects: below 640 px, a small image beside the title (4.4). */
+  compact?: boolean;
   /** Prefix for the card's ids, so a second copy of a project on the page (All projects) stays unique. */
   idPrefix?: string;
   /** The image's `sizes`, when the card isn't in a two-column grid of the default widths below. */
@@ -42,7 +47,7 @@ interface Props {
   heading?: 'h2' | 'h3';
 }
 
-const { project, parallax = false, row = false, lite = false, idPrefix = '', sizes, heading: Heading = 'h3' } = Astro.props;
+const { project, parallax = false, row = false, lite = false, compact = false, idPrefix = '', sizes, heading: Heading = 'h3' } = Astro.props;
 const { title, role, summary, metrics, linkNote } = project.data;
 const { tech: tags, stars, links, dates } = project;
 const { github, demo } = links;
@@ -71,6 +76,7 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
   data-lite={lite || undefined}
   data-parallax={parallax || undefined}
   data-row={row || undefined}
+  data-compact={compact || undefined}
   class="card h-full"
   style={colors}
 >
@@ -89,40 +95,43 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
           <!-- The title row: the title, and the GitHub stars on the right, centered on its first line (the
                stars' box is an h3 line tall). The heading grows (transform); the text inside carries the
                shimmer (an inline box, so the band runs through the letters, line by line). -->
-          <div class="flex items-start justify-between gap-4">
-            <Heading id={titleId} class="card-title type-h3"><span class="card-title-text">{title}</span></Heading>
-            {stars ? <ProjectStars stars={stars} class="h-(--type-h3-leading) shrink-0" /> : null}
+          <div class="card-head">
+            <div class="flex items-start justify-between gap-4">
+              <Heading id={titleId} class="card-title type-h3"><span class="card-title-text">{title}</span></Heading>
+              {stars ? <ProjectStars stars={stars} class="h-(--type-h3-leading) shrink-0" /> : null}
+            </div>
+            <!-- The role, then when it was built. The line can break after the dot, never inside the dates;
+                 the dash is read as "to". -->
+            {
+              (role || dates) && (
+                <p class="type-small text-text-subtle">
+                  {role}
+                  {role && dates && <>&nbsp;· </>}
+                  {dates && (
+                    <span class="whitespace-nowrap">
+                      {dates.from && (
+                        <>
+                          <time datetime={dates.from.datetime}>{dates.from.label}</time>
+                          <span aria-hidden="true"> – </span>
+                          <span class="sr-only"> to </span>
+                        </>
+                      )}
+                      {dates.to.datetime ? <time datetime={dates.to.datetime}>{dates.to.label}</time> : dates.to.label}
+                    </span>
+                  )}
+                </p>
+              )
+            }
           </div>
-          <!-- The role, then when it was built. The line can break after the dot, never inside the dates;
-               the dash is read as "to". -->
-          {
-            (role || dates) && (
-              <p class="type-small text-text-subtle">
-                {role}
-                {role && dates && <>&nbsp;· </>}
-                {dates && (
-                  <span class="whitespace-nowrap">
-                    {dates.from && (
-                      <>
-                        <time datetime={dates.from.datetime}>{dates.from.label}</time>
-                        <span aria-hidden="true"> – </span>
-                        <span class="sr-only"> to </span>
-                      </>
-                    )}
-                    {dates.to.datetime ? <time datetime={dates.to.datetime}>{dates.to.label}</time> : dates.to.label}
-                  </span>
-                )}
-              </p>
-            )
-          }
-          <p class="mt-2 text-text-muted">{summary}</p>
-          <ProjectMetrics metrics={metrics} class="mt-3" />
+          <p class="card-summary mt-2 text-text-muted">{summary}</p>
+          <ProjectMetrics metrics={metrics} class="card-metrics mt-3" />
         </div>
 
         <TagList tags={tags} slugs={tags.map(techSlug)} class="card-tags mt-4" />
 
         <!-- Pinned to the bottom so links line up across a row. A missing link's reason follows them on
-             the same row (wrapping beside them from 640 px; below, it may drop under them). -->
+             the same row (wrapping beside them from 640 px; below, it may drop under them). Below 768 it's as
+             tall as a link, so it ends as far from the card's edge when it's the last thing in it. -->
         <div class="card-links mt-auto pt-4">
           {
             (github || demo || linkNote) && (
@@ -133,7 +142,7 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
                 {demo && (
                   <FillLink href={demo} label="Live demo" icon="globe" brand="demo" ariaLabel={`Live demo of ${title}`} data-magnet={!lite || undefined} />
                 )}
-                {linkNote && <p class="min-w-0 px-3 type-small text-text-subtle">{linkNote}</p>}
+                {linkNote && <p class="min-w-0 px-3 type-small text-text-subtle max-md:py-3">{linkNote}</p>}
               </div>
             )
           }
@@ -334,6 +343,63 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
       align-self: center;
       margin-top: 0;
       padding-top: 0;
+    }
+  }
+
+  /* The links are 44 px tall to the finger around 20 px of text: that room counts as the space over them and
+     under them, so the card's text is as far from its edge on every side. */
+  @media (width < 48rem) {
+    .card-links {
+      margin-bottom: -0.75rem;
+      padding-top: 0.25rem;
+    }
+  }
+
+  /* Compact, on phones: the image beside the title and role, everything else across the card. The frames'
+     bars and dots shrink with the image; the hostname wouldn't fit. */
+  @media (width < 40rem) {
+    .card[data-compact] .card-body {
+      display: grid;
+      grid-template-columns: 7rem minmax(0, 1fr);
+      align-content: start;
+      align-items: center;
+      column-gap: 0.875rem;
+      padding: var(--spacing-card);
+    }
+
+    .card[data-compact] :is(.card-content, .card-text) {
+      display: contents;
+    }
+
+    .card[data-compact] :global(.card-frame) {
+      border-width: 2px;
+      border-radius: var(--radius-sm);
+    }
+
+    .card[data-compact] :global(.browser-host) {
+      display: none;
+    }
+
+    .card[data-compact] :global(.browser-bar) {
+      padding-inline: 0.25rem;
+    }
+
+    .card[data-compact] :global(.browser-dots) {
+      gap: 2px;
+    }
+
+    .card[data-compact] :global(.browser-dots > span) {
+      width: 3px;
+      height: 3px;
+    }
+
+    .card[data-compact] :is(.card-summary, .card-links),
+    .card[data-compact] :global(:is(.card-metrics, .card-tags)) {
+      grid-column: 1 / -1;
+    }
+
+    .card[data-compact] .card-summary {
+      margin-top: 0.75rem;
     }
   }
 

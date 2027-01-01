@@ -2,7 +2,8 @@
 /**
  * Every visible project as lite cards (DESIGN.md 8.21): the All projects overlay and the /projects page
  * share it. In the overlay (`wide`) it's three columns from 1024 px, two from 640, one below, 16 px
- * apart; on /projects it keeps the page column's two, 24 px apart. Tags are text here; the overlay's script
+ * apart; on /projects it keeps the page column's two, 24 px apart. With one column the cards are compact: a
+ * small image beside the title. Tags are text here; the overlay's script
  * makes them buttons. data-order is a card's place in All projects order: the overlay's filter moves the cards.
  */
 import ProjectCard from './ProjectCard.astro';
@@ -19,17 +20,17 @@ interface Props {
 
 const { projects, wide = false, heading, class: className } = Astro.props;
 // Rendered width: 352 px in the overlay's three columns, 492 px on /projects once the column is full
-// (1056 px); half the width with two, the full width with one.
+// (1056 px); half the width with two, the compact card's 7rem with one.
 const sizes = wide
-  ? '(min-width: 64rem) 352px, (min-width: 40rem) calc(50vw - 2rem), calc(100vw - 2rem)'
-  : '(min-width: 66rem) 492px, (min-width: 40rem) calc(50vw - 2.25rem), calc(100vw - 2rem)';
+  ? '(min-width: 64rem) 352px, (min-width: 40rem) calc(50vw - 2rem), 112px'
+  : '(min-width: 66rem) 492px, (min-width: 40rem) calc(50vw - 2.25rem), 112px';
 ---
 
 <ul role="list" data-all-cards class:list={['grid sm:grid-cols-2', wide ? 'gap-4 lg:grid-cols-3' : 'gap-6', className]}>
   {
     projects.map((project, i) => (
       <li data-order={i} data-tags={projectTech(project).map(techSlug).join(' ')} class={wide ? 'stage-card' : undefined}>
-        <ProjectCard project={project} lite idPrefix="all-" sizes={sizes} heading={heading} />
+        <ProjectCard project={project} lite compact idPrefix="all-" sizes={sizes} heading={heading} />
       </li>
     ))
   }

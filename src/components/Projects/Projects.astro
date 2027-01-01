@@ -198,6 +198,14 @@ const sizes = '(min-width: 48rem) 312px, (min-width: 40rem) calc(50vw - 2.75rem)
       min-width: 2.25rem;
       text-align: center;
     }
+
+    /* Below 768 the links sit 4 px under the tags (ProjectCard), so the same 44 px reach 4 px below a chip and 18
+       above, where there's only text: the tags never cover a link, and wrapped rows, 22 px apart, still meet. */
+    @media (width < 48rem) {
+      .tag-filter::before {
+        inset-block: -19px -5px;
+      }
+    }
   }
 
   .tag-filter:focus-visible {
