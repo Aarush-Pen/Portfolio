@@ -3800,8 +3800,10 @@ A mouse wheel or trackpad glides the page to a stop. Aarush's decision, and a de
 Lenis because it took over scrolling: here it has the wheel and nothing else. `ui/SmoothScroll.astro`, home page only;
 lenis 1.3.32.
 
-**The setting**: `LERP` in `ui/SmoothScroll.astro`, 0.16: how quickly the page catches up with the wheel. Lower is looser
-(0.13, the first version), higher is tighter (0.20). Lenis corrects it for the frame rate, so 60 and 120 Hz screens feel the same.
+**The two settings**, in `ui/SmoothScroll.astro`:
+- `DISTANCE`, 0.6: how far the page goes for a turn of the wheel. 1 is the browser's own distance; lower is less.
+- `LERP`, 0.16: how quickly the page catches up. Lower is looser (0.13, the first version), higher is tighter (0.20). Lenis
+  corrects it for the frame rate, so 60 and 120 Hz screens feel the same.
 
 | Input | Who moves the page |
 |---|---|
@@ -3821,7 +3823,9 @@ rule sets `overflow` on html, which would override the scroll lock.
 **What ends a glide**
 - A click on an in-page link or a technology, a scroll key, Tab (it scrolls to what it focuses), a press on the scrollbar,
   Back/Forward, and the scroll lock. Each goes on from where the page is.
-- The last half pixel is one step. Crept over, Firefox drew it one device pixel forward, back and forward again.
+- The last half pixel is one step. Crept over, Firefox drew it one device pixel forward, back and forward again. What the
+  browser rounds off there (`rest`) goes into the next scroll, and less than half a pixel waits to add up: with
+  `DISTANCE` at 0.6, the softest trackpad scrolls otherwise went too far in Chrome, and nowhere in WebKit.
 - Reduced motion switched on while the page is open: Lenis is destroyed, and the wheel is the browser's again.
 
 **Two traps**
@@ -3836,13 +3840,14 @@ rule sets `overflow` on html, which would override the scroll lock.
 
 | `feel.mjs` | Chrome | WebKit | Firefox |
 |---|---|---|---|
-| One 400 px turn: 95% of the way | 318 ms | 331 ms | 318 ms |
-| 99% (the last 4 px) | 484 ms | 503 ms | 480 ms |
-| The last pixel | 584 ms | 648 ms | 607 ms |
+| One 400 px turn (the page goes 240): 95% of the way | 317 ms | 331 ms | 315 ms |
+| 99% | 483 ms | 514 ms | 490 ms |
+| The last pixel | 533 ms | 598 ms | 548 ms |
 | Direction changes, five turns | 0 | 0 | 0 |
 
-- Also there: 12 slow turns of 20 px and a 40-event flick never change direction and end exactly where the wheel asked; +800
-  then -700 mid-glide turns once and ends at +100.
+- Also there: 12 slow turns of 20 px and a 40-event flick never change direction and end where the wheel asked, times 0.6; +800
+  then -700 mid-glide turns once and ends at +60. Soft trackpad scrolls, 1 px at a time, 8 or 60 ms apart, up and down, go 72
+  of 72 px and 24 of 24.
 - `behave.mjs`, every check in the three engines: a nav link clicked mid-glide lands where it does from rest, and Back and Forward
   return to the pixel. The menu, and the overlay from the button, a tile and a tag, opened mid-glide: the page behind doesn't
   move, the dialog scrolls inside, every close gives back the same pixel, and a wheel turn right after moves by what was asked.

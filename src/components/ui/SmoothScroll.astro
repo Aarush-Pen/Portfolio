@@ -22,6 +22,8 @@ import lenisUrl from 'lenis?url';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   /** How quickly the page catches up. 0.13 is looser, 0.20 is tighter. */
   const LERP = 0.16;
+  /** How far the page goes for a turn of the wheel: 1 is the browser's own distance, lower is less. */
+  const DISTANCE = 0.6;
   /** Keys that scroll the page, or can (Tab, to what it focuses). */
   const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Tab']);
 
@@ -30,17 +32,28 @@ import lenisUrl from 'lenis?url';
       const loaded = await window.loadLenis?.();
       // Reduced motion may have been switched on while it was loading.
       if (!loaded || reduce.matches) return;
+      /** What the last glide left undone: the browser ends it on a whole pixel. The next one adds it, or the
+          softest scrolls would go too far, or nowhere. */
+      let rest = 0;
       const lenis: Lenis = new loaded.default({
         lerp: LERP,
+        wheelMultiplier: DISTANCE,
         autoRaf: true,
-        virtualScroll: ({ deltaX, deltaY }) => {
+        virtualScroll: (data) => {
+          const { deltaX, deltaY } = data;
           // A mostly sideways swipe stays the browser's: Lenis would cancel it, and the trackpad's Back with it.
-          if (Math.abs(deltaY) < Math.abs(deltaX)) return false;
+          if (Math.abs(deltaY) <= Math.abs(deltaX)) return false;
           // A wheel turn during a nav link's scroll ends that scroll and goes on from where the page is now, not
           // from Lenis's last scroll event, a frame behind: the page would jump back.
           if (lenis.isScrolling !== 'smooth') {
             scrollTo({ top: scrollY, behavior: 'instant' });
             lenis.reset();
+            // Under half a pixel, it waits to add up. Not 0: Lenis would leave the event to the browser, which
+            // scrolls a whole pixel.
+            const move = deltaY + rest;
+            const wait = Math.abs(move) < 0.5;
+            data.deltaY = wait ? 1e-6 : move;
+            rest = wait ? move : 0;
           }
           return true;
         },
@@ -53,6 +66,7 @@ import lenisUrl from 'lenis?url';
       lenis.on('scroll', ({ isScrolling, animatedScroll, targetScroll }) => {
         if (isScrolling !== 'smooth' || Math.abs(targetScroll - animatedScroll) >= 0.5) return;
         scrollTo({ top: targetScroll, behavior: 'instant' });
+        rest = targetScroll - scrollY;
         lenis.reset();
       });
 

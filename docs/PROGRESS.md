@@ -418,7 +418,7 @@ Smooth entrances (feat/smooth-entrances):
 Eased wheel scrolling (feat/wheel-easing):
 - [x] A mouse wheel or trackpad glides the page to a stop, with Lenis (`ui/SmoothScroll.astro`, home page only). Touch, keys,
   the scrollbar, find-in-page, nav links and Back/Forward stay the browser's. Phones and reduced motion never download it.
-  The feel is one number, `LERP` (DESIGN.md 8.53).
+  The feel is two numbers, `DISTANCE` and `LERP` (DESIGN.md 8.53).
 
 ## Decisions
 (date - decision - why)
@@ -426,6 +426,8 @@ Eased wheel scrolling (feat/wheel-easing):
   taking over all scrolling. The one new package is lenis (1.3.32).
 - 2027-01-01 - Eased wheel scrolling: `LERP` is 0.16 (Aarush, after trying 0.13: tighter): 95% of a wheel turn in about
   0.32 s.
+- 2027-01-01 - Eased wheel scrolling: a scroll goes 0.6 of the browser's distance (Aarush: a soft one went too far; the 0.6 is Claude's) -
+  `DISTANCE`.
 - 2027-01-01 - Eased wheel scrolling: sideways swipes stay native, and Tab and a press on the scrollbar end a glide too (Claude) - Lenis
   cancelled the swipes, and a glide left the focused control off screen and ignored the scrollbar.
 - 2027-01-01 - Eased wheel scrolling: closing the menu or the overlay has Lenis measure the page again (Claude) - a wheel turn within
