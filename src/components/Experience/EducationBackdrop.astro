@@ -1,0 +1,76 @@
+---
+/**
+ * The photo behind the education tile (DESIGN.md 4.3): cropped, blurred and darkened by the entry's Background
+ * crop (src/lib/backdrop.ts). It sits on the tile's glass, under its content, and its edges fade out, so a photo
+ * that doesn't fill the card never ends in a line. Decorative: no alt text, and left out of print.
+ *
+ * Everything is CSS on custom properties, so the crop tool (/cms/education/) moves the same photo with the same
+ * rules, live.
+ */
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { backdropVars, type Backdrop } from '../../lib/backdrop';
+
+interface Props {
+  /** None in the crop tool, for a degree with no photo yet. */
+  photo?: ImageMetadata;
+  crop: Backdrop;
+}
+
+const { photo, crop } = Astro.props;
+// One size: it's drawn up to ~580 px wide and blurred, so this is sharp enough for any screen.
+const image = photo && (await getImage({ src: photo, width: Math.min(1200, photo.width), format: 'webp', quality: 60 }));
+const style = Object.entries(backdropVars(crop)).map(([name, value]) => `${name}: ${value}`).join('; ');
+---
+
+<div data-backdrop class="backdrop" style={style} aria-hidden="true">
+  <img src={image?.src} {...image?.attributes} hidden={!image} alt="" loading="lazy" decoding="async" />
+</div>
+
+<style>
+  .backdrop {
+    --zoom: var(--desktop-zoom);
+    --x: var(--desktop-x);
+    --y: var(--desktop-y);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: clip;
+    border-radius: calc(var(--radius-md) - 1px);
+    pointer-events: none;
+  }
+
+  @media (width < 40rem) {
+    .backdrop {
+      --zoom: var(--phone-zoom);
+      --x: var(--phone-x);
+      --y: var(--phone-y);
+    }
+  }
+
+  /* Sized by the card's height: its width changes with the screen, its height hardly does, so what fits from
+     top to bottom at one width fits at all of them. */
+  .backdrop img {
+    position: absolute;
+    top: calc(50% + var(--y) * 1%);
+    left: calc(50% + var(--x) * 1%);
+    translate: -50% -50%;
+    width: auto;
+    height: calc(var(--zoom) * 1%);
+    max-width: none;
+    filter: blur(calc(var(--photo-blur) * 1px)) brightness(calc(1 - var(--photo-dark) / 100));
+    -webkit-mask:
+      linear-gradient(to right, transparent, black 24%, black 76%, transparent),
+      linear-gradient(transparent, black 14%, black 92%, transparent);
+    -webkit-mask-composite: source-in;
+    mask:
+      linear-gradient(to right, transparent, black 24%, black 76%, transparent) intersect,
+      linear-gradient(transparent, black 14%, black 92%, transparent);
+  }
+
+  @media print, (forced-colors: active) {
+    .backdrop {
+      display: none;
+    }
+  }
+</style>

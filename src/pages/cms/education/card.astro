@@ -1,0 +1,73 @@
+---
+/**
+ * The education tile alone, for the crop tool (./index.astro) to show at its real sizes: in a 1440 px wide frame
+ * it's the tile of a 1440 px screen, in a 390 px one a phone's. The tool posts it a crop or a photo; it posts back
+ * its size.
+ */
+import EducationTile from '../../../components/Experience/EducationTile.astro';
+import Cms from '../../../layouts/Cms.astro';
+import { DEFAULT_BACKDROP } from '../../../lib/backdrop';
+import { getExperience } from '../../../lib/experience';
+import { resolveLogo } from '../../../lib/logo';
+
+const entry = (await getExperience()).education[0];
+---
+
+<Cms title="Education card">
+  {
+    entry && (
+      <main class="card-only">
+        <EducationTile entry={entry} logo={await resolveLogo(entry.data)} backdrop={entry.photo?.crop ?? DEFAULT_BACKDROP} />
+      </main>
+    )
+  }
+</Cms>
+
+<style>
+  /* The tile's width on the page (DESIGN.md 2.6): the section's content column, or the screen less its gutters. */
+  .card-only {
+    width: 44rem;
+  }
+
+  @media (width < 40rem) {
+    .card-only {
+      width: calc(100vw - 2rem);
+    }
+  }
+</style>
+
+<style is:global>
+  html:has(.card-only) {
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  // No imports: one shared with the tool's script would become a file, which a frame without an origin can only load
+  // with the right headers.
+  const tile = document.querySelector<HTMLElement>('.edu-tile');
+  const backdrop = tile?.querySelector<HTMLElement>('[data-backdrop]');
+  const photo = backdrop?.querySelector('img');
+
+  if (tile && backdrop && photo) {
+    photo.loading = 'eager';
+    const tell = () => parent.postMessage({ type: 'size', width: tile.offsetWidth, height: tile.offsetHeight }, '*');
+    new ResizeObserver(tell).observe(tile);
+    let url = '';
+    // Only from the page around this one. It has no origin to check in Pages CMS's sandbox.
+    addEventListener('message', ({ source, data }: MessageEvent<{ type?: string; vars?: Record<string, string>; file?: Blob }>) => {
+      if (source !== parent || source === window) return;
+      if (data?.type === 'hello') tell();
+      if (data?.type === 'crop' && data.vars) {
+        for (const [name, value] of Object.entries(data.vars)) backdrop.style.setProperty(name, value);
+      }
+      if (data?.type === 'photo' && data.file instanceof Blob) {
+        URL.revokeObjectURL(url);
+        url = URL.createObjectURL(data.file);
+        for (const name of ['srcset', 'width', 'height']) photo.removeAttribute(name);
+        photo.src = url;
+        photo.hidden = false;
+      }
+    });
+  }
+</script>

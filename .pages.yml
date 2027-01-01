@@ -745,6 +745,30 @@ content:
         list:
           max: 4
           collapsible: false
+      # The photo behind the tile. The preview is the site's own crop tool (src/pages/cms/education/), embedded. Pages
+      # CMS can't let it fill in a field, so its result is copied into Background crop.
+      - name: background
+        label: Background photo
+        type: image
+        description: "Optional: a photo behind the card, e.g. the Rotunda. JPG, PNG, WebP or AVIF, at least 1200 px wide. Leave empty for the plain card."
+        options: { extensions: [png, jpg, jpeg, webp, avif] }
+      - name: backgroundTool
+        label: Background preview
+        type: rich-text
+        default: '<iframe src="https://www.aarushpenmetsa.com/cms/education/" title="Crop tool" width="720" height="860"></iframe>'
+        description: "The card as the site shows it, at its real sizes. Drag the photo or use the sliders, press **Copy**, and paste into Background crop below. It opens on the live photo and crop: to try a new photo use its **Try another photo** button, and to go on from a saved crop paste it into its Crop box. If the preview is gone, paste https://www.aarushpenmetsa.com/cms/education/ here and choose Embed."
+        options:
+          format: html
+          media: false
+          html:
+            embeds: { domains: [www.aarushpenmetsa.com] }
+      - name: backgroundCrop
+        label: Background crop
+        type: string
+        description: "Paste the line from the preview above. Zoom is in % of the card's height, x and y move the photo in % of the card (+ is right / down), blur is in px, dark is in %. Under about dark 55 the text gets hard to read over the Rotunda's lit windows. Empty: the whole photo, centered."
+        pattern:
+          regex: "^(desktop zoom -?\\d+(?:\\.\\d+)? x -?\\d+(?:\\.\\d+)? y -?\\d+(?:\\.\\d+)?, phone zoom -?\\d+(?:\\.\\d+)? x -?\\d+(?:\\.\\d+)? y -?\\d+(?:\\.\\d+)?, blur -?\\d+(?:\\.\\d+)?, dark -?\\d+(?:\\.\\d+)?)?$"
+          message: "Copy the line from Background preview, e.g. desktop zoom 215 x 20 y -41, phone zoom 125 x 36 y -6, blur 2, dark 55"
       - name: visible
         label: Visible
         type: boolean
