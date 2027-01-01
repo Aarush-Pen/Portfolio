@@ -103,8 +103,8 @@ Experience, Education, Sections); the files are YAML in src/content/ and docs/CM
 
 ## Stack
 Astro + Tailwind CSS, static output, deployed to Vercel from GitHub. Zero client JS by
-default, CSS-first motion, small vanilla scripts. Ask before adding GSAP, Motion, Lenis or
-any other library.
+default, CSS-first motion, small vanilla scripts. Ask before adding GSAP, Motion or any other
+library. Lenis is approved for easing the mouse wheel only (Eased wheel scrolling, DESIGN.md 8.53).
 
 ## GitHub integration
 Rebuild whatever site 1's GitHub feature is (contribution graph, pinned repos, stats) with my data.

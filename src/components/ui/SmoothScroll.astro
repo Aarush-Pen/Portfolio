@@ -1,0 +1,115 @@
+---
+/**
+ * Eases the mouse wheel and trackpad: the page glides to a stop (Lenis, DESIGN.md 8.53). Home page only.
+ * Everything else that scrolls is the browser's own: touch, keys, the scrollbar, find-in-page, and nav links
+ * (html { scroll-behavior: smooth }; Lenis moves the page with behavior: 'instant', so they don't mix).
+ * Touch devices and reduced motion never download Lenis. Base.astro's scroll lock stops and starts it.
+ */
+import lenisUrl from 'lenis?url';
+---
+
+<!-- Lenis is a file of its own, asked for only once the script below calls this. The import() is here because a
+     component script with one in it can't be inlined, and would delay the first paint on every device
+     (DESIGN.md 8.12). -->
+<script is:inline define:vars={{ lenisUrl }}>
+  window.loadLenis = () => import(lenisUrl);
+</script>
+
+<script>
+  import type Lenis from 'lenis';
+
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  /** How quickly the page catches up. 0.13 is looser, 0.20 is tighter. */
+  const LERP = 0.16;
+  /** How far the page goes for a turn of the wheel: 1 is the browser's own distance, lower is less. */
+  const DISTANCE = 0.6;
+  /** Keys that scroll the page, or can (Tab, to what it focuses). */
+  const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Tab']);
+
+  if (fine.matches && !reduce.matches) {
+    const start = async () => {
+      const loaded = await window.loadLenis?.();
+      // Reduced motion may have been switched on while it was loading.
+      if (!loaded || reduce.matches) return;
+      /** What the last glide left undone: the browser ends it on a whole pixel. The next one adds it, or the
+          softest scrolls would go too far, or nowhere. */
+      let rest = 0;
+      const lenis: Lenis = new loaded.default({
+        lerp: LERP,
+        wheelMultiplier: DISTANCE,
+        autoRaf: true,
+        virtualScroll: (data) => {
+          const { deltaX, deltaY } = data;
+          // A mostly sideways swipe stays the browser's: Lenis would cancel it, and the trackpad's Back with it.
+          if (Math.abs(deltaY) <= Math.abs(deltaX)) return false;
+          // A wheel turn during a nav link's scroll ends that scroll and goes on from where the page is now, not
+          // from Lenis's last scroll event, a frame behind: the page would jump back.
+          if (lenis.isScrolling !== 'smooth') {
+            scrollTo({ top: scrollY, behavior: 'instant' });
+            lenis.reset();
+            // Under half a pixel, it waits to add up. Not 0: Lenis would leave the event to the browser, which
+            // scrolls a whole pixel.
+            const move = deltaY + rest;
+            const wait = Math.abs(move) < 0.5;
+            data.deltaY = wait ? 1e-6 : move;
+            rest = wait ? move : 0;
+          }
+          return true;
+        },
+      });
+      window.smoothScroll = lenis;
+      // A shared #all-projects link may have locked the page already.
+      if (window.scrollLock && window.scrollLock.y !== null) lenis.stop();
+
+      // The last half pixel in one step: crept over, Firefox draws it back and forth. (Ends the glide sooner, too.)
+      lenis.on('scroll', ({ isScrolling, animatedScroll, targetScroll }) => {
+        if (isScrolling !== 'smooth' || Math.abs(targetScroll - animatedScroll) >= 0.5) return;
+        scrollTo({ top: targetScroll, behavior: 'instant' });
+        rest = targetScroll - scrollY;
+        lenis.reset();
+      });
+
+      // Anything else that moves the page ends a glide first.
+      const off = new AbortController();
+      const { signal } = off;
+      addEventListener(
+        'click',
+        (event) => {
+          if ((event.target as Element).closest('a[href*="#"], button[data-tech-link]')) lenis.reset();
+        },
+        { capture: true, signal },
+      );
+      // The scrollbar: a press on it lands on <html> itself (the body covers the rest).
+      addEventListener(
+        'pointerdown',
+        (event) => {
+          if (event.target === document.documentElement) lenis.reset();
+        },
+        { capture: true, passive: true, signal },
+      );
+      addEventListener('popstate', () => lenis.reset(), { signal });
+      addEventListener(
+        'keydown',
+        (event) => {
+          if (SCROLL_KEYS.has(event.key)) lenis.reset();
+        },
+        { capture: true, passive: true, signal },
+      );
+
+      // Reduced motion switched on while the page is open: the browser's own scrolling again.
+      reduce.addEventListener(
+        'change',
+        () => {
+          if (!reduce.matches) return;
+          off.abort();
+          lenis.destroy();
+          window.smoothScroll = undefined;
+        },
+        { signal },
+      );
+    };
+    if (document.readyState === 'complete') start();
+    else addEventListener('load', start, { once: true });
+  }
+</script>

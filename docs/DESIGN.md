@@ -71,7 +71,7 @@ footer + wordmark 3909-4250.
 | "What I do" cards, experience rows, case studies | DROP | Their layout and copy; brief says ignore layout |
 | Tech logo marquee (`scroll` keyframe, 40 s loop) | DROP | Brief: no marquee |
 | Footer link columns + giant wordmark | ADAPT | Wordmark idea merged with site 1's |
-| Lenis smooth scroll (`html.lenis`) | DROP | Hijacks native scrolling; JS on every frame |
+| Lenis smooth scroll (`html.lenis`) | ADAPT | Dropped in M1 (hijacks native scrolling; JS on every frame). Since Eased wheel scrolling it eases the wheel only, and runs only during a glide (8.53) |
 | Full-screen mobile menu, numbered links | ADAPT | Kept with `<dialog>`, shorter stagger |
 
 ---
@@ -349,7 +349,7 @@ no wash drift or breathing, no hero intro, no arrow nudge, and the nav wave swap
 | 13 | Hero cell grid hover | hover cell | `opacity → .8` | 150 ms, standard | ADAPT | Static CSS background grid only, no hover |
 | 14 | Logo marquee | always | `scroll` keyframe | 40 s linear infinite | DROP | Brief forbids marquee |
 | 15 | Border beam / pulse | always | animated border light / pulse | `calc(var(--duration)*1s)` / 2 s infinite | DROP | Decorative infinite motion |
-| 16 | Smooth scroll (Lenis) | wheel/touch | eased scroll position | continuous | DROP | Hijacks native scroll; anchors use CSS `scroll-behavior: smooth` |
+| 16 | Smooth scroll (Lenis) | wheel/touch | eased scroll position | continuous | ADAPT | Dropped in M1 (hijacks native scroll). Since Eased wheel scrolling: the wheel only, never touch (8.53); anchors still use CSS `scroll-behavior: smooth` |
 | 17 | Mobile menu open | tap toggle | overlay opacity 0→1; links opacity 0→1 + `translateY(28px)→0`, staggered ~65 ms | overlay ~280 ms; links ~400 ms ease-out | ADAPT | `<dialog>`; 200 ms overlay, links 16 px, 300 ms soft-out, 40 ms stagger |
 | 18 | Mobile menu close | tap / Esc | all links fade + drift down ~31 px together | ~200 ms | KEEP | 200 ms fade, no drift |
 | 19 | Menu a11y | — | `aria-expanded`, `aria-label` swap, body scroll lock, Esc closes | — | KEEP | Plus focus return to the toggle (dialog does this) |
@@ -2740,8 +2740,10 @@ Chrome and WebKit, local production build. Scripts and captures in `qa/polish-2c
   button after each close; `after-fallback-*` for the fallback path.
 
 ### 8.31 Scroll behavior and viewport units (polish 2b3)
-Native scrolling is never touched: no script scrolls, focuses or writes history while the visitor
-scrolls, and the page's height never changes once it has loaded.
+Native scrolling is never touched, with one exception since Eased wheel scrolling: on devices with a mouse or
+trackpad, Lenis eases the wheel (8.53). Touch, keys, the scrollbar, find-in-page and nav links are the browser's own.
+No other script scrolls while the visitor does, none focuses or writes history then, and the page's height never
+changes once it has loaded.
 - **No scroll snapping, no `content-visibility`** anywhere. `scroll-margin-top` (the header's height on
   `[id]`, the pin on sections, more on links and buttons so tabbing backwards never hides one, 8.52) is the only scroll offset (on phones the sections' is 16 px less, so they land as before polish 2m;
   2.5). `html { scroll-behavior: smooth }` (no reduced motion) only affects
@@ -2765,7 +2767,7 @@ scrolls, and the page's height never changes once it has loaded.
 - **The scroll lock** (menu and overlay, `window.scrollLock` in Base.astro's head script, CSS in
   global.css):
   - `hold()`, just before `showModal()` (and in the inline script that opens a shared `#all-projects`
-    link at the first paint): stores `scrollY`, sets `html[data-scroll-lock]` and `--scroll-lock-y`. The
+    link at the first paint): ends a wheel glide and stops Lenis (8.53), stores `scrollY`, sets `html[data-scroll-lock]` and `--scroll-lock-y`. The
     html is `overflow: hidden` with `scrollbar-gutter: stable`, and the body is `position: fixed`,
     `inset-inline: 0`, `top: -y`: pinned exactly where it was, the iOS-safe way (`overflow: hidden`
     alone can let iOS Safari scroll or rubber-band the page). The sticky header and titles stay where they are.
@@ -2775,8 +2777,8 @@ scrolls, and the page's height never changes once it has loaded.
     (`getAnimations()`, only those on a scroll or view timeline). (`--scroll-lock-progress`, which held the
     progress bar's place, went with the bar in Wide layout.)
   - `release()`: on every close (X, Esc, backdrop, a menu link, Back, the 768 px switch): drops the
-    attribute and scrolls back to exactly the stored y, instantly, in the same task, then resumes the
-    paused animations. A menu link releases before the browser starts its scroll to the section.
+    attribute and scrolls back to exactly the stored y, instantly, in the same task, has Lenis measure the page again
+    and start (8.53), then resumes the paused animations. A menu link releases before the browser starts its scroll to the section.
   - `moveTo(y)`: while locked, moves the page behind (Back/Forward's restored position; the overlay
     landed on from a shared link brings "View all projects" to the center as it closes).
   - Clicks and `pagehide` while locked save the locked position, not 0.
@@ -3792,3 +3794,68 @@ Under 640 px of height nothing pins, and the page is as before.
 - Scrolling at 4x CPU (`qa/polish-2i/stress.mjs`, 1440 and 390, two runs each): p95 frame 25.3 ms, 25.9-26.1 on main; the same
   long tasks. Lighthouse mobile, three runs: 100 in every category (FCP 1.0 s, LCP 1.9 s, TBT 0, CLS 0). The page is 73.7 KB
   gzipped (72.6 on main).
+
+### 8.53 Eased wheel scrolling (feat/wheel-easing)
+A mouse wheel or trackpad glides the page to a stop. Aarush's decision, and a deliberate change from M1, which dropped
+Lenis because it took over scrolling: here it has the wheel and nothing else. `ui/SmoothScroll.astro`, home page only;
+lenis 1.3.32.
+
+**The two settings**, in `ui/SmoothScroll.astro`:
+- `DISTANCE`, 0.6: how far the page goes for a turn of the wheel. 1 is the browser's own distance; lower is less.
+- `LERP`, 0.16: how quickly the page catches up. Lower is looser (0.13, the first version), higher is tighter (0.20). Lenis
+  corrects it for the frame rate, so 60 and 120 Hz screens feel the same.
+
+| Input | Who moves the page |
+|---|---|
+| Wheel, trackpad | Lenis, with `behavior: 'instant'` on every frame of a glide (nothing runs at rest) |
+| Mostly sideways swipes | The browser. Lenis cancels any swipe with some vertical drift, and the trackpad's Back would go with it |
+| Touch, keys, the scrollbar, find-in-page | The browser |
+| Nav links, the logo | The browser (`scroll-behavior: smooth`); Lenis's `anchors` stays off |
+| Reload, Back/Forward | Base.astro's script (8.27) |
+| Inside the menu and the overlay | The browser (`data-lenis-prevent` on both dialogs) |
+
+**Loading.** Only for `(hover: hover) and (pointer: fine)` without reduced motion, and only after the page's `load` event.
+Lenis is a file of its own (10.9 KB gzipped). Astro can't inline a component script that has an `import()` in it, on any
+device (8.12), and Vite leaves a broken placeholder in one that hides it, so a one-line `is:inline` script
+holds the `import()` (`window.loadLenis`) and the component's script calls it. Lenis's stylesheet isn't used: its stopped
+rule sets `overflow` on html, which would override the scroll lock.
+
+**What ends a glide**
+- A click on an in-page link or a technology, a scroll key, Tab (it scrolls to what it focuses), a press on the scrollbar,
+  Back/Forward, and the scroll lock. Each goes on from where the page is.
+- The last half pixel is one step. Crept over, Firefox drew it one device pixel forward, back and forward again. What the
+  browser rounds off there (`rest`) goes into the next scroll, and less than half a pixel waits to add up: with
+  `DISTANCE` at 0.6, the softest trackpad scrolls otherwise went too far in Chrome, and nowhere in WebKit.
+- Reduced motion switched on while the page is open: Lenis is destroyed, and the wheel is the browser's again.
+
+**Two traps**
+- `scrollLock.release()` calls `resize()` before `start()`. Locked, the page is one screen tall, and Lenis keeps that height
+  for 250 ms after: a wheel turn right after closing the menu or the overlay glided to the top of the page (Chrome, WebKit).
+- A wheel turn during a nav link's scroll ends that scroll and has Lenis read the position again. It knew the position of
+  the last scroll event, so the page jumped back, by up to 145 px in Chrome and 191 in WebKit (now 0). In Firefox one frame
+  can still step back, by up to about 100 px, when the wheel turns while such a scroll is at full speed.
+
+**Measured** (local production build, `qa/wheel-easing/`; Chrome, WebKit 26.6, Firefox 155, real wheel input at 1440; main on
+:4342)
+
+| `feel.mjs` | Chrome | WebKit | Firefox |
+|---|---|---|---|
+| One 400 px turn (the page goes 240): 95% of the way | 317 ms | 331 ms | 315 ms |
+| 99% | 483 ms | 514 ms | 490 ms |
+| The last pixel | 533 ms | 598 ms | 548 ms |
+| Direction changes, five turns | 0 | 0 | 0 |
+
+- Also there: 12 slow turns of 20 px and a 40-event flick never change direction and end where the wheel asked, times 0.6; +800
+  then -700 mid-glide turns once and ends at +60. Soft trackpad scrolls, 1 px at a time, 8 or 60 ms apart, up and down, go 72
+  of 72 px and 24 of 24.
+- `behave.mjs`, every check in the three engines: a nav link clicked mid-glide lands where it does from rest, and Back and Forward
+  return to the pixel. The menu, and the overlay from the button, a tile and a tag, opened mid-glide: the page behind doesn't
+  move, the dialog scrolls inside, every close gives back the same pixel, and a wheel turn right after moves by what was asked.
+  End, Home and Tab mid-glide; a shared `#all-projects` link; reduced motion switched on mid-glide.
+- Pinned titles: 0.00 px off their pin on every frame of the glides, at 1440 and 768.
+- No Lenis request on an emulated phone (Chrome, WebKit), with reduced motion, on /projects/ or on the 404. Elsewhere one request,
+  after `load`.
+- `bar.mjs` (Chrome, with a classic scrollbar): grabbed mid-glide, the page follows the bar as it does at rest. Before, the glide won.
+- The older suites (`qa/pinned/` history and behave, `qa/smooth-entrances/behave.mjs`) give main's results.
+- Lighthouse mobile, three runs each: the same here and on main: performance 99, 100 in the rest (FCP 1.1 s, LCP 2.0 s, TBT 0,
+  CLS 0), no Lenis request. The page is 75.5 KB gzipped (74.7 on main).

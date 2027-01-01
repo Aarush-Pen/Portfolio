@@ -112,6 +112,8 @@ const ogImageAlt = site.ogAlt;
               y: null,
               hold: function () {
                 if (lock.y !== null) return;
+                // A wheel glide (ui/SmoothScroll.astro) ends here, before the position is read.
+                if (window.smoothScroll) window.smoothScroll.stop();
                 try {
                   frozen = document.getAnimations().filter(function (a) {
                     return a.timeline && a.timeline !== document.timeline && a.playState === 'running';
@@ -136,6 +138,12 @@ const ogImageAlt = site.ogAlt;
                 root.removeAttribute('data-scroll-lock');
                 root.style.removeProperty('--scroll-lock-y');
                 scrollTo({ top: y, behavior: 'instant' });
+                // The wheel's easing goes on from here. It measures the page again first: locked, the page was one
+                // screen tall, and a wheel turn right after closing would glide to its top.
+                if (window.smoothScroll) {
+                  window.smoothScroll.resize();
+                  window.smoothScroll.start();
+                }
                 frozen.forEach(function (a) { try { a.play(); } catch (e) {} });
                 frozen = [];
               },
