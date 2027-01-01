@@ -86,7 +86,8 @@
   /* Below 1024 the text reaches the edges and the pinned titles have a solid strip: the pools sit further
      out, so only their faint rim is on the page. */
   @media (width < 64rem) {
-    .bg-wash { --out: 16%; }
+    /* The pools stop shrinking at 750, so from there down they keep a tablet's distance. */
+    .bg-wash { --out: max(16%, 7.5rem); }
   }
 
   /* A short page (404, a few projects) only has room for two. */
