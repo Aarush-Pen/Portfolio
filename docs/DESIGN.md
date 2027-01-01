@@ -280,7 +280,8 @@ Site 1 uses the Tailwind 4 px scale (measured frequency: 8 ×107, 4 ×78, 16 ×3
   20 px. Its top sits at `--type-h3-cap-top`, the top of the title's capitals: Manrope's caps start
   0.337em above the middle of the line, so 7.9 px (<768) and 7.3 px (≥768) below the line's top.
   From 768 the circle spans the title's cap top to the org line's baseline (M5a).
-  Below 640 there's no timeline (4.3) and the circle is 40 px, as tall as the org and place lines beside it.
+  Below 640 there's no timeline (4.3) and a role's circle is 40 px, as tall as the org and place lines beside it; the
+  education tile's stays 32.
 - Gutters: 16 px (<640), 24 px (≥640). Site 1 uses 12 px; 16 px is the minimum comfortable
   touch gutter.
 
@@ -587,17 +588,18 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
 - Layout: from 1024 beside the section's title (2.6), its h2 on two lines there. Vertical list with a 1 px dashed `--color-border-strong` rule on the left and 9 px nodes
   (2 px accent ring, bg fill) centered on the first title line; text indented 24 px; entries 24 px
   apart, 32 px at ≥768. Dates right-aligned on the title row.
-- Below 640 (Phone layout, Aarush): one open list, roles and degrees alike, with no timeline, dots or cards.
-  - Each entry: the 40 px logo at the left edge with the org (bold) and, on a line of its own and without the dot, the
+- Below 640 (Phone layout, Aarush): the roles are one open list, with no timeline and no dots. Education keeps its tile (below),
+  so it's plain that it isn't one more job.
+  - Each role: the 40 px logo at the left edge with the org (bold) and, on a line of its own and without the dot, the
     place beside it, 12 px away and centered on it; 12 px lower the title, then the dates (still `text-subtle`), then the
-    bullets or coursework another 12 px lower. Everything under the logo is full width, on the same left edge. Without a logo the
+    bullets another 12 px lower. Everything under the logo is full width, on the same left edge. Without a logo the
     org starts at that edge too.
   - Bullets are 6 px apart, their markers in the section's color.
-  - Between two entries, a 1 px line with 28 px on both sides: the section's color at the left, `border-strong` by 35%,
-    nothing at the right. None before the first entry or after the last.
+  - Between two roles, a 1 px line with 28 px on both sides: the section's color at the left, `border-strong` by 35%,
+    nothing at the right. None before the first role or after the last: the tile follows, 24 px down, as before.
   - The source order stays title → org → dates at every width (CSS `order` in `ExperienceEntry`): what screen readers and
     search engines get hasn't changed.
-  - The bullets about the timeline, the markers and the tile below are for 640 and up, where nothing changed.
+  - The bullets about the timeline and the markers below are for 640 and up, where nothing changed.
 - Logos (M5a): a role's logo replaces its node, a circle of `--logo-size` whose top lines up with
   the top of the title's capitals (`--type-h3-cap-top`), so it reads as a mark beside the title and
   org lines. Nodes stay centered on the title's first line. Every marker sits on one vertical axis
@@ -1083,11 +1085,11 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
 │ • Impact bullet, full width      │
 │ ━━━━────────── ─ ─  ·            │ line, fading out
 │ ◉  Org ... Role (h3) ...         │
-│ ━━━━────────── ─ ─  ·            │
-│ ◉  University of Virginia        │ education, the same
-│    Charlottesville, VA           │
-│ Degree                           │
-│ Expected May 2028                │
+│ ┌──────────────────────────────┐ │ education tile
+│ │ ◉ Degree                     │ │ 32 px logo
+│ │   University of Virginia · … │ │
+│ │   Expected May 2028          │ │
+│ └──────────────────────────────┘ │
 ├──────────────────────────────────┤
 │ Featured                         │
 │ Projects              (h2 20/28) │
@@ -3595,7 +3597,7 @@ since Pinned sections, 8.52), every section header the same,
 bigger and fluid headings, even button rows and a flush activity graph. Values are in 2.3 and 2.5.
 
 Phone layout changed three things here: below 640 the button rows are 16 px apart, not 24 (neighbors in a row still are);
-Experience's entries are 28 px from the line between them, on both sides (4.3); and a project card's text ends as far from its bottom edge
+the roles are 28 px from the line between them, on both sides (4.3); and a project card's text ends as far from its bottom edge
 as from its sides (4.4). The section gaps and headers are unchanged. The table is as measured then.
 
 **How a gap is measured** (`qa/rhythm/measure.mjs`, Chrome, reduced motion): from the bottom of the last visible
@@ -3920,15 +3922,16 @@ rule sets `overflow` on html, which would override the scroll lock.
   CLS 0), no Lenis request. The page is 75.5 KB gzipped (74.7 on main).
 
 ### 8.54 Phone layout (feat/phone-layout)
-The specs are in 4.1 (header and menu), 4.2, 4.3, 4.4, 4.7 and 2.5. From 640 px Experience & Education is as it was, and from
-768 so is everything else.
+The specs are in 4.1 (header and menu), 4.2, 4.3, 4.4, 4.7 and 2.5. The education tile is as it was at every width, the
+rest of Experience from 640 px, and everything else from 768.
 
 **Measured** (local production build, `qa/phone-layout/`; Chrome and WebKit 26.6 with touch; main on :4341; browser and phone frames, a
 role without a logo, a second degree and a long link note in a throwaway copy, never committed)
 - `layout.mjs` at 320, 344, 360, 375, 390, 412, 430, 639, 640, 767, 768 and 1440, on the home page, the open menu, All projects and
   /projects/: no sideways scroll, no text cut off, and below 768 every link and button answers over 44 px, none covering another.
-- `exp-phone.mjs` at the eight widths below 640: one left edge, 40 px logos, one line between entries with 28 px on each side, none
-  before the first or after the last. The same without a logo.
+- `exp-phone.mjs` at the eight widths below 640: the roles share one left edge and 40 px logos, with one line between them, 28 px on each
+  side, none before the first or after the last. The same without a logo. `edu-same.mjs` at the same widths: the education tile's
+  boxes, styles, pixels and the 24 px above it equal main's.
 - `exp-same.mjs` at 640, 768, 1023 and 1440: every box, style and pixel of Experience & Education equals main's, and the tile's ring
   shows on hover. `same.mjs` at 768, 1024 and 1440: so do the home page, All projects and /projects/.
 - `menu.mjs` at 320, 390 and 767: the X and the bars are on the same pixels as the header's button, and the header's strip doesn't

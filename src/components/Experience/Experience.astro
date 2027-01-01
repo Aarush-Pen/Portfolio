@@ -1,8 +1,8 @@
 ---
 /**
  * Experience & Education (DESIGN.md 4.3): roles (src/content/experience/) on a timeline, then each
- * degree (src/content/education/) in its own tile. Below 640 px there's no timeline and no tile: roles and
- * degrees are one open list, a line between entries. No resume link here: the hero has one.
+ * degree (src/content/education/) in its own tile. Below 640 px there's no timeline: the roles are an open list, a
+ * line between them, and education keeps its tile. No resume link here: the hero has one.
  */
 import { getExperience } from '../../lib/experience';
 import { resolveLogo } from '../../lib/logo';
@@ -54,15 +54,14 @@ const eduAt = (i: number) =>
     )
   }
 
-  <!-- From 640 px education sits apart from the roles, in its own tile. Not a link: hovering it only shows the UVA
-       ring. -->
+  <!-- Education sits apart from the roles, in its own tile. Not a link: hovering it only shows the UVA ring. -->
   {
     education.length > 0 && (
-      <div class:list={['grid sm:gap-4', roles.length > 0 ? 'sm:mt-6 md:mt-8' : 'mt-heading stage-first']}>
+      <div class:list={['grid gap-4', roles.length > 0 ? 'mt-6 md:mt-8' : 'mt-heading stage-first']}>
         {education.map((entry, i) => {
           const logo = logos.get(entry.id);
           return (
-            <div data-reveal="edu" style={eduAt(i)} class="stage-step edu-tile relative sm:glass-card sm:rounded-md sm:border sm:border-border-card sm:p-card">
+            <div data-reveal="edu" style={eduAt(i)} class="stage-step edu-tile glass-card rounded-md border border-border-card p-card">
               {logo ? (
                 <div class="tile-with-logo">
                   <span class="tile-logo">
@@ -163,29 +162,24 @@ const eduAt = (i: number) =>
     margin-top: var(--type-h3-cap-top);
   }
 
-  /* Phones: one open list (Phone layout). Every entry's logo, text and bullets start on the same left edge, and
-     --above is the room over an entry: none for the first, else the same as under the one before it, with the
-     line in the middle. */
+  /* Phones: the roles are an open list (Phone layout), and education keeps its card, so it never reads as one more
+     job. Every role's logo, text and bullets start on the same left edge, and --above is the room over a role: none
+     for the first, else the same as under the one before it, with the line in the middle. */
   @media (width < 40rem) {
-    .timeline > li,
-    .edu-tile {
+    .timeline > li {
       --logo-size: 2.5rem;
       --above: 0px;
       padding-left: 0;
     }
 
-    .timeline > li + li,
-    .timeline + div > .edu-tile,
-    .edu-tile + .edu-tile {
+    .timeline > li + li {
       --above: calc(var(--spacing) * 7);
       margin-top: calc(var(--spacing) * 7);
       padding-top: var(--above);
     }
 
     /* The line: the section's color under the logo, fading out toward the right. */
-    .timeline > li + li::before,
-    .timeline + div > .edu-tile::before,
-    .edu-tile + .edu-tile::before {
+    .timeline > li + li::before {
       content: '';
       position: absolute;
       inset: 0 0 auto;
@@ -193,64 +187,54 @@ const eduAt = (i: number) =>
       background: linear-gradient(to right, var(--section-accent), var(--color-border-strong) 35%, transparent);
     }
 
-    .timeline > li.has-logo,
-    .tile-with-logo {
+    .timeline > li.has-logo {
       --entry-logo: var(--logo-size);
       --entry-gap: calc(var(--spacing) * 3);
     }
 
-    .timeline-logo,
-    .tile-logo {
-      position: absolute;
+    .timeline-logo {
       top: var(--above);
       left: 0;
-      margin-top: 0;
-    }
-
-    .tile-with-logo {
-      display: block;
     }
   }
 
-  @media (width >= 40rem) {
-    /* Education tile border (DESIGN.md 8.4). At rest the tile has the project cards' edge: a 1 px
-       --color-border-card border, opaque, so it's no louder than the roles above it. The UVA ring, a
-       gradient from UVA's light Jefferson Blue on the left to Rotunda Orange on the right, mixed in OKLab
-       so the middle doesn't go muddy, under the glass's top-left glint (8.8), fades in over that border
-       while the tile is hovered (fine pointer) or has focus inside: --dur-base on ease-out in, the -out
-       timing back. Reduced motion zeroes the durations, so it swaps at once. It's a masked
-       pseudo-element over the border (the content box is cut out); opacity is all that moves. */
-    .edu-tile::before {
-      content: '';
-      position: absolute;
-      inset: -1px;
-      padding: 1px;
-      border-radius: inherit;
-      background-image:
-        var(--glass-card-glint),
-        linear-gradient(in oklab to right, var(--color-uva-blue-light), var(--color-uva-orange));
-      pointer-events: none;
-      -webkit-mask:
-        linear-gradient(black 0 0) content-box,
-        linear-gradient(black 0 0);
-      -webkit-mask-composite: xor;
-      mask:
-        linear-gradient(black 0 0) content-box exclude,
-        linear-gradient(black 0 0);
-      opacity: 0;
-      transition: opacity var(--dur-base-out) var(--ease-in-out);
-    }
+  /* Education tile border (DESIGN.md 8.4). At rest the tile has the project cards' edge: a 1 px
+     --color-border-card border, opaque, so it's no louder than the roles above it. The UVA ring, a
+     gradient from UVA's light Jefferson Blue on the left to Rotunda Orange on the right, mixed in OKLab
+     so the middle doesn't go muddy, under the glass's top-left glint (8.8), fades in over that border
+     while the tile is hovered (fine pointer) or has focus inside: --dur-base on ease-out in, the -out
+     timing back. Reduced motion zeroes the durations, so it swaps at once. It's a masked
+     pseudo-element over the border (the content box is cut out); opacity is all that moves. */
+  .edu-tile::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    background-image:
+      var(--glass-card-glint),
+      linear-gradient(in oklab to right, var(--color-uva-blue-light), var(--color-uva-orange));
+    pointer-events: none;
+    -webkit-mask:
+      linear-gradient(black 0 0) content-box,
+      linear-gradient(black 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(black 0 0) content-box exclude,
+      linear-gradient(black 0 0);
+    opacity: 0;
+    transition: opacity var(--dur-base-out) var(--ease-in-out);
+  }
 
-    .edu-tile:focus-within::before {
+  .edu-tile:focus-within::before {
+    opacity: 1;
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .edu-tile:hover::before {
       opacity: 1;
       transition: opacity var(--dur-base) var(--ease-out);
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .edu-tile:hover::before {
-        opacity: 1;
-        transition: opacity var(--dur-base) var(--ease-out);
-      }
     }
   }
 </style>
