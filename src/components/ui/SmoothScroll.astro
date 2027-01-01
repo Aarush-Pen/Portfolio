@@ -16,6 +16,8 @@ import lenisUrl from 'lenis?url';
 </script>
 
 <script>
+  import type Lenis from 'lenis';
+
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   /** How quickly the page catches up. 0.10 is looser, 0.16 is tighter. */
@@ -28,11 +30,20 @@ import lenisUrl from 'lenis?url';
       const loaded = await window.loadLenis?.();
       // Reduced motion may have been switched on while it was loading.
       if (!loaded || reduce.matches) return;
-      const lenis = new loaded.default({
+      const lenis: Lenis = new loaded.default({
         lerp: LERP,
         autoRaf: true,
-        // A mostly sideways swipe stays the browser's: Lenis would cancel it, and the trackpad's Back with it.
-        virtualScroll: ({ deltaX, deltaY }) => Math.abs(deltaY) >= Math.abs(deltaX),
+        virtualScroll: ({ deltaX, deltaY }) => {
+          // A mostly sideways swipe stays the browser's: Lenis would cancel it, and the trackpad's Back with it.
+          if (Math.abs(deltaY) < Math.abs(deltaX)) return false;
+          // A wheel turn during a nav link's scroll ends that scroll and goes on from where the page is now, not
+          // from Lenis's last scroll event, a frame behind: the page would jump back.
+          if (lenis.isScrolling !== 'smooth') {
+            scrollTo({ top: scrollY, behavior: 'instant' });
+            lenis.reset();
+          }
+          return true;
+        },
       });
       window.smoothScroll = lenis;
       // A shared #all-projects link may have locked the page already.
