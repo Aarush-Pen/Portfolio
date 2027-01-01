@@ -429,6 +429,8 @@ Hero layout (feat/hero-layout):
 
 ## Decisions
 (date - decision - why)
+- 2027-01-01 - Hero name: 80 px from 1024 and 85.6 from 1072 (Aarush; 81.6, and 85.6 from 1056, in Hero layout) - a visible scrollbar
+  (Windows) narrows the column by 15 px, and the name ran up to 10 px past its edge.
 - 2027-01-01 - Hero layout: the hero uses the same two columns as the sections below it, and the location moves beside the role line
   (Aarush) - replaces polish 1's photo and name row, with the location under the name.
 - 2027-01-01 - Hero layout: the name is 81.6 px from 1024 and 85.6 from 1056 (Aarush), his one exception to the locked font sizes, hero only -

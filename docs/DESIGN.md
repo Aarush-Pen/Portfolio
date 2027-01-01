@@ -167,7 +167,7 @@ so on a Mac it renders as system-ui. We self-host Inter so it looks the same eve
 | Token | <640 | ≥768 | Family / weight | Site 1 measured | Use |
 |---|---|---|---|---|---|
 | `display` | 80/80 | 180/180 | Manrope 800 | Clash Display Bold 70/70 → 180/180 | Footer wordmark (aria-hidden); phones 70 → 80 in polish 2l (Aarush) |
-| `h1` | 36 → 52 fluid, line 1.05, −0.02em | (same clamp) | Manrope 700 | name 30/36 → 36/40 | Name. Polish rhythm: `clamp()` from 36 px at a 390 px screen to 52 at 1440 (was 30/36 → 36/40). **In the hero from 1024** (Hero layout, Aarush's one exception to the locked sizes): 81.6 px (5.1rem), 85.6 (5.35rem) from 1056, line 1, so the name fills its column. Hero only: the 404 and /projects keep `type-h1` |
+| `h1` | 36 → 52 fluid, line 1.05, −0.02em | (same clamp) | Manrope 700 | name 30/36 → 36/40 | Name. Polish rhythm: `clamp()` from 36 px at a 390 px screen to 52 at 1440 (was 30/36 → 36/40). **In the hero from 1024** (Hero layout, Aarush's one exception to the locked sizes): 80 px (5rem), 85.6 (5.35rem) from 1072, line 1, so the name fills its column. Both leave room for a 15 px scrollbar, which media queries count as width. Hero only: the 404 and /projects keep `type-h1` |
 | `h2` | 24 → 30 fluid, line 1.2 | (same clamp) | Manrope 700 | section titles 20/28 → 24/32 | Section titles. Polish rhythm: `clamp()` from 24 px at 390 to 30 at 1440 (was 20/28 → 24/32) |
 | `h3` | 18/28 | 20/28 | Manrope 700 | project title 16/24 → 24/32; site 2 card name 18/28 | Project, role titles |
 | `lead` | 18/28 | 18/28 | Manrope 400 | role line 16/24 → 20/28 | Hero role line (500, `text`) and one-liner (400, `text-muted`); the 404's line. Polish rhythm: 18/28 at every width (was 16/24 → 20/28) |
@@ -506,7 +506,7 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
 - Layout (Hero layout, Aarush; it replaced polish 1's photo and name row): one grid, `--space-edge` (40 px below
   768, 64 from 768) above it, and the section gap is the whole space below it (2.5).
   - From 1024: the sections' two columns (2.6, `--stage-title-width` and a 4rem gap). The photo sits above the section titles,
-    240 px wide and as tall as the text beside it (256 px, 252 at 1024); the name and everything else start on the
+    240 px wide and as tall as the text beside it (256 px, 251 below 1072); the name and everything else start on the
     content edge.
   - 640-1023: a 128 px photo with the name and role beside it (24 px gap), then the one-liner and the buttons
     across the column.
@@ -529,7 +529,8 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
 - Measured (`qa/hero-layout/`; Chrome, WebKit and Firefox at 1440, 1920, 1056, 1024, 768, 640, 390 and 320): no
   horizontal scroll; from 1024 the photo is on the titles' left edge and the text on the content's; hovering and pressing
   the email pill moves nothing else; layout shift 0. The same with real photos, 1600 × 2000 and 200 × 200. The A's foot
-  hangs 2.5 px outside the content edge, and the name ends 8 px short of the column's.
+  hangs 2.5 px outside the content edge, and from 1072 the name ends 8 px short of the column's.
+  With a 15 px scrollbar showing (`sweep.mjs`, 26 widths), the name stays inside the column too.
 - One-liner options (option 1 chosen 2026-10-01):
   1. "Computer science student at UVA who builds full-stack web apps and ML projects end to end."
   2. "I build fast, reliable software at UVA, from full-stack web apps to the ML features inside them."

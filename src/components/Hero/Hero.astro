@@ -152,14 +152,14 @@ const densities = site.photo.format === 'svg' ? {} : { densities: [1, 2, 3] };
       min-height: 100%;
     }
 
-    /* The name's size here and at 66rem is fitted to "Aarush Penmetsa" in Manrope at a 704 px column (672 at
+    /* The name's size here and at 67rem is fitted to "Aarush Penmetsa" in Manrope at a 704 px column (672 at
        1024): if the name, the font or the column ever changes, refit it. It's the hero's own, larger than
        type-h1, which the 404 and /projects share.
        The margins line the capitals up with the photo's top and the column's left edge. */
     .hero-name {
       margin-top: -0.163em;
       margin-left: -0.05em;
-      font-size: 5.1rem;
+      font-size: 5rem;
       line-height: 1;
       white-space: nowrap;
     }
@@ -173,8 +173,9 @@ const densities = site.photo.format === 'svg' ? {} : { densities: [1, 2, 3] };
     }
   }
 
-  /* The full column: the name runs edge to edge. */
-  @media (width >= 66rem) {
+  /* The full column: the name runs edge to edge. The column is full at 66rem; the extra 16 px is for a visible
+     scrollbar (Windows), which media queries count as part of the width. 5rem leaves the same room at 1024. */
+  @media (width >= 67rem) {
     .hero-name {
       font-size: 5.35rem;
     }
