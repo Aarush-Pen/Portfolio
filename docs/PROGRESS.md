@@ -25,6 +25,7 @@
 - [x] Technology filter (feat/tech-filter)
 - [x] Pinned sections (feat/pinned-sections)
 - [x] Smooth entrances (feat/smooth-entrances)
+- [x] Eased wheel scrolling (feat/wheel-easing)
 
 ## Tweaks backlog
 Small polish items, worked in batches (one branch per batch, one commit per tweak). Nothing open.
@@ -414,8 +415,22 @@ Smooth entrances (feat/smooth-entrances):
   into the page's header. As it opens, the first cards rise in after the panel again.
 - [x] The Tech stack section's heading reads "Tech Stack". Measured in DESIGN.md 2.4, 8.21, 8.39.
 
+Eased wheel scrolling (feat/wheel-easing):
+- [x] A mouse wheel or trackpad glides the page to a stop, with Lenis (`ui/SmoothScroll.astro`, home page only). Touch, keys,
+  the scrollbar, find-in-page, nav links and Back/Forward stay the browser's. Phones and reduced motion never download it.
+  The feel is one number, `LERP` (DESIGN.md 8.53).
+
 ## Decisions
 (date - decision - why)
+- 2027-01-01 - Eased wheel scrolling: Lenis is back, for the wheel only (Aarush) - replaces M1's decision to drop it, which was about it
+  taking over all scrolling. The one new package is lenis (1.3.32).
+- 2027-01-01 - Eased wheel scrolling: `LERP` is 0.13 (Aarush): 95% of a wheel turn in about 0.4 s.
+- 2027-01-01 - Eased wheel scrolling: sideways swipes stay native, and Tab and a press on the scrollbar end a glide too (Claude) - Lenis
+  cancelled the swipes, and a glide left the focused control off screen and ignored the scrollbar.
+- 2027-01-01 - Eased wheel scrolling: closing the menu or the overlay has Lenis measure the page again (Claude) - a wheel turn within
+  250 ms of closing glided to the top of the page.
+- 2027-01-01 - Eased wheel scrolling: the `import()` is in a one-line inline script (Claude) - Astro doesn't inline a component script that
+  has one, and that would delay the first paint on phones too.
 - 2026-12-31 - Smooth entrances: one fade and rise for every piece, slower and later, so each is seen; no scale, letter-spacing or
   masks (Aarush) - replaces polish 2i's masked heading lines, letter-spacing, tile and circle pops and the timeline rule's
   draw. The calendar keeps its column wipe.
@@ -841,7 +856,7 @@ Smooth entrances (feat/smooth-entrances):
   families; no font package needed.
 - 2026-10-01 - Clash Display not used; wordmark set in Manrope 800 - ITF license is free but
   closed-source and not redistributable from a public repo.
-- 2026-10-01 - Dropped site 3 effects: Lenis smooth scroll, magnetic buttons, social dock,
+- 2026-10-01 - (Lenis came back in Eased wheel scrolling, for the wheel only.) Dropped site 3 effects: Lenis smooth scroll, magnetic buttons, social dock,
   fake cursors, infinite ping/pulse/marquee/border-beam, blur in reveals - performance,
   distraction or WCAG 2.2.2 (see DESIGN.md section 3).
 - 2026-10-01 - No entrance animation on the hero h1/lead - opacity-0 text delays LCP.
