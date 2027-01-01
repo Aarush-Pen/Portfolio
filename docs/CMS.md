@@ -138,6 +138,7 @@ Common causes:
 | `PyTorch is in the group "machine-learning.yml", which doesn't exist ...` | That tech group was deleted while technologies were still in it (one line per technology). Open each one in Technologies and pick another group, or create the group again. |
 | `Add an end month, or turn on "Current role"` | A role has neither. |
 | `Write the GPA as your GPA, a slash and the scale` / `The GPA is higher than its scale` | Education's GPA: write it like `3.85/4.0`. |
+| `Background crop ...` / `The desktop zoom must be from 50 to 500` | Education's Background crop: copy the line from Background preview again. |
 | `... doesn't exist ... Upload it again.` | An image or the resume points at a file that's gone (deleted from Images or Documents). |
 | `Unknown field ...` / `isn't a field in .pages.yml` | Someone edited the file by hand. Remove or rename that line. |
 | `... isn't a color: write # and six hex digits` | A project's Accent hex, Shimmer start hex or Shimmer end hex: write it like `#ff5a36`. |
@@ -334,8 +335,30 @@ heading twice.
 | Relevant coursework | Course names for the "Relevant coursework" line. Empty hides it. |
 | GPA | Optional: your GPA, a slash and the scale, e.g. `3.85/4.0`. Shown after the graduation date as "GPA 3.85/4.0" (screen readers hear "3.85 out of 4.0"). The build stops with a message if it isn't written that way or the GPA is above the scale. Empty hides it. |
 | Honors | Optional: short honors after the GPA, e.g. Dean's List, one per row (a few words each). Empty rows are dropped; empty hides them. |
+| Background photo | Optional: a photo behind the card, at least 1200 px wide, not SVG. Empty: the plain card. |
+| Background preview | The card as the site shows it, to place the photo on (below). |
+| Background crop | The result: one line with the photo's place, blur and darkness. Empty: the whole photo, centered. |
 | Visible, Order | As for roles. |
 | Logo fields | Optional: a logo left of the degree (logos below). |
+
+**Placing the background photo.** Background preview shows the site's real card twice: as it is on computers and tablets
+(704 x 138 px) and on phones (358 x 283). Each has its own crop.
+
+1. Drag the photo on a card, or use its Zoom, Left / right and Up / down sliders. Blur and Darkness are for both cards. Keep
+   Darkness at about 55 or more with the Rotunda photo, or the text gets hard to read over its lit windows.
+2. Press **Copy**, click into Background crop right below, select what's there and paste.
+3. Save.
+
+Pages CMS doesn't let a page it shows fill in its fields, which is why the line is copied by hand.
+
+- The preview opens with the photo and crop that are live. To go on from a crop you saved but haven't published, paste its line
+  into the preview's Crop box.
+- To try a new photo first, press **Try another photo** in the preview. Nothing is uploaded: once you like it, choose the same file in
+  Background photo.
+- If the preview was deleted from the field, paste `https://www.aarushpenmetsa.com/cms/education/` into it and choose **Embed**.
+- With more than one degree, the preview always shows the first.
+- The line can be edited by hand too: zoom is the photo's height in % of the card's; x and y move it in % of the card (+ is right
+  and down); blur is in px; dark is in %.
 
 ### Sections
 
@@ -373,6 +396,9 @@ resizes them. File names are made safe on upload ("My Screenshot.PNG" becomes
 - **Link preview image**: cropped to 1200 x 630 from the center. Not SVG (link previews don't read it).
   The default is a screenshot of /preview/og (`src/previews/og.astro` says how to regenerate it).
 - **Logos**: PNG, JPG or WebP, 256 px or more, not SVG. See below.
+- **Education background**: a wide photo, 1200 px or more, not SVG. One WebP file, 1200 px wide. The photo there now is
+  [Rotunda-dusk.jpg](https://commons.wikimedia.org/wiki/File:Rotunda-dusk.jpg) by Todd Vance, March 25, 2007,
+  [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/), resized. That license asks for a credit wherever it's shown.
 
 Every image has explicit dimensions, so nothing shifts while the page loads.
 

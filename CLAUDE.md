@@ -19,6 +19,7 @@ Personal portfolio. Astro + Tailwind CSS, static output, deployed on Vercel from
   image, logo, alt text, section name or nav label, or the resume. If you think a content change would
   help, show me the current and proposed versions and wait for my yes. I'll fill in missing content
   myself, so don't point out placeholders.
+  One exception, mine (Education card photo milestone): the UVA Rotunda behind the education card.
 - Colors and fonts are locked: every color token in tokens.css, the accents, Manrope and Inter, and
   their sizes and weights. A cream light theme comes later. Don't build it, but keep every color a
   token so it can be added by changing tokens alone.

@@ -29,6 +29,7 @@
 - [x] Hero layout (feat/hero-layout)
 - [x] Phone layout (feat/phone-layout)
 - [x] Background washes (feat/background-washes)
+- [x] Education card photo (feat/edu-background)
 
 ## Tweaks backlog
 Small polish items, worked in batches (one branch per batch, one commit per tweak). Nothing open.
@@ -444,8 +445,21 @@ Background washes (feat/background-washes):
 - [x] Each section's accent sits very faintly at the page's edge, on alternating sides, and fades out before the text. Five on the home
   page, two on short pages. They stand still. Specs in DESIGN.md 8.6, contrast in 8.7, measured in 8.55.
 
+Education card photo (feat/edu-background):
+- [x] The UVA Rotunda at dusk is behind the education card, whole at every width, slightly blurred and darker, with the text as readable as
+  before. Specs in DESIGN.md 4.3, measured in 8.57.
+- [x] Pages CMS, Education: Background photo, a live Background preview to drag and zoom the photo on the real card, and Background crop.
+
 ## Decisions
 (date - decision - why)
+- 2027-01-01 - Education card photo: the Rotunda goes behind the education card (Aarush) - his exception to the locked content. The photo is Todd
+  Vance's from Wikimedia Commons (Claude): front on, at dusk, dark at the edges, openly licensed. Aarush's example was the fallback.
+- 2027-01-01 - Education card photo: desktop and phone have separate crops (Claude) - the card is 5:1 on one and nearly square on the other, and no
+  single crop shows the whole building in both.
+- 2027-01-01 - Education card photo: the crop is one line of text, not ten number fields (Claude) - Pages CMS's hosted app has no crop field and
+  can't take values from an embedded page, so the result has to be one copy and paste.
+- 2027-01-01 - Education card photo: a dark halo around the letters instead of a much darker photo or brighter text (Claude) - the text colors are
+  locked, and the photo stays visible.
 - 2027-01-01 - Background washes: the page gets faint color at its edges (Aarush) - it breaks up the solid black. Replaces M9c's "no washes":
   those went for contrast and sat behind the content. `--color-bg` stays #000000, and the breathing glow and page grain stay gone. The
   five `--wash` tokens are his exception to the locked colors; they set the strength, and are all the later cream theme has to change.
@@ -1789,6 +1803,8 @@ Background washes (feat/background-washes):
   applies from 768 up; "all widths" there means 768 and 1440.
 
 ## Open questions for Aarush
+- Education card photo: its license (CC BY-SA 2.5) asks for a visible credit. Add one to the footer (Pages CMS, Settings, footer credits)? Proposed:
+  "Rotunda photo by [Todd Vance](https://commons.wikimedia.org/wiki/File:Rotunda-dusk.jpg), [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/), edited."
 - M11 fresh-eyes review, left for you (each reverses an earlier call, so I didn't change them):
   - (polish/elements tried counts instead; Aarush kept the arrow.) The ↗ on the mobile tech chips read as "leads off the site, but where?" (they open All projects with it
     first). Keep it, swap it for another cue, or drop it (M9d after-PR)?
