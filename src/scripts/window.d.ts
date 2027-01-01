@@ -15,6 +15,11 @@ interface Window {
     /** Unpins it and puts it back at y in the same task. */
     release(): void;
   };
+  /** Downloads Lenis (ui/SmoothScroll.astro). */
+  loadLenis?: () => Promise<typeof import('lenis')>;
+  /** Lenis, easing the wheel (ui/SmoothScroll.astro, DESIGN.md 8.53). Missing until the page has loaded, and for
+      touch and reduced motion. */
+  smoothScroll?: import('lenis').default;
   /** How the visitor last acted: a key, or a pointer (mouse, pen or touch). Base.astro's head script. */
   lastInput?: () => 'key' | 'pointer';
   /** Focuses an element with or without the focus ring (DESIGN.md 8.21). Base.astro's head script. */
