@@ -22,16 +22,15 @@ const section = (await getSections()).contact;
   <p data-reveal style={revealAt(BODY)} class="stage-first mt-heading max-w-measure text-pretty text-text-muted max-sm:leading-6.5">{section.text}</p>
 
   <!-- The email pill comes first. Its box always holds its grown size (copy icon out), so hovering
-       it never moves the links. From 768 px everything shares one row; at 640-767 (and 1024-1037, where
-       the title's column leaves less room) the links wrap under the pill as a group. Below 640 the pill fills the row, then Resume fills the next one
-       beside the GitHub and LinkedIn icons, as in the hero, with more room around and between them
-       (polish 2m). Visual order is DOM order. Every two neighbors are 24 px apart edge to edge, rows too
-       (polish rhythm): pill to pill a 24 px gap, a pill to GitHub's icon a 12 px margin plus the link's
+       it never moves the links. From 768 px everything shares one row; below that (and at 1024-1037, where
+       the title's column leaves less room) Resume, GitHub and LinkedIn wrap under the pill as a group, each as
+       wide as its text (icons only below 640). Visual order is DOM order. Every two neighbors are 24 px apart
+       edge to edge, rows too, 16 below 640 (polish rhythm): pill to pill a 24 px gap, a pill to GitHub's icon a 12 px margin plus the link's
        12 px padding, GitHub and LinkedIn touching. The email pill's box holds its grown size, so from 768,
        with a mouse at rest, its border sits 24 px short of the box: 48 px to Resume until it grows. -->
-  <div class="mt-4 flex flex-col gap-6 max-sm:mt-6 sm:flex-row sm:flex-wrap sm:items-center">
-    <CopyEmailButton fill data-reveal="" style={revealAt(BODY, 'var(--stagger-intro)')} />
-    <ul role="list" class="grid grid-cols-[1fr_auto_auto] items-center sm:flex">
+  <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-4 max-sm:mt-6 sm:gap-y-6">
+    <CopyEmailButton data-reveal="" style={revealAt(BODY, 'var(--stagger-intro)')} />
+    <ul role="list" class="flex items-center">
       <li data-reveal style={revealAt(BODY, 'var(--stagger-intro) * 2')} class="mr-3 grid"><ResumeButton variant="outline" /></li>
       <li data-reveal style={revealAt(BODY, 'var(--stagger-intro) * 3')}><SocialLink network="github" labels="sm" /></li>
       <li data-reveal style={revealAt(BODY, 'var(--stagger-intro) * 4')}><SocialLink network="linkedin" labels="sm" /></li>

@@ -43,16 +43,17 @@ const sizes = '(min-width: 48rem) 312px, (min-width: 40rem) calc(50vw - 2.75rem)
     }
   </ul>
 
-  <!-- Side by side from 640, stacked full width below. They rise in one card step after the last card
+  <!-- Side by side, each as wide as its text; on a narrow phone the second wraps under the first. They rise in one card step after the last card
        (8.39). -->
-  <div data-reveal style={revealAt(BODY, `var(--stagger-card) * ${Math.min(cards.length, MAX_STEPS)}`)} class="stage-step mt-6 flex flex-col gap-3 sm:flex-row">
-    <Button href="/projects/" label="View all projects" icon="grid" data-all-projects-open />
+  <div data-reveal style={revealAt(BODY, `var(--stagger-card) * ${Math.min(cards.length, MAX_STEPS)}`)} class="stage-step mt-6 flex flex-wrap gap-x-2 gap-y-3 sm:gap-x-3">
+    <Button href="/projects/" label="View all projects" icon="grid" class="max-sm:px-4" data-all-projects-open />
     <FillLink
       href={site.github.repos}
       label="All repos on GitHub"
       icon="github"
       brand="github"
       outline
+      class="max-sm:px-4"
     />
   </div>
 

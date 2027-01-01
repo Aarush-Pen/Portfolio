@@ -22,23 +22,17 @@ import { getSite } from '../../lib/site';
 const site = await getSite();
 
 interface Props {
-  /** Fill the row below 640 px. The pill is then as wide as it gets; the copy icon still grows. */
-  fill?: boolean;
   class?: string;
   /** Anything else (data-reveal, style) goes on the outer box. */
   [attribute: string]: unknown;
 }
 
-const { fill = false, class: className, ...attributes } = Astro.props;
+const { class: className, ...attributes } = Astro.props;
 ---
 
 <span class:list={['relative flex', className]} {...attributes}>
   <span
-    class:list={[
-      'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border-strong px-5',
-      'type-small whitespace-nowrap text-text js:hidden',
-      fill && 'max-sm:grow',
-    ]}
+    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border-strong px-5 type-small whitespace-nowrap text-text js:hidden"
   >
     <Icon name="mail" class="size-4.5" />
     <span class="select-all">{site.email}</span>
@@ -48,11 +42,7 @@ const { fill = false, class: className, ...attributes } = Astro.props;
     type="button"
     data-copy-email={site.email}
     aria-label={`Copy email address ${site.email}`}
-    class:list={[
-      'email hidden type-small whitespace-nowrap js:inline-flex',
-      'transition-[scale] press-timing press',
-      fill && 'email-fill max-sm:grow',
-    ]}
+    class="email hidden type-small whitespace-nowrap js:inline-flex transition-[scale] press-timing press"
   >
     <!-- The resting outline in two pieces: the right end slides out to grow the pill (transform
          only). They overlap along the top and bottom in both positions, so the edge never breaks. -->
@@ -319,25 +309,6 @@ const { fill = false, class: className, ...attributes } = Astro.props;
     color: var(--color-accent);
     transform: translateX(calc(var(--slot) / -2 * (1 - var(--grow)))) scale(var(--grow));
     transition: transform var(--io-fast) var(--pop, var(--io-ease));
-  }
-
-  /* Filling the row below 640 px, the pill is already as wide as it gets: content centered, both
-     ends fixed. While the icon is out, the content moves left by half its slot, so the address and
-     the icon are centered together. */
-  @media (width < 40rem) {
-    .email-fill {
-      justify-content: center;
-      padding-inline: calc(var(--spacing) * 5);
-    }
-
-    .email-fill .door-right {
-      transform: none;
-    }
-
-    .email-fill .content {
-      transform: translateX(calc(var(--slot) / -2 * var(--grow)));
-      transition: transform var(--io-fast) var(--io-ease);
-    }
   }
 </style>
 

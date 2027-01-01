@@ -10,11 +10,11 @@
  * From 1024 it uses the sections' two columns (ui/SectionStage): the photo above their titles, everything
  * else on the content edge.
  *
- * The buttons: below 640, [Resume][GitHub][LinkedIn] (icons only), then the email pill across the row; 640-767,
- * the same two rows; from 768, one row. Visual order is DOM order at every width. Every two neighbors are 24 px
- * apart edge to edge: a pill's border to a bare link's icon or text is a 12 px gap plus the link's own 12 px
- * padding, GitHub and LinkedIn touch (their paddings make the 24), and the rows are 24 px apart. Every control
- * keeps its 44 px target. The row stays packed to the left, with the email pill last: its box holds the room it
+ * The buttons, each as wide as its text: below 768, [Resume][GitHub][LinkedIn] (icons only below 640), then the
+ * email pill on a row of its own; from 768, one row. Visual order is DOM order at every width. Every two neighbors
+ * are 24 px apart edge to edge: a pill's border to a bare link's icon or text is a 12 px gap plus the link's own
+ * 12 px padding, GitHub and LinkedIn touch (their paddings make the 24), and the rows are 24 px apart (16 below
+ * 640). Every control keeps its 44 px target. The row stays packed to the left, with the email pill last: its box holds the room it
  * grows into on hover, so spreading the row would leave it short of the edge and break the 24 px.
  */
 import { Image } from 'astro:assets';
@@ -57,7 +57,7 @@ const densities = site.photo.format === 'svg' ? {} : { densities: [1, 2, 3] };
   </div>
   <p class="hero-line intro-item max-w-measure type-lead text-text-muted" style="--n: 3">{site.oneLiner}</p>
   <div
-    class="hero-actions intro-item grid grid-cols-[1fr_auto] gap-x-3 gap-y-6 sm:flex sm:flex-wrap sm:items-center"
+    class="hero-actions intro-item flex flex-wrap items-center gap-x-3 gap-y-4 sm:gap-y-6"
     style="--n: 4"
   >
     <ResumeButton />
@@ -65,7 +65,7 @@ const densities = site.photo.format === 'svg' ? {} : { densities: [1, 2, 3] };
       <SocialLink network="github" labels="sm" />
       <SocialLink network="linkedin" labels="sm" />
     </div>
-    <CopyEmailButton fill class="col-span-2 sm:max-md:basis-full" />
+    <CopyEmailButton class="max-md:basis-full" />
   </div>
 </section>
 
