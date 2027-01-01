@@ -29,6 +29,7 @@
 - [x] Hero layout (feat/hero-layout)
 - [x] Phone layout (feat/phone-layout)
 - [x] Background washes (feat/background-washes)
+- [x] Tilting project cards (feat/card-lean)
 
 ## Tweaks backlog
 Small polish items, worked in batches (one branch per batch, one commit per tweak). Nothing open.
@@ -444,8 +445,30 @@ Background washes (feat/background-washes):
 - [x] Each section's accent sits very faintly at the page's edge, on alternating sides, and fades out before the text. Five on the home
   page, two on short pages. They stand still. Specs in DESIGN.md 8.6, contrast in 8.7, measured in 8.55.
 
+Tilting project cards (feat/card-lean):
+- [x] The featured card in focus is straight and in full color. The one below leans and is a little faded, the one above leans slightly the
+  other way, and the one after next swings in from its own angle. Each change is one small spring.
+- [x] The mouse or the keyboard straightens a card. Its hover, the entrance, the fade under the header, All projects and /projects are as
+  before. Specs in DESIGN.md 4.4, measured in 8.56.
+- [x] Every first-scroll entrance starts sooner: 8% up the screen (20%), or 150 ms after a stop (250). Same fade.
+
 ## Decisions
 (date - decision - why)
+- 2027-01-01 - Tilting project cards: the featured cards take four poses as they scroll (Aarush; angles, fades, spring and code are his) -
+  scrolling through the projects should feel playful. His exception to the locked card interactions: the lean has its own wrapper and never
+  touches the card's transforms. Cards are 32 px apart (24), and still 24 side by side.
+- 2027-01-01 - Tilting project cards, after the PR: entrances start at 8% of the screen instead of 20%, and 150 ms after a stop instead of 250
+  (Aarush: the fade's length is good, it came slightly too late; the numbers are Claude's).
+- 2027-01-01 - Tilting project cards: the fade moves as a registered number the glass and content inherit, not as a transition of their
+  opacity (Claude) - Chrome starts no transition on a property the pinned sections' animation holds, so the fade jumped in one frame.
+- 2027-01-01 - Tilting project cards: a card measures its hover boxes as if it were straight (Claude) - measured while leaning, the tilt was up to
+  0.5° off.
+- 2027-01-01 - Tilting project cards: a mouse move is told by its position, not `movementX/Y` (Claude) - those were 0 in the WebKit tests, and the
+  card stayed tilted under the pointer.
+- 2027-01-01 - Tilting project cards: the page's own scroll to a focused link doesn't release the card (Claude) - in WebKit the focused card leaned
+  back.
+- 2027-01-01 - Tilting project cards: a pose that changes during a card's entrance gets the time the entrance had left (Claude) - starting the fade over
+  brought the card to the header still in its entrance, where it skipped its fade.
 - 2027-01-01 - Background washes: the page gets faint color at its edges (Aarush) - it breaks up the solid black. Replaces M9c's "no washes":
   those went for contrast and sat behind the content. `--color-bg` stays #000000, and the breathing glow and page grain stay gone. The
   five `--wash` tokens are his exception to the locked colors; they set the strength, and are all the later cream theme has to change.

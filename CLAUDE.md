@@ -30,6 +30,9 @@ Personal portfolio. Astro + Tailwind CSS, static output, deployed on Vercel from
   ring, zoom, parallax, title growth, shimmer, tag lift, metric motions and magnet.
   One exception, mine (Projects section milestone): the image zoom's timing. It starts with the card and
   slows down along with its tilt (`--ease-glide`), in and back. Its size stays locked.
+  Another, mine (Tilting project cards milestone): the featured cards lean and fade as they scroll, in a
+  wrapper of their own (`.card-lean`, DESIGN.md 4.4). It never touches the card's own transforms, and only the
+  home page's featured list does it.
 - Section order stays Hero, Experience & Education, Projects, Tech stack, Activity, Contact. The nav
   keeps its three links.
 
