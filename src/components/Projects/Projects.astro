@@ -33,11 +33,14 @@ const sizes = '(min-width: 48rem) 312px, (min-width: 40rem) calc(50vw - 2.75rem)
 
 <SectionStage id="projects" eyebrow={section.eyebrow} heading={section.heading} accent="section-accent-2" arrive>
   <!-- Landscape cards from 768 px, two portrait ones side by side from 640, one column below. -->
-  <ul role="list" data-cards class="stage-first mt-heading grid gap-6 sm:max-md:grid-cols-2">
+  <ul role="list" data-cards class="stage-first relative mt-heading grid gap-8 sm:max-md:grid-cols-2 sm:max-md:gap-6">
     {
       cards.map((project, i) => (
         <li data-reveal="card" style={revealAt(BODY, `var(--stagger-card) * ${Math.min(i, MAX_STEPS - 1)}`)} class="stage-card">
-          <ProjectCard project={project} parallax={i === 0} row sizes={sizes} />
+          {/* The lean has its own box: the li belongs to the entrance, the card to its hover tilt. */}
+          <div class="card-lean h-full">
+            <ProjectCard project={project} parallax={i === 0} row sizes={sizes} />
+          </div>
         </li>
       ))
     }
@@ -107,10 +110,15 @@ const sizes = '(min-width: 48rem) 312px, (min-width: 40rem) calc(50vw - 2.75rem)
   <script>
     /**
      * The All projects menu (DESIGN.md 8.21) and the technologies that open it (8.19). The menu is in
-     * src/scripts/all-projects.ts and its technology filter in tech-filter.ts; this script is their only
-     * importer, so they're bundled into it and it stays inline (8.12).
+     * src/scripts/all-projects.ts and its technology filter in tech-filter.ts; the featured cards' lean (4.4)
+     * is in card-lean.ts. This script is their only importer, so they're bundled into it and it stays inline
+     * (8.12).
      */
     import { setUpAllProjects } from '../../scripts/all-projects';
+    import { setUpCardLean } from '../../scripts/card-lean';
+
+    const featured = document.querySelector<HTMLElement>('[data-cards]');
+    if (featured) setUpCardLean(featured);
 
     const dialog = document.querySelector<HTMLDialogElement>('dialog#all-projects-dialog');
     const opener = document.querySelector<HTMLAnchorElement>('a[data-all-projects-open]');
@@ -152,6 +160,83 @@ const sizes = '(min-width: 48rem) 312px, (min-width: 40rem) calc(50vw - 2.75rem)
 </SectionStage>
 
 <style is:global>
+  /* The featured cards' poses (card-lean.ts). The fade is on the glass and the content, never around them:
+     that would switch the glass's blur off. */
+  [data-cards] {
+    --lean: 1;
+  }
+
+  /* The fade on its way to the pose's --card-fade. It runs on the lean's box, and the glass and the content
+     inherit it, not as a transition of their opacity: the pinned sections' fade (global.css) always holds that,
+     and Chrome starts no transition on a held property. */
+  @property --pose-fade {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 1;
+  }
+
+  .card-lean {
+    --pose-fade: var(--card-fade, 1);
+    transition:
+      rotate calc(var(--dur-slow) * 1.7) var(--ease-snap),
+      translate calc(var(--dur-slow) * 1.7) var(--ease-snap),
+      --pose-fade var(--dur-slow) var(--ease-entrance);
+  }
+
+  /* During a card's entrance its opacity has a transition (ScrollReveal), so the fade is that one's target and
+     doesn't move as well: a target that moves every frame would start it over every frame. */
+  [data-reveal-state] > .card-lean {
+    transition-property: rotate, translate;
+  }
+
+  .card-lean :is(.card-glass, .card-body) {
+    opacity: var(--pose-fade);
+  }
+
+  [data-lean='next'] {
+    --card-fade: 0.7;
+  }
+
+  [data-lean='next'] > .card-lean {
+    rotate: calc(3deg * var(--lean));
+  }
+
+  [data-lean='later'] {
+    --card-fade: 0.45;
+  }
+
+  [data-lean='later'] > .card-lean {
+    rotate: calc(-4deg * var(--lean));
+    translate: 0 2rem;
+  }
+
+  [data-lean='past'] {
+    --card-fade: 0.8;
+  }
+
+  [data-lean='past'] > .card-lean {
+    rotate: calc(-1.5deg * var(--lean));
+  }
+
+  /* Upright cards are tall: the same angle swings their corners further, past the column's margin. */
+  @media (width < 48rem) {
+    [data-cards] {
+      --lean: 0.6;
+    }
+  }
+
+  @media print {
+    .card-lean {
+      rotate: none !important;
+      translate: none !important;
+      transition: none;
+    }
+
+    .card-lean :is(.card-glass, .card-body) {
+      opacity: 1;
+    }
+  }
+
   /* While the cards glide (tech-filter.ts), the ones moving to the front pass over the others. */
   [data-all-cards] > [data-lead] {
     z-index: 1;

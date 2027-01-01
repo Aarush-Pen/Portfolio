@@ -573,9 +573,29 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
     let gy = 0;
     const pulls = links.map(() => ({ x: 0, y: 0 }));
 
+    // A featured card can be leaning as the pointer enters (card-lean.ts), and is straight a moment later. So
+    // its box is its <li>'s, which never leans, and the links' boxes are turned back around its center.
+    const lean = card.closest<HTMLElement>('.card-lean');
+
     const measure = () => {
       rect = box(card);
       linkBoxes = links.map(box);
+      if (lean?.parentElement) {
+        const angle = (-(parseFloat(getComputedStyle(lean).rotate) || 0) * Math.PI) / 180;
+        const from = { x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 };
+        rect = box(lean.parentElement);
+        linkBoxes = linkBoxes.map((b, i) => {
+          const { offsetWidth: w, offsetHeight: h } = links[i];
+          const dx = b.x + b.w / 2 - from.x;
+          const dy = b.y + b.h / 2 - from.y;
+          return {
+            x: rect.x + rect.w / 2 + dx * Math.cos(angle) - dy * Math.sin(angle) - w / 2,
+            y: rect.y + rect.h / 2 + dx * Math.sin(angle) + dy * Math.cos(angle) - h / 2,
+            w,
+            h,
+          };
+        });
+      }
       const style = getComputedStyle(card);
       tilt = parseFloat(style.getPropertyValue('--card-tilt')) || 6;
       perspective = style.getPropertyValue('--card-perspective').trim() || perspective;

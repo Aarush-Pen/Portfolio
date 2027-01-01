@@ -481,6 +481,7 @@ html[data-scroll-lock] body {
     }
 
     .stage-card :is(.card-glass, .card-body) {
+      animation-name: card-leave, stage-end;
       animation-timeline: --stage-card, scroll();
     }
 
@@ -556,6 +557,17 @@ html[data-scroll-lock] body {
   from {
     opacity: 1;
   }
+  to {
+    opacity: 0;
+  }
+}
+
+/* From wherever the card's pose has it (--pose-fade, Projects.astro). */
+@keyframes card-leave {
+  from {
+    opacity: var(--pose-fade, 1);
+  }
+
   to {
     opacity: 0;
   }
