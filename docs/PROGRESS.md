@@ -424,7 +424,8 @@ Eased wheel scrolling (feat/wheel-easing):
 (date - decision - why)
 - 2027-01-01 - Eased wheel scrolling: Lenis is back, for the wheel only (Aarush) - replaces M1's decision to drop it, which was about it
   taking over all scrolling. The one new package is lenis (1.3.32).
-- 2027-01-01 - Eased wheel scrolling: `LERP` is 0.13 (Aarush): 95% of a wheel turn in about 0.4 s.
+- 2027-01-01 - Eased wheel scrolling: `LERP` is 0.16 (Aarush, after trying 0.13: tighter): 95% of a wheel turn in about
+  0.32 s.
 - 2027-01-01 - Eased wheel scrolling: sideways swipes stay native, and Tab and a press on the scrollbar end a glide too (Claude) - Lenis
   cancelled the swipes, and a glide left the focused control off screen and ignored the scrollbar.
 - 2027-01-01 - Eased wheel scrolling: closing the menu or the overlay has Lenis measure the page again (Claude) - a wheel turn within

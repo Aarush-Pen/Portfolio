@@ -20,8 +20,8 @@ import lenisUrl from 'lenis?url';
 
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  /** How quickly the page catches up. 0.10 is looser, 0.16 is tighter. */
-  const LERP = 0.13;
+  /** How quickly the page catches up. 0.13 is looser, 0.20 is tighter. */
+  const LERP = 0.16;
   /** Keys that scroll the page, or can (Tab, to what it focuses). */
   const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Tab']);
 

@@ -3800,8 +3800,8 @@ A mouse wheel or trackpad glides the page to a stop. Aarush's decision, and a de
 Lenis because it took over scrolling: here it has the wheel and nothing else. `ui/SmoothScroll.astro`, home page only;
 lenis 1.3.32.
 
-**The setting**: `LERP` in `ui/SmoothScroll.astro`, 0.13: how quickly the page catches up with the wheel. Lower is looser
-(0.10), higher is tighter (0.16). Lenis corrects it for the frame rate, so 60 and 120 Hz screens feel the same.
+**The setting**: `LERP` in `ui/SmoothScroll.astro`, 0.16: how quickly the page catches up with the wheel. Lower is looser
+(0.13, the first version), higher is tighter (0.20). Lenis corrects it for the frame rate, so 60 and 120 Hz screens feel the same.
 
 | Input | Who moves the page |
 |---|---|
@@ -3836,9 +3836,9 @@ rule sets `overflow` on html, which would override the scroll lock.
 
 | `feel.mjs` | Chrome | WebKit | Firefox |
 |---|---|---|---|
-| One 400 px turn: 95% of the way | 384 ms | 415 ms | 386 ms |
-| 99% (the last 4 px) | 584 ms | 615 ms | 585 ms |
-| The last pixel | 717 ms | 804 ms | 740 ms |
+| One 400 px turn: 95% of the way | 318 ms | 331 ms | 318 ms |
+| 99% (the last 4 px) | 484 ms | 503 ms | 480 ms |
+| The last pixel | 584 ms | 648 ms | 607 ms |
 | Direction changes, five turns | 0 | 0 | 0 |
 
 - Also there: 12 slow turns of 20 px and a 40-event flick never change direction and end exactly where the wheel asked; +800
