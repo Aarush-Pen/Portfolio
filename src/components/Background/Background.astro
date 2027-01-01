@@ -1,8 +1,12 @@
 ---
 /**
- * The page background (DESIGN.md 8.6), behind everything in <body>, all decorative. The page itself
- * is solid --color-bg (black, M9c); the hero has its own grid (grid-backdrop in global.css), under
- * this layer.
+ * The page background (DESIGN.md 8.6), behind everything in <body>, all decorative: --color-bg (black),
+ * five faint washes at its edges and the cursor glow. The hero has its own grid (grid-backdrop in
+ * global.css), under this layer.
+ *
+ * Washes: each section's accent in a soft pool centered on the page's edge, on alternating sides, fading
+ * out toward the text. They're part of the page, so they scroll with it, and nothing else moves them. Their strength is
+ * the five --wash tokens; a light theme only needs new values there.
  *
  * Cursor glow (fine pointers, JS): the only place the grid shows outside the hero. A 250 px radius
  * window follows the pointer and draws the 64 px grid inside it, under a radial mask that's solid to
@@ -13,11 +17,16 @@
  * screen is three quarters of a step along the pink - purple - blue - cyan ramp, so moving the
  * pointer or scrolling visibly shifts it. It fades out when the pointer leaves the window.
  *
- * Touch, reduced motion and no JS: no glow, so plain black with the hero's grid.
+ * Touch, reduced motion and no JS: no glow, only the washes and the hero's grid.
  */
 ---
 
 <div class="bg" aria-hidden="true" data-bg>
+  <div class="bg-wash bg-wash-1"></div>
+  <div class="bg-wash bg-wash-2"></div>
+  <div class="bg-wash bg-wash-3"></div>
+  <div class="bg-wash bg-wash-4"></div>
+  <div class="bg-wash bg-wash-5"></div>
   <div class="bg-glow" data-glow hidden>
     <div class="bg-glow-fill"></div>
     <div class="bg-glow-grid"></div>
@@ -33,11 +42,57 @@
     z-index: -1;
     overflow: hidden;
     contain: strict;
+    container-type: size;
     pointer-events: none;
   }
 
   .bg > * {
     position: absolute;
+  }
+
+  .bg-wash {
+    --out: 0%;
+    --size: clamp(30rem, 64vw, 68rem);
+    top: calc(var(--at) - var(--size) / 2);
+    left: calc(var(--x) + var(--out) * var(--side) - var(--size) / 2);
+    width: var(--size);
+    height: var(--size);
+    background-color: var(--wash);
+    /* The falloff times the grain. The falloff is in the mask, not the color: Firefox rounds a gradient this
+       faint to whole levels before the grain can break it up, which leaves rings. */
+    --falloff: radial-gradient(
+      closest-side,
+      rgb(0 0 0),
+      rgb(0 0 0 / 0.7) 25%,
+      rgb(0 0 0 / 0.3) 55%,
+      rgb(0 0 0 / 0.08) 80%,
+      transparent
+    );
+    -webkit-mask-image: var(--falloff), var(--wash-grain);
+    mask-image: var(--falloff), var(--wash-grain);
+    -webkit-mask-size: 100% 100%, var(--grain-size) var(--grain-size);
+    mask-size: 100% 100%, var(--grain-size) var(--grain-size);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+
+  /* Down the page in the sections' order. The first sits beside the hero at any page length. */
+  .bg-wash-1 { --wash: var(--wash-violet); --x: 100%; --side: 1; --at: 26rem; }
+  .bg-wash-2 { --wash: var(--wash-blue); --x: 0%; --side: -1; --at: 35%; }
+  .bg-wash-3 { --wash: var(--wash-aqua); --x: 100%; --side: 1; --at: 55%; }
+  .bg-wash-4 { --wash: var(--wash-pink); --x: 0%; --side: -1; --at: 75%; }
+  .bg-wash-5 { --wash: var(--wash-amber); --x: 100%; --side: 1; --at: 94%; }
+
+  /* Below 1024 the text reaches the edges and the pinned titles have a solid strip: the pools sit further
+     out, so only their faint rim is on the page. */
+  @media (width < 64rem) {
+    /* The pools stop shrinking at 750, so from there down they keep a tablet's distance. */
+    .bg-wash { --out: max(16%, 7.5rem); }
+  }
+
+  /* A short page (404, a few projects) only has room for two. */
+  @container (height < 110rem) {
+    .bg-wash:is(.bg-wash-2, .bg-wash-3, .bg-wash-5) { display: none; }
   }
 
   /* The cursor glow: a window two radii across, placed by the script through --mx/--my (its center,

@@ -28,6 +28,7 @@
 - [x] Eased wheel scrolling (feat/wheel-easing)
 - [x] Hero layout (feat/hero-layout)
 - [x] Phone layout (feat/phone-layout)
+- [x] Background washes (feat/background-washes)
 
 ## Tweaks backlog
 Small polish items, worked in batches (one branch per batch, one commit per tweak). Nothing open.
@@ -439,8 +440,23 @@ Phone layout (feat/phone-layout):
 - [x] The menu unrolls from the header and rolls back into it, while three bars fold into the X and back. A tap halfway turns
   it around. Measured in DESIGN.md 8.54.
 
+Background washes (feat/background-washes):
+- [x] Each section's accent sits very faintly at the page's edge, on alternating sides, and fades out before the text. Five on the home
+  page, two on short pages. They stand still. Specs in DESIGN.md 8.6, contrast in 8.7, measured in 8.55.
+
 ## Decisions
 (date - decision - why)
+- 2027-01-01 - Background washes: the page gets faint color at its edges (Aarush) - it breaks up the solid black. Replaces M9c's "no washes":
+  those went for contrast and sat behind the content. `--color-bg` stays #000000, and the breathing glow and page grain stay gone. The
+  five `--wash` tokens are his exception to the locked colors; they set the strength, and are all the later cream theme has to change.
+- 2027-01-01 - Background washes: they don't move (Aarush) - a version that drifted with the scroll added slow frames, and at this strength
+  nobody can see it move.
+- 2027-01-01 - Background washes: under the cursor glow, a 1 px lit line over a wash's peak takes accent text to 4.04:1 (Aarush: record it) - one
+  more of 8.7's hairline exceptions.
+- 2027-01-01 - Background washes: the falloff is in the mask, not in the color's gradient (Claude) - same shape and strength; the gradient
+  version showed rings in Firefox when brightened.
+- 2027-01-01 - Background washes: below 1024 the pools sit at least 7.5rem outside the page, not 16% alone (Claude) - their size stops shrinking
+  at 750 px, so a phone got twice a tablet's strength and the pinned titles' strip showed its edge.
 - 2027-01-01 - Phone layout: no Resume button in the phone header (Aarush) - the hero, the open menu and Contact have it, and the full name
   fits at 320 without it, so the initials are gone. Replaces "Resume stays visible outside the menu".
 - 2027-01-01 - Phone layout: buttons are as wide as their text, never full width (Aarush) - replaces M9's filled rows; `fill` is gone from

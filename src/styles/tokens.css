@@ -25,7 +25,7 @@
 
   /* Color (DESIGN.md 8.3). Dark only. Neutrals and accents are site 3's; the purple is the main
      accent, and the three supporting accents feed gradients, the grid glow and eyebrows. The page
-     itself is solid black (M9c). */
+     itself is black, with faint washes at its edges (--wash below). */
   --color-bg: #000000;
   --color-surface: #191917;
   --color-surface-hover: #22221f;
@@ -115,8 +115,8 @@
     var(--color-accent-3)
   );
 
-  /* Background (DESIGN.md 8.6, contrast in 8.7): solid --color-bg (M9c), the hero's grid, and the
-     cursor window. Alphas are measured, not taste: at its brightest (the window's soft fill under a
+  /* Background (DESIGN.md 8.6, contrast in 8.7): --color-bg, the washes, the hero's grid, and
+     the cursor window. Alphas are measured, not taste: at its brightest (the window's soft fill under a
      lit line) every text color keeps 4.5:1 (8.7 lists the hairline exceptions). */
   --grid-size: 4rem;
   /* The grid only shows in the hero (its own, full --color-border lines, grid-backdrop in global.css)
@@ -126,7 +126,7 @@
      a ramp in hue order, pink - purple - blue - cyan (M9c), each at the alpha that gives it the same
      brightness as the others (cyan is far brighter, so it gets less), mixed in OKLCH between
      neighbors. "Strong" lit lines (M11, 8.7): the brightest at which every text color keeps 4.5:1 on a
-     lit line pixel, the mixes between neighbors included. */
+     lit line pixel over black, the mixes between neighbors included (over a wash's peak: 8.7). */
   --glow-radius: 15.625rem;
   --glow-line-pink: color-mix(in srgb, var(--color-accent-4) 21%, transparent);
   --glow-line-purple: color-mix(in srgb, var(--color-accent) 19.8%, transparent);
@@ -146,6 +146,15 @@
     rgb(0 0 0 / 0.104) 87%,
     transparent
   );
+  /* The page's washes (Background.astro): the section colors, very faint, each at the alpha that gives it
+     about the same brightness as the others. Peak strength, at the page's edge. */
+  --wash-violet: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  --wash-blue: color-mix(in srgb, var(--color-accent-2) 10%, transparent);
+  --wash-aqua: color-mix(in srgb, var(--color-accent-3) 6.5%, transparent);
+  --wash-pink: color-mix(in srgb, var(--color-accent-4) 10%, transparent);
+  --wash-amber: color-mix(in srgb, var(--color-accent-5) 7%, transparent);
+  /* Their mask: the film grain below as alpha, mostly solid. Only its alpha matters. */
+  --wash-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .8 .8 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   /* Film grain for the header glass and the frost: a gray fractal-noise tile, blended with overlay,
      so it lightens and darkens about evenly and doesn't move the measured background. */
   --grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");

@@ -5,7 +5,8 @@
  * hovered card's title can have; src/lib/card-colors.ts lightens the pair until every frame has 4.5:1
  * (WCAG AA for normal text), and measures the accent's 3:1 on the card before the glare.
  *
- * The background is modeled the way browsers composite, in sRGB, from the tokens: black page, the
+ * The background is modeled the way browsers composite, in sRGB, from the tokens: black page (the
+ * edge washes, DESIGN.md 8.6, aren't modeled: cards measure the same with them), the
  * cursor glow's brightest spot behind the card while it's hovered (its soft fill, plus two crossing lit
  * lines as the glass's blur leaves them, below), the glass's sheen at its brightest (the top-left
  * corner's), the grain's specks taken as white, then the accent glare's peak, screen-blended. The text itself isn't lightened by the
