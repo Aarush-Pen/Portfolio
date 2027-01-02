@@ -215,7 +215,7 @@
   --card-tint: 8%;
   /* Under the sheen of the All projects menu's cards (8.21): darkens the blurred page behind them, so every text
      color keeps 4.5:1 even over a bright project image, and the frost still shows. */
-  --glass-card-tint-menu: color-mix(in srgb, var(--color-bg) 82%, transparent);
+  --glass-card-tint-menu: color-mix(in srgb, var(--color-bg) 86%, transparent);
   /* The All projects overlay's backdrop (8.21): the page behind, blurred and darkened. With it open,
      the page can't be hovered, so the hovered card's blur never runs at the same time. */
   --overlay-tint: color-mix(in srgb, var(--color-bg) 60%, transparent);
