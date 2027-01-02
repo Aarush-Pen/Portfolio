@@ -160,13 +160,13 @@
     rgb(0 0 0 / 0.104) 87%,
     transparent
   );
-  /* The page's washes (Background.astro): the section colors, very faint, each at the alpha that gives it
+  /* The page's washes (Background.astro): the section colors, faint, each at the alpha that gives it
      about the same brightness as the others. Peak strength, at the page's edge. */
-  --wash-violet: color-mix(in srgb, var(--color-accent) 10%, transparent);
-  --wash-blue: color-mix(in srgb, var(--color-accent-2) 10%, transparent);
-  --wash-aqua: color-mix(in srgb, var(--color-accent-3) 6.5%, transparent);
-  --wash-pink: color-mix(in srgb, var(--color-accent-4) 10%, transparent);
-  --wash-amber: color-mix(in srgb, var(--color-accent-5) 7%, transparent);
+  --wash-violet: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  --wash-blue: color-mix(in srgb, var(--color-accent-2) 18%, transparent);
+  --wash-aqua: color-mix(in srgb, var(--color-accent-3) 11%, transparent);
+  --wash-pink: color-mix(in srgb, var(--color-accent-4) 15%, transparent);
+  --wash-amber: color-mix(in srgb, var(--color-accent-5) 11%, transparent);
   /* Their mask: the film grain below as alpha, mostly solid. Only its alpha matters. */
   --wash-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .8 .8 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   /* Film grain for the header glass and the frost: a gray fractal-noise tile, blended with overlay,
