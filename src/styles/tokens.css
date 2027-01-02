@@ -457,7 +457,7 @@
     --stage-title-max: 13.25rem;
     /* Room under a section's content for its title to hold, which is also the gap to the next section. svh, so
        Safari's toolbar never resizes the page. */
-    --stage-hold: clamp(12rem, 30svh, 18rem);
+    --stage-hold: clamp(8rem, 20svh, 12rem);
     /* What leaves fades over its last --stage-fade before --stage-top: the header, and below 1024 the title's
        row under it. */
     --stage-top: 8rem;
