@@ -387,6 +387,11 @@ html[data-scroll-lock] body {
   display: none;
 }
 
+/* Each section's title is in its color. (Not every h2 in it: the All projects menu is inside Projects.) */
+.stage-title h2 {
+  color: var(--section-accent);
+}
+
 @media screen and (height >= 40rem) {
   /* A nav link lands a title exactly where it pins. */
   .stage {
