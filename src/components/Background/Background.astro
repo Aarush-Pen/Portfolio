@@ -129,9 +129,10 @@
      number of squares wide, so the screen's edge never cuts one. */
   .bg-cells {
     --half: 50%;
-    inset-block: 0;
+    top: 0;
     left: calc(50% - var(--half));
     width: calc(var(--half) * 2);
+    height: 100%;
     background-image: linear-gradient(
       to bottom,
       var(--cell-1) 30%,
@@ -152,6 +153,7 @@
     .bg-cells {
       --half: round(down, 50%, var(--grid-size));
       left: calc(round(nearest, 50%, 1px) - var(--half));
+      height: round(down, 100%, 1px);
     }
   }
 
