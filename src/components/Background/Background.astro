@@ -1,15 +1,17 @@
 ---
 /**
  * The page background (DESIGN.md 8.6), behind everything in <body>, all decorative: --color-bg,
- * five faint washes at its edges and the cursor glow. The hero has its own grid (grid-backdrop in
- * global.css), under this layer.
+ * five faint washes at its edges, patches of grid with a few colored squares, and the cursor glow. The hero has
+ * its own grid (grid-backdrop in global.css), under this layer.
  *
  * Washes: each section's accent in a soft pool centered on the page's edge, on alternating sides, fading
  * out toward the text. They're part of the page, so they scroll with it, and nothing else moves them. Their strength is
  * the five --wash tokens. Dark theme only: on cream they read as stains, so the light theme has none.
  *
- * Cursor glow (fine pointers, JS): the only place the grid shows outside the hero. A 250 px radius
- * window follows the pointer and draws the 64 px grid inside it, under a radial mask that's solid to
+ * Grid and squares (Fuller page): six patches of the hero's grid on alternating sides, on the same lines, and
+ * filled squares in the margins, from 1280 px, where the margins hold a whole one. They don't move, and aren't printed.
+ *
+ * Cursor glow (fine pointers, JS): a 250 px radius window follows the pointer and draws the 64 px grid inside it, under a radial mask that's solid to
  * 35% and fades to nothing at the edge. --mx/--my place it (transform); the grid inside is shifted so
  * its lines sit on the page's grid positions (the column's center plus multiples of 64 px, and
  * multiples of 64 px from the top), the same lines as the hero's own grid, which it lights from
@@ -17,7 +19,7 @@
  * screen is three quarters of a step along the pink - purple - blue - cyan ramp, so moving the
  * pointer or scrolling visibly shifts it. It fades out when the pointer leaves the window.
  *
- * Touch, reduced motion and no JS: no glow, only the washes and the hero's grid.
+ * Touch, reduced motion and no JS: no glow, only the washes, the grid and the squares.
  */
 ---
 
@@ -27,6 +29,8 @@
   <div class="bg-wash bg-wash-3"></div>
   <div class="bg-wash bg-wash-4"></div>
   <div class="bg-wash bg-wash-5"></div>
+  <div class="bg-cells"></div>
+  <div class="bg-grid"></div>
   <div class="bg-glow" data-glow hidden>
     <div class="bg-glow-fill"></div>
     <div class="bg-glow-grid"></div>
@@ -97,6 +101,65 @@
   /* A short page (404, a few projects) only has room for two. */
   @container (height < 110rem) {
     .bg-wash:is(.bg-wash-2, .bg-wash-3, .bg-wash-5) { display: none; }
+  }
+
+  /* Patches of the hero's grid down the page, on alternating sides, on the same lines. */
+  .bg-grid {
+    inset: 0;
+    background-image:
+      linear-gradient(to right, var(--grid-scatter) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-scatter) 1px, transparent 1px);
+    background-size: var(--grid-size) var(--grid-size);
+    background-position: calc(50% + var(--grid-size) / 2) 0;
+    background-position: round(nearest, calc(50% + var(--grid-size) / 2), 1px) 0;
+    --patches:
+      radial-gradient(34rem 26rem at 96% 20rem, black 30%, transparent),
+      radial-gradient(32rem 28rem at 2% 27%, black 30%, transparent),
+      radial-gradient(36rem 28rem at 98% 44%, black 30%, transparent),
+      radial-gradient(34rem 28rem at 3% 62%, black 30%, transparent),
+      radial-gradient(36rem 26rem at 97% 78%, black 30%, transparent),
+      radial-gradient(34rem 22rem at 5% 94%, black 30%, transparent);
+    -webkit-mask-image: var(--patches);
+    mask-image: var(--patches);
+  }
+
+  /* A few filled squares between those lines, in the margins only (they start 36rem from the center, on a grid
+     line), in the color of the section they're beside. The drawing is 40 by 40 squares, centered like the grid, three
+     times down the page: placed, not repeated, because Chrome blurs a repeating mask this large. The box is a whole
+     number of squares wide, so the screen's edge never cuts one. */
+  .bg-cells {
+    --half: 50%;
+    inset-block: 0;
+    left: calc(50% - var(--half));
+    width: calc(var(--half) * 2);
+    background-image: linear-gradient(
+      to bottom,
+      var(--cell-1) 30%,
+      var(--cell-2) 32% 57%,
+      var(--cell-3) 59% 72%,
+      var(--cell-4) 74% 82%,
+      var(--cell-5) 84%
+    );
+    opacity: var(--cell-strength);
+    --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2560' height='2560'%3E%3Cpath fill-opacity='0.35' d='M577 1857h63v63h-63zM577 2433h63v63h-63zM1921 1281h63v63h-63zM1921 2113h63v63h-63z'/%3E%3Cpath fill-opacity='0.45' d='M193 1665h63v63h-63zM577 1h63v63h-63zM577 769h63v63h-63zM577 897h63v63h-63zM641 129h63v63h-63zM641 385h63v63h-63zM641 2369h63v63h-63zM1857 1217h63v63h-63zM1857 1729h63v63h-63zM2177 385h63v63h-63z'/%3E%3Cpath fill-opacity='0.5' d='M321 1985h63v63h-63zM385 1601h63v63h-63zM449 2049h63v63h-63zM513 833h63v63h-63zM513 961h63v63h-63zM577 321h63v63h-63zM1921 1153h63v63h-63zM1985 1665h63v63h-63zM2177 193h63v63h-63zM2369 1537h63v63h-63z'/%3E%3Cpath fill-opacity='0.6' d='M641 257h63v63h-63zM641 1409h63v63h-63zM641 1793h63v63h-63zM641 2497h63v63h-63zM1857 257h63v63h-63zM1857 2049h63v63h-63zM1921 2305h63v63h-63z'/%3E%3Cpath fill-opacity='0.7' d='M193 2433h63v63h-63zM257 641h63v63h-63zM385 193h63v63h-63zM385 1537h63v63h-63zM449 1089h63v63h-63zM2049 641h63v63h-63zM2177 2433h63v63h-63zM2241 1089h63v63h-63zM2369 1985h63v63h-63z'/%3E%3Cpath fill-opacity='0.8' d='M577 2177h63v63h-63zM1857 641h63v63h-63zM1857 1473h63v63h-63zM1921 2177h63v63h-63zM2177 897h63v63h-63z'/%3E%3Cpath fill-opacity='1' d='M449 1537h63v63h-63zM513 1985h63v63h-63zM641 513h63v63h-63zM641 1025h63v63h-63zM1857 1089h63v63h-63zM1857 2433h63v63h-63zM1921 1601h63v63h-63z'/%3E%3C/svg%3E");
+    -webkit-mask: var(--cells) 50% 0 / 2560px 2560px no-repeat, var(--cells) 50% 2560px / 2560px 2560px no-repeat,
+      var(--cells) 50% 5120px / 2560px 2560px no-repeat;
+    mask: var(--cells) 50% 0 / 2560px 2560px no-repeat, var(--cells) 50% 2560px / 2560px 2560px no-repeat,
+      var(--cells) 50% 5120px / 2560px 2560px no-repeat;
+  }
+
+  @supports (width: round(down, 50%, 1px)) {
+    .bg-cells {
+      --half: round(down, 50%, var(--grid-size));
+      left: calc(round(nearest, 50%, 1px) - var(--half));
+    }
+  }
+
+  @media print {
+    .bg-grid,
+    .bg-cells {
+      display: none;
+    }
   }
 
   /* The cursor glow: a window two radii across, placed by the script through --mx/--my (its center,

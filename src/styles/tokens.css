@@ -124,8 +124,17 @@
   --grid-size: 4rem;
   /* The hero's own grid lines. */
   --grid-hero: var(--color-border);
-  /* The grid only shows in the hero (its own, full --color-border lines, grid-backdrop in global.css)
-     and inside the cursor window, where each lit line is this faint line under the glow color. */
+  /* Patches of it down the page, fainter, and a few filled squares in the margins in the color of the section
+     beside them (Fuller page, Background.astro): their strength and colors. */
+  --grid-scatter: #26242e;
+  --cell-strength: 15%;
+  --cell-1: var(--color-accent);
+  --cell-2: var(--color-accent-2);
+  --cell-3: var(--color-accent-3);
+  --cell-4: var(--color-accent-4);
+  --cell-5: var(--color-accent-5);
+  /* The rest of the grid only shows inside the cursor window, where each lit line is this faint line under the
+     glow color. */
   --grid-line: color-mix(in srgb, var(--color-border) 22%, transparent);
   /* The cursor window: 500 px across (M9b; 700 in M9a). Its lit lines and soft fill take a color from
      a ramp in hue order, pink - purple - blue - cyan (M9c), each at the alpha that gives it the same
@@ -523,8 +532,16 @@
     --color-gh-3: #8a67cb;
     --color-gh-4: #562fa8;
 
-    /* The grid, in the hero and around the pointer: a slightly darker cream, no color. */
+    /* The grid, in the hero and around the pointer: a slightly darker cream; only the margins' squares have color. */
     --grid-hero: #e6e0d1;
+    --grid-scatter: #e6e0d1;
+    /* Brighter than the section colors: a deep color this thin turns gray on cream. */
+    --cell-strength: 17%;
+    --cell-1: #8b5cf6;
+    --cell-2: #3b82f6;
+    --cell-3: #10b981;
+    --cell-4: #ec4899;
+    --cell-5: #f97316;
     --grid-line: transparent;
     --glow-line-pink: #e2dccb;
     --glow-line-purple: #e2dccb;
