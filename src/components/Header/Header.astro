@@ -8,6 +8,7 @@ import ColorWaveLabel from '../ui/ColorWaveLabel.astro';
 import MenuIcon from './MenuIcon.astro';
 import MobileMenu from './MobileMenu.astro';
 import ResumeButton from '../ui/ResumeButton.astro';
+import ThemeToggle from './ThemeToggle.astro';
 import { getSite } from '../../lib/site';
 
 const site = await getSite();
@@ -44,6 +45,8 @@ const site = await getSite();
           }
         </ul>
       </nav>
+
+      <ThemeToggle />
 
       <ResumeButton variant="outline" class="max-md:hidden" />
 

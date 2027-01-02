@@ -138,8 +138,9 @@ const rowStart = site.nav.length;
     transform: translateY(0) rotate(-45deg);
   }
 
-  /* The menu draws the same name and button in the same place, so the header's own are off while it's up. */
-  .site-header:has([aria-controls='site-menu'][aria-expanded='true']) > .page-column {
+  /* The menu draws the same name and button in the same place, so the header's own are off while it's up. The
+     theme toggle has no copy there: it fades. */
+  .site-header:has([aria-controls='site-menu'][aria-expanded='true']) :is([data-home-link], [aria-controls='site-menu'], [data-theme-toggle]) {
     opacity: 0;
   }
 
