@@ -29,6 +29,8 @@ function vars(source: string): Map<string, string> {
 
 const theme = vars(block('@theme static'));
 const root = vars(block(':root'));
+/** The light theme's own values; anything missing there is the same in both themes. */
+const light = vars(block(":root[data-theme='light']"));
 const sm = vars(block('@media (width >= 40rem)'));
 const md = vars(block('@media (width >= 48rem)'));
 
@@ -70,6 +72,14 @@ export function color(name: string): string {
   const token = colors.find((c) => c.name === name);
   if (!token) throw new Error(`Unknown color token --color-${name} (src/styles/tokens.css)`);
   return token.value;
+}
+
+/** Hex value of a color token in the light theme. */
+export function lightColor(name: string, seen: string[] = []): string {
+  const value = light.get(`color-${name}`) ?? rawColors.get(name);
+  if (value === undefined || seen.includes(name)) throw new Error(`tokens.css: no light value for --color-${name}`);
+  const alias = /^var\(--color-([\w-]+)\)$/.exec(value);
+  return alias ? lightColor(alias[1], [...seen, name]) : value.toLowerCase();
 }
 
 /** The project color presets (`--color-project-<name>`), in file order (lib/project-colors.ts). */

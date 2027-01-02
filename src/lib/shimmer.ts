@@ -14,7 +14,7 @@
  * pixels.
  */
 import { fromOklab, hex, luminance, oklab, rgb, type Rgb } from './color-math';
-import { color, contrast, token, translucent } from './tokens';
+import { color, contrast, lightColor, token, translucent } from './tokens';
 
 const lum = (c: Rgb) => luminance(hex(c));
 
@@ -64,8 +64,8 @@ export function titleBackground(glare: Glare): string {
 }
 
 /** Every color the band puts on the title: text -> from -> to -> text, in OKLab, 32 steps each. */
-function bandColors(from: string, to: string): string[] {
-  const stops = [color('text'), from, to, color('text')].map((h) => oklab(rgb(h)));
+function bandColors(from: string, to: string, text: string): string[] {
+  const stops = [text, from, to, text].map((h) => oklab(rgb(h)));
   const out: string[] = [];
   for (let k = 0; k < 3; k++) {
     for (let i = 0; i <= 32; i++) {
@@ -77,10 +77,22 @@ function bandColors(from: string, to: string): string[] {
 }
 
 /** The band's lowest contrast on the card's brightest background (with its glare), and where it happens. */
-export function shimmerContrast(from: string, to: string, glare: Glare) {
-  const background = titleBackground(glare);
+export const shimmerContrast = (from: string, to: string, glare: Glare) =>
+  bandContrast(from, to, titleBackground(glare), color('text'));
+
+/** The same in the light theme, where the glare tints the card (multiply) instead of lightening it. */
+export const lightShimmerContrast = (from: string, to: string, glare: Glare) =>
+  bandContrast(from, to, lightTitleBackground(glare), lightColor('text'));
+
+/** The darkest background behind a hovered card's title in the light theme: the page's cream under the glare's peak. */
+export function lightTitleBackground(glare: Glare): string {
+  const base = rgb(lightColor('bg'));
+  return hex(over(base, base.map((v, i) => v * rgb(glare.hex)[i]) as Rgb, glare.alpha));
+}
+
+function bandContrast(from: string, to: string, background: string, text: string) {
   let lowest = { ratio: Infinity, color: '', background };
-  for (const c of bandColors(from, to)) {
+  for (const c of bandColors(from, to, text)) {
     const ratio = contrast(c, background);
     if (ratio < lowest.ratio) lowest = { ratio, color: c, background };
   }

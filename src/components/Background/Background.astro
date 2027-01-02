@@ -6,7 +6,7 @@
  *
  * Washes: each section's accent in a soft pool centered on the page's edge, on alternating sides, fading
  * out toward the text. They're part of the page, so they scroll with it, and nothing else moves them. Their strength is
- * the five --wash tokens; a light theme only needs new values there.
+ * the five --wash tokens. Dark theme only: on cream they read as stains, so the light theme has none.
  *
  * Cursor glow (fine pointers, JS): the only place the grid shows outside the hero. A 250 px radius
  * window follows the pointer and draws the 64 px grid inside it, under a radial mask that's solid to
@@ -74,6 +74,10 @@
     mask-size: 100% 100%, var(--grain-size) var(--grain-size);
     -webkit-mask-composite: source-in;
     mask-composite: intersect;
+  }
+
+  :global(html[data-theme='light']) .bg-wash {
+    display: none;
   }
 
   /* Down the page in the sections' order. The first sits beside the hero at any page length. */

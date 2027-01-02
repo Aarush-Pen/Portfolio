@@ -8,7 +8,7 @@ import { getCollection } from 'astro:content';
 import sharp from 'sharp';
 import { FALLBACK, resolveTechIcon, type IconSet } from './tech-icons';
 import { getTechnologies, type Technology } from './technologies';
-import { color, contrast } from './tokens';
+import { color, contrast, lightColor } from './tokens';
 
 /** One technology's fields (src/content/technologies/<file>.yml). */
 type Tech = Technology['data'];
@@ -40,13 +40,15 @@ function parse(svg: string, icon: string) {
  * that's more than half the logo, it sits on a small white plate (--color-logo-light), like the
  * experience logos. Measured on Devicon: visible logos have at most 11% of such pixels, dark ones 83%
  * and up.
+ * In the light theme it's the pale ones that vanish (a white logo), so the same count runs against the light chip,
+ * with a lower bar: yellow and cyan marks are faint by the numbers, but read fine on cream.
  */
 const FAINT_RATIO = 1.5;
+const PALE_RATIO = 1.12;
 const PLATE_SHARE = 0.5;
 
-/** Share of the logo's painted pixels under FAINT_RATIO against the chip (0 to 1). */
-async function faintShare(svg: string): Promise<number> {
-  const chip = color('surface');
+/** Share of the logo's painted pixels under `ratio` against the chip (0 to 1). */
+async function faintShare(svg: string, chip: string, ratio: number): Promise<number> {
   const bg = [1, 3, 5].map((i) => parseInt(chip.slice(i, i + 2), 16));
   const { data } = await sharp(new TextEncoder().encode(svg), { density: 300 })
     .resize(64, 64, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
@@ -63,7 +65,7 @@ async function faintShare(svg: string): Promise<number> {
       .map((c, k) => Math.round(data[i + k] * alpha + c * (1 - alpha)))
       .map((c) => c.toString(16).padStart(2, '0'))
       .join('')}`;
-    if (contrast(hex, chip) < FAINT_RATIO) faint++;
+    if (contrast(hex, chip) < ratio) faint++;
   }
   return painted ? faint / painted : 1;
 }
@@ -79,6 +81,8 @@ export interface TechEntry extends Tech {
     body: string;
     /** Too dark for the chip: show it on a white plate. */
     plate: boolean;
+    /** Too pale for the light theme's chip: show it on a dark plate there. */
+    darkPlate: boolean;
     /** Share of the logo under 1.5:1 against the chip. */
     faint: number;
   };
@@ -111,10 +115,11 @@ async function resolve(tech: Tech): Promise<TechEntry> {
     markup = parse(icon.svg, icon.label);
   }
   // The glyph draws in the chip's text color, so it never needs a plate.
-  const faint = icon.set === 'fallback' ? 0 : await faintShare(icon.svg);
+  const faint = icon.set === 'fallback' ? 0 : await faintShare(icon.svg, color('surface'), FAINT_RATIO);
+  const pale = icon.set === 'fallback' ? 0 : await faintShare(icon.svg, lightColor('surface'), PALE_RATIO);
   return {
     ...tech,
-    logo: { set: icon.set, label: icon.label, ...markup, plate: faint > PLATE_SHARE, faint },
+    logo: { set: icon.set, label: icon.label, ...markup, plate: faint > PLATE_SHARE, darkPlate: pale > PLATE_SHARE, faint },
   };
 }
 

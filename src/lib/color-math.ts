@@ -98,12 +98,17 @@ export function contrast(a: string, b: string): number {
  * reaches `target`:1 against `background`, a darker color. Returns the color unchanged when it
  * already does. Ratios are checked on the rounded #rrggbb, so the result really measures `target`.
  */
-export function lightenTo(color: string, background: string, target: number): string {
+export const lightenTo = (color: string, background: string, target: number) => toContrast(color, background, target, 1);
+
+/** The same the other way, for a light background: the least darkening that reaches `target`:1. */
+export const darkenTo = (color: string, background: string, target: number) => toContrast(color, background, target, 0);
+
+function toContrast(color: string, background: string, target: number, end: 0 | 1): string {
   if (contrast(color, background) >= target) return color.toLowerCase();
   const [L0, C, h] = oklch(rgb(color));
   const at = (L: number) => hex(fromOklch([L, C, h]));
   let lo = L0;
-  let hi = 1;
+  let hi: number = end;
   for (let i = 0; i < 30; i++) {
     const mid = (lo + hi) / 2;
     if (contrast(at(mid), background) >= target) hi = mid;

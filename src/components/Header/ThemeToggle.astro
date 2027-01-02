@@ -1,0 +1,79 @@
+---
+/**
+ * The light and dark switch in the header (DESIGN.md 4.1), at every width. Its icon is the theme that's on: a moon
+ * in the dark, a sun in the light. One drawing: the sun's disc grows into the moon as a bite slides over it, and
+ * the rays turn in. Base.astro sets the theme and remembers it (window.setTheme). Needs JS, so it only shows with it.
+ */
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  aria-label="Switch to light mode"
+  class="hidden size-11 shrink-0 items-center justify-center rounded-full text-text-muted transition-[scale,color,opacity] press-timing press interact:text-accent js:inline-flex"
+>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+    class="theme-icon size-5"
+  >
+    <mask id="theme-bite">
+      <rect width="24" height="24" fill="white" stroke="none"></rect>
+      <circle class="theme-bite" cx="17" cy="7.5" r="7" fill="black" stroke="none"></circle>
+    </mask>
+    <circle class="theme-disc" cx="12" cy="12" r="8.5" fill="currentColor" stroke="none" mask="url(#theme-bite)"></circle>
+    <path
+      class="theme-rays"
+      d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+    ></path>
+  </svg>
+</button>
+
+<style>
+  .theme-disc,
+  .theme-bite,
+  .theme-rays {
+    transform-origin: 12px 12px;
+    transition:
+      transform var(--dur-slow-out) var(--ease-drawer),
+      opacity var(--dur-base) var(--ease-out);
+  }
+
+  /* Dark: the moon. Its rays are turned in. */
+  .theme-rays {
+    opacity: 0;
+    transform: rotate(-60deg) scale(0.4);
+  }
+
+  /* Light: the sun. The disc is small, and the bite has slid off it. */
+  :global(html[data-theme='light']) .theme-disc {
+    transform: scale(0.53);
+  }
+
+  :global(html[data-theme='light']) .theme-bite {
+    transform: translate(14px, -10px);
+  }
+
+  :global(html[data-theme='light']) .theme-rays {
+    opacity: 1;
+    transform: none;
+  }
+</style>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+
+  if (toggle) {
+    const label = () => toggle.setAttribute('aria-label', `Switch to ${document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'} mode`);
+    label();
+    addEventListener('themechange', label);
+    toggle.addEventListener('click', () => window.setTheme?.());
+  }
+</script>

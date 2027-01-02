@@ -53,14 +53,19 @@ const { tech: tags, stars, links, dates } = project;
 const { github, demo } = links;
 const titleId = `${idPrefix}project-${project.id}`;
 // The card's colors, all from its data (lib/card-colors.ts): the accent (glare, ring, tags) and the
-// shimmer's band. A preset used as is stays its token; image and custom colors are hex.
-const { accent, glare, shimmerFrom, shimmerTo } = await cardColors(project);
+// shimmer's band. A preset used as is stays its token; image and custom colors are hex. Both themes' sets are on the
+// card; the styles below pick one.
+const { accent, glare, shimmerFrom, shimmerTo, light } = await cardColors(project);
 const colors = [
-  `--card-accent: ${accent.css}`,
-  `--card-glare: ${glare.css}`,
+  `--dark-accent: ${accent.css}`,
+  `--dark-glare: ${glare.css}`,
+  `--dark-from: ${shimmerFrom.css}`,
+  `--dark-to: ${shimmerTo.css}`,
+  `--light-accent: ${light.accent}`,
+  `--light-glare: color-mix(in srgb, ${light.glare.hex} ${light.glare.alpha * 100}%, transparent)`,
+  `--light-from: ${light.shimmerFrom}`,
+  `--light-to: ${light.shimmerTo}`,
   `--section-accent: var(--card-accent)`,
-  `--shimmer-from: ${shimmerFrom.css}`,
-  `--shimmer-to: ${shimmerTo.css}`,
 ].join('; ');
 
 // The image's rendered width by default (/preview/colors): 352 px from 768 up, half the column at 640-767, the
@@ -168,11 +173,22 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
      in, the 1.3x slower out timing (ease-in-out) on the way back, and the delays only on the way in,
      so leaving unwinds everything together. */
   .card {
+    --card-accent: var(--dark-accent);
+    --card-glare: var(--dark-glare);
+    --shimmer-from: var(--dark-from);
+    --shimmer-to: var(--dark-to);
     --on: 0;
     --card-fast: var(--dur-fast-out);
     --card-base: var(--dur-base-out);
     --card-slow: var(--dur-slow-out);
     --card-ease: var(--ease-in-out);
+  }
+
+  :global(html[data-theme='light']) .card {
+    --card-accent: var(--light-accent);
+    --card-glare: var(--light-glare);
+    --shimmer-from: var(--light-from);
+    --shimmer-to: var(--light-to);
   }
 
   .card:has(:focus-visible) {
@@ -221,11 +237,11 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
     transition: opacity var(--card-base) var(--card-ease);
   }
 
-  /* Screen only lightens: the glare's alpha per accent (tokens.css) keeps every text color at 4.5:1
-     at its peak. */
+  /* Screen only lightens (the light theme's multiply only tints): the glare's alpha per accent keeps every text
+     color at 4.5:1 at its peak. */
   .card-glare-clip {
     overflow: clip;
-    mix-blend-mode: screen;
+    mix-blend-mode: var(--glare-blend);
   }
 
   /* The accent spotlight: centered 30% across and 15% down the card at rest (keyboard focus, no JS,

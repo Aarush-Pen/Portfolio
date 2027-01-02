@@ -2,7 +2,7 @@
 import { getImage } from 'astro:assets';
 import '../styles/global.css';
 import Background from '../components/Background/Background.astro';
-import { color } from '../lib/tokens';
+import { color, lightColor } from '../lib/tokens';
 import { iconVersion } from '../lib/favicon';
 import { getSite } from '../lib/site';
 
@@ -313,8 +313,81 @@ const ogImageAlt = site.ogAlt;
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content={color('bg')} />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content={color('bg')} data-dark={color('bg')} data-light={lightColor('bg')} />
+    {
+      /* The theme, before the first paint: the visitor's own choice, or else the device's, which it then keeps
+         following. Picking the theme the device already has clears the choice. Dark without JS. */
+    }
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var device = matchMedia('(prefers-color-scheme: light)');
+        var reduce = matchMedia('(prefers-reduced-motion: reduce)');
+        var bar = document.querySelector('meta[name="theme-color"]');
+        var chosen = null;
+        var read = function () {
+          try { chosen = localStorage.getItem('theme'); } catch (e) {}
+          if (chosen !== 'light' && chosen !== 'dark') chosen = null;
+        };
+        var wanted = function () { return chosen || (device.matches ? 'light' : 'dark'); };
+        var paint = function () {
+          root.dataset.theme = wanted();
+          bar.content = bar.dataset[wanted()];
+          dispatchEvent(new Event('themechange'));
+        };
+        var changes = 0;
+        var fade = null;
+        var change = function () {
+          if (root.dataset.theme === wanted()) return;
+          root.setAttribute('data-theme-changing', '');
+          // A change cut short by the next one leaves the attribute to it.
+          var mine = ++changes;
+          var end = function () {
+            if (mine !== changes) return;
+            fade = null;
+            root.removeAttribute('data-theme-changing');
+          };
+          if (!document.startViewTransition || reduce.matches || document.hidden) {
+            paint();
+            // Two frames: the new colors are in before transitions are back.
+            requestAnimationFrame(function () { requestAnimationFrame(end); });
+            return;
+          }
+          fade = document.startViewTransition(paint);
+          fade.ready.catch(function () {});
+          fade.finished.then(end, end);
+        };
+        // While the page fades it's a picture, and every click lands on <html>: end the fade, and pass the click on to
+        // the link or button it was meant for.
+        addEventListener('click', function (event) {
+          if (!fade || event.target !== root || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          var pass = function () {
+            var under = document.elementFromPoint(event.clientX, event.clientY);
+            var control = under && under.closest('a, button');
+            if (control) control.click();
+          };
+          fade.skipTransition();
+          fade.finished.then(pass, pass);
+        }, true);
+        read();
+        paint();
+        // No theme: the other one. Not from data-theme, which is a moment behind while a change starts.
+        window.setTheme = function (theme) {
+          theme = theme || (wanted() === 'light' ? 'dark' : 'light');
+          chosen = theme === (device.matches ? 'light' : 'dark') ? null : theme;
+          try {
+            if (chosen) localStorage.setItem('theme', chosen);
+            else localStorage.removeItem('theme');
+          } catch (e) {}
+          change();
+        };
+        device.addEventListener('change', change);
+        // Changed in another tab, or while this page was in the back/forward cache.
+        addEventListener('storage', function (event) { if (event.key === 'theme' || event.key === null) { read(); change(); } });
+        addEventListener('pageshow', function (event) { if (event.persisted) { read(); change(); } });
+      })();
+    </script>
 
     <!-- Link previews (Open Graph; X reads these too, plus its own card type). -->
     <meta property="og:type" content="website" />

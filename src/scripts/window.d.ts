@@ -24,4 +24,6 @@ interface Window {
   lastInput?: () => 'key' | 'pointer';
   /** Focuses an element with or without the focus ring (DESIGN.md 8.21). Base.astro's head script. */
   focusWith?: (target: HTMLElement, ring: boolean) => void;
+  /** Changes the theme, to the other one by default, and remembers it; fires `themechange` on window. Base.astro's head script. */
+  setTheme?: (theme?: 'light' | 'dark') => void;
 }

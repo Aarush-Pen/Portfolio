@@ -21,8 +21,8 @@ Personal portfolio. Astro + Tailwind CSS, static output, deployed on Vercel from
   myself, so don't point out placeholders.
   One exception, mine (Education card photo milestone): the UVA Rotunda behind the education card.
 - Colors and fonts are locked: every color token in tokens.css, the accents, Manrope and Inter, and
-  their sizes and weights. A cream light theme comes later. Don't build it, but keep every color a
-  token so it can be added by changing tokens alone.
+  their sizes and weights. The dark colors stay as they are. The light ones (Light mode milestone) are mine
+  too, and live in the light block of tokens.css, `:root[data-theme='light']`: any new color needs a value in both.
   One exception, mine (Hero layout milestone): the name's larger size from 1024, in the hero only.
   Another, mine (Background washes milestone): the five `--wash` tokens, the faint section colors at the
   page's edges. `--color-bg` stays #000000. They stand still: no breathing glow, no page grain.

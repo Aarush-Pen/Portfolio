@@ -11,11 +11,11 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { cwd } from 'node:process';
 import { parse } from 'yaml';
-import { contrast, lightenTo } from './color-math';
+import { contrast, darkenTo, lightenTo } from './color-math';
 import { extractPalette } from './image-palette';
 import { AUTO, CUSTOM, MATCH_ACCENT, choiceLabel, colorFields } from './project-colors';
-import { cardBackground, shimmerContrast, titleBackground, type Glare } from './shimmer';
-import { color, projectPresets, translucent } from './tokens';
+import { cardBackground, lightShimmerContrast, lightTitleBackground, shimmerContrast, titleBackground, type Glare } from './shimmer';
+import { color, lightColor, projectPresets, translucent } from './tokens';
 
 /** UI colors on the card (its accent: the ring, the tags' borders) need 3:1 (WCAG 1.4.11). */
 export const CARD_CONTRAST = 3;
@@ -95,7 +95,22 @@ export interface CardColor {
   css: string;
 }
 
+/** A card's colors in the light theme, as hex. */
+export interface LightCardColors {
+  accent: string;
+  shimmerFrom: string;
+  shimmerTo: string;
+  glare: Glare;
+}
+
+/** The glare's peak in the light theme: a soft tint. */
+const LIGHT_GLARE = 0.1;
+/** The accent in the light theme: deeper than the 3:1 it needs, so a frame holds its color against the cream. */
+const LIGHT_ACCENT = 4.5;
+
 export interface CardColors {
+  /** The same picks for the light theme, each darkened in OKLCH just enough, hue kept. */
+  light: LightCardColors;
   accent: CardColor;
   shimmerFrom: CardColor;
   shimmerTo: CardColor;
@@ -186,7 +201,26 @@ async function resolve(project: CollectionEntry<'projects'>): Promise<CardColors
       );
     }
   }
-  return { accent, shimmerFrom, shimmerTo, glare, image, bandRatio: band.ratio };
+
+  // The light theme, from the picks before they were lightened for the dark card.
+  const original = (field: (typeof colorFields)[number], from?: string): string => {
+    const choice = data[field.field];
+    if (choice === MATCH_ACCENT && from) return from;
+    if (isPreset(choice)) return color(`project-${choice}`);
+    if (choice === CUSTOM) return data[field.hex]!.toLowerCase();
+    return image[choice === AUTO ? 0 : Number(choice.slice('image-'.length)) - 1].raw;
+  };
+  const rawAccent = original(accentField);
+  const lightGlare = { hex: darkenTo(rawAccent, lightColor('bg'), LIGHT_ACCENT), alpha: LIGHT_GLARE };
+  const lightTitle = lightTitleBackground(lightGlare);
+  const rawBand = [original(fromField, rawAccent), original(toField, rawAccent)];
+  let lightBand = ['', ''];
+  for (let target = SHIMMER_CONTRAST; target < 21; target += 0.05) {
+    lightBand = rawBand.map((c) => darkenTo(c, lightTitle, target));
+    if (lightShimmerContrast(lightBand[0], lightBand[1], lightGlare).ratio >= SHIMMER_CONTRAST) break;
+  }
+  const light = { accent: lightGlare.hex, glare: lightGlare, shimmerFrom: lightBand[0], shimmerTo: lightBand[1] };
+  return { light, accent, shimmerFrom, shimmerTo, glare, image, bandRatio: band.ratio };
 }
 
 const resolved = new Map<string, Promise<CardColors>>();
