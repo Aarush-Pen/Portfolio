@@ -25,15 +25,16 @@
 
   /* Color (DESIGN.md 8.3). The dark theme's values. The text colors are site 3's; the accents keep its hue
      families in calmer shades (Fuller page): the purple is the main accent, and the supporting accents feed
-     gradients, the grid glow and the section colors. The page has faint washes at its edges (--wash below). */
-  --color-bg: #000000;
-  --color-surface: #191917;
-  --color-surface-hover: #22221f;
-  --color-border: #323228;
+     gradients, the grid glow and the section colors. The page is a near-black with a little violet in it, its
+     surfaces follow, and its edges have faint washes (--wash below). */
+  --color-bg: #0d0c12;
+  --color-surface: #1a1920;
+  --color-surface-hover: #25232c;
+  --color-border: #35323f;
   --color-border-strong: #6b6b5a;
-  /* The project cards' resting outline (polish 2k): one even 1 px line on black, opaque so the glass's
-     sheen and the blurred page behind can't tint it. Neutral, at the level of the M9c card border. */
-  --color-border-card: #2e2e2e;
+  /* The project cards' resting outline (polish 2k): one even 1 px line, opaque so the glass's sheen and the
+     blurred page behind can't tint it. */
+  --color-border-card: #312f3a;
   --color-text: #ffffe3;
   /* A warm gray (color system): #d1d1d1's lightness at the cream text's hue, so the most-used text color
      sits with the cream and the olive neutrals instead of reading cool beside them. */
@@ -103,7 +104,7 @@
   --color-logo-dark: #191917;
 
   /* GitHub calendar levels 0-4, violet over surface (2.2). */
-  --color-gh-0: #262622;
+  --color-gh-0: #25232c;
   --color-gh-1: #3d3253;
   --color-gh-2: #60498f;
   --color-gh-3: #8463c9;
