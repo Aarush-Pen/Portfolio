@@ -452,6 +452,24 @@ html[data-scroll-lock] body {
     background-color: var(--color-border);
   }
 
+  /* The section's number, drawn beside its line. Decoration, so it has no text node. */
+  .stage {
+    counter-increment: stage;
+  }
+
+  .stage-line::before {
+    content: counter(stage, decimal-leading-zero);
+    content: counter(stage, decimal-leading-zero) / '';
+    position: absolute;
+    bottom: 0;
+    left: 1.25rem;
+    font: 700 6.5rem / 0.76 var(--font-display);
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--section-accent);
+    opacity: 0.5;
+  }
+
   .stage-line::after {
     content: '';
     position: absolute;
