@@ -123,6 +123,22 @@
     mask-image: var(--patches);
   }
 
+  /* Dark theme: quieter. Four small patches at the page's edges, under none of the text, and none below 1024,
+     where the text fills the page. The hero keeps its own grid. */
+  :global(html:not([data-theme='light'])) .bg-grid {
+    --patches:
+      radial-gradient(20rem 22rem at 0% 27%, black 10%, transparent),
+      radial-gradient(20rem 24rem at 100% 44%, black 10%, transparent),
+      radial-gradient(20rem 24rem at 0% 64%, black 10%, transparent),
+      radial-gradient(20rem 22rem at 100% 84%, black 10%, transparent);
+  }
+
+  @media (width < 64rem) {
+    :global(html:not([data-theme='light'])) .bg-grid {
+      display: none;
+    }
+  }
+
   /* A few filled squares between those lines, in the margins only (they start 36rem from the center, on a grid
      line), in the color of the section they're beside. The drawing is 40 by 40 squares, centered like the grid, three
      times down the page: placed, not repeated, because Chrome blurs a repeating mask this large. The box is a whole
@@ -147,6 +163,11 @@
       var(--cells) 50% 5120px / 2560px 2560px no-repeat;
     mask: var(--cells) 50% 0 / 2560px 2560px no-repeat, var(--cells) 50% 2560px / 2560px 2560px no-repeat,
       var(--cells) 50% 5120px / 2560px 2560px no-repeat;
+  }
+
+  /* Dark theme: about a third of them, none touching. */
+  :global(html:not([data-theme='light'])) .bg-cells {
+    --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2560' height='2560'%3E%3Cpath fill-opacity='0.6' d='M577 1h63v63h-63zM577 321h63v63h-63zM577 769h63v63h-63zM641 1409h63v63h-63zM641 1793h63v63h-63zM641 2497h63v63h-63zM1857 257h63v63h-63zM1857 2049h63v63h-63z'/%3E%3Cpath fill-opacity='1' d='M449 1089h63v63h-63zM577 2177h63v63h-63zM2049 641h63v63h-63zM1857 1089h63v63h-63zM1857 1473h63v63h-63zM1857 2433h63v63h-63z'/%3E%3C/svg%3E");
   }
 
   @supports (width: round(down, 50%, 1px)) {
