@@ -99,6 +99,8 @@
   /* White plate behind experience logos with transparency (4.3); the light backdrop on
      /preview/logos. The dark plate is --color-surface. */
   --color-logo-light: #ffffff;
+  /* The dark plate, for white logos: the same in both themes. */
+  --color-logo-dark: #191917;
 
   /* GitHub calendar levels 0-4, violet over surface (2.2). */
   --color-gh-0: #262622;
@@ -119,6 +121,8 @@
      the cursor window. Alphas are measured, not taste: at its brightest (the window's soft fill under a
      lit line) every text color keeps 4.5:1 (8.7 lists the hairline exceptions). */
   --grid-size: 4rem;
+  /* The hero's own grid lines. */
+  --grid-hero: var(--color-border);
   /* The grid only shows in the hero (its own, full --color-border lines, grid-backdrop in global.css)
      and inside the cursor window, where each lit line is this faint line under the glow color. */
   --grid-line: color-mix(in srgb, var(--color-border) 22%, transparent);
@@ -190,6 +194,8 @@
     rgb(255 255 255 / var(--glass-card-sheen-end))
   );
   --glass-card-blur: 15px;
+  /* How a hovered card's glare mixes with what's under it: it lightens a dark card, and tints a light one. */
+  --glare-blend: screen;
   --glass-card-saturate: 150%;
   --glass-card-grain-opacity: 0.035;
   --glass-card-glint: linear-gradient(to bottom right, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 35%);
@@ -482,6 +488,73 @@
     /* The users metric's live dot (M10a): one soft pulse ring every 1.6 s, only while its card is
        hovered or keyboard-focused. Not at all under reduced motion. */
     --dur-live-pulse: 1600ms;
+  }
+
+  /* Light theme: html[data-theme='light'], set before the first paint (Base.astro). Only colors change; every
+     token not listed here follows from these or is the same in both themes. The ground and the ink are warm
+     (cream #f8f6ef, near-black #24231e), and each section keeps its hue at one depth (OKLCH L .50 to .53), so
+     no section is louder than another and all of them pass 4.5:1 as text. src/lib/tokens.ts reads the
+     --color-* values here too: plain hex or var(--color-*), no project presets (their light versions are made at build
+     time, lib/card-colors.ts). */
+  :root[data-theme='light'] {
+    --color-bg: #f8f6ef;
+    --color-surface: #fdfcf8;
+    --color-surface-hover: #ece8db;
+    --color-border: #dcd6c6;
+    --color-border-strong: #8b8674;
+    --color-border-card: #e2ddcf;
+    --color-text: #24231e;
+    --color-text-muted: #545149;
+    --color-text-subtle: #6b675b;
+    --color-accent: #703dc6; /* .50 .20 295, violet */
+    --color-accent-2: #0465af; /* .50 .14 250, blue */
+    --color-accent-3: #00736a; /* .50 .10 185, teal */
+    --color-accent-4: #b12083; /* .52 .20 345, magenta */
+    --color-accent-5: #9c5400; /* .53 .13 60, burnt amber */
+    --color-on-cta: #f8f6ef;
+    --color-status: #007f38;
+    --color-demo: #0465af;
+    --color-github: #1a7f37;
+    --color-uva-blue-light: #232d4b;
+    --color-gh-0: #e9e5d9;
+    --color-gh-1: #d3c5ef;
+    --color-gh-2: #b196e3;
+    --color-gh-3: #8d65d4;
+    --color-gh-4: #6231b5;
+
+    /* The grid, in the hero and around the pointer: a slightly darker cream, no color. */
+    --grid-hero: #e6e0d1;
+    --grid-line: transparent;
+    --glow-line-pink: #e2dccb;
+    --glow-line-purple: #e2dccb;
+    --glow-line-blue: #e2dccb;
+    --glow-line-cyan: #e2dccb;
+    --glow-fill-pink: transparent;
+    --glow-fill-purple: transparent;
+    --glow-fill-blue: transparent;
+    --glow-fill-cyan: transparent;
+
+    /* Glass: paper over paper. The header is more solid than in the dark, so a dark screenshot passing under it
+       never takes its links under 4.5:1. */
+    --glass-tint: color-mix(in srgb, var(--color-bg) 78%, transparent);
+    --glass-tint-scrolled: color-mix(in srgb, var(--color-bg) 50%, transparent);
+    --glass-tint-menu: color-mix(in srgb, var(--color-bg) 90%, transparent);
+    --glass-highlight: rgb(255 255 255 / 0.7);
+    --frost-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.6), transparent 60%);
+    --frost-highlight: rgb(255 255 255 / 0.9);
+    --frost-grain-opacity: 0.06;
+    --grain-opacity: 0.08;
+    --glass-card-sheen: linear-gradient(to bottom right, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.45));
+    --glass-card-grain-opacity: 0.02;
+    --glass-card-tint-menu: color-mix(in srgb, var(--color-bg) 78%, transparent);
+    --overlay-tint: color-mix(in srgb, var(--color-bg) 82%, transparent);
+    --glare-blend: multiply;
+
+    /* Shadows: warm and light, never gray. */
+    --shadow-overlay: 0 8px 24px rgb(74 62 34 / 0.1);
+    --shadow-glass: 0 6px 20px rgb(74 62 34 / 0.05);
+    --shadow-frost: 0 4px 12px rgb(74 62 34 / 0.05);
+    --shadow-glass-card: 0 14px 32px -12px rgb(74 62 34 / 0.16), 0 2px 6px rgb(74 62 34 / 0.05);
   }
 
   @media (width >= 40rem) {
