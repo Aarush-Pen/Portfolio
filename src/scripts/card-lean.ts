@@ -1,7 +1,8 @@
 /**
  * The featured cards' lean (DESIGN.md 4.4). Projects.astro's script is the only importer (8.12).
  *
- * One row of cards is in focus: the last one whose top part has risen a third of the way up the screen. This
+ * One row of cards is in focus: the last one whose top part has risen a third of the way up the screen, with the row
+ * above it on its way out under the header. This
  * marks every <li> with where it is from there, in data-lean, and the CSS (Projects.astro) springs the card
  * between the four poses:
  *   now    straight and in full color
@@ -12,6 +13,8 @@
  * Moving the pointer onto a card, or tabbing into it, straightens it until the page scrolls on.
  */
 const LINE = 2 / 3;
+/** The row above gives up the focus once its top is this near the screen's top (px): at the header's lower edge. */
+const LEAVING = 64;
 /** A tall card counts by this much of its top (px), so it's straight by the time it can be read. */
 const HEAD = 140;
 /** How far past the line (px) a card goes before it changes back, so resting on it can't flicker. */
@@ -68,10 +71,14 @@ export function setUpCardLean(list: HTMLElement): void {
     }
     // In the list's own coordinates (it is the cards' offsetParent). Not the cards' boxes on screen: leaning
     // must not move the point where they change.
-    const line = window.innerHeight * LINE - list.getBoundingClientRect().top;
+    const listTop = list.getBoundingClientRect().top;
+    const line = window.innerHeight * LINE - listTop;
     const head = (item: HTMLElement) => item.offsetTop + Math.min(item.offsetHeight / 2, HEAD);
-    while (reached + 1 < items.length && head(items[reached + 1]) <= line) reached += 1;
-    while (reached >= 0 && head(items[reached]) > line + SLACK) reached -= 1;
+    /** The top of the row above this card; the first row has none. */
+    const above = (item: HTMLElement) => items.findLast((other) => other.offsetTop < item.offsetTop)?.offsetTop ?? -Infinity;
+    const due = (item: HTMLElement, slack = 0) => head(item) <= line + slack && above(item) <= LEAVING - listTop + slack;
+    while (reached + 1 < items.length && due(items[reached + 1])) reached += 1;
+    while (reached >= 0 && !due(items[reached], SLACK)) reached -= 1;
     if (held && performance.now() < held.follow) held.y = window.scrollY;
     if (held && Math.abs(window.scrollY - held.y) > RELEASE) held = null;
     paint();
