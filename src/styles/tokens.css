@@ -264,10 +264,10 @@
   --metric-drop: 0.1875rem;
 
   /* First-scroll entrances (DESIGN.md 8.39): every piece rises this far as it fades in, over --dur-slow
-     times the pace (0.84 s). The pace stretches the start times too; hovers and the hero intro keep the
+     times the pace (0.5 s). The pace stretches the start times too; hovers and the hero intro keep the
      plain tokens. */
-  --reveal-rise: 1.75rem;
-  --reveal-pace: 2;
+  --reveal-rise: 1rem;
+  --reveal-pace: 1.2;
   /* The All projects menu's cards rise this far as it opens (8.21). */
   --reveal-card-rise: 1rem;
   /* The first featured project's image is drawn 10% larger so its scroll parallax (4% of its height each
@@ -484,7 +484,7 @@
     --stagger-tile: 30ms;
     /* The longest any group of entrances may spread its starts over, whatever its count and pace (8.39):
        each step is min(its stagger, this / the group's size). The calendar's columns spread over it too. */
-    --stagger-cap: 320ms;
+    --stagger-cap: 140ms;
     /* The nav hover preview's per-letter step, and the time the nav color wave's front takes to cross
        the whole bar, first letter to last (8.9): one speed, so the longest wave ends by 400 ms. */
     --wave-step: 20ms;

@@ -189,11 +189,11 @@
     };
 
     /** How far up from the bottom edge a piece's top starts it, in screen heights. */
-    const LINE = 0.08;
+    const LINE = 0.03;
     /** How far up it counts as on screen, once the page is still or moving fast. */
-    const EDGE = 0.04;
+    const EDGE = 0.01;
     /** The page is still after this long without scrolling (ms). */
-    const REST_MS = 150;
+    const REST_MS = 80;
     /** Fast is over this many screen heights a second, over the last 100 ms of scrolling. */
     const FAST = 3;
     /** A click on an in-page link or a hash change counts as fast for this long (ms). */
