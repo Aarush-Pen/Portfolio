@@ -218,7 +218,7 @@
   --glass-card-tint-menu: color-mix(in srgb, var(--color-bg) 86%, transparent);
   /* The All projects overlay's backdrop (8.21): the page behind, blurred and darkened. With it open,
      the page can't be hovered, so the hovered card's blur never runs at the same time. */
-  --overlay-tint: color-mix(in srgb, var(--color-bg) 60%, transparent);
+  --overlay-tint: color-mix(in srgb, var(--color-bg) 72%, transparent);
   --overlay-blur: 16px;
 
   /* Each project preset's glare (8.15): the spotlight's peak alpha, screen-blended over the hovered card. By the
@@ -569,7 +569,7 @@
     --glass-card-sheen: linear-gradient(to bottom right, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.7));
     --glass-card-grain-opacity: 0.02;
     --glass-card-tint-menu: color-mix(in srgb, var(--color-bg) 78%, transparent);
-    --overlay-tint: color-mix(in srgb, var(--color-bg) 82%, transparent);
+    --overlay-tint: color-mix(in srgb, var(--color-bg) 92%, transparent);
     --glare-blend: multiply;
 
     /* Shadows: warm and light, never gray. */
