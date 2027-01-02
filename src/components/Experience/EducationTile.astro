@@ -54,6 +54,11 @@ const { entry, logo, backdrop = entry.photo?.crop, class: className, ...attrs } 
       0 0 16px var(--halo);
   }
 
+  /* The light theme's palest text is one step darker over a photo. */
+  :global(html[data-theme='light']) .has-photo {
+    --color-text-subtle: var(--color-text-muted);
+  }
+
   @media print, (forced-colors: active) {
     .has-photo {
       text-shadow: none;
