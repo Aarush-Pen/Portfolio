@@ -1,7 +1,7 @@
 /**
  * The featured cards' lean (DESIGN.md 4.4). Projects.astro's script is the only importer (8.12).
  *
- * One row of cards is in focus: the last one whose top part has risen to the middle of the screen. This
+ * One row of cards is in focus: the last one whose top part has risen a third of the way up the screen. This
  * marks every <li> with where it is from there, in data-lean, and the CSS (Projects.astro) springs the card
  * between the four poses:
  *   now    straight and in full color
@@ -11,7 +11,7 @@
  * The pose changes at a point in the scroll and plays by itself, so a card is never left half straight.
  * Moving the pointer onto a card, or tabbing into it, straightens it until the page scrolls on.
  */
-const LINE = 0.5;
+const LINE = 2 / 3;
 /** A tall card counts by this much of its top (px), so it's straight by the time it can be read. */
 const HEAD = 140;
 /** How far past the line (px) a card goes before it changes back, so resting on it can't flicker. */

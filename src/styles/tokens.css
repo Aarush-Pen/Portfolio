@@ -460,12 +460,14 @@
     /* What leaves fades over its last --stage-fade before --stage-top: the header, and below 1024 the title's
        row under it. */
     --stage-top: 8rem;
-    --stage-fade: 7rem;
-    /* A title fades out over this much scrolling, ending as the next section reaches its lower end. */
-    --stage-out: 5rem;
+    --stage-fade: 4rem;
+    /* The next title pushes one that's leaving, this far apart. It fades with its section's last piece. */
+    --stage-gap: 2rem;
     /* A waiting title brightens while its section's top goes from the first to the second, from the screen's top. */
-    --stage-in-start: 30rem;
-    --stage-in-end: 20rem;
+    --stage-in-start: 80svh;
+    --stage-in-end: 50svh;
+    /* The line under a title starts to fill once the title is this far from the screen's top. */
+    --stage-fill-start: 33.3svh;
 
     /* Motion (DESIGN.md 8.5), used by everything in 9a and 9b. Each duration has an -out partner,
        1.3x slower, for the way back (hover-out, close, drain). */

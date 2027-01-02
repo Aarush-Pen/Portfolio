@@ -538,14 +538,14 @@ html[data-scroll-lock] body {
       /* Not on the last one: the page can end mid-fade. Taller screens end the page sooner, so the same goes
          there for the one before it (below), and past 112rem for all: the next title pushes those away. */
       .stage[data-hold]:not([data-last]) > .stage-title {
-        margin-bottom: 0;
+        margin-bottom: var(--stage-gap);
         animation-name: stage-leave;
         animation-duration: 1ms;
         animation-timing-function: linear;
         animation-fill-mode: forwards;
         animation-timeline: --stage;
-        animation-range: exit-crossing calc(100% - var(--stage-pin) - var(--stage-title-max) - var(--stage-out)) exit-crossing
-          calc(100% - var(--stage-pin) - var(--stage-title-max));
+        animation-range: exit-crossing calc(100% - var(--stage-hold) - var(--stage-top) - var(--stage-fade)) exit-crossing
+          calc(100% - var(--stage-hold) - var(--stage-top));
       }
 
       @media (height >= 68rem) {
@@ -562,15 +562,16 @@ html[data-scroll-lock] body {
         }
       }
 
-      /* The line fills from the moment the title pins until it starts to fade. */
+      /* The line fills from a third of the screen below the top, a little before the title pins, until the next
+         title starts to push it. */
       .stage-line::after {
         animation-name: stage-fill;
         animation-duration: 1ms;
         animation-timing-function: linear;
         animation-fill-mode: both;
         animation-timeline: --stage;
-        animation-range: exit-crossing calc(var(--stage-pad) - var(--stage-pin)) exit-crossing
-          calc(100% - var(--stage-pin) - var(--stage-title-max) - var(--stage-out));
+        animation-range: exit-crossing calc(var(--stage-pad) - var(--stage-fill-start)) exit-crossing
+          calc(100% - var(--stage-pin) - var(--stage-title-max) - var(--stage-gap));
       }
     }
   }
