@@ -59,8 +59,8 @@
   /* Project color presets (DESIGN.md 8.15, 8.37): the named colors a project's accent and title
      shimmer can pick in Pages CMS, in this order (round the hue wheel from violet). This block is the
      list: the content schema, the CMS selects (cms:check) and /preview/colors read the names from it.
-     A card's accent tints only its glare, ring and tags, never its links. Every preset clears 5:1 on
-     the brightest card and 4.5:1 as shimmer text over its own glare (polish 2g), any hue allowed.
+     A card's accent tints only its glare, ring and tags, never its links. Every preset clears 4.5:1
+     on the brightest card, any hue allowed; as shimmer text the build lightens the darkest four a little.
      Violet, blue, aqua and pink are the section accents, orange site 3's --borange; rose sits between pink
      and orange (OKLCH L .70, C .19, h 20). The rest are OKLCH L/C/h as noted (polish 2g). */
   --color-project-violet: var(--color-accent);
@@ -211,40 +211,39 @@
   --glass-card-glint: linear-gradient(to bottom right, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 35%);
   /* Without backdrop-filter support: the M9c card frost's surface at 90%. */
   --glass-card-solid: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  /* A project card's own color over its glass at rest (Fuller page, ProjectCard). lib/shimmer.ts reads it. */
+  --card-tint: 8%;
   /* Under the sheen of the All projects menu's cards (8.21): darkens the blurred page behind them, so every text
      color keeps 4.5:1 even over a bright project image, and the frost still shows. */
-  --glass-card-tint-menu: color-mix(in srgb, var(--color-bg) 65%, transparent);
+  --glass-card-tint-menu: color-mix(in srgb, var(--color-bg) 82%, transparent);
   /* The All projects overlay's backdrop (8.21): the page behind, blurred and darkened. With it open,
      the page can't be hovered, so the hovered card's blur never runs at the same time. */
   --overlay-tint: color-mix(in srgb, var(--color-bg) 60%, transparent);
   --overlay-blur: 16px;
 
-  /* Each project preset's glare (8.15): the spotlight's peak alpha, screen-blended over the hovered
-     card. The first five were measured on rendered pixels (qa/m9b/contrast.mjs: the brightest 2%
-     behind each text, frost and grain included) so the darkest text that can sit on it (the title
-     shimmer's purple and pink, the GitHub label, L ~.275) keeps 4.5:1 at the peak; 80-90% of each
-     limit (violet 7.0, pink 7.9, aqua 5.3, orange 6.1%; rose taken as violet's). The others (polish
-     2g) follow the rule those four land on in the build's card model: the largest 0.5% step that
-     keeps the GitHub label at 4.75:1 there, 7% at most (src/lib/card-colors.ts; image and custom
-     colors get the same rule at build time). */
-  --glare-violet: color-mix(in srgb, var(--color-project-violet) 6%, transparent);
-  --glare-indigo: color-mix(in srgb, var(--color-project-indigo) 6%, transparent);
-  --glare-blue: color-mix(in srgb, var(--color-project-blue) 5.5%, transparent);
-  --glare-sky: color-mix(in srgb, var(--color-project-sky) 4.5%, transparent);
-  --glare-ice: color-mix(in srgb, var(--color-project-ice) 3.5%, transparent);
-  --glare-cyan: color-mix(in srgb, var(--color-project-cyan) 4.5%, transparent);
-  --glare-teal: color-mix(in srgb, var(--color-project-teal) 5%, transparent);
-  --glare-aqua: color-mix(in srgb, var(--color-project-aqua) 4.5%, transparent);
-  --glare-mint: color-mix(in srgb, var(--color-project-mint) 3.5%, transparent);
-  --glare-lime: color-mix(in srgb, var(--color-project-lime) 3.5%, transparent);
-  --glare-sunflower: color-mix(in srgb, var(--color-project-sunflower) 3.5%, transparent);
-  --glare-amber: color-mix(in srgb, var(--color-project-amber) 4.5%, transparent);
-  --glare-orange: color-mix(in srgb, var(--color-project-orange) 5%, transparent);
-  --glare-coral: color-mix(in srgb, var(--color-project-coral) 5.5%, transparent);
-  --glare-rose: color-mix(in srgb, var(--color-project-rose) 6%, transparent);
-  --glare-pink: color-mix(in srgb, var(--color-project-pink) 7%, transparent);
-  --glare-orchid: color-mix(in srgb, var(--color-project-orchid) 5.5%, transparent);
-  --glare-lavender: color-mix(in srgb, var(--color-project-lavender) 4.5%, transparent);
+  /* Each project preset's glare (8.15): the spotlight's peak alpha, screen-blended over the hovered card. By the
+     rule in src/lib/card-colors.ts (glareAlpha; image and custom colors get it at build time): the largest 0.5% step
+     that keeps the card's gray text at 4.5:1 and GitHub's green label too, where the color leaves it room above 3%.
+     Lower since Fuller page: the background is lighter and every card has its own tint under the glare, which is all a
+     very bright color has room for. */
+  --glare-violet: color-mix(in srgb, var(--color-project-violet) 3%, transparent);
+  --glare-indigo: color-mix(in srgb, var(--color-project-indigo) 3%, transparent);
+  --glare-blue: color-mix(in srgb, var(--color-project-blue) 3%, transparent);
+  --glare-sky: color-mix(in srgb, var(--color-project-sky) 2%, transparent);
+  --glare-ice: color-mix(in srgb, var(--color-project-ice) 0%, transparent);
+  --glare-cyan: color-mix(in srgb, var(--color-project-cyan) 3%, transparent);
+  --glare-teal: color-mix(in srgb, var(--color-project-teal) 3%, transparent);
+  --glare-aqua: color-mix(in srgb, var(--color-project-aqua) 2%, transparent);
+  --glare-mint: color-mix(in srgb, var(--color-project-mint) 0.5%, transparent);
+  --glare-lime: color-mix(in srgb, var(--color-project-lime) 0.5%, transparent);
+  --glare-sunflower: color-mix(in srgb, var(--color-project-sunflower) 0.5%, transparent);
+  --glare-amber: color-mix(in srgb, var(--color-project-amber) 2.5%, transparent);
+  --glare-orange: color-mix(in srgb, var(--color-project-orange) 3%, transparent);
+  --glare-coral: color-mix(in srgb, var(--color-project-coral) 3%, transparent);
+  --glare-rose: color-mix(in srgb, var(--color-project-rose) 3%, transparent);
+  --glare-pink: color-mix(in srgb, var(--color-project-pink) 3%, transparent);
+  --glare-orchid: color-mix(in srgb, var(--color-project-orchid) 3%, transparent);
+  --glare-lavender: color-mix(in srgb, var(--color-project-lavender) 1.5%, transparent);
 
   /* Project cards (DESIGN.md 8.15): the hover lift, the tags' lift, the image zoom and title grow
      (transform only), the pointer tilt's limit and depth, and the size of the title shimmer's
@@ -562,7 +561,10 @@
     --frost-highlight: rgb(255 255 255 / 0.9);
     --frost-grain-opacity: 0.06;
     --grain-opacity: 0.08;
-    --glass-card-sheen: linear-gradient(to bottom right, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.45));
+    /* The same as LIGHT_TINT in lib/shimmer.ts. */
+    --card-tint: 8%;
+    /* White enough to keep that tint clean on cream. */
+    --glass-card-sheen: linear-gradient(to bottom right, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.7));
     --glass-card-grain-opacity: 0.02;
     --glass-card-tint-menu: color-mix(in srgb, var(--color-bg) 78%, transparent);
     --overlay-tint: color-mix(in srgb, var(--color-bg) 82%, transparent);
