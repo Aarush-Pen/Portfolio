@@ -83,23 +83,25 @@ Tokens live only in `src/styles/tokens.css` and the Tailwind theme. No raw hex i
 ### 2.1 Color (dark theme)
 Site 3 is dark only (no light variables, no `prefers-color-scheme` rule), and so was this site until the Light mode
 milestone. The values here are the dark theme's; the light theme's are in 8.58. Any new color needs a value in both.
-M9a reorganized the accents (section 8.3 is the full palette); the rows below are kept current.
+M9a reorganized the accents (section 8.3 is the full palette); the rows below are kept current. Fuller page (Aarush) changed the background, the
+surfaces and the section colors: on black, pink and aqua were neon and much louder than violet and blue (8.59). Its contrast numbers are in 8.59;
+2.2, 8.7 and the "measured" sections record the colors of their own milestone.
 
 | Token | Value | Source | Use |
 |---|---|---|---|
-| `--color-bg` | `#0e100f` | site 3 `--background` | Page |
-| `--color-surface` | `#191917` | site 3 `--bgcard` | Cards, menu panel |
-| `--color-surface-hover` | `#22221f` | derived (site 2 hover lifts bg ~+12/channel) | Card hover |
-| `--color-border` | `#323228` | site 3 `--bline` | Dividers, card borders (decorative) |
+| `--color-bg` | `#0d0c12` | Fuller page (site 3's `#0e100f`, then black since M9c) | Page |
+| `--color-surface` | `#1a1920` | Fuller page (site 3 `--bgcard` `#191917`) | Cards |
+| `--color-surface-hover` | `#25232c` | derived (site 2 hover lifts bg ~+12/channel) | Card hover |
+| `--color-border` | `#35323f` | site 3 `--bline` | Dividers, card borders (decorative) |
 | `--color-border-strong` | `#6b6b5a` | derived; ≥3:1 for UI boundaries | Outline buttons, card hover border, timeline rule |
 | `--color-text` | `#ffffe3` | site 3 `--primarytext` | Headings, body |
 | `--color-text-muted` | `#d2d2c8` | site 3 `--sectext` `#d1d1d1`, warmed (color system): OKLCH .861/.014/107, `#d1d1d1`'s lightness at `--color-text`'s hue | Lead, descriptions |
 | `--color-text-subtle` | `#9a9a8b` | derived; replaces site 3 `--placeholder #454533` (fails) | Dates, meta, chips, project metric text |
-| `--color-accent` | `#a374ff` | site 3 `--accentv` | Eyebrows, active nav/menu item, project title hover, focus ring, GitHub levels |
-| `--color-accent-2` | `#18a0fb` | site 3 `--accentb` | Supporting accent (M9a, 8.3) |
-| `--color-accent-3` | `#17f1d1` | site 3 `--accentc` | Supporting accent (M9a, 8.3) |
-| `--color-accent-4` | `#ee46d3` | site 3 `--accentp` | Supporting accent (M9a, 8.3) |
-| `--color-accent-5` | `var(--color-project-amber)` (`#f9ad26`) | the amber project preset (color system) | Contact's section color (eyebrow), so each section owns one (8.4) |
+| `--color-accent` | `#a884ff` | Fuller page (`#a374ff`), site 3 `--accentv` | Eyebrows, active nav/menu item, project title hover, focus ring, GitHub levels |
+| `--color-accent-2` | `#52a9fe` | Fuller page (`#18a0fb`), site 3 `--accentb` | Supporting accent (M9a, 8.3) |
+| `--color-accent-3` | `#35dcab` | Fuller page (`#17f1d1`), site 3 `--accentc` | Supporting accent (M9a, 8.3) |
+| `--color-accent-4` | `#f35fc0` | Fuller page (`#ee46d3`), site 3 `--accentp` | Supporting accent (M9a, 8.3) |
+| `--color-accent-5` | `#fda43a` | Fuller page (the amber project preset `#f9ad26` until then) | Contact's section color (eyebrow), so each section owns one (8.4) |
 | `--color-link-hover` | `var(--color-accent-2)` | site 3 `--accentb` | Nav/text/footer link hover (site 3 `hover:text-accentb`) |
 | `--color-cta` | `var(--color-accent-2)` | site 3 CTA circle fill | Primary button hover fill |
 | `--color-on-cta` | `#0e100f` | derived (see fail below) | Text on CTA/accent fills |
@@ -157,8 +159,8 @@ Measured on Devicon: visible logos have at most 11% (PostgreSQL's dark outline 1
 the rest 0%); dark ones 83% and up (Astro 83%, Next.js 88%, Prisma and Three.js 100%). In the
 placeholder set only Astro gets the plate.
 
-GitHub calendar levels (violet over surface): L0 `#262622` 1.16, L1 `#3c3051` 1.45, L2 `#5e478b`
-2.31, L3 `#815dc5` 3.61, L4 `#a374ff` 5.45. Low levels sit under 3:1, as on GitHub itself, so the
+GitHub calendar levels (violet; on `bg`, since Fuller page): L0 `#25232c` 1.26, L1 `#3d3253` 1.65, L2 `#60498f`
+2.64, L3 `#8463c9` 4.27, L4 `#a884ff` 6.87. Low levels sit under 3:1, as on GitHub itself, so the
 information is also given as text (total + screen-reader summary, see section 5).
 
 ### 2.3 Typography
@@ -804,9 +806,9 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
   | `data-lean` | Which card | `rotate` | Opacity (`--card-fade`) | |
   |---|---|---|---|---|
   | `now` | the one in focus | 0 | 100% | |
-  | `next` | the row below it | 3° | 70% | |
-  | `later` | further down | -4° | 45% | 2rem lower |
-  | `past` | above it | -1.5° | 80% | |
+  | `next` | the row below it | 3° | 90% | |
+  | `later` | further down | -4° | 75% | 2rem lower |
+  | `past` | above it | -1.5° | 90% | |
 
   - In focus: the last card whose top part (half its height, 140 px at most) has risen to the middle of the screen. Going
     back up it changes 24 px later, so resting on the line can't flicker. Before the first card gets there, none is straight.
@@ -1349,22 +1351,24 @@ The dark theme's. The light theme gives the same tokens other values (8.58); tok
 
 | Token | Value | Source | Use |
 |---|---|---|---|
-| `--color-bg` | `#000000` | M9c (was site 3's `--background` `#0e100f`) | Page: black, with faint washes at its edges (8.6) |
-| `--color-surface` | `#191917` | site 3 `--bgcard` | Cards, menu (unchanged) |
-| `--color-surface-hover` | `#22221f` | derived | Card hover (unchanged) |
-| `--color-border` | `#323228` | site 3 `--bline` | Dividers, the hero grid and the cursor window's faint lines (unchanged) |
+| `--color-bg` | `#0d0c12` | Fuller page: a near-black with a little violet in it (black since M9c, site 3's `#0e100f` before) | Page, with faint washes at its edges (8.6) |
+| `--color-surface` | `#1a1920` | Fuller page (site 3 `--bgcard` `#191917`) | Cards |
+| `--color-surface-hover` | `#25232c` | derived | Card hover (unchanged) |
+| `--color-border` | `#35323f` | site 3 `--bline` | Dividers, the hero grid and the cursor window's faint lines (unchanged) |
 | `--color-border-strong` | `#6b6b5a` | derived, ≥3:1 | Control outlines (unchanged) |
-| `--color-border-card` | `#2e2e2e` | polish 2k, neutral, the M9c card border's level (42-47) | The project cards' resting outline, featured and All projects (8.8, 8.41): 1.55:1 on black, decorative (the card isn't a control) |
+| `--color-border-card` | `#312f3a` | Fuller page (`#2e2e2e`, neutral, since polish 2k) | The project cards' resting outline, featured and All projects (8.8, 8.41), mixed with 45% of the card's own color: 1.48:1 on `bg` by itself, decorative (the card isn't a control) |
 | `--color-text` | `#ffffe3` | site 3 `--primarytext` | Unchanged |
 | `--color-text-muted` | `#d2d2c8` | site 3 `--sectext` `#d1d1d1`, warmed (color system), OKLCH .861/.014/107 | Body copy, leads (metric text too, until the card text tiers made it `text-subtle`, 8.4). The page's most-used text color was the one cool neutral between the cream text and the olive neutrals (subtle, borders, all h 107); it now has their hue at a low chroma, at `#d1d1d1`'s OKLCH lightness, so every ratio moved by under 0.05 |
 | `--color-text-subtle` | `#9a9a8b` | derived (site 3's `#454533` fails) | Unchanged |
-| `--color-accent` | `#a374ff` | site 3 `--accentv` | The main accent: active nav, focus ring, sweeps, strokes, GitHub levels, glow top left, Experience eyebrow (unchanged) |
-| `--color-accent-2` | `#18a0fb` | site 3 `--accentb` | Link hover, CTA fill (`--color-link-hover` and `--color-cta` become aliases of it), glow top right, Projects eyebrow, a wash |
-| `--color-accent-3` | `#17f1d1` | site 3 `--accentc` | Glow bottom right, Stack eyebrow, the brand gradient's end (was `highlight-cyan`) |
-| `--color-accent-4` | `#ee46d3` | site 3 `--accentp` | Glow bottom left, Activity eyebrow (Contact's too until the color system), a wash (was `highlight-pink`, unused) |
-| `--color-accent-5` | `var(--color-project-amber)` (`#f9ad26`, OKLCH .80/.16/75) | color system | Contact eyebrow. An alias, so the preset and the section share one amber. Amber because it's the one family the sections didn't have (violet, blue, aqua, pink) and is far from all four, and it sits after pink going down the page as the brand gradient's journey continues warm. Not in the brand gradient or the cursor glow |
+| `--color-accent` | `#a884ff` | Fuller page (`#a374ff`), site 3 `--accentv` | The main accent: active nav, focus ring, sweeps, strokes, GitHub levels, glow top left, Experience eyebrow (unchanged) |
+| `--color-accent-2` | `#52a9fe` | Fuller page (`#18a0fb`), site 3 `--accentb` | Link hover, CTA fill (`--color-link-hover` and `--color-cta` become aliases of it), glow top right, Projects eyebrow, a wash |
+| `--color-accent-3` | `#35dcab` | Fuller page (`#17f1d1`), site 3 `--accentc` | Glow bottom right, Stack eyebrow, the brand gradient's end (was `highlight-cyan`) |
+| `--color-accent-4` | `#f35fc0` | Fuller page (`#ee46d3`), site 3 `--accentp` | Glow bottom left, Activity eyebrow (Contact's too until the color system), a wash (was `highlight-pink`, unused) |
+| `--color-accent-5` | `#fda43a` (OKLCH .79/.16/66) | Fuller page (an alias of the amber preset since the color system; the preset keeps `#f9ad26`) | Contact's eyebrow and title. Amber because it's the one family the sections didn't have (violet, blue, aqua, pink) and is far from all four, and it sits after pink going down the page as the brand gradient's journey continues warm. Not in the brand gradient or the cursor glow |
 | ~~`--color-metric`~~ | ~~`#ffd074`~~ | site 3 `--accenty` | Removed in the color system: nothing reads it. It was the project metrics' text and icons (M10a) and the impact number before. A fixed yellow on every card clashed with each card's own accent and made a result line the loudest text on the card; now the text is `text-subtle` (`text-muted` in the color system, until the card text tiers) and only the icon carries the card's accent |
-| `--wash-violet`, `-blue`, `-aqua`, `-pink`, `-amber` | `accent`, `-2`, `-3`, `-4`, `-5` at 10, 10, 6.5, 10, 7% | Background washes (Aarush's exception to the locked colors) | The page's edge washes (8.6), each at the alpha that gives it about the same brightness. To make the washes fainter or stronger, change these five |
+| `--wash-violet`, `-blue`, `-aqua`, `-pink`, `-amber` | `accent`, `-2`, `-3`, `-4`, `-5` at 18, 18, 11, 15, 11% | Fuller page (10, 10, 6.5, 10, 7% in Background washes), both Aarush's exceptions to the locked colors | The page's edge washes (8.6), each at the alpha that gives it about the same brightness. To make the washes fainter or stronger, change these five |
+| `--grid-scatter`; `--cell-1` to `-5`; `--cell-strength` | `#26242e`; the five accents; 15% | Fuller page | The grid patches and the margins' squares (8.6) |
+| `--card-tint` | 8% | Fuller page | A project card's own color over its glass (8.8) |
 | `--color-on-cta` | `#0e100f` | derived | Text on accent fills (unchanged) |
 | `--color-status` | `#0ae448` | site 3 `--bgreen` | Status dot (unchanged; the dot went in polish 1; since M10a `--color-live` aliases it, and /styleguide, its other user, went in M11) |
 | `--color-github` / `--color-linkedin` | `#2da44e` / `#0a66c2` | brands | SocialLink (unchanged) |
@@ -1384,7 +1388,7 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 - **Brand gradient** `--gradient-brand`: accent → accent-2 → accent-3, interpolated in OKLCH. Used by
   the favicon bar and the OG image's top rule (and the scroll-progress bar until Wide layout). Yellow leaves the gradient
   so it only ever means "a number".
-- **Section eyebrows** follow the same journey down the page (each section sets `--section-accent`):
+- **Section eyebrows, and since Fuller page each section's title and its number beside it (8.52),** follow the same journey down the page (each section sets `--section-accent`):
   Experience accent, Projects accent-2, Stack accent-3, Activity accent-4, Contact accent-5 (amber,
   color system; it shared Activity's pink before, so two sections in a row read as one), 404 accent.
   Every section owns one color. Every one is ≥4.59:1 on the brightest lit pixel (accent-4; amber 7.85).
@@ -1445,8 +1449,8 @@ surfaces), the greens (status dot, GitHub and `--color-live` already mean "green
 | `--stagger-intro` | 60 ms | Hero intro |
 | `--stagger-card` | 60 ms | Project cards fading in on the first scroll (8.39) |
 | `--stagger-tile` | 30 ms | Tech tiles fading in on the first scroll (8.39) |
-| `--stagger-cap` | 320 ms | The longest a group of first-scroll entrances spreads its starts over (8.39); 0 under reduced motion |
-| `--reveal-pace` / `--reveal-rise` | 2 / 28 px | The first-scroll entrances: how long (`--dur-slow` × pace, 0.84 s) and how far (8.39) |
+| `--stagger-cap` | 140 ms (320 until Fuller page) | The longest a group of first-scroll entrances spreads its starts over (8.39); 0 under reduced motion |
+| `--reveal-pace` / `--reveal-rise` | 1.2 / 16 px (2 / 28 until Fuller page) | The first-scroll entrances: how long (`--dur-slow` × pace, 0.5 s) and how far (8.39) |
 | `--wave-step` | 20 ms | Nav hover preview, per letter (the color wave's step until polish 2c) |
 | `--wave-sweep` | 250 ms | Nav color wave (polish 2c, 8.9): the front's time across the whole bar, first letter to last; one speed. Items it crosses light in passing |
 | `--dur-shimmer` | 630 ms | Project title shimmer (M9c: 1.5 × `--dur-slow`, was `--dur-slow`) |
@@ -1483,17 +1487,17 @@ Rules:
   their entrance, 8.39). No layout shift.
 
 ### 8.6 Background (illuminated grid)
-This is the dark theme. On cream (8.58) there are no washes, the hero's grid is `--grid-hero`, and the cursor window only shows
-slightly darker cream lines: no color in them and no fill.
+This is the dark theme. On cream (8.58) there are no washes, the grid is `--grid-hero` and `--grid-scatter`, the squares have brighter colors, and
+the cursor window only shows slightly darker cream lines: no color in them and no fill.
 
 `src/components/Background/Background.astro`, rendered by `Base.astro` on every page. The page is
-`--color-bg`, black `#000000` (M9c), with faint washes at its edges (Background washes, Aarush; they replace
-M9c's "no washes"). Still no breathing glow and no page grain. The layer holds the washes and the
+`--color-bg`, `#0d0c12` (Fuller page; black since M9c), with faint washes at its edges (Background washes, Aarush; they replace
+M9c's "no washes"). Still no breathing glow and no page grain. The layer holds the washes, the grid patches, the squares and the
 cursor window: absolute, `inset: 0` over the whole body, `overflow: clip`,
 `z-index: -1` inside an isolated body, `pointer-events: none`, so it can never cause horizontal
 scroll.
-1. **Hero grid** (M9b; not part of this layer): outside the hero there's no grid at rest. The hero
-   (and the 404) keeps its own pre-M9a grid, `grid-backdrop` in `global.css`: 64 px lines in
+1. **Hero grid** (M9b; not part of this layer): the strongest grid. Since Fuller page
+   faint patches of it run down the page (4). The hero (and the 404) keeps its own pre-M9a grid, `grid-backdrop` in `global.css`: 64 px lines in
    `--color-border` (1.62:1 on black) over the column and its gutters, masked by
    `radial-gradient(ellipse 50% 50%)`. Its lines start at the column's center (rounded to a pixel)
    and at the hero's top, a multiple of 64 px. The `::before` sits at `z-index: -2` with no isolation,
@@ -1562,12 +1566,23 @@ scroll.
      color: Firefox rounds such a faint gradient to whole levels before the mask, which left rings (8.55).
    - They stand still on purpose (Aarush): a version that drifted with the scroll added slow frames, and at this strength nobody
      can see it move.
+4. **Grid patches and squares** (Fuller page, Aarush), both themes. They fill the bare margins, and stand still.
+   - `.bg-grid`: the hero's grid in the fainter `--grid-scatter`, on the same lines, through six soft radial patches on alternating sides (20rem from the
+     top, then 27, 44, 62, 78 and 94% down the page).
+   - `.bg-cells`: filled squares between those lines in the margins, `--cell-strength` of `--cell-1` to `-5`, a vertical gradient that puts each section's
+     color beside it. They come from one SVG, 40 by 40 squares of 64 px, used as a mask.
+   - Every square is whole and on the lines. Lines are at the column's center plus n·64 px, so the squares start 36rem from the center. (The brief had 34rem, where no
+     line is: a line ran through the middle of each.) The layer is a whole number of squares wide (`round()`), so a column the screen's edge
+     would cut isn't drawn. Under 1280 px there's no room for one, so none.
+   - The SVG is placed three times down the page (7,680 px), not repeated: Chrome draws a repeating mask tile over about 2048 x 2048 px at a lower
+     resolution, and the squares' edges blurred. A longer page needs a fourth.
+   - None in print.
 - Hidden tab: the pointer loop stops. (M9a paused the washes and the glow there too.)
-- Touch: the washes and the hero grid; no cursor glow, so no grid outside the hero.
-- Reduced motion: the washes and the hero grid; the cursor glow is off (M9a's choice). Off is the calmer choice: a
+- Touch: the washes, the grid and its patches; no cursor glow.
+- Reduced motion: the washes, the grid and the squares; the cursor glow is off (M9a's choice). Off is the calmer choice: a
   large light field chasing the pointer is motion triggered by interaction (WCAG 2.3.3), and
   following without easing would still sweep color across the page.
-- Without JS: the washes and the hero grid.
+- Without JS: the washes, the grid and the squares.
 - Removed in M9c, for contrast: the three old washes (purple, blue, pink radial fields behind the content, 4.5-5%, on 66 / 78 / 88 s
   drifts), the breathing glow behind the hero's name (5%, 8 s) and the fixed page grain (overlay,
   22%). The header keeps its own grain (8.8). `theme-color`, the favicon tile and the timeline node
@@ -1678,7 +1693,9 @@ while either is open the page is inert, and the other can't open.
   (featured and All projects). Real frosted glass at rest, so the cursor grid behind a card blurs into
   a soft glow instead of showing through.
   - `backdrop-filter: blur(15px) saturate(150%)` (`--glass-card-blur`, `--glass-card-saturate`).
-  - Fill: no tint, only a sheen, `linear-gradient(to bottom right)` from white 7% at the top-left
+  - Project cards have a tint of their own color under the sheen (Fuller page): `--card-tint`, 8% of the dark set's accent in both themes (the light set's deep
+    one turns gray this thin), and 45% of the accent in their edge. Hovering changes neither.
+  - Fill: a sheen, `linear-gradient(to bottom right)` from white 7% at the top-left
     corner to white 2% at the bottom-right (`--glass-card-sheen-start/-end`). On black it reads
     `#181818` → `#121212` mid-card → `#0b0b0b`; the M9c frost was a flat `#191917`.
   - Grain: the shared tile at 3.5% (`--glass-card-grain-opacity`), plain gray specks (`::after`, behind
@@ -1704,7 +1721,7 @@ while either is open the page is inert, and the other can't open.
     was the blur doing nothing): the frost's 90% fill hid it.
   - In the overlay the cards keep the sheen, edge, grain and shadow without the `backdrop-filter` (Technology
     filter): the page behind is blurred by the frost, and a second blur per card is the largest cost while they glide.
-    Under the sheen they have a dark tint, black at 65% (`--glass-card-tint-menu`; Aarush asked for darker cards), so a
+    Under the sheen they have a dark tint, `bg` at 86% (`--glass-card-tint-menu`; 65% until Fuller page; Aarush asked for darker cards), so a
     bright spot behind never washes out the text.
   - No motion: nothing on the glass animates. Reduced motion changes nothing here.
 
@@ -1835,7 +1852,7 @@ hover or keyboard focus of its own link:
 | Overlay X hover (polish 2f, 8.35) | the All projects close button | frosted disc `opacity`; X and ring `color` → accent; X `rotate: 90deg`, `scale: 1.15` (1.08 until polish 2h) | disc and colors base, ease-out; the turn and grow together, slow, ease-spring (polish 2h: to ~99° and back to 90°) | disc and colors base-out; turn and grow slow-out; ease-in-out |
 | Overlay X close (polish 2f) | the same, closed with it or the keyboard | button `scale: .88` (press), then the strokes' `stroke-dashoffset` (un-draw toward the center) and the X's `rotate(45deg)` more | press fast, ease-out, the overlay's close waiting ≤ 60 ms for it; collapse over the first 40% of the close, ease-in-out, then the ring (Smooth entrances, 8.21) | — (closed) |
 | Project card | ProjectCard (M9b, 8.15) | lift, ring, glare, title grow and shimmer, image zoom, tag lift, tilt, magnet (the glass is the same at rest and hovered since polish 2a) | 0 / 60 / 120 / 160 + 40·i ms, base, slow, fast; shimmer 630 ms `--ease-sweep` (M9c) | -out partners, all at once |
-| First-scroll entrance (8.39) | every piece after the hero | `opacity`, `translate: 0 28px → 0` | slow × 2 (0.84 s), ease-entrance, 320 ms of steps at most, once, 8% up the screen | — |
+| First-scroll entrance (8.39) | every piece after the hero | `opacity`, `translate: 0 16px → 0` | slow × 1.2 (0.5 s), ease-entrance, 140 ms of steps at most, once, 3% up the screen | — |
 | Featured parallax (M9c) | the Projects section's first card's image (M9e: `data-parallax`) | `translate: 0 -4% → 4%` (image at `scale` 1.1) | follows its time on screen (view timeline) | — |
 | Filter chip (M9c, removed in M9d) | ColorWaveLabel letters, the pressed ring | letter `color` (wave), ring `opacity` | fast per letter, 20 ms apart; ring base | fast-out; ring base-out |
 | Filter reflow (M9c, replaced in M9d) | project cards, everything after the grid | view-transition groups (`transform`), snapshots `opacity` | staying: slow, ease-out, 40 ms apart; arriving: base, after half of base; after-content: slow | leaving: base-out, ease-in-out |
@@ -2904,7 +2921,7 @@ changes once it has loaded.
   2.5). `html { scroll-behavior: smooth }` (no reduced motion) only affects
   scrolls the visitor asks for (nav links, tiles); every scroll of ours passes `behavior: 'instant'`.
 - **Viewport units.** Sections size to their content, with one exception since Pinned sections (8.52): from 1024 px
-  wide and 640 tall, the room under a section's content is `clamp(12rem, 30svh, 18rem)`, in `svh` so it never changes
+  wide and 640 tall, the room under a section's content is `clamp(8rem, 20svh, 12rem)`, in `svh` so it never changes
   as a toolbar moves. Below 1024 no layout depends on the viewport's height: a phone whose toolbar crosses 640 px
   mid-scroll only starts or stops pinning, and nothing moves. The body's
   minimum height (a short page, 404) is `100svh`, the small viewport (Safari's toolbars shown), which
@@ -3154,29 +3171,29 @@ dot keeps `--color-live`).
 
 **Presets** (`tokens.css`, the one list: the schema, the CMS dropdowns via cms:check and
 /preview/colors read the names from it). 18, round the hue wheel from violet; the 12 new colors
-(blue was already a shimmer color) are OKLCH picks. Each clears 5:1 on the card and 4.7:1 as shimmer text over its own glare, so a preset is
-never adjusted. Nearest pair ΔE OK .064 (orange, coral).
+(blue was already a shimmer color) are OKLCH picks. Each clears 4.5:1 on the card. As shimmer
+text over its own glare violet, indigo, rose and pink are at 4.1 to 4.2 since Fuller page's lighter cards, so there the build lightens them, with a warning. Nearest pair ΔE OK .064 (orange, coral).
 
 | Preset | Hex | OKLCH | On the card | Glare |
 |---|---|---|---|---|
-| Violet | `#a374ff` (accent) | .67 .20 296 | 5.17 | 6% |
-| Indigo | `#7c8cff` | .68 .17 275 | 5.61 | 6% |
-| Blue | `#18a0fb` (accent-2) | .68 .17 246 | 5.94 | 5.5% |
-| Sky | `#71c8ff` | .80 .12 238 | 9.08 | 4.5% |
-| Ice | `#a8ebfb` | .90 .07 214 | 12.69 | 3.5% |
-| Cyan | `#00d6e7` | .80 .14 205 | 9.37 | 4.5% |
-| Teal | `#31c3b5` | .74 .12 185 | 7.65 | 5% |
-| Aqua | `#17f1d1` (accent-3) | .86 .16 178 | 11.58 | 4.5% |
-| Mint | `#79f29f` | .87 .16 152 | 11.95 | 3.5% |
-| Lime | `#abf051` | .88 .20 130 | 12.19 | 3.5% |
-| Sunflower | `#fbd530` | .88 .17 95 | 11.67 | 3.5% |
-| Amber | `#f9ad26` | .80 .16 75 | 8.78 | 4.5% |
-| Orange | `#ff8709` | .74 .18 56 | 6.94 | 5% |
-| Coral | `#ff8162` | .74 .16 35 | 6.82 | 5.5% |
-| Rose | `#fe626c` | .70 .19 20 | 5.71 | 6% |
-| Pink | `#ee46d3` (accent-4) | .68 .25 335 | 5.14 | 7% |
-| Orchid | `#dc81f0` | .74 .18 320 | 6.72 | 5.5% |
-| Lavender | `#c8b7ff` | .82 .10 295 | 9.29 | 4.5% |
+| Violet | `#a884ff` (accent) | .70 .18 295 | 5.07 | 3% |
+| Indigo | `#7c8cff` | .68 .17 275 | 4.82 | 3% |
+| Blue | `#52a9fe` (accent-2) | .72 .15 250 | 5.79 | 3% |
+| Sky | `#71c8ff` | .80 .11 238 | 7.80 | 2% |
+| Ice | `#a8ebfb` | .90 .07 214 | 10.90 | 0% |
+| Cyan | `#00d6e7` | .80 .14 205 | 8.05 | 3% |
+| Teal | `#31c3b5` | .74 .12 185 | 6.57 | 3% |
+| Aqua | `#35dcab` (accent-3) | .80 .15 168 | 8.19 | 2% |
+| Mint | `#79f29f` | .87 .16 152 | 10.27 | 0.5% |
+| Lime | `#abf051` | .88 .20 130 | 10.47 | 0.5% |
+| Sunflower | `#fbd530` | .88 .17 95 | 10.03 | 0.5% |
+| Amber | `#f9ad26` | .80 .16 75 | 7.54 | 2.5% |
+| Orange | `#ff8709` | .74 .18 56 | 5.96 | 3% |
+| Coral | `#ff8162` | .74 .16 35 | 5.86 | 3% |
+| Rose | `#fe626c` | .70 .19 20 | 4.91 | 3% |
+| Pink | `#f35fc0` (accent-4) | .70 .21 344 | 4.93 | 3% |
+| Orchid | `#dc81f0` | .74 .18 320 | 5.77 | 3% |
+| Lavender | `#c8b7ff` | .82 .10 295 | 7.98 | 1.5% |
 
 "On the card" is against the model's brightest card background before the glare, `#221c21` (8.15's
 model: black, the glow's brightest spot through the blur, the sheen's 7% corner, white grain).
@@ -3205,9 +3222,11 @@ yellow-green fringe between a yellow and a cyan area in testing) from winning a 
 **Contrast, enforced at build time** (`src/lib/card-colors.ts`):
 - Accent: 3:1 on the card (WCAG 1.4.11; it's the ring and the tags' borders). Presets and image colors
   already have it; a custom hex is lightened if needed.
-- Glare: presets use their tokens; any other color gets the rule the measured glares land on in the
-  model: the largest 0.5% step at which the GitHub label (the darkest fixed text on a card) keeps
-  4.75:1, 7% at most. It reproduces violet 6, pink 7, orange 5 and rose 6% (aqua's measured 4.5% stays).
+- Glare (the rule since Fuller page): the largest 0.5% step, 7% at most, that keeps 4.5:1 for the card's gray text and for GitHub's green label, each
+  where it sits on the card. The label is green only while the pointer is on it, so for a bright color it gives way at 3%; the gray text never does. The
+  presets' tokens hold the same values. Before, the rule put the label on the card's brightest corner at 4.75:1; on the lighter background that left 0%,
+  and every hovered card lost its glare.
+- Light theme: a very vivid pick is calmed first (OKLCH chroma .19 at most), then darkened until the accent has 6:1 on cream (4.5 until Fuller page).
 - Shimmer: both colors to 4.5:1 on the hovered title's brightest background (with the card's glare),
   then, while the OKLab band between them still dips, both a little lighter (.05 steps) until every
   frame has 4.5:1.
@@ -3290,7 +3309,7 @@ rule drawing down) and polish/motion-skim's rules (pieces starting below the scr
 git history (PRs #38 and #55).
 
 **The move.** The same for every piece marked `data-reveal`:
-- It fades in and rises `--reveal-rise` (28 px) over `--reveal-fade` = `--dur-slow` × `--reveal-pace` (0.84 s), both on
+- It fades in and rises `--reveal-rise` (16 px; 28 until Fuller page) over `--reveal-fade` = `--dur-slow` × `--reveal-pace` (0.5 s; 0.84), both on
   `--ease-entrance`.
 - `fade` and `fade-slow` only fade. `calendar` fades its weeks column by column, left to right: a column starts at its
   place in the view (`--p`) of `--stagger-cap`.
@@ -3304,15 +3323,15 @@ git history (PRs #38 and #55).
 
 | The reader | What starts |
 |---|---|
-| Scrolls | A piece whose top is 8% of the screen up from the bottom edge (`LINE`; 20% until Tilting project cards) |
-| Stops for 150 ms (`REST_MS`; 250 until then) | Everything whose top is above the bottom 4% (`EDGE`; 8% until then) |
+| Scrolls | A piece whose top is 3% of the screen up from the bottom edge (`LINE`; 8% until Fuller page) |
+| Stops for 80 ms (`REST_MS`; 150 until then) | Everything whose top is above the bottom 1% (`EDGE`; 4% until then) |
 | Moves fast (over 3 screens a second for the last 100 ms, `FAST`), or jumps (an in-page link, a hash change, Back or Forward in the page; for 1 s) | Everything down to where they are, at once, each with its full entrance |
 | Reaches the page's end | Everything left |
 
 - Nothing is skipped or cut short, and an entrance that has started always finishes.
 - The pieces of one section (`closest('section, footer')`) that start together go in order: each one its `--reveal-at`
   after the first (`src/lib/reveal.ts`: the eyebrow, the heading, then the rest), each step at most `--stagger-cap` / the
-  group's size, so a group spreads over 320 ms at most. Sections don't wait for each other.
+  group's size, so a group spreads over 140 ms at most (320 until Fuller page). Sections don't wait for each other.
 - After its entrance (by time, not `transitionend`) a piece's state and delay are removed, so its own transitions are
   untouched.
 - A featured card's pose (4.4) can change during its entrance. That turns the entrance's own fade toward the new opacity, in the time it
@@ -3895,11 +3914,12 @@ and the fade sits on its glass and its content: opacity on anything around the g
 
 | | From 1024 px | Below 1024 |
 |---|---|---|
-| Where a title pins (`--stage-pin`) | 128 px: `--space-edge` under the header, where a nav link lands it | 64: a row right under the header, 12 px padding (`--stage-row-pad`), solid black |
-| Room to hold (`--stage-hold`), also the gap to the next section | `clamp(12rem, 30svh, 18rem)`: 270 px at 900 tall | none: the section gap |
+| Where a title pins (`--stage-pin`) | 128 px: `--space-edge` under the header, where a nav link lands it | 64: a row right under the header, 12 px padding (`--stage-row-pad`), solid `bg` |
+| Room to hold (`--stage-hold`), also the gap to the next section | `clamp(8rem, 20svh, 12rem)`: 180 px at 900 tall (`clamp(12rem, 30svh, 18rem)`, 270, until Fuller page) | none: the section gap |
 | The title fades out | over 80 px (`--stage-out`), gone as the next section's top reaches 340 px, its own lower end | no, the next row pushes it |
-| Waiting titles (screens under 1088 px tall) | 30% → 100% as their section's top goes from 480 to 320 px | full |
+| Waiting titles (screens under 1088 px tall) | 65% → 100% (from 30% until Fuller page) as their section's top goes from 480 to 320 px | full |
 | The line | 2 × 96 px, fills with the section's accent from the pin until the title starts to fade | none |
+| The section's number (Fuller page) | 01 to 04 in outline beside the line, 104 px Manrope, 1.5 px in the section's color at 50%: a CSS counter in `.stage-line::before`, with empty alternative text, so screen readers skip it. It counts the sections that show | none |
 | Content fades over its last 112 px (`--stage-fade`) | under the header (64) | under the row (128) |
 
 Under 640 px of height nothing pins, and the page is as before.
@@ -4104,33 +4124,34 @@ Cream instead of black (Aarush). Only colors change: layout, content, fonts, spa
 theme is as it was. The light values are one block in `tokens.css`, `:root[data-theme='light']`; anything not listed there follows from
 it or is the same in both. `lightColor()` in `src/lib/tokens.ts` reads them at build time.
 
-**Colors.** The ground and the ink are warm. Each section keeps its hue, at about one depth (OKLCH L .50 to .53), so none is louder than another.
-Contrast on `bg` / `surface` / `surface-hover`:
+**Colors.** The ground and the ink are warm. Each section keeps its color family in an ink that suits paper: since Fuller page (Aarush) each has its own
+depth and strength, where one shared depth made the blue, teal and magenta look cold. The ink is deeper and the cards whiter too. Contrast on `bg` / `surface` / `surface-hover`:
 
 | Token | Light | Contrast | Use |
 |---|---|---|---|
 | `--color-bg` | `#f8f6ef` | | Page |
-| `--color-surface`, `-hover` | `#fdfcf8`, `#ece8db` | | Chips, cards; their hover |
-| `--color-text` | `#24231e` | 14.56 / 15.33 / 12.84 | What's cream white in the dark |
-| `--color-text-muted` | `#545149` | 7.33 / 7.72 / 6.46 | |
-| `--color-text-subtle` | `#6b675b` | 5.23 / 5.50 / 4.61 | |
-| `--color-accent` | `#703dc6` | 6.12 / 6.45 / 5.40 | Violet: Experience, focus ring, active nav |
-| `--color-accent-2` | `#0465af` | 5.57 / 5.87 / 4.92 | Blue: Projects, link hover. `--color-demo` too |
-| `--color-accent-3` | `#00736a` | 5.31 / 5.59 / 4.68 | Teal: Tech stack |
-| `--color-accent-4` | `#b12083` | 5.71 / 6.01 / 5.03 | Magenta: Activity |
-| `--color-accent-5` | `#9c5400` | 5.27 / 5.56 / 4.65 | Burnt amber: Contact |
-| `--color-github` | `#1a7f37` | 4.70 / 4.95 / 4.14 | GitHub fills |
-| `--color-status` | `#007f38` | 4.74 / 5.00 / 4.19 | The users metric's dot |
-| `--color-border-strong` | `#8b8674` | 3.37 / 3.55 / 2.97 | Control outlines (3:1) |
-| `--color-border`, `-card` | `#dcd6c6`, `#e2ddcf` | 1.34, 1.25 on `bg` | Decorative |
-| `--color-gh-0` to `-4` | `#e9e5d9` `#d3c5ef` `#b196e3` `#8d65d4` `#6231b5` | 1.16 to 7.40 on `bg` | Calendar; the low ones are also given as text, as in the dark (2.2) |
-| `--color-on-cta` | `#f8f6ef` | 6.12 on violet, 5.57 on blue | Text on accent fills |
+| `--color-surface`, `-hover` | `#fffefb`, `#ece8db` | | Chips, cards; their hover |
+| `--color-text` | `#15110b` | 17.39 / 18.64 / 15.34 | What's cream white in the dark |
+| `--color-text-muted` | `#413d34` | 10.00 / 10.72 / 8.82 | |
+| `--color-text-subtle` | `#5c574b` | 6.65 / 7.13 / 5.87 | |
+| `--color-accent` | `#6239ba` | 6.90 / 7.40 / 6.09 | Violet: Experience, focus ring, active nav |
+| `--color-accent-2` | `#1c5abe` | 5.97 / 6.40 / 5.26 | Blue: Projects, link hover. `--color-demo` too |
+| `--color-accent-3` | `#13724c` | 5.49 / 5.88 / 4.84 | Green: Tech stack |
+| `--color-accent-4` | `#ba1f58` | 5.67 / 6.08 / 5.00 | Raspberry: Activity |
+| `--color-accent-5` | `#a84600` | 5.48 / 5.88 / 4.84 | Burnt orange: Contact |
+| `--color-github` | `#1a7f37` | 4.70 / 5.04 / 4.14 | GitHub fills |
+| `--color-status` | `#007f38` | 4.74 / 5.09 / 4.19 | The users metric's dot |
+| `--color-border-strong` | `#8b8674` | 3.37 / 3.61 / 2.97 | Control outlines (3:1) |
+| `--color-border`, `-card` | `#cdc5b0`, `#d6ceba` | 1.59, 1.45 on `bg` | Decorative |
+| `--color-gh-0` to `-4` | `#e9e5d9` `#ddd3ee` `#b9a4e0` `#8a67cb` `#562fa8` | 1.16 to 8.20 on `bg` | Calendar; the low ones are also given as text, as in the dark (2.2) |
+| `--color-on-cta` | `#f8f6ef` | 6.90 on violet, 5.97 on blue | Text on accent fills |
 
-- **Background**: the hero's grid is `--grid-hero` `#e6e0d1`, and the cursor window lights `#e2dccb` lines. No fill, no color, no washes.
+- **Background**: the hero's grid is `--grid-hero` `#e6e0d1`, and the cursor window lights `#e2dccb` lines. No fill, no color, no washes. The patches are `--grid-scatter`
+  `#e6e0d1` and the squares 17% of their own brighter colors (`#8b5cf6` `#3b82f6` `#10b981` `#ec4899` `#f97316`): a deep color this thin turns gray on cream (8.6).
 - **Glass and frost** (8.8): cream tints under white sheens, with warm, light shadows. The header is 78% cream (55% black in the dark) and 89%
   once scrolled, so a dark screenshot passing under it never takes its text under 4.5:1.
 - **Project cards**: each card carries both themes' colors, and its styles pick one. The light ones are made at build time (`card-colors.ts`) from
-  the same picks in Pages CMS, before the dark card's lightening: `darkenTo()` lowers the OKLCH lightness, hue kept, until the accent has 4.5:1 on cream
+  the same picks in Pages CMS, before the dark card's lightening: `darkenTo()` lowers the OKLCH lightness, hue kept, until the accent has 6:1 on cream
   and every frame of the title's shimmer 4.5:1 on the hovered card. The glare is a 10% tint (`--glare-blend: multiply`; `screen` can't show on white).
 - **Education photo** (4.3): the same crop and blur, washed toward cream (`brightness(1.3) saturate(.65)`, 60% of the opacity its darkness setting
   leaves), with a cream halo. Over a photo, `text-subtle` is `text-muted`.
@@ -4172,3 +4193,34 @@ meanwhile; only the switch's icon moves. Under reduced motion, in a hidden tab, 
 - Hairlines: where the pointer lights a 1 px grid line behind text, that line's pixels give `text-subtle` 4.13, teal 4.19, amber 4.16, blue 4.40 and GitHub's green 3.71, the same
   exception as in the dark (8.7).
 - Lighthouse mobile, three runs each, the same here and on main: performance 99, 100 in the rest. The page is 81.4 KB gzipped (79.2).
+
+### 8.59 Measured (Fuller page, feat/fuller-page)
+The page looked empty in both themes, and some colors looked neon on black or cold on cream (Aarush; the design and values are his). What changed is
+in 2.1 and 8.3 (colors), 8.6 (grid, squares, washes), 8.8 and 8.37 (tinted cards), 8.39 (entrances), 8.52 (gaps, numbers, titles) and 8.58 (light theme).
+Local production build, `qa/fuller-page/`; Chrome, WebKit 26.6 and Firefox 155; main beside it.
+
+Contrast of the dark theme's text on `bg` / `surface` / `surface-hover`: text 19.16 / 17.17 / 15.25, muted 12.79 / 11.46 / 10.18, subtle 6.83 / 6.12 / 5.44, violet
+6.87 / 6.15 / 5.47, blue 7.85 / 7.03 / 6.25, green 11.11 / 9.95 / 8.84, pink 6.68 / 5.99 / 5.32, amber 9.78 / 8.76 / 7.78. `border-strong` is 3.59 on `bg`, LinkedIn 3.42.
+
+- `cells.mjs` (ten widths from 390 to 2560, both pages, every square measured in the drawn pixels): 826 of 826 in each engine. Squares are whole, on the hero
+  grid's lines, 36rem from the center or more, and under no text. No sideways scroll, and nothing in print.
+- Light mode's `contrast.mjs` (Chrome at 1440, 1024, 768, 390, 1920, 2560; WebKit and Firefox at 1440 and 390): every text at rest has 4.5:1
+  and up. WebKit and Firefox leave the glass's blur out of screenshots, so text on glass is read from video there (`blur-video.mjs`, `menu-video.mjs`).
+- The All projects menu in the dark over the RoomMate screenshot: 4.66 at the lowest in Chrome's screenshots, 4.73 to 4.91 in video in the three engines. At the 82% first
+  asked for it was 4.40.
+- `glare.mjs` (the pointer on each text of a hovered card, at the glare's peak): on both projects everything has 4.5:1 in the dark, GitHub's green label the lowest (4.50 to 4.61).
+- `hover.mjs`: tilt, lift, zoom, title, tags, link pull and glare place equal main's at ten spots (90 values, Chrome and WebKit).
+- `hidden.mjs` (a steady 0.75 screens a second): of the pieces on screen, the share still under half their opacity is 21-26% (40-42% on main); Firefox at 1440 drops frames
+  beside other tests, 46% (66%).
+- Entrances (8.39's `trace.mjs`, `behave.mjs`): every piece plays in full, no layout shift, and the largest change in a 60 fps frame is 0.094, the faster fade's own slope
+  (0.057 on main; WebKit 0.12).
+- Pins (8.52's `sweep.mjs`, `behave.mjs`, with the cards' poses off): 0.00 px off at 1440, 1024, 768 and 390 by 900, and at 1440 and 1024 by 660; titles never meet; nav links land.
+- `perf.mjs` (a full scroll at 4x CPU, headed Chrome at 120 Hz, five runs in turns), frames over 12.5 ms: 13.9% at 1440 (main 11.6) and 11.1% at 390 (10.0). Runs vary from 1 to 22%. No long tasks.
+- Under the line, kept as they are (the colors are Aarush's):
+
+  | Where | Now | Main | Possible change |
+  |---|---|---|---|
+  | GitHub's green label, itself hovered on a hovered card, light | 3.81 | 4.14 | `--color-github: #16702f`, about 4.6 |
+  | The same in the dark, on a card whose accent is a preset (no project has one today) | 4.13 to 4.34 | 4.5 | `--color-github: #3fb950`, about 5.2 |
+  | RoomMate's metric icons in the dark menu, decorative | 2.77 | | |
+  | Resume's and the menu button's outline while a bright screenshot passes under the dark header | 1.48 | 1.74 | |

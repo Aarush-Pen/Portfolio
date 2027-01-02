@@ -25,7 +25,12 @@ Personal portfolio. Astro + Tailwind CSS, static output, deployed on Vercel from
   too, and live in the light block of tokens.css, `:root[data-theme='light']`: any new color needs a value in both.
   One exception, mine (Hero layout milestone): the name's larger size from 1024, in the hero only.
   Another, mine (Background washes milestone): the five `--wash` tokens, the faint section colors at the
-  page's edges. `--color-bg` stays #000000. They stand still: no breathing glow, no page grain.
+  page's edges. They stand still: no breathing glow, no page grain.
+  More, mine (Fuller page milestone), locked again as they are now: the five section colors and the calendar's
+  in both themes, the softer black (`--color-bg` is #0d0c12) and its surfaces, the light theme's deeper ink and
+  whiter cards, the stronger `--wash` tokens, the grid patches and the margins' colored squares (`--grid-scatter`,
+  `--cell-*`), section titles in their section's color, and the outlined section numbers from 1024 (decoration:
+  not text, never read out).
 - Hero content is locked: same photo, words, links and intro.
 - Project card interactions are locked: everything in DESIGN.md 8.15, including tilt, lift, glare,
   ring, zoom, parallax, title growth, shimmer, tag lift, metric motions and magnet.
@@ -34,6 +39,8 @@ Personal portfolio. Astro + Tailwind CSS, static output, deployed on Vercel from
   Another, mine (Tilting project cards milestone): the featured cards lean and fade as they scroll, in a
   wrapper of their own (`.card-lean`, DESIGN.md 4.4). It never touches the card's own transforms, and only the
   home page's featured list does it.
+  Another, mine (Fuller page milestone): at rest each card's glass and edge take a little of its own color
+  (`--card-tint`), and the waiting cards fade less. The hover animation is the same.
 - Section order stays Hero, Experience & Education, Projects, Tech stack, Activity, Contact. The nav
   keeps its three links.
 

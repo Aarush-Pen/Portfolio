@@ -82,12 +82,12 @@
   --color-project-orchid: #dc81f0; /* .74 .18 320 */
   --color-project-lavender: #c8b7ff; /* .82 .10 295 */
 
-  /* Live demo fills (FillLink, 8.15): a light sky blue (OKLCH L .80, C .10, h 250), at least .12 apart
-     (OKLab) from every accent (.136 from accent-2) and 9.50:1 on surface, so its label can take it. */
+  /* Live demo fills (FillLink, 8.15): a light sky blue (OKLCH L .80, C .10, h 250), 9.41:1 on surface, so its
+     label can take it. */
   --color-demo: #8cc3fc;
 
-  /* Brand fills for the GitHub and LinkedIn icons (SocialLink, 3.3). Both clear 3:1 on bg (5.94 and
-     3.36), where every SocialLink sits, so the lighter variants (#3fb950, #70b5f9) aren't needed. */
+  /* Brand fills for the GitHub and LinkedIn icons (SocialLink, 3.3). Both clear 3:1 on bg (6.06 and
+     3.42), where every SocialLink sits, so the lighter variants (#3fb950, #70b5f9) aren't needed. */
   --color-github: #2da44e;
   --color-linkedin: #0a66c2;
 
