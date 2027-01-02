@@ -23,9 +23,9 @@
   --container-*: initial;
   --font-serif: initial;
 
-  /* Color (DESIGN.md 8.3). Dark only. Neutrals and accents are site 3's; the purple is the main
-     accent, and the three supporting accents feed gradients, the grid glow and eyebrows. The page
-     itself is black, with faint washes at its edges (--wash below). */
+  /* Color (DESIGN.md 8.3). The dark theme's values. The text colors are site 3's; the accents keep its hue
+     families in calmer shades (Fuller page): the purple is the main accent, and the supporting accents feed
+     gradients, the grid glow and the section colors. The page has faint washes at its edges (--wash below). */
   --color-bg: #000000;
   --color-surface: #191917;
   --color-surface-hover: #22221f;
@@ -39,14 +39,14 @@
      sits with the cream and the olive neutrals instead of reading cool beside them. */
   --color-text-muted: #d2d2c8; /* .861 .014 107 */
   --color-text-subtle: #9a9a8b;
-  --color-accent: #a374ff;
-  --color-accent-2: #18a0fb;
-  --color-accent-3: #17f1d1;
-  --color-accent-4: #ee46d3;
-  /* Contact's section color (color system): the amber preset, so each of the five sections owns one
-     hue (Experience accent, Projects -2, Stack -3, Activity -4, Contact -5). Eyebrow only: it stays
-     out of the brand gradient and the cursor glow. 11.03:1 on black, 7.85 on a lit line. */
-  --color-accent-5: var(--color-project-amber);
+  --color-accent: #a884ff;
+  --color-accent-2: #52a9fe;
+  --color-accent-3: #35dcab;
+  --color-accent-4: #f35fc0;
+  /* Contact's section color (color system), so each of the five sections owns one hue (Experience accent,
+     Projects -2, Stack -3, Activity -4, Contact -5). It stays out of the brand gradient and the cursor glow.
+     Its own amber since Fuller page; the amber preset keeps #f9ad26. */
+  --color-accent-5: #fda43a;
   --color-link-hover: var(--color-accent-2);
   --color-cta: var(--color-accent-2);
   --color-on-cta: #0e100f;
@@ -60,7 +60,7 @@
      list: the content schema, the CMS selects (cms:check) and /preview/colors read the names from it.
      A card's accent tints only its glare, ring and tags, never its links. Every preset clears 5:1 on
      the brightest card and 4.5:1 as shimmer text over its own glare (polish 2g), any hue allowed.
-     Violet, blue, aqua and pink are site 3's accents, orange its --borange; rose sits between pink
+     Violet, blue, aqua and pink are the section accents, orange site 3's --borange; rose sits between pink
      and orange (OKLCH L .70, C .19, h 20). The rest are OKLCH L/C/h as noted (polish 2g). */
   --color-project-violet: var(--color-accent);
   --color-project-indigo: #7c8cff; /* .68 .17 275 */
@@ -104,10 +104,10 @@
 
   /* GitHub calendar levels 0-4, violet over surface (2.2). */
   --color-gh-0: #262622;
-  --color-gh-1: #3c3051;
-  --color-gh-2: #5e478b;
-  --color-gh-3: #815dc5;
-  --color-gh-4: #a374ff;
+  --color-gh-1: #3d3253;
+  --color-gh-2: #60498f;
+  --color-gh-3: #8463c9;
+  --color-gh-4: #a884ff;
 
   /* The brand gradient (8.4): favicon bar, OG rule. */
   --gradient-brand: linear-gradient(
@@ -491,9 +491,9 @@
   }
 
   /* Light theme: html[data-theme='light'], set before the first paint (Base.astro). Only colors change; every
-     token not listed here follows from these or is the same in both themes. The ground and the ink are warm
-     (cream #f8f6ef, near-black #24231e), and each section keeps its hue at one depth (OKLCH L .50 to .53), so
-     no section is louder than another and all of them pass 4.5:1 as text. src/lib/tokens.ts reads the
+     token not listed here follows from these or is the same in both themes. The ground and the ink are warm.
+     Each section keeps its color family in an ink that suits paper (Fuller page): each its own depth and
+     strength, all of them 4.5:1 and up as text. src/lib/tokens.ts reads the
      --color-* values here too: plain hex or var(--color-*), no project presets (their light versions are made at build
      time, lib/card-colors.ts). */
   :root[data-theme='light'] {
@@ -506,21 +506,21 @@
     --color-text: #24231e;
     --color-text-muted: #545149;
     --color-text-subtle: #6b675b;
-    --color-accent: #703dc6; /* .50 .20 295, violet */
-    --color-accent-2: #0465af; /* .50 .14 250, blue */
-    --color-accent-3: #00736a; /* .50 .10 185, teal */
-    --color-accent-4: #b12083; /* .52 .20 345, magenta */
-    --color-accent-5: #9c5400; /* .53 .13 60, burnt amber */
+    --color-accent: #6239ba; /* violet */
+    --color-accent-2: #1c5abe; /* blue */
+    --color-accent-3: #13724c; /* green */
+    --color-accent-4: #ba1f58; /* raspberry */
+    --color-accent-5: #a84600; /* burnt orange */
     --color-on-cta: #f8f6ef;
     --color-status: #007f38;
-    --color-demo: #0465af;
+    --color-demo: #1c5abe;
     --color-github: #1a7f37;
     --color-uva-blue-light: #232d4b;
     --color-gh-0: #e9e5d9;
-    --color-gh-1: #d3c5ef;
-    --color-gh-2: #b196e3;
-    --color-gh-3: #8d65d4;
-    --color-gh-4: #6231b5;
+    --color-gh-1: #ddd3ee;
+    --color-gh-2: #b9a4e0;
+    --color-gh-3: #8a67cb;
+    --color-gh-4: #562fa8;
 
     /* The grid, in the hero and around the pointer: a slightly darker cream, no color. */
     --grid-hero: #e6e0d1;

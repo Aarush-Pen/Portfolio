@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { cwd } from 'node:process';
 import { parse } from 'yaml';
-import { contrast, darkenTo, lightenTo } from './color-math';
+import { contrast, darkenTo, fromOklch, hex, lightenTo, oklch, rgb } from './color-math';
 import { extractPalette } from './image-palette';
 import { AUTO, CUSTOM, MATCH_ACCENT, choiceLabel, colorFields } from './project-colors';
 import { cardBackground, lightShimmerContrast, lightTitleBackground, shimmerContrast, titleBackground, type Glare } from './shimmer';
@@ -106,10 +106,16 @@ export interface LightCardColors {
 /** The glare's peak in the light theme: a soft tint. */
 const LIGHT_GLARE = 0.1;
 /** The accent in the light theme: deeper than the 3:1 it needs, so a frame holds its color against the cream. */
-const LIGHT_ACCENT = 4.5;
+const LIGHT_ACCENT = 6;
+/** The most chroma a card's color keeps there: past it, a screen color glares on paper. */
+const LIGHT_CHROMA = 0.19;
+const inked = (c: string) => {
+  const [L, C, h] = oklch(rgb(c));
+  return hex(fromOklch([L, Math.min(C, LIGHT_CHROMA), h]));
+};
 
 export interface CardColors {
-  /** The same picks for the light theme, each darkened in OKLCH just enough, hue kept. */
+  /** The same picks for the light theme: calmer where they're very vivid, then darkened in OKLCH just enough, hue kept. */
   light: LightCardColors;
   accent: CardColor;
   shimmerFrom: CardColor;
@@ -210,10 +216,10 @@ async function resolve(project: CollectionEntry<'projects'>): Promise<CardColors
     if (choice === CUSTOM) return data[field.hex]!.toLowerCase();
     return image[choice === AUTO ? 0 : Number(choice.slice('image-'.length)) - 1].raw;
   };
-  const rawAccent = original(accentField);
+  const rawAccent = inked(original(accentField));
   const lightGlare = { hex: darkenTo(rawAccent, lightColor('bg'), LIGHT_ACCENT), alpha: LIGHT_GLARE };
   const lightTitle = lightTitleBackground(lightGlare);
-  const rawBand = [original(fromField, rawAccent), original(toField, rawAccent)];
+  const rawBand = [original(fromField, rawAccent), original(toField, rawAccent)].map(inked);
   let lightBand = ['', ''];
   for (let target = SHIMMER_CONTRAST; target < 21; target += 0.05) {
     lightBand = rawBand.map((c) => darkenTo(c, lightTitle, target));
