@@ -71,10 +71,9 @@
   const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
 
   if (toggle) {
-    const other = () => (document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
-    const label = () => toggle.setAttribute('aria-label', `Switch to ${other()} mode`);
+    const label = () => toggle.setAttribute('aria-label', `Switch to ${document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'} mode`);
     label();
     addEventListener('themechange', label);
-    toggle.addEventListener('click', () => window.setTheme?.(other()));
+    toggle.addEventListener('click', () => window.setTheme?.());
   }
 </script>

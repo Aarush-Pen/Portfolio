@@ -336,23 +336,45 @@ const ogImageAlt = site.ogAlt;
           bar.content = bar.dataset[wanted()];
           dispatchEvent(new Event('themechange'));
         };
+        var changes = 0;
+        var fade = null;
         var change = function () {
           if (root.dataset.theme === wanted()) return;
           root.setAttribute('data-theme-changing', '');
-          var end = function () { root.removeAttribute('data-theme-changing'); };
+          // A change cut short by the next one leaves the attribute to it.
+          var mine = ++changes;
+          var end = function () {
+            if (mine !== changes) return;
+            fade = null;
+            root.removeAttribute('data-theme-changing');
+          };
           if (!document.startViewTransition || reduce.matches || document.hidden) {
             paint();
             // Two frames: the new colors are in before transitions are back.
             requestAnimationFrame(function () { requestAnimationFrame(end); });
             return;
           }
-          var fade = document.startViewTransition(paint);
+          fade = document.startViewTransition(paint);
           fade.ready.catch(function () {});
           fade.finished.then(end, end);
         };
+        // While the page fades it's a picture, and every click lands on <html>: end the fade, and pass the click on to
+        // the link or button it was meant for.
+        addEventListener('click', function (event) {
+          if (!fade || event.target !== root || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          var pass = function () {
+            var under = document.elementFromPoint(event.clientX, event.clientY);
+            var control = under && under.closest('a, button');
+            if (control) control.click();
+          };
+          fade.skipTransition();
+          fade.finished.then(pass, pass);
+        }, true);
         read();
         paint();
+        // No theme: the other one. Not from data-theme, which is a moment behind while a change starts.
         window.setTheme = function (theme) {
+          theme = theme || (wanted() === 'light' ? 'dark' : 'light');
           chosen = theme === (device.matches ? 'light' : 'dark') ? null : theme;
           try {
             if (chosen) localStorage.setItem('theme', chosen);
