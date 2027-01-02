@@ -8,8 +8,8 @@
  * Made to be seen. A piece waits until it's just inside the screen:
  * - Scrolling: it starts once its top is LINE of the screen up from the bottom edge.
  * - Stopped, or at the end of the page: whatever is on screen starts, so nothing stays blank.
- * - Moving fast, or jumping (a nav link): everything down to where the reader is starts at once, with the
- *   full entrance. Nothing is skipped or cut short, and nothing waits for its turn.
+ * - Moving fast, or jumping (a nav link): everything down to where the reader is starts at once, twice as
+ *   quick and with no steps in between, so nothing is still faint in the middle of the screen. Nothing is skipped.
  *
  * Smooth by design:
  * - Only opacity and translate, both on the compositor: no scale, letter-spacing or masks, which redraw
@@ -132,6 +132,7 @@
       forget(block);
       block.removeAttribute('data-reveal-state');
       block.style.removeProperty('--reveal-delay');
+      block.style.removeProperty('--reveal-fade');
     };
     const forget = (block: HTMLElement) => {
       leaving.delete(block);
@@ -163,8 +164,21 @@
       else done(block);
     };
 
+    /** Pieces that are entering at the quick pace. */
+    const hurried = new WeakSet<HTMLElement>();
+    /** The page just got fast: what's still coming in goes on at twice the pace, from where it is. */
+    const hurry = () => {
+      for (const block of document.querySelectorAll<HTMLElement>('[data-reveal-state="shown"]')) {
+        if (hurried.has(block)) continue;
+        hurried.add(block);
+        for (const animation of block.getAnimations({ subtree: true })) {
+          if (animation instanceof CSSTransition && /^(opacity|translate)$/.test(animation.transitionProperty)) animation.updatePlaybackRate(2);
+        }
+      }
+    };
+
     /** Plays these pieces now. Every section starts at the same moment, and runs through its own in order. */
-    const play = (blocks: Iterable<HTMLElement>) => {
+    const play = (blocks: Iterable<HTMLElement>, quick = performance.now() < fastUntil) => {
       const groups = new Map<Element | null, HTMLElement[]>();
       for (const block of blocks) {
         if (!waiting.has(block)) continue;
@@ -176,26 +190,30 @@
         group.sort((a, b) => starts.get(a)! - starts.get(b)!);
         let delay = 0;
         group.forEach((block, i) => {
-          if (i > 0) delay += Math.min(starts.get(block)! - starts.get(group[i - 1])!, cap / group.length);
+          if (i > 0 && !quick) delay += Math.min(starts.get(block)! - starts.get(group[i - 1])!, cap / group.length);
           forget(block);
           block.style.setProperty('--reveal-delay', `${delay}ms`);
+          if (quick) {
+            hurried.add(block);
+            block.style.setProperty('--reveal-fade', `${fade / 2}ms`);
+          }
           block.dataset.revealState = 'shown';
           // By time, not transitionend: a piece hidden mid-entrance never fires one. The calendar's last
           // column starts up to the cap later.
           const spread = block.dataset.reveal === 'calendar' ? cap : 0;
-          window.setTimeout(() => played(block), delay + fade + spread + 50);
+          window.setTimeout(() => played(block), delay + (quick ? fade / 2 : fade) + spread + 50);
         });
       }
     };
 
     /** How far up from the bottom edge a piece's top starts it, in screen heights. */
-    const LINE = 0.08;
+    const LINE = 0.03;
     /** How far up it counts as on screen, once the page is still or moving fast. */
-    const EDGE = 0.04;
+    const EDGE = 0.01;
     /** The page is still after this long without scrolling (ms). */
-    const REST_MS = 150;
+    const REST_MS = 80;
     /** Fast is over this many screen heights a second, over the last 100 ms of scrolling. */
-    const FAST = 3;
+    const FAST = 2;
     /** A click on an in-page link or a hash change counts as fast for this long (ms). */
     const JUMP_MS = 1000;
 
@@ -220,6 +238,7 @@
         if ((Math.abs(now.y - from.y) / span) * 1000 > FAST * window.innerHeight) {
           fastUntil = Math.max(fastUntil, now.t + 100);
           play(reached);
+          hurry();
         }
         settle();
       },
@@ -243,7 +262,7 @@
         (entries) => arrived(entries.filter((entry) => entry.isIntersecting).map((entry) => entry.target as HTMLElement)),
         { rootMargin: `100000px 0px ${-100 * up}% 0px` },
       );
-    const atLine = watch(LINE, play);
+    const atLine = watch(LINE, (blocks) => play(blocks));
     const onScreen = watch(EDGE, (blocks) => {
       for (const block of blocks) if (waiting.has(block)) reached.add(block);
       if (performance.now() < fastUntil) play(reached);

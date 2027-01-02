@@ -11,10 +11,10 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { cwd } from 'node:process';
 import { parse } from 'yaml';
-import { contrast, darkenTo, lightenTo } from './color-math';
+import { contrast, darkenTo, fromOklch, hex, lightenTo, oklch, rgb } from './color-math';
 import { extractPalette } from './image-palette';
 import { AUTO, CUSTOM, MATCH_ACCENT, choiceLabel, colorFields } from './project-colors';
-import { cardBackground, lightShimmerContrast, lightTitleBackground, shimmerContrast, titleBackground, type Glare } from './shimmer';
+import { cardBackground, lightShimmerContrast, lightTitleBackground, shimmerContrast, textBackground, titleBackground, type Glare } from './shimmer';
 import { color, lightColor, projectPresets, translucent } from './tokens';
 
 /** UI colors on the card (its accent: the ring, the tags' borders) need 3:1 (WCAG 1.4.11). */
@@ -69,15 +69,22 @@ export async function imageColors(project: CollectionEntry<'projects'>): Promise
   return cache.get(path)!;
 }
 
+/** The least a glare may be: under this, hovering a card hardly lights it. */
+const MIN_GLARE = 0.03;
+
 /**
- * A glare for any color, by the rule the preset glares follow (tokens.css): the largest 0.5% step, 7%
- * at most, that keeps the GitHub label (the darkest fixed text on a card) at 4.75:1 on the model's
- * brightest hovered card. It reproduces the measured violet, pink, orange and rose glares.
+ * A glare for any color, by the rule the preset glares follow (tokens.css): the largest 0.5% step, 7% at most,
+ * that keeps 4.5:1 for the card's gray text (the role line, the highest of it) and for the GitHub label in its
+ * green. That label is the darkest text on a card, and only while the pointer is on it, so for a bright color it
+ * gives way at MIN_GLARE; the gray text never does.
  */
 export function glareAlpha(hex: string): number {
   let alpha = 0;
   for (let step = 1; step <= 14; step++) {
-    if (contrast(color('github'), titleBackground({ hex, alpha: step / 200 })) >= 4.75) alpha = step / 200;
+    const glare = { hex, alpha: step / 200 };
+    const gray = contrast(color('text-subtle'), textBackground(glare, 0.25)) >= 4.5;
+    const green = contrast(color('github'), textBackground(glare, 0.5)) >= 4.5;
+    if (gray && (green || glare.alpha <= MIN_GLARE)) alpha = glare.alpha;
   }
   return alpha;
 }
@@ -106,10 +113,16 @@ export interface LightCardColors {
 /** The glare's peak in the light theme: a soft tint. */
 const LIGHT_GLARE = 0.1;
 /** The accent in the light theme: deeper than the 3:1 it needs, so a frame holds its color against the cream. */
-const LIGHT_ACCENT = 4.5;
+const LIGHT_ACCENT = 6;
+/** The most chroma a card's color keeps there: past it, a screen color glares on paper. */
+const LIGHT_CHROMA = 0.19;
+const inked = (c: string) => {
+  const [L, C, h] = oklch(rgb(c));
+  return hex(fromOklch([L, Math.min(C, LIGHT_CHROMA), h]));
+};
 
 export interface CardColors {
-  /** The same picks for the light theme, each darkened in OKLCH just enough, hue kept. */
+  /** The same picks for the light theme: calmer where they're very vivid, then darkened in OKLCH just enough, hue kept. */
   light: LightCardColors;
   accent: CardColor;
   shimmerFrom: CardColor;
@@ -210,10 +223,10 @@ async function resolve(project: CollectionEntry<'projects'>): Promise<CardColors
     if (choice === CUSTOM) return data[field.hex]!.toLowerCase();
     return image[choice === AUTO ? 0 : Number(choice.slice('image-'.length)) - 1].raw;
   };
-  const rawAccent = original(accentField);
+  const rawAccent = inked(original(accentField));
   const lightGlare = { hex: darkenTo(rawAccent, lightColor('bg'), LIGHT_ACCENT), alpha: LIGHT_GLARE };
   const lightTitle = lightTitleBackground(lightGlare);
-  const rawBand = [original(fromField, rawAccent), original(toField, rawAccent)];
+  const rawBand = [original(fromField, rawAccent), original(toField, rawAccent)].map(inked);
   let lightBand = ['', ''];
   for (let target = SHIMMER_CONTRAST; target < 21; target += 0.05) {
     lightBand = rawBand.map((c) => darkenTo(c, lightTitle, target));

@@ -32,6 +32,7 @@
 - [x] Tilting project cards (feat/card-lean)
 - [x] Education card photo (feat/edu-background)
 - [x] Light mode (feat/light-mode)
+- [x] Fuller page (feat/fuller-page)
 
 ## Tweaks backlog
 Small polish items, worked in batches (one branch per batch, one commit per tweak). Nothing open.
@@ -468,6 +469,32 @@ Light mode (feat/light-mode):
 
 ## Decisions
 (date - decision - why)
+- 2027-01-02 - Fuller page, after the PR: the dark background is black again with its old surfaces, and its grid, squares and washes are fewer and fainter; the colors stay
+  (Aarush: it looked cluttered and unprofessional). Undoes 3 and 5, and reduces 4 in the dark only. Light mode keeps all of it, pixel for pixel. How much less is Claude's.
+- 2027-01-02 - Fuller page, after the PR: nothing in view turns gray on its way out (Aarush: the Experience section did, scrolling fast). A title leaves with its section's last piece,
+  pushed by the next, and content fades over 64 px, not 112. Fast scrolling plays entrances at twice the pace (Claude) - replaces "the full entrance at any speed".
+- 2027-01-02 - Fuller page, after the PR: the line under a title starts to fill a third of the screen from the top, and a project card takes the focus a third of the way up (Aarush:
+  both came too late). A card keeps the focus until its top is under the header (Claude) - otherwise the Projects link landed on the first card already leaning.
+- 2027-01-02 - Fuller page, after the PR: the All projects menu's background is 72% black in the dark (60) and 92% cream in the light (82) (Aarush; the numbers are Claude's).
+- 2027-01-02 - Fuller page: suggestions 1 to 8, 10 and 11 accepted, none declined (Aarush; the design, values and code are his). There is no 9: the large name at the
+  bottom stays gray. Each is its own commit.
+- 2027-01-02 - Fuller page, 1: new section colors, calendar colors and light card colors in both themes (Aarush) - pink and aqua were neon on black, and blue, teal and
+  magenta cold on cream. His exception to the locked colors, as are 2, 3, 5, 6 and 8. The amber preset stays.
+- 2027-01-02 - Fuller page, 2: deeper ink and whiter cards in light mode (Aarush).
+- 2027-01-02 - Fuller page, 3: the background is #0d0c12, not pure black, and the surfaces follow (Aarush) - replaces M9c's black. The link preview was rebuilt with it.
+- 2027-01-02 - Fuller page, 4: six patches of grid and a few colored squares in the margins; they don't move (Aarush).
+- 2027-01-02 - Fuller page, 4: the squares start 36rem from the center, not 34, and a column the screen would cut isn't drawn (Claude) - 34rem is halfway between two
+  lines of the hero's grid, so a line ran through each square. They're placed three times, not repeated: Chrome blurred them.
+- 2027-01-02 - Fuller page, 5: stronger washes in dark mode (Aarush).
+- 2027-01-02 - Fuller page, 6: section titles are in their section's color (Aarush). The All projects menu's title keeps the text color (Claude) - it's inside the Projects
+  section, but it turns into the header's name.
+- 2027-01-02 - Fuller page, 7: large outlined numbers beside the titles from 1024 px, hidden from screen readers (Aarush).
+- 2027-01-02 - Fuller page, 8: each project card is tinted with its own color (Aarush).
+- 2027-01-02 - Fuller page, 8: the glare rule looks at where a card's text sits, and never goes under 3% for its sake, except for the gray text (Claude) - the old rule gave
+  both projects a 0% glare on the lighter cards, so hovering lost its light. They have 4 and 3.5% (6.5 and 7). The presets' glares follow the rule too.
+- 2027-01-02 - Fuller page, 8: the dark menu's card tint is 86%, not 82 (Claude) - over the RoomMate screenshot gray text had 4.40:1.
+- 2027-01-02 - Fuller page, 10: the gap between sections is two thirds of what it was, from 1024 px (Aarush).
+- 2027-01-02 - Fuller page, 11: entrances take 0.5 s and start 3% up or 80 ms after a stop; waiting titles and cards dim less (Aarush).
 - 2027-01-02 - Light mode: a light theme on cream, and the end of "A cream light theme comes later. Don't build it" (Aarush) - its colors are his, in
   the light block of `tokens.css`. The dark colors stay locked as they are, and any new color needs a value in both.
 - 2027-01-02 - Light mode: the grid is cream on cream, with no washes and no color in the pointer's glow (Aarush).

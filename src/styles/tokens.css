@@ -23,30 +23,31 @@
   --container-*: initial;
   --font-serif: initial;
 
-  /* Color (DESIGN.md 8.3). Dark only. Neutrals and accents are site 3's; the purple is the main
-     accent, and the three supporting accents feed gradients, the grid glow and eyebrows. The page
-     itself is black, with faint washes at its edges (--wash below). */
+  /* Color (DESIGN.md 8.3). The dark theme's values. The text colors are site 3's; the accents keep its hue
+     families in calmer shades (Fuller page): the purple is the main accent, and the supporting accents feed
+     gradients, the grid glow and the section colors. The page is black, with faint washes at its edges (--wash
+     below). */
   --color-bg: #000000;
   --color-surface: #191917;
   --color-surface-hover: #22221f;
   --color-border: #323228;
   --color-border-strong: #6b6b5a;
-  /* The project cards' resting outline (polish 2k): one even 1 px line on black, opaque so the glass's
-     sheen and the blurred page behind can't tint it. Neutral, at the level of the M9c card border. */
+  /* The project cards' resting outline (polish 2k): one even 1 px line, opaque so the glass's sheen and the
+     blurred page behind can't tint it. */
   --color-border-card: #2e2e2e;
   --color-text: #ffffe3;
   /* A warm gray (color system): #d1d1d1's lightness at the cream text's hue, so the most-used text color
      sits with the cream and the olive neutrals instead of reading cool beside them. */
   --color-text-muted: #d2d2c8; /* .861 .014 107 */
   --color-text-subtle: #9a9a8b;
-  --color-accent: #a374ff;
-  --color-accent-2: #18a0fb;
-  --color-accent-3: #17f1d1;
-  --color-accent-4: #ee46d3;
-  /* Contact's section color (color system): the amber preset, so each of the five sections owns one
-     hue (Experience accent, Projects -2, Stack -3, Activity -4, Contact -5). Eyebrow only: it stays
-     out of the brand gradient and the cursor glow. 11.03:1 on black, 7.85 on a lit line. */
-  --color-accent-5: var(--color-project-amber);
+  --color-accent: #a884ff;
+  --color-accent-2: #52a9fe;
+  --color-accent-3: #35dcab;
+  --color-accent-4: #f35fc0;
+  /* Contact's section color (color system), so each of the five sections owns one hue (Experience accent,
+     Projects -2, Stack -3, Activity -4, Contact -5). It stays out of the brand gradient and the cursor glow.
+     Its own amber since Fuller page; the amber preset keeps #f9ad26. */
+  --color-accent-5: #fda43a;
   --color-link-hover: var(--color-accent-2);
   --color-cta: var(--color-accent-2);
   --color-on-cta: #0e100f;
@@ -58,9 +59,9 @@
   /* Project color presets (DESIGN.md 8.15, 8.37): the named colors a project's accent and title
      shimmer can pick in Pages CMS, in this order (round the hue wheel from violet). This block is the
      list: the content schema, the CMS selects (cms:check) and /preview/colors read the names from it.
-     A card's accent tints only its glare, ring and tags, never its links. Every preset clears 5:1 on
-     the brightest card and 4.5:1 as shimmer text over its own glare (polish 2g), any hue allowed.
-     Violet, blue, aqua and pink are site 3's accents, orange its --borange; rose sits between pink
+     A card's accent tints only its glare, ring and tags, never its links. Every preset clears 4.5:1
+     on the brightest card, any hue allowed; as shimmer text the build lightens indigo a little.
+     Violet, blue, aqua and pink are the section accents, orange site 3's --borange; rose sits between pink
      and orange (OKLCH L .70, C .19, h 20). The rest are OKLCH L/C/h as noted (polish 2g). */
   --color-project-violet: var(--color-accent);
   --color-project-indigo: #7c8cff; /* .68 .17 275 */
@@ -81,12 +82,12 @@
   --color-project-orchid: #dc81f0; /* .74 .18 320 */
   --color-project-lavender: #c8b7ff; /* .82 .10 295 */
 
-  /* Live demo fills (FillLink, 8.15): a light sky blue (OKLCH L .80, C .10, h 250), at least .12 apart
-     (OKLab) from every accent (.136 from accent-2) and 9.50:1 on surface, so its label can take it. */
+  /* Live demo fills (FillLink, 8.15): a light sky blue (OKLCH L .80, C .10, h 250), 9.41:1 on surface, so its
+     label can take it. */
   --color-demo: #8cc3fc;
 
-  /* Brand fills for the GitHub and LinkedIn icons (SocialLink, 3.3). Both clear 3:1 on bg (5.94 and
-     3.36), where every SocialLink sits, so the lighter variants (#3fb950, #70b5f9) aren't needed. */
+  /* Brand fills for the GitHub and LinkedIn icons (SocialLink, 3.3). Both clear 3:1 on bg (6.53 and
+     3.69), where every SocialLink sits, so the lighter variants (#3fb950, #70b5f9) aren't needed. */
   --color-github: #2da44e;
   --color-linkedin: #0a66c2;
 
@@ -104,10 +105,10 @@
 
   /* GitHub calendar levels 0-4, violet over surface (2.2). */
   --color-gh-0: #262622;
-  --color-gh-1: #3c3051;
-  --color-gh-2: #5e478b;
-  --color-gh-3: #815dc5;
-  --color-gh-4: #a374ff;
+  --color-gh-1: #3d3253;
+  --color-gh-2: #60498f;
+  --color-gh-3: #8463c9;
+  --color-gh-4: #a884ff;
 
   /* The brand gradient (8.4): favicon bar, OG rule. */
   --gradient-brand: linear-gradient(
@@ -123,8 +124,17 @@
   --grid-size: 4rem;
   /* The hero's own grid lines. */
   --grid-hero: var(--color-border);
-  /* The grid only shows in the hero (its own, full --color-border lines, grid-backdrop in global.css)
-     and inside the cursor window, where each lit line is this faint line under the glow color. */
+  /* Patches of it down the page, fainter, and a few filled squares in the margins in the color of the section
+     beside them (Fuller page, Background.astro): their strength and colors. */
+  --grid-scatter: #1a1a17;
+  --cell-strength: 9%;
+  --cell-1: var(--color-accent);
+  --cell-2: var(--color-accent-2);
+  --cell-3: var(--color-accent-3);
+  --cell-4: var(--color-accent-4);
+  --cell-5: var(--color-accent-5);
+  /* The rest of the grid only shows inside the cursor window, where each lit line is this faint line under the
+     glow color. */
   --grid-line: color-mix(in srgb, var(--color-border) 22%, transparent);
   /* The cursor window: 500 px across (M9b; 700 in M9a). Its lit lines and soft fill take a color from
      a ramp in hue order, pink - purple - blue - cyan (M9c), each at the alpha that gives it the same
@@ -150,13 +160,13 @@
     rgb(0 0 0 / 0.104) 87%,
     transparent
   );
-  /* The page's washes (Background.astro): the section colors, very faint, each at the alpha that gives it
+  /* The page's washes (Background.astro): the section colors, faint, each at the alpha that gives it
      about the same brightness as the others. Peak strength, at the page's edge. */
-  --wash-violet: color-mix(in srgb, var(--color-accent) 10%, transparent);
-  --wash-blue: color-mix(in srgb, var(--color-accent-2) 10%, transparent);
-  --wash-aqua: color-mix(in srgb, var(--color-accent-3) 6.5%, transparent);
-  --wash-pink: color-mix(in srgb, var(--color-accent-4) 10%, transparent);
-  --wash-amber: color-mix(in srgb, var(--color-accent-5) 7%, transparent);
+  --wash-violet: color-mix(in srgb, var(--color-accent) 9%, transparent);
+  --wash-blue: color-mix(in srgb, var(--color-accent-2) 9%, transparent);
+  --wash-aqua: color-mix(in srgb, var(--color-accent-3) 5.5%, transparent);
+  --wash-pink: color-mix(in srgb, var(--color-accent-4) 7.5%, transparent);
+  --wash-amber: color-mix(in srgb, var(--color-accent-5) 5.5%, transparent);
   /* Their mask: the film grain below as alpha, mostly solid. Only its alpha matters. */
   --wash-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .8 .8 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   /* Film grain for the header glass and the frost: a gray fractal-noise tile, blended with overlay,
@@ -201,40 +211,38 @@
   --glass-card-glint: linear-gradient(to bottom right, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 35%);
   /* Without backdrop-filter support: the M9c card frost's surface at 90%. */
   --glass-card-solid: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  /* A project card's own color over its glass at rest (Fuller page, ProjectCard). lib/shimmer.ts reads it. */
+  --card-tint: 8%;
   /* Under the sheen of the All projects menu's cards (8.21): darkens the blurred page behind them, so every text
      color keeps 4.5:1 even over a bright project image, and the frost still shows. */
-  --glass-card-tint-menu: color-mix(in srgb, var(--color-bg) 65%, transparent);
+  --glass-card-tint-menu: color-mix(in srgb, var(--color-bg) 86%, transparent);
   /* The All projects overlay's backdrop (8.21): the page behind, blurred and darkened. With it open,
      the page can't be hovered, so the hovered card's blur never runs at the same time. */
-  --overlay-tint: color-mix(in srgb, var(--color-bg) 60%, transparent);
+  --overlay-tint: color-mix(in srgb, var(--color-bg) 72%, transparent);
   --overlay-blur: 16px;
 
-  /* Each project preset's glare (8.15): the spotlight's peak alpha, screen-blended over the hovered
-     card. The first five were measured on rendered pixels (qa/m9b/contrast.mjs: the brightest 2%
-     behind each text, frost and grain included) so the darkest text that can sit on it (the title
-     shimmer's purple and pink, the GitHub label, L ~.275) keeps 4.5:1 at the peak; 80-90% of each
-     limit (violet 7.0, pink 7.9, aqua 5.3, orange 6.1%; rose taken as violet's). The others (polish
-     2g) follow the rule those four land on in the build's card model: the largest 0.5% step that
-     keeps the GitHub label at 4.75:1 there, 7% at most (src/lib/card-colors.ts; image and custom
-     colors get the same rule at build time). */
-  --glare-violet: color-mix(in srgb, var(--color-project-violet) 6%, transparent);
-  --glare-indigo: color-mix(in srgb, var(--color-project-indigo) 6%, transparent);
-  --glare-blue: color-mix(in srgb, var(--color-project-blue) 5.5%, transparent);
+  /* Each project preset's glare (8.15): the spotlight's peak alpha, screen-blended over the hovered card. By the
+     rule in src/lib/card-colors.ts (glareAlpha; image and custom colors get it at build time): the largest 0.5% step
+     that keeps the card's gray text at 4.5:1 and GitHub's green label too, where the color leaves it room above 3%.
+     It counts the card's own tint (--card-tint), which is under the glare. */
+  --glare-violet: color-mix(in srgb, var(--color-project-violet) 7%, transparent);
+  --glare-indigo: color-mix(in srgb, var(--color-project-indigo) 7%, transparent);
+  --glare-blue: color-mix(in srgb, var(--color-project-blue) 6.5%, transparent);
   --glare-sky: color-mix(in srgb, var(--color-project-sky) 4.5%, transparent);
-  --glare-ice: color-mix(in srgb, var(--color-project-ice) 3.5%, transparent);
-  --glare-cyan: color-mix(in srgb, var(--color-project-cyan) 4.5%, transparent);
-  --glare-teal: color-mix(in srgb, var(--color-project-teal) 5%, transparent);
+  --glare-ice: color-mix(in srgb, var(--color-project-ice) 3%, transparent);
+  --glare-cyan: color-mix(in srgb, var(--color-project-cyan) 5%, transparent);
+  --glare-teal: color-mix(in srgb, var(--color-project-teal) 6%, transparent);
   --glare-aqua: color-mix(in srgb, var(--color-project-aqua) 4.5%, transparent);
-  --glare-mint: color-mix(in srgb, var(--color-project-mint) 3.5%, transparent);
-  --glare-lime: color-mix(in srgb, var(--color-project-lime) 3.5%, transparent);
-  --glare-sunflower: color-mix(in srgb, var(--color-project-sunflower) 3.5%, transparent);
-  --glare-amber: color-mix(in srgb, var(--color-project-amber) 4.5%, transparent);
-  --glare-orange: color-mix(in srgb, var(--color-project-orange) 5%, transparent);
-  --glare-coral: color-mix(in srgb, var(--color-project-coral) 5.5%, transparent);
-  --glare-rose: color-mix(in srgb, var(--color-project-rose) 6%, transparent);
+  --glare-mint: color-mix(in srgb, var(--color-project-mint) 3%, transparent);
+  --glare-lime: color-mix(in srgb, var(--color-project-lime) 3%, transparent);
+  --glare-sunflower: color-mix(in srgb, var(--color-project-sunflower) 3%, transparent);
+  --glare-amber: color-mix(in srgb, var(--color-project-amber) 5%, transparent);
+  --glare-orange: color-mix(in srgb, var(--color-project-orange) 7%, transparent);
+  --glare-coral: color-mix(in srgb, var(--color-project-coral) 7%, transparent);
+  --glare-rose: color-mix(in srgb, var(--color-project-rose) 7%, transparent);
   --glare-pink: color-mix(in srgb, var(--color-project-pink) 7%, transparent);
-  --glare-orchid: color-mix(in srgb, var(--color-project-orchid) 5.5%, transparent);
-  --glare-lavender: color-mix(in srgb, var(--color-project-lavender) 4.5%, transparent);
+  --glare-orchid: color-mix(in srgb, var(--color-project-orchid) 7%, transparent);
+  --glare-lavender: color-mix(in srgb, var(--color-project-lavender) 4%, transparent);
 
   /* Project cards (DESIGN.md 8.15): the hover lift, the tags' lift, the image zoom and title grow
      (transform only), the pointer tilt's limit and depth, and the size of the title shimmer's
@@ -254,10 +262,10 @@
   --metric-drop: 0.1875rem;
 
   /* First-scroll entrances (DESIGN.md 8.39): every piece rises this far as it fades in, over --dur-slow
-     times the pace (0.84 s). The pace stretches the start times too; hovers and the hero intro keep the
+     times the pace (0.5 s). The pace stretches the start times too; hovers and the hero intro keep the
      plain tokens. */
-  --reveal-rise: 1.75rem;
-  --reveal-pace: 2;
+  --reveal-rise: 1rem;
+  --reveal-pace: 1.2;
   /* The All projects menu's cards rise this far as it opens (8.21). */
   --reveal-card-rise: 1rem;
   /* The first featured project's image is drawn 10% larger so its scroll parallax (4% of its height each
@@ -447,16 +455,18 @@
     --stage-title-max: 13.25rem;
     /* Room under a section's content for its title to hold, which is also the gap to the next section. svh, so
        Safari's toolbar never resizes the page. */
-    --stage-hold: clamp(12rem, 30svh, 18rem);
+    --stage-hold: clamp(8rem, 20svh, 12rem);
     /* What leaves fades over its last --stage-fade before --stage-top: the header, and below 1024 the title's
        row under it. */
     --stage-top: 8rem;
-    --stage-fade: 7rem;
-    /* A title fades out over this much scrolling, ending as the next section reaches its lower end. */
-    --stage-out: 5rem;
+    --stage-fade: 4rem;
+    /* The next title pushes one that's leaving, this far apart. It fades with its section's last piece. */
+    --stage-gap: 2rem;
     /* A waiting title brightens while its section's top goes from the first to the second, from the screen's top. */
-    --stage-in-start: 30rem;
-    --stage-in-end: 20rem;
+    --stage-in-start: 80svh;
+    --stage-in-end: 50svh;
+    /* The line under a title starts to fill once the title is this far from the screen's top. */
+    --stage-fill-start: 33.3svh;
 
     /* Motion (DESIGN.md 8.5), used by everything in 9a and 9b. Each duration has an -out partner,
        1.3x slower, for the way back (hover-out, close, drain). */
@@ -474,7 +484,7 @@
     --stagger-tile: 30ms;
     /* The longest any group of entrances may spread its starts over, whatever its count and pace (8.39):
        each step is min(its stagger, this / the group's size). The calendar's columns spread over it too. */
-    --stagger-cap: 320ms;
+    --stagger-cap: 140ms;
     /* The nav hover preview's per-letter step, and the time the nav color wave's front takes to cross
        the whole bar, first letter to last (8.9): one speed, so the longest wave ends by 400 ms. */
     --wave-step: 20ms;
@@ -491,39 +501,47 @@
   }
 
   /* Light theme: html[data-theme='light'], set before the first paint (Base.astro). Only colors change; every
-     token not listed here follows from these or is the same in both themes. The ground and the ink are warm
-     (cream #f8f6ef, near-black #24231e), and each section keeps its hue at one depth (OKLCH L .50 to .53), so
-     no section is louder than another and all of them pass 4.5:1 as text. src/lib/tokens.ts reads the
+     token not listed here follows from these or is the same in both themes. The ground and the ink are warm.
+     Each section keeps its color family in an ink that suits paper (Fuller page): each its own depth and
+     strength, all of them 4.5:1 and up as text. src/lib/tokens.ts reads the
      --color-* values here too: plain hex or var(--color-*), no project presets (their light versions are made at build
      time, lib/card-colors.ts). */
   :root[data-theme='light'] {
     --color-bg: #f8f6ef;
-    --color-surface: #fdfcf8;
+    --color-surface: #fffefb;
     --color-surface-hover: #ece8db;
-    --color-border: #dcd6c6;
+    --color-border: #cdc5b0;
     --color-border-strong: #8b8674;
-    --color-border-card: #e2ddcf;
-    --color-text: #24231e;
-    --color-text-muted: #545149;
-    --color-text-subtle: #6b675b;
-    --color-accent: #703dc6; /* .50 .20 295, violet */
-    --color-accent-2: #0465af; /* .50 .14 250, blue */
-    --color-accent-3: #00736a; /* .50 .10 185, teal */
-    --color-accent-4: #b12083; /* .52 .20 345, magenta */
-    --color-accent-5: #9c5400; /* .53 .13 60, burnt amber */
+    --color-border-card: #d6ceba;
+    --color-text: #15110b;
+    --color-text-muted: #413d34;
+    --color-text-subtle: #5c574b;
+    --color-accent: #6239ba; /* violet */
+    --color-accent-2: #1c5abe; /* blue */
+    --color-accent-3: #13724c; /* green */
+    --color-accent-4: #ba1f58; /* raspberry */
+    --color-accent-5: #a84600; /* burnt orange */
     --color-on-cta: #f8f6ef;
     --color-status: #007f38;
-    --color-demo: #0465af;
+    --color-demo: #1c5abe;
     --color-github: #1a7f37;
     --color-uva-blue-light: #232d4b;
     --color-gh-0: #e9e5d9;
-    --color-gh-1: #d3c5ef;
-    --color-gh-2: #b196e3;
-    --color-gh-3: #8d65d4;
-    --color-gh-4: #6231b5;
+    --color-gh-1: #ddd3ee;
+    --color-gh-2: #b9a4e0;
+    --color-gh-3: #8a67cb;
+    --color-gh-4: #562fa8;
 
-    /* The grid, in the hero and around the pointer: a slightly darker cream, no color. */
+    /* The grid, in the hero and around the pointer: a slightly darker cream; only the margins' squares have color. */
     --grid-hero: #e6e0d1;
+    --grid-scatter: #e6e0d1;
+    /* Brighter than the section colors: a deep color this thin turns gray on cream. */
+    --cell-strength: 17%;
+    --cell-1: #8b5cf6;
+    --cell-2: #3b82f6;
+    --cell-3: #10b981;
+    --cell-4: #ec4899;
+    --cell-5: #f97316;
     --grid-line: transparent;
     --glow-line-pink: #e2dccb;
     --glow-line-purple: #e2dccb;
@@ -544,17 +562,20 @@
     --frost-highlight: rgb(255 255 255 / 0.9);
     --frost-grain-opacity: 0.06;
     --grain-opacity: 0.08;
-    --glass-card-sheen: linear-gradient(to bottom right, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.45));
+    /* The same as LIGHT_TINT in lib/shimmer.ts. */
+    --card-tint: 8%;
+    /* White enough to keep that tint clean on cream. */
+    --glass-card-sheen: linear-gradient(to bottom right, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.7));
     --glass-card-grain-opacity: 0.02;
     --glass-card-tint-menu: color-mix(in srgb, var(--color-bg) 78%, transparent);
-    --overlay-tint: color-mix(in srgb, var(--color-bg) 82%, transparent);
+    --overlay-tint: color-mix(in srgb, var(--color-bg) 92%, transparent);
     --glare-blend: multiply;
 
     /* Shadows: warm and light, never gray. */
     --shadow-overlay: 0 8px 24px rgb(74 62 34 / 0.1);
     --shadow-glass: 0 6px 20px rgb(74 62 34 / 0.05);
     --shadow-frost: 0 4px 12px rgb(74 62 34 / 0.05);
-    --shadow-glass-card: 0 14px 32px -12px rgb(74 62 34 / 0.16), 0 2px 6px rgb(74 62 34 / 0.05);
+    --shadow-glass-card: 0 18px 36px -14px rgb(74 62 34 / 0.26), 0 2px 6px rgb(74 62 34 / 0.08);
   }
 
   @media (width >= 40rem) {

@@ -387,6 +387,11 @@ html[data-scroll-lock] body {
   display: none;
 }
 
+/* Each section's title is in its color. (Not every h2 in it: the All projects menu is inside Projects.) */
+.stage-title h2 {
+  color: var(--section-accent);
+}
+
 @media screen and (height >= 40rem) {
   /* A nav link lands a title exactly where it pins. */
   .stage {
@@ -445,6 +450,24 @@ html[data-scroll-lock] body {
     width: 2px;
     margin-top: 1.25rem;
     background-color: var(--color-border);
+  }
+
+  /* The section's number, drawn beside its line. Decoration, so it has no text node. */
+  .stage {
+    counter-increment: stage;
+  }
+
+  .stage-line::before {
+    content: counter(stage, decimal-leading-zero);
+    content: counter(stage, decimal-leading-zero) / '';
+    position: absolute;
+    bottom: 0;
+    left: 1.25rem;
+    font: 700 6.5rem / 0.76 var(--font-display);
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--section-accent);
+    opacity: 0.5;
   }
 
   .stage-line::after {
@@ -515,14 +538,14 @@ html[data-scroll-lock] body {
       /* Not on the last one: the page can end mid-fade. Taller screens end the page sooner, so the same goes
          there for the one before it (below), and past 112rem for all: the next title pushes those away. */
       .stage[data-hold]:not([data-last]) > .stage-title {
-        margin-bottom: 0;
+        margin-bottom: var(--stage-gap);
         animation-name: stage-leave;
         animation-duration: 1ms;
         animation-timing-function: linear;
         animation-fill-mode: forwards;
         animation-timeline: --stage;
-        animation-range: exit-crossing calc(100% - var(--stage-pin) - var(--stage-title-max) - var(--stage-out)) exit-crossing
-          calc(100% - var(--stage-pin) - var(--stage-title-max));
+        animation-range: exit-crossing calc(100% - var(--stage-hold) - var(--stage-top) - var(--stage-fade)) exit-crossing
+          calc(100% - var(--stage-hold) - var(--stage-top));
       }
 
       @media (height >= 68rem) {
@@ -539,15 +562,16 @@ html[data-scroll-lock] body {
         }
       }
 
-      /* The line fills from the moment the title pins until it starts to fade. */
+      /* The line fills from a third of the screen below the top, a little before the title pins, until the next
+         title starts to push it. */
       .stage-line::after {
         animation-name: stage-fill;
         animation-duration: 1ms;
         animation-timing-function: linear;
         animation-fill-mode: both;
         animation-timeline: --stage;
-        animation-range: exit-crossing calc(var(--stage-pad) - var(--stage-pin)) exit-crossing
-          calc(100% - var(--stage-pin) - var(--stage-title-max) - var(--stage-out));
+        animation-range: exit-crossing calc(var(--stage-pad) - var(--stage-fill-start)) exit-crossing
+          calc(100% - var(--stage-pin) - var(--stage-title-max) - var(--stage-gap));
       }
     }
   }
@@ -568,7 +592,7 @@ html[data-scroll-lock] body {
 
 @keyframes stage-arrive {
   from {
-    opacity: 0.3;
+    opacity: 0.65;
   }
   to {
     opacity: 1;

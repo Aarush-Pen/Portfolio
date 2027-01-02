@@ -5,11 +5,11 @@
  * hovered card's title can have; src/lib/card-colors.ts lightens the pair until every frame has 4.5:1
  * (WCAG AA for normal text), and measures the accent's 3:1 on the card before the glare.
  *
- * The background is modeled the way browsers composite, in sRGB, from the tokens: black page (the
+ * The background is modeled the way browsers composite, in sRGB, from the tokens: the page (the
  * edge washes, DESIGN.md 8.6, aren't modeled: cards measure the same with them), the
  * cursor glow's brightest spot behind the card while it's hovered (its soft fill, plus two crossing lit
  * lines as the glass's blur leaves them, below), the glass's sheen at its brightest (the top-left
- * corner's), the grain's specks taken as white, then the accent glare's peak, screen-blended. The text itself isn't lightened by the
+ * corner's), the grain's specks taken as white, the card's own tint, then the accent glare's peak, screen-blended. The text itself isn't lightened by the
  * glare here, so the model errs on the safe side. qa/polish-2a/contrast.mjs checks it against rendered
  * pixels.
  */
@@ -36,9 +36,16 @@ const blurredLine = () => 1 / (Math.sqrt(2 * Math.PI) * parseFloat(token('glass-
  * the sheen's brightest corner and the grain, before any glare. The card colors' 3:1 is measured on it.
  */
 export function cardBackground(): string {
-  // The page: black, plus the glow's brightest spot under the glass (the soft fill and two crossing
-  // lit lines, blurred), whichever color.
-  const page = (['pink', 'purple', 'blue', 'cyan'] as const)
+  const white: Rgb = [1, 1, 1];
+  const sheen = parseFloat(token('glass-card-sheen-start'));
+  const grain = parseFloat(token('glass-card-grain-opacity'));
+  return hex(over(over(litPage(), white, sheen), white, grain));
+}
+
+/** The page under a card: the glow's brightest spot under the glass (the soft fill and two crossing lit lines,
+    blurred), whichever color. */
+const litPage = (): Rgb =>
+  (['pink', 'purple', 'blue', 'cyan'] as const)
     .map((name) => {
       const fill = translucent(`glow-fill-${name}`);
       const line = translucent(`glow-line-${name}`);
@@ -46,11 +53,6 @@ export function cardBackground(): string {
       return over(over(rgb(color('bg')), rgb(fill.hex), fill.alpha), rgb(line.hex), lit);
     })
     .sort((a, b) => lum(b) - lum(a))[0];
-  const white: Rgb = [1, 1, 1];
-  const sheen = parseFloat(token('glass-card-sheen-start'));
-  const grain = parseFloat(token('glass-card-grain-opacity'));
-  return hex(over(over(page, white, sheen), white, grain));
-}
 
 /** A glare: its color and peak alpha (0-1). */
 export interface Glare {
@@ -58,9 +60,24 @@ export interface Glare {
   alpha: number;
 }
 
-/** The brightest background behind a hovered card's title: the card, with the glare's peak screen-blended. */
+/** The brightest background behind a hovered card's title: the tinted card, with the glare's peak screen-blended. */
 export function titleBackground(glare: Glare): string {
-  return hex(screen(rgb(cardBackground()), rgb(glare.hex), glare.alpha));
+  // The card's own tint (--card-tint) is under the glare.
+  const card = over(rgb(cardBackground()), rgb(glare.hex), parseFloat(token('card-tint')) / 100);
+  return hex(screen(card, rgb(glare.hex), glare.alpha));
+}
+
+/**
+ * What a hovered card's text really sits on, `at` of the way from the glass's brightest corner (0) to its
+ * darkest (1): the sheen there, the grain as the gray it averages to, the card's own tint and the glare's peak.
+ * Within about 0.1 of the drawn contrast (qa/fuller-page/glare.mjs).
+ */
+export function textBackground(glare: Glare, at: number): string {
+  const [start, end] = ['start', 'end'].map((side) => parseFloat(token(`glass-card-sheen-${side}`)));
+  const glass = over(litPage(), [1, 1, 1], start + (end - start) * at);
+  const card = over(glass, [0.5, 0.5, 0.5], parseFloat(token('glass-card-grain-opacity')));
+  const tinted = over(card, rgb(glare.hex), parseFloat(token('card-tint')) / 100);
+  return hex(screen(tinted, rgb(glare.hex), glare.alpha));
 }
 
 /** Every color the band puts on the title: text -> from -> to -> text, in OKLab, 32 steps each. */
@@ -84,9 +101,12 @@ export const shimmerContrast = (from: string, to: string, glare: Glare) =>
 export const lightShimmerContrast = (from: string, to: string, glare: Glare) =>
   bandContrast(from, to, lightTitleBackground(glare), lightColor('text'));
 
-/** The darkest background behind a hovered card's title in the light theme: the page's cream under the glare's peak. */
+/** The card's own tint in the light theme: the same as --card-tint in the light block of tokens.css. */
+const LIGHT_TINT = 0.08;
+
+/** The darkest background behind a hovered card's title in the light theme: the tinted cream under the glare's peak. */
 export function lightTitleBackground(glare: Glare): string {
-  const base = rgb(lightColor('bg'));
+  const base = over(rgb(lightColor('bg')), rgb(glare.hex), LIGHT_TINT);
   return hex(over(base, base.map((v, i) => v * rgb(glare.hex)[i]) as Rgb, glare.alpha));
 }
 

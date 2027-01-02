@@ -4,14 +4,14 @@
  * tech tags, and GitHub / live demo links, or a one-line reason when one is missing (hireability items
  * 4-5).
  *
- * At rest the card is frosted glass (polish 2a): the page behind blurs under a diagonal sheen, with an
- * edge brightest at the top-left. Hover (fine pointer) or keyboard focus inside plays a short sequence:
+ * At rest the card is frosted glass (polish 2a): the page behind blurs under a diagonal sheen and a little of
+ * the card's own color (Fuller page), which its edge takes too. Hover (fine pointer) or keyboard focus inside plays a short sequence:
  * at 0 the card lifts 4 px, the accent ring and the accent glare (a soft light over the card, the image
  * included) fade in and the image starts to zoom 4% in its frame, slowing down along with the tilt; at 60 ms
  * the title grows 4% and the card's shimmer sweeps through it once; from 160 ms the tags lift, 40 ms apart.
  * The pointer also tilts the card toward it (6° at most) with the glare following, and pulls the links a
  * few px (the script below, on the shared pointer loop). The card's accent tints only the
- * glare, the ring and the tags; the links keep their brand fills. Only transform and opacity move,
+ * glass, the glare, the ring and the tags; the links keep their brand fills. Only transform and opacity move,
  * plus the shimmer's background-position and the link fills, so nothing shifts.
  *
  * Lite (All projects, 8.21): the card lifts, its accent ring and glare fade in (the glare at its
@@ -177,6 +177,7 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
     --card-glare: var(--dark-glare);
     --shimmer-from: var(--dark-from);
     --shimmer-to: var(--dark-to);
+    --card-outline: var(--color-border-card);
     --on: 0;
     --card-fast: var(--dur-fast-out);
     --card-base: var(--dur-base-out);
@@ -230,6 +231,12 @@ const imageSizes = sizes ?? '(min-width: 48rem) 352px, (min-width: 40rem) calc(5
     inset: -1px;
     z-index: -1;
     border-radius: var(--radius-md);
+    /* A little of the card's own color at rest. */
+    --color-border-card: color-mix(in srgb, var(--card-accent) 45%, var(--card-outline));
+    /* From the brighter set in both themes: the deep one turns gray this thin. */
+    --tint: color-mix(in srgb, var(--dark-accent) var(--card-tint), transparent);
+    /* A layer, not the background color: the All projects menu sets that. */
+    background-image: linear-gradient(var(--tint) 0 0), var(--glass-card-sheen);
   }
 
   .card-glare-clip {
