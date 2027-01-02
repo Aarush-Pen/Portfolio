@@ -60,7 +60,7 @@
      shimmer can pick in Pages CMS, in this order (round the hue wheel from violet). This block is the
      list: the content schema, the CMS selects (cms:check) and /preview/colors read the names from it.
      A card's accent tints only its glare, ring and tags, never its links. Every preset clears 4.5:1
-     on the brightest card, any hue allowed; as shimmer text the build lightens the darkest four a little.
+     on the brightest card, any hue allowed; as shimmer text the build lightens indigo a little.
      Violet, blue, aqua and pink are the section accents, orange site 3's --borange; rose sits between pink
      and orange (OKLCH L .70, C .19, h 20). The rest are OKLCH L/C/h as noted (polish 2g). */
   --color-project-violet: var(--color-accent);

@@ -27,10 +27,10 @@ Personal portfolio. Astro + Tailwind CSS, static output, deployed on Vercel from
   Another, mine (Background washes milestone): the five `--wash` tokens, the faint section colors at the
   page's edges. They stand still: no breathing glow, no page grain.
   More, mine (Fuller page milestone), locked again as they are now: the five section colors and the calendar's
-  in both themes, the softer black (`--color-bg` is #0d0c12) and its surfaces, the light theme's deeper ink and
-  whiter cards, the stronger `--wash` tokens, the grid patches and the margins' colored squares (`--grid-scatter`,
-  `--cell-*`), section titles in their section's color, and the outlined section numbers from 1024 (decoration:
-  not text, never read out).
+  in both themes, the light theme's deeper ink and whiter cards, the fainter `--wash` tokens, the grid patches
+  and the margins' colored squares (`--grid-scatter`, `--cell-*`), section titles in their section's color, and the outlined section numbers from 1024 (decoration:
+  not text, never read out). `--color-bg` stays #000000, and the dark theme's grid and squares stay quiet: fewer
+  and fainter than the light theme's.
 - Hero content is locked: same photo, words, links and intro.
 - Project card interactions are locked: everything in DESIGN.md 8.15, including tilt, lift, glare,
   ring, zoom, parallax, title growth, shimmer, tag lift, metric motions and magnet.

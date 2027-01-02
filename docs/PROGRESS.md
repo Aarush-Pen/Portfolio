@@ -469,6 +469,13 @@ Light mode (feat/light-mode):
 
 ## Decisions
 (date - decision - why)
+- 2027-01-02 - Fuller page, after the PR: the dark background is black again with its old surfaces, and its grid, squares and washes are fewer and fainter; the colors stay
+  (Aarush: it looked cluttered and unprofessional). Undoes 3 and 5, and reduces 4 in the dark only. Light mode keeps all of it, pixel for pixel. How much less is Claude's.
+- 2027-01-02 - Fuller page, after the PR: nothing in view turns gray on its way out (Aarush: the Experience section did, scrolling fast). A title leaves with its section's last piece,
+  pushed by the next, and content fades over 64 px, not 112. Fast scrolling plays entrances at twice the pace (Claude) - replaces "the full entrance at any speed".
+- 2027-01-02 - Fuller page, after the PR: the line under a title starts to fill a third of the screen from the top, and a project card takes the focus a third of the way up (Aarush:
+  both came too late). A card keeps the focus until its top is under the header (Claude) - otherwise the Projects link landed on the first card already leaning.
+- 2027-01-02 - Fuller page, after the PR: the All projects menu's background is 72% black in the dark (60) and 92% cream in the light (82) (Aarush; the numbers are Claude's).
 - 2027-01-02 - Fuller page: suggestions 1 to 8, 10 and 11 accepted, none declined (Aarush; the design, values and code are his). There is no 9: the large name at the
   bottom stays gray. Each is its own commit.
 - 2027-01-02 - Fuller page, 1: new section colors, calendar colors and light card colors in both themes (Aarush) - pink and aqua were neon on black, and blue, teal and
