@@ -97,7 +97,7 @@
   --color-uva-orange: #e57200;
 
   /* White plate behind experience logos with transparency (4.3); the light backdrop on
-     /preview/logos. The dark plate is --color-surface. */
+     /preview/logos. */
   --color-logo-light: #ffffff;
   /* The dark plate, for white logos: the same in both themes. */
   --color-logo-dark: #191917;

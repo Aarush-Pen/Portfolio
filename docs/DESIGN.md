@@ -80,10 +80,10 @@ footer + wordmark 3909-4250.
 
 Tokens live only in `src/styles/tokens.css` and the Tailwind theme. No raw hex in components.
 
-### 2.1 Color (dark only)
-Site 3 is dark only (no light variables, no `prefers-color-scheme` rule). We ship dark only in v1;
-a light theme is an open question in PROGRESS.md. M9a reorganized the accents (section 8.3 is the
-full palette); the rows below are kept current.
+### 2.1 Color (dark theme)
+Site 3 is dark only (no light variables, no `prefers-color-scheme` rule), and so was this site until the Light mode
+milestone. The values here are the dark theme's; the light theme's are in 8.58. Any new color needs a value in both.
+M9a reorganized the accents (section 8.3 is the full palette); the rows below are kept current.
 
 | Token | Value | Source | Use |
 |---|---|---|---|
@@ -152,7 +152,8 @@ Tech logos (M6) keep their own colors (Devicon "original" SVGs), so they aren't 
 recolored. They're decorative, but each must still be visible on its `surface` chip: at build time
 `src/lib/tech.ts` renders the logo at 64 px with sharp and counts the painted pixels under 1.5:1
 against `surface`. When that's more than half the logo, it sits on a white `--color-logo-light`
-plate. Measured on Devicon: visible logos have at most 11% (PostgreSQL's dark outline 11%, Docker 3%,
+plate. In the light theme the same count finds logos too pale for its chip, which get a dark `--color-logo-dark` plate (8.58).
+Measured on Devicon: visible logos have at most 11% (PostgreSQL's dark outline 11%, Docker 3%,
 the rest 0%); dark ones 83% and up (Astro 83%, Next.js 88%, Prisma and Three.js 100%). In the
 placeholder set only Astro gets the plate.
 
@@ -494,8 +495,10 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
   blur(12px)`), 1 px bottom border.
   - 1440/768: all links inline, `small` size, muted; the active item and the hover preview are the
     color wave's (M9a, 8.9).
-  - Below 768: the full name and the menu button, nothing else (Phone layout). Until then a compact Resume pill sat
-    between them, and below 360 the name was cut to its initials to make room.
+  - Below 768: the full name, the theme switch and the menu button, nothing else (Phone layout; the switch since Light mode).
+    Before Phone layout a compact Resume pill sat between them, and below 360 the name was cut to its initials to make room.
+  - Theme switch (Light mode, 8.58; `Header/ThemeToggle.astro`): a 44 px icon button at every width, between the nav and Resume,
+    and on phones right before the menu button. A moon in the dark theme, a sun in the light one. Only there with JavaScript.
 - Interactions: link color 150 ms; the section being read is `aria-current` and accent in the nav
   and the menu (3.3); the overlay shadow fades in over the first 64 px of scroll; Resume is the
   outline ResumeButton (sweep); menu dialog at <768 (below). The menu
@@ -511,7 +514,8 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
     `--ease-drawer`. Closed, the clip ends at the header's bottom edge.
   - **The header's strip** of the dialog is clear, so the real header and its bottom line show there throughout. The menu
     draws the same name and button on top, in the same place, and the header's own are off (`opacity: 0`) while it's up: nothing
-    changes when the dialog comes or goes.
+    changes when the dialog comes or goes. The theme switch has no copy in the menu: it fades out as the menu opens and back in
+    once it has closed.
   - **The icon** (`Header/MenuIcon.astro`, in both buttons): three bars, all drawn on the middle line and moved 5 px up and
     down, so they meet in the center of the X. They turn 45° with the panel; the middle one shrinks and fades in 150 ms.
   - **The links** drop 12 px into place and fade in one `--stagger` apart, from 75 ms in. Closing, they go together in 195 ms.
@@ -1020,7 +1024,7 @@ the top of the page. `--gradient-brand` stays for the favicon and the OG image (
 
 **9. SEO, icons and link previews** (M8)
 - `site` is `https://www.aarushpenmetsa.com` (the apex 308-redirects to www on Vercel).
-- Every page: title, description, `theme-color`, Open Graph (type, site name, locale, title,
+- Every page: title, description, `theme-color` (the page's color in the theme that's on, 8.58), Open Graph (type, site name, locale, title,
   description, url, image + type/size/alt) and Twitter (`summary_large_image`, title, description,
   image + alt). Indexable pages get a canonical URL and og:url; `noindex` pages (404, /styleguide until M11,
   /preview/) drop both.
@@ -1341,6 +1345,8 @@ through `getComputedStyle`; output and stitched captures in `reference/thegr8bin
 | `will-change` | ResumeButton keeps `will-change: transform` permanently (the M9 pill-shape fix) | Kept as the one exception to "only while interacting" (Aarush, M9a) |
 
 ### 8.3 Palette
+The dark theme's. The light theme gives the same tokens other values (8.58); tokens not listed there are the same in both.
+
 | Token | Value | Source | Use |
 |---|---|---|---|
 | `--color-bg` | `#000000` | M9c (was site 3's `--background` `#0e100f`) | Page: black, with faint washes at its edges (8.6) |
@@ -1477,6 +1483,9 @@ Rules:
   their entrance, 8.39). No layout shift.
 
 ### 8.6 Background (illuminated grid)
+This is the dark theme. On cream (8.58) there are no washes, the hero's grid is `--grid-hero`, and the cursor window only shows
+slightly darker cream lines: no color in them and no fill.
+
 `src/components/Background/Background.astro`, rendered by `Base.astro` on every page. The page is
 `--color-bg`, black `#000000` (M9c), with faint washes at its edges (Background washes, Aarush; they replace
 M9c's "no washes"). Still no breathing glow and no page grain. The layer holds the washes and the
@@ -1547,7 +1556,7 @@ scroll.
      width outside it, 7.5rem at least, so only the rim shows. (The pools stop shrinking at 750 px: with 16% alone a phone
      got twice a tablet's strength, and the strip's edge showed, 8.55.)
    - A page shorter than 110rem (the 404, /projects with a few projects) shows only violet and pink (`container-type: size` on `.bg`).
-   - Strength: the five `--wash` tokens, and nothing else. The later cream theme needs new values there only.
+   - Strength: the five `--wash` tokens, and nothing else. Dark theme only: on cream they read as stains, so there are none (8.58).
    - Smoothness: the element is a flat `--wash`, and its mask is the falloff times `--wash-grain` (the film grain as alpha).
      The grain breaks up the stripes soft gradients show near black. The falloff is in the mask, not in a gradient of the
      color: Firefox rounds such a faint gradient to whole levels before the mask, which left rings (8.55).
@@ -1636,6 +1645,8 @@ pixels (line maxima within 0.1). M9c re-ran it on black (`qa/m9c/palette-black.m
   color's numbers are unchanged; the floor is still accent-4 4.59 (model) / 4.52 (Chromium) on a lit pixel.
 
 ### 8.8 Glass and faux frost
+The dark theme's values. The light theme's tints, sheens and shadows are in 8.58; the blurs are the same.
+
 Until polish 2a at most three elements used `backdrop-filter` at once: the header (title bar), the
 mobile menu panel, and since M9c the one hovered project card. Polish 2a lifts that cap for the glass
 cards (Aarush's condition: only while 9c's stress test passes, 8.25): the education tile and every
@@ -4087,3 +4098,77 @@ The spec is in 4.3. Local production build, `qa/edu-background/`. (8.56 is the T
 - `diff.mjs`: the tool's card and the page's are the same picture.
 - `perf.mjs` (a full scroll at 4x CPU, headed Chrome at 120 Hz, in turns), frames over 12.5 ms: 5.0%, and 3.5 and 4.2% for main measured twice. No long
   tasks, none over 17.5 ms more often than main. No layout shift. The page is 78.1 KB gzipped (77.6); the photo is 86 KB, loaded lazily.
+
+### 8.58 Light theme (Light mode, feat/light-mode)
+Cream instead of black (Aarush). Only colors change: layout, content, fonts, spacing and motion are the same in both themes, and the dark
+theme is as it was. The light values are one block in `tokens.css`, `:root[data-theme='light']`; anything not listed there follows from
+it or is the same in both. `lightColor()` in `src/lib/tokens.ts` reads them at build time.
+
+**Colors.** The ground and the ink are warm. Each section keeps its hue, at about one depth (OKLCH L .50 to .53), so none is louder than another.
+Contrast on `bg` / `surface` / `surface-hover`:
+
+| Token | Light | Contrast | Use |
+|---|---|---|---|
+| `--color-bg` | `#f8f6ef` | | Page |
+| `--color-surface`, `-hover` | `#fdfcf8`, `#ece8db` | | Chips, cards; their hover |
+| `--color-text` | `#24231e` | 14.56 / 15.33 / 12.84 | What's cream white in the dark |
+| `--color-text-muted` | `#545149` | 7.33 / 7.72 / 6.46 | |
+| `--color-text-subtle` | `#6b675b` | 5.23 / 5.50 / 4.61 | |
+| `--color-accent` | `#703dc6` | 6.12 / 6.45 / 5.40 | Violet: Experience, focus ring, active nav |
+| `--color-accent-2` | `#0465af` | 5.57 / 5.87 / 4.92 | Blue: Projects, link hover. `--color-demo` too |
+| `--color-accent-3` | `#00736a` | 5.31 / 5.59 / 4.68 | Teal: Tech stack |
+| `--color-accent-4` | `#b12083` | 5.71 / 6.01 / 5.03 | Magenta: Activity |
+| `--color-accent-5` | `#9c5400` | 5.27 / 5.56 / 4.65 | Burnt amber: Contact |
+| `--color-github` | `#1a7f37` | 4.70 / 4.95 / 4.14 | GitHub fills |
+| `--color-status` | `#007f38` | 4.74 / 5.00 / 4.19 | The users metric's dot |
+| `--color-border-strong` | `#8b8674` | 3.37 / 3.55 / 2.97 | Control outlines (3:1) |
+| `--color-border`, `-card` | `#dcd6c6`, `#e2ddcf` | 1.34, 1.25 on `bg` | Decorative |
+| `--color-gh-0` to `-4` | `#e9e5d9` `#d3c5ef` `#b196e3` `#8d65d4` `#6231b5` | 1.16 to 7.40 on `bg` | Calendar; the low ones are also given as text, as in the dark (2.2) |
+| `--color-on-cta` | `#f8f6ef` | 6.12 on violet, 5.57 on blue | Text on accent fills |
+
+- **Background**: the hero's grid is `--grid-hero` `#e6e0d1`, and the cursor window lights `#e2dccb` lines. No fill, no color, no washes.
+- **Glass and frost** (8.8): cream tints under white sheens, with warm, light shadows. The header is 78% cream (55% black in the dark) and 89%
+  once scrolled, so a dark screenshot passing under it never takes its text under 4.5:1.
+- **Project cards**: each card carries both themes' colors, and its styles pick one. The light ones are made at build time (`card-colors.ts`) from
+  the same picks in Pages CMS, before the dark card's lightening: `darkenTo()` lowers the OKLCH lightness, hue kept, until the accent has 4.5:1 on cream
+  and every frame of the title's shimmer 4.5:1 on the hovered card. The glare is a 10% tint (`--glare-blend: multiply`; `screen` can't show on white).
+- **Education photo** (4.3): the same crop and blur, washed toward cream (`brightness(1.3) saturate(.65)`, 60% of the opacity its darkness setting
+  leaves), with a cream halo. Over a photo, `text-subtle` is `text-muted`.
+- **Tech logos**: one more than half under 1.12:1 on the light chip (a white logo) sits on a `--color-logo-dark` plate. None does today.
+
+**The switch** (4.1). One drawing: the sun's disc grows into the moon as a bite slides over it, and the rays turn in, over `--dur-slow-out` on
+`--ease-drawer`. Its name says what it does next, "Switch to light mode" or "Switch to dark mode".
+
+**How the theme is chosen** (the head script in `Base.astro`). `html[data-theme]` is set before the first paint, so no page opens in the other theme.
+- It's the visitor's own choice (`localStorage.theme`), or else the device's, which it then keeps following, also while the page is open.
+- Choosing the theme the device already has clears the choice, which goes back to following the device.
+- Other open tabs and pages from the back/forward cache follow. `theme-color` and `color-scheme` change with it. Without JavaScript the site is dark.
+
+**How it changes.** The whole page cross-fades once, as a picture (a view transition, `--dur-slow`), so no color's own transition runs at its own speed
+meanwhile; only the switch's icon moves. Under reduced motion, in a hidden tab, or without view transitions it changes at once.
+- While it fades, browsers send every click to `<html>`. So a click ends the fade and is passed on to the link or button under it, and ten fast
+  clicks count as ten. The switch goes by the theme last asked for, not the one drawn, which is a moment behind.
+
+**No light version**: the washes; the favicon; the link preview image (and /preview/og); /cms/, the Pages CMS tools. They look the same in both.
+
+**Measured** (local production build, `qa/light-mode/`; Chrome, WebKit 26.6 and Firefox 155 at 1440, 768, 390 and 320; main beside it)
+- `dark-same.mjs`: dark mode equals main's to the pixel, apart from the header's links: whole pages, scrolled, hovered things, All projects, /preview/og and
+  /cms/education/. (Main against itself also differs now and then, by a few corner pixels in Chrome and a slider in WebKit.) Card hover motion equals main's.
+- `theme.mjs`: 52 of 52 in each engine: first visit, following the device, the switch by click, tap and keys, reload, /projects, the 404, a second tab, no
+  scroll, ten clicks at 0 to 200 ms apart, reduced motion, no JavaScript. `flash.mjs` (every frame of a cold load, in Chrome on a 6x slower CPU and a slow
+  network): none shows the other theme.
+- `phone.mjs`: from 320 up the header fits with 44 px targets, and the switch fades out and in with the menu.
+- `contrast.mjs`, `each.mjs` (text against the darkest 2% of the pixels behind it): all text at rest has 4.5:1 and up but one comma over the photo. In the
+  header while a dark screenshot passes under it the lowest is 5.95, in All projects 4.88.
+- Under the line, kept as they are (the colors are Aarush's). `options.mjs` measures each worst pixel beside a possible change:
+
+  | Where | Now | Possible change |
+  |---|---|---|
+  | GitHub's green label, itself hovered on a hovered card | 4.14 | `--color-github: #16702f`, 5.04 |
+  | A comma in the coursework line over the photo, at 768 only | 4.44 | The photo at 55% instead of 60, 4.64 |
+  | Resume's and the menu button's outline while a dark screenshot passes under the header (3.37 otherwise; the dark theme drops to 1.96) | 2.73 | `--color-border-strong: #7f7a69`, 3.22 |
+  | A chosen technology's chip outline in the filter (its text has 14.56) | 2.66 | 60% accent instead of 50, 3.11 |
+
+- Hairlines: where the pointer lights a 1 px grid line behind text, that line's pixels give `text-subtle` 4.13, teal 4.19, amber 4.16, blue 4.40 and GitHub's green 3.71, the same
+  exception as in the dark (8.7).
+- Lighthouse mobile, three runs each, the same here and on main: performance 99, 100 in the rest. The page is 81.4 KB gzipped (79.2).

@@ -31,6 +31,7 @@
 - [x] Background washes (feat/background-washes)
 - [x] Tilting project cards (feat/card-lean)
 - [x] Education card photo (feat/edu-background)
+- [x] Light mode (feat/light-mode)
 
 ## Tweaks backlog
 Small polish items, worked in batches (one branch per batch, one commit per tweak). Nothing open.
@@ -458,8 +459,23 @@ Education card photo (feat/edu-background):
   before. Specs in DESIGN.md 4.3, measured in 8.57.
 - [x] Pages CMS, Education: Background photo, a live Background preview to drag and zoom the photo on the real card, and Background crop.
 
+Light mode (feat/light-mode):
+- [x] A light theme on cream, `#f8f6ef` with near-black text. Each section keeps its color, deepened. Dark mode is as before, apart from the
+  switch in the header. Specs and measurements in DESIGN.md 8.58.
+- [x] The switch is in the header at every width: a moon in dark mode, a sun in light mode, one turning into the other.
+- [x] The first visit follows the device and keeps following it. Using the switch overrides that and is remembered; choosing what the device
+  already has goes back to following it.
+
 ## Decisions
 (date - decision - why)
+- 2027-01-02 - Light mode: a light theme on cream, and the end of "A cream light theme comes later. Don't build it" (Aarush) - its colors are his, in
+  the light block of `tokens.css`. The dark colors stay locked as they are, and any new color needs a value in both.
+- 2027-01-02 - Light mode: the grid is cream on cream, with no washes and no color in the pointer's glow (Aarush).
+- 2027-01-02 - Light mode: the device's setting decides until the switch is used, and choosing what the device has clears the choice (Aarush).
+- 2027-01-02 - Light mode: project cards get their light colors at build time from the same picks in Pages CMS (Aarush) - nothing to pick twice.
+- 2027-01-02 - Light mode: a theme change is one cross-fade of the whole page (Aarush); at once under reduced motion.
+- 2027-01-02 - Light mode: a click during that cross-fade ends it and still counts (Claude) - browsers send such clicks to the page itself, so fast
+  clicks on the switch, or a link clicked right after it, did nothing.
 - 2027-01-01 - Education card photo: the Rotunda goes behind the education card (Aarush) - his exception to the locked content. The photo is Todd
   Vance's from Wikimedia Commons (Claude): front on, at dusk, dark at the edges, openly licensed. Aarush's example was the fallback.
 - 2027-01-01 - Education card photo: desktop and phone have separate crops (Claude) - the card is 5:1 on one and nearly square on the other, and no
@@ -961,7 +977,7 @@ Education card photo (feat/edu-background):
 - 2026-10-01 - (Superseded in M5, see below.) Section order: Header, Hero, Projects, Experience &
   Education, Tech stack, GitHub activity, Contact, Footer - site 1 puts Projects ~1.6 screens
   down; the checklist needs them one scroll away.
-- 2026-10-01 - Dark only, site 3 palette - site 3 has no light theme; color follows site 3.
+- 2026-10-01 - (Superseded by Light mode, 2027-01-02.) Dark only, site 3 palette - site 3 has no light theme; color follows site 3.
 - 2026-10-01 - Two site 3 colors adjusted for AA: CTA text is #0e100f (not #ffffe3) on #18a0fb;
   meta text is #9a9a8b (not #454533) - the originals measure 2.77:1 and 1.96:1.
 - 2026-10-01 - Fonts: Manrope + Inter (OFL), self-hosted woff2 committed to public/fonts - site 1's
@@ -1826,6 +1842,7 @@ Education card photo (feat/edu-background):
   applies from 768 up; "all widths" there means 768 and 1440.
 
 ## Open questions for Aarush
+- Light mode: four light colors measure a little under their line in one state each. Kept as you gave them; both versions are in the PR. Change any?
 - Education card photo: its license (CC BY-SA 2.5) asks for a visible credit. Add one to the footer (Pages CMS, Settings, footer credits)? Proposed:
   "Rotunda photo by [Todd Vance](https://commons.wikimedia.org/wiki/File:Rotunda-dusk.jpg), [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/), edited."
 - M11 fresh-eyes review, left for you (each reverses an earlier call, so I didn't change them):
@@ -1865,7 +1882,7 @@ Education card photo (feat/edu-background):
 - Tech stack: your real list per group (Languages / Frameworks / Developer Tools to start; add, rename or hide
   groups in Tech groups). A placeholder set is in Pages CMS, Technologies.
 - Hero avatar: send a photo, 6:7 portrait, at least 720 x 840 px (the placeholder SVG shows for now).
-- Dark only for v1, or do you want a light theme later?
+- (Answered: done, a cream light theme, in the Light mode milestone.) Dark only for v1, or do you want a light theme later?
 - Contact line: keep "Hiring an intern, or building something interesting? Email is the fastest way
   to reach me." or write your own (Pages CMS, Sections, Contact).
 - OG image: regenerate src/assets/media/site/og.png with the photo once it arrives, if you want it on
